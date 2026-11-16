@@ -6,6 +6,7 @@
  */
 
 #include "droidspaces.h"
+#include <string.h>
 
 /* Validation Helpers */
 
@@ -179,6 +180,27 @@ static int ds_multi_stop(const char *raw_names) {
     if (stop_rootfs(&c, 0) != 0)
       ret = 1;
     tok = strtok_r(NULL, ",", &sp);
+  }
+  ds_log_container_name[0] = '\0';
+  return ret;
+}
+
+/* delete with a comma-separated name list: delete each one in turn, 1 if any
+ * of them failed. */
+static int ds_multi_delete(const char *names) {
+  char tmp[4096];
+  snprintf(tmp, sizeof(tmp), "%s", names);
+  int ret = 0;
+  char *sp, *tok = strtok_r(tmp, ",", &sp);
+  while (tok) {
+    struct ds_config con;
+    ds_config_init(&con);
+    memcpy(con.container_name, tok, sizeof(con.container_name));
+    memcpy(ds_log_container_name, tok, sizeof(ds_log_container_name));
+    if (ds_delete_container(&con) != 0)
+      ret = 1;
+    tok = strtok_r(NULL, ",", &sp);
+    ds_config_free(&con);
   }
   ds_log_container_name[0] = '\0';
   return ret;
@@ -359,7 +381,8 @@ int main(int argc, char **argv) {
                           strcmp(discovered_cmd, "pid") == 0 ||
                           strcmp(discovered_cmd, "info") == 0 ||
                           strcmp(discovered_cmd, "enter") == 0 ||
-                          strcmp(discovered_cmd, "run") == 0));
+                          strcmp(discovered_cmd, "run") == 0 ||
+                          strcmp(discovered_cmd, "delete") == 0));
 
   int loaded = 0;
   if (cfg.config_file_specified) {
@@ -407,7 +430,8 @@ int main(int argc, char **argv) {
         scan_containers();
         ds_log_silent = prev;
 
-        if (ds_config_load_by_name(cfg.container_name, &cfg) < 0) {
+        if (ds_config_load_by_name(cfg.container_name, &cfg) < 0 &&
+            !(discovered_cmd && strcmp(discovered_cmd, "delete") == 0)) {
           ds_error("Container '%s' not found or metadata missing.",
                    cfg.container_name);
           ret = 1;
@@ -507,6 +531,11 @@ int main(int argc, char **argv) {
     ret = stop_all ? stop_all_rootfs()
           : multi  ? ds_multi_stop(raw_names)
                    : stop_rootfs(&cfg, 0);
+    goto cleanup;
+  }
+
+  if (strcmp(cmd, "delete") == 0) {
+    ret = multi ? ds_multi_delete(raw_names) : ds_delete_container(&cfg);
     goto cleanup;
   }
 

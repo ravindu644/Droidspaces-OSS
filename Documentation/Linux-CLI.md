@@ -35,6 +35,7 @@ Options and the command can come in any order, short and long forms are intercha
 | [`start`](#start) | Boots a container. |
 | [`stop`](#stop) | Shuts one or more containers down. |
 | [`restart`](#restart) | Stops and starts a running container. |
+| [`delete`](#delete)   | delete one or more containers. |
 | [`enter`](#enter) | Opens a shell inside a running container. |
 | [`run`](#run) | Runs one command inside a running container. |
 | [`show`](#show) | Lists the running containers. |
@@ -83,6 +84,29 @@ droidspaces --name=NAME [flags] restart
 ```
 
 The container must be running. `restart` stops it and starts it again with nothing else able to act on it in between, and an image rootfs stays mounted, so it is fast. It reads `container.config` again, so edits made while the container ran take effect, and flags apply as on `start`. Running `reboot` inside the container boots it again with the config it started with, as LXC does, so edits wait for `restart`.
+
+## delete
+
+single-container delte:
+
+```
+droidspaces --name=NAME delete
+```
+
+multi-container delete:
+
+```
+droidspaces --name=NAME1,NAME2 delete
+```
+
+notice: in the multi-container delete, names are written as the example above, no spaces in between or you can get this
+```
+droidspaces delete --name='dstest1, dstest2'
+[+] Deleted container 'dstest1'
+[-] Container ' dstest2' not found.
+```
+
+The container must be stopped in order to be deleted safely.
 
 ## enter
 

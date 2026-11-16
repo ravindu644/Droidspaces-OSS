@@ -102,4 +102,7 @@ int stop_rootfs_with_timeout(struct ds_config *cfg, int skip_unmount,
 int stop_all_rootfs(void);
 void ds_container_request_halt(pid_t pid, struct ds_config *cfg);
 
+/* delete.c */
+int ds_delete_container(struct ds_config *cfg);
+
 #endif /* DS_CONTAINER_CONTAINER_H */
