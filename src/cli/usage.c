@@ -35,6 +35,7 @@ void print_usage(void) {
          "  info                      Show detailed container info\n"
          "  pid                       Show the live PID of the container init\n"
          "  show                      List all running containers\n"
+         "  list                      List available containers\n"
          "  scan                      Scan for untracked containers\n"
          "  check                     Check system requirements\n"
          "  docs                      Show interactive documentation\n"
@@ -96,10 +97,10 @@ void print_usage(void) {
       "support\n"
       "      --anland              Embed the anland display daemon "
       "(Android)\n\n");
-
-  printf(
-      C_BOLD
-      "Options (Security & Boot):" C_RESET "\n"
+      
+      printf(
+          C_BOLD
+          "Options (Security & Boot):" C_RESET "\n"
       "  -P, --selinux-permissive  Set host SELinux to permissive mode\n"
       "  -V, --volatile            Discard changes on exit (OverlayFS)\n"
       "      --force-cgroupv1      Force legacy cgroup v1 hierarchy\n"
@@ -134,7 +135,7 @@ void print_usage(void) {
       "                            e.g. -B /data:/data,/tmp:/tmp\n"
       "      --reset               Reset config to defaults (keeps "
       "name/rootfs)\n"
-      "      --json                JSON output (show, info, check)\n"
+      "      --json                JSON output (show, info, check, list)\n"
       "      --help                Show this help message\n\n");
 
   printf(C_BOLD

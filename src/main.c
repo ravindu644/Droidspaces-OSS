@@ -269,6 +269,8 @@ int main(int argc, char **argv) {
       print_usage();
       ret = 0;
       goto cleanup;
+    } else if (opt == 265) {
+      cfg.json_output = 1;
     }
     /* Discover --net early so kernel probe can run before config load */
     if (opt == 257) {
@@ -311,7 +313,8 @@ int main(int argc, char **argv) {
                           strcmp(discovered_cmd, "help") == 0 ||
                           strcmp(discovered_cmd, "version") == 0 ||
                           strcmp(discovered_cmd, "mode") == 0 ||
-                          strcmp(discovered_cmd, "check") == 0));
+                          strcmp(discovered_cmd, "check") == 0 ||
+                          strcmp(discovered_cmd, "list") == 0));
 
   if (!is_daemon_cmd && !is_no_root_cmd && getenv("DS_NO_PROXY") == NULL) {
     int proxy_ret =
@@ -455,6 +458,11 @@ int main(int argc, char **argv) {
 
   if (strcmp(cmd, "show") == 0) {
     ret = show_containers(&cfg);
+    goto cleanup;
+  }
+
+  if (strcmp(cmd, "list") == 0) {
+    ret = list_containers(&cfg);
     goto cleanup;
   }
 
