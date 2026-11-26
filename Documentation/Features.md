@@ -46,7 +46,9 @@ A change takes effect the next time the container starts. In the app, the contai
 
 ### Port Forwarding
 
-`--port=[HOST:]CONTAINER[/tcp|udp]`, key `port_forwards`. NAT mode only. Makes a service inside the container reachable on a port of the host, from the host itself and from any network it is on. `--port=22` maps the same port on both sides, `--port=8080:80` maps host 8080 to container 80, and `--port=1000-2000:1000-2000` maps a range of the same size. Without a protocol only TCP is forwarded; add `/udp` for UDP. Repeat the flag or separate entries with commas.
+`--port=[HOST:]CONTAINER[/tcp|udp|tcp6|udp6]`, key `port_forwards`. NAT mode only. Makes a service inside the container reachable on a port of the host, from the host itself and from any network it is on. `--port=22` maps the same port on both sides, `--port=8080:80` maps host 8080 to container 80, and `--port=1000-2000:1000-2000` maps a range of the same size. Without a protocol only TCP is forwarded; add `/udp` for UDP. Repeat the flag or separate entries with commas.
+
+`/tcp6` and `/udp6` forward the same way over IPv6: `--port=2222:22/tcp6` makes port 22 of the container reachable on port 2222 of the host's routable IPv6 addresses. This needs IPv6 NAT (see [Disable IPv6](#disable-ipv6)), and unlike IPv4 it only answers connections that come from other machines, not from the host itself.
 
 ### Gateway Container and Gateway LAN
 
