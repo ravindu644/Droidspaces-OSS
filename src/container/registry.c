@@ -230,11 +230,16 @@ int is_container_init(pid_t pid) {
 
   /*
    * Fallback for kernels < 4.1 (e.g. 3.10) where NSpid is absent:
-   * Compare the inode of /proc/<pid>/ns/pid vs /proc/1/ns/pid.
+   * Compare the inode of /proc/<pid>/ns/pid vs a host PID-ns reference.
    * Available since Linux 3.8 (namespaces(7)).
    * If inodes differ, the process lives in a different PID namespace.
    * Combined with the monitor check in is_valid_container_pid(), this is
    * sufficient to identify a container init process.
+   *
+   * Prefer /proc/1/ns/pid. If that node is missing (observed on some Android
+   * GKI builds where CONFIG_PID_NS is restored out-of-tree and init's ns/pid
+   * entry is not published), fall back to /proc/self then /proc/2 (kthreadd),
+   * which share the host PID namespace with the runtime.
    */
   struct stat st_pid, st_host;
   char ns_path[PATH_MAX];
@@ -243,7 +248,9 @@ int is_container_init(pid_t pid) {
   if (stat(ns_path, &st_pid) < 0)
     return 0;
 
-  if (stat("/proc/1/ns/pid", &st_host) < 0)
+  if (stat("/proc/1/ns/pid", &st_host) < 0 &&
+      stat("/proc/self/ns/pid", &st_host) < 0 &&
+      stat("/proc/2/ns/pid", &st_host) < 0)
     return 0;
 
   /* Different inode == different PID namespace == process is a container init
