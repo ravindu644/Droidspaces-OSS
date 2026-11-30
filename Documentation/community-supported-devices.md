@@ -260,6 +260,7 @@ This is a community-maintained list of Android devices known to run Droidspaces.
 
 ## Contribution guidelines
 
+| **Motorola razr fold 2026 (blanc_g)** | motorola razr fold | Stock Motorola - Android 16 (`W3WBS36.36-123-2-1`) | `6.12.38` | APatch | [Source](https://github.com/sikkatu/razr-fold-droidspaces-kernel) | [Download](https://github.com/sikkatu/razr-fold-droidspaces-kernel/releases/latest) | Daemon | Untested | Working | [@sikkatu](https://github.com/sikkatu) | Snapdragon SM8845. Built from Motorola's source tag with the stock vendor modules unchanged (431/431 CRCs match, only boot.img is replaced). The download is an unpatched kernel-only boot.img: patch it with APatch yourself, flash it permanently to the active slot and reboot before the first container start. Unlocked bootloader required. Verified in a Debian 13 container: systemd running, SysV IPC, Docker 26.1.5 with overlay2. Docker memory/CPU limits do not work (cgroup controllers are not delegated). Full build and install guide in the source repo. |
 When you add or update an entry, follow these rules so the list stays usable:
 
 - Add one device per row.
