@@ -17,6 +17,8 @@ body:
         Duct-taped GKI kernels (CRC nukes, broken ABIs) are strictly unsupported.
         *Non-GKI kernels (< 5.x) have an excuse for legacy oddities, but source code is still needed to provide support.*
 
+        Droidspaces being visible to root or integrity detectors (Momo, Native Test, Duck Detector, Play Integrity) is not a bug. See [Non-goals](https://github.com/ravindu644/Droidspaces-OSS/blob/main/CONTRIBUTING.md#non-goals).
+
   - type: input
     id: kernel-version
     attributes:
@@ -121,6 +123,8 @@ body:
         - label: I am NOT using a kernel with 69+ random configs, CRC nukes, or a broken ABI.
           required: true
         - label: I have confirmed this issue persists in **both** Daemon and Direct modes.
+          required: true
+        - label: This report is not about hiding Droidspaces from root or integrity detection apps.
           required: true
         - label: I admit that I am a clown for checking this box, confirming I have NOT read these rules.
         - label: I admit I did zero research, didn't ask my AI waifu for a fix, and am dropping this here because I'm 100% sure the fault lies with Droidspaces.

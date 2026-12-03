@@ -1,0 +1,52 @@
+name: Feature Request
+description: Suggest an idea for Droidspaces
+title: "[FEATURE]: <Short Description>"
+labels: [enhancement]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🌐 ENGLISH ONLY
+        **All issues MUST be written in English. Non-English requests will be closed without response.**
+
+  - type: markdown
+    attributes:
+      value: |
+        ## 🚫 NOT ACCEPTED: HIDING FROM ROOT DETECTORS
+        Requests to hide Droidspaces from root or integrity detectors (Momo, Native Test, Duck Detector, Play Integrity, traces in mountinfo, sockets, `/dev/pts` and the like) are closed without discussion. See [Non-goals](https://github.com/ravindu644/Droidspaces-OSS/blob/main/CONTRIBUTING.md#non-goals).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your feature request related to a problem? Please describe.
+      placeholder: I'm always frustrated when [...]
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe the solution you'd like
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Describe alternatives you've considered
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+
+  - type: checkboxes
+    id: acknowledgments
+    attributes:
+      label: Required Acknowledgments
+      options:
+        - label: I have verified this is not a duplicate request.
+          required: true
+        - label: This request is not about hiding Droidspaces from root or integrity detection apps.
+          required: true

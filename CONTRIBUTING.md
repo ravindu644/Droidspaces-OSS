@@ -19,6 +19,15 @@ cost 1,550 deleted lines and a class of host-root command injection bugs to undo
 [Reuse Inventory](#reuse-inventory) below exists so you never have to guess whether
 something already exists.
 
+## Non-goals
+
+**Hiding Droidspaces from root or integrity detectors is out of scope.** That covers apps
+such as Momo, Native Test, Duck Detector and Play Integrity, and every trace they look for:
+mounts in `mountinfo`, abstract sockets, `/dev/pts` nodes, network interfaces, process
+names. Droidspaces is a container runtime, and LXC and Docker don't hide themselves either.
+Issues and pull requests asking for this are closed without discussion. If you need it,
+keep it in your own fork.
+
 ## Platform Scope
 
 Droidspaces core must work correctly on both Android and Linux. These are not
