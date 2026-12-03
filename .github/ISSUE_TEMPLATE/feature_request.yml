@@ -8,7 +8,7 @@ body:
     attributes:
       value: |
         ## 🌐 ENGLISH ONLY
-        **All issues MUST be written in English. Non-English requests will be closed without response.**
+        **All issues MUST be written in English. Non-English requests are closed automatically.**
 
   - type: markdown
     attributes:

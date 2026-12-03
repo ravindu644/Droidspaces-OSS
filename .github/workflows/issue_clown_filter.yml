@@ -14,6 +14,41 @@ jobs:
         with:
           script: |
             const body = context.payload.issue.body || "";
+
+            // English only. Measured on what the reporter
+            // wrote: template headings, checkboxes, code and links are
+            // stripped so logs and the English form don't count. A Chinese
+            // report with an English translation stays under the bar.
+            // ponytail: script based, so it misses Latin-script languages
+            // (Spanish, Vietnamese). Add a word list when one shows up.
+            const nonLatinShare = text => {
+              const letters = text.match(/\p{L}/gu) || [];
+              const nonLatin = letters.filter(c => !/\p{Script=Latin}/u.test(c));
+              return letters.length ? nonLatin.length / letters.length : 0;
+            };
+            const prose = body
+              .replace(/```[\s\S]*?```/g, " ")
+              .replace(/`[^`\n]*`/g, " ")
+              .replace(/^\s*#{1,6} .*$/gm, " ")
+              .replace(/^\s*- \[[ xX]\] .*$/gm, " ")
+              .replace(/https?:\/\/\S+/g, " ");
+            if (nonLatinShare(context.payload.issue.title) > 0.5 || nonLatinShare(prose) > 0.35) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.issue.number,
+                body: "🌐 **English only.** \n\nIssues must be written in English. This issue is being closed. Open a new one in English."
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.issue.number,
+                state: 'closed',
+                state_reason: 'not_planned'
+              });
+              return;
+            }
+
             const clownStrings = [
               "I admit that I am a clown",
               "I admit I did zero research"
