@@ -52,7 +52,8 @@ static int addrtype_available(void) {
  *
  * State file path : <workspace>/Net/pf_<container_ip>.state
  * Format          : one line per inserted rule, 5 space-separated fields:
- *   <addrtype|basic> <proto> <host_port_str> <to_dest> <cont_port_str>
+ *   <addrtype|basic|local_out|local_post> <proto> <host_port_str> <to_dest>
+ *   <cont_port_str>
  *
  * The file is created/truncated at ds_ipt_add_portforwards() time and
  * unlinked after ds_ipt_remove_portforwards() consumes it. */
@@ -70,6 +71,53 @@ static void pf_state_append(FILE *f, const char *variant, const char *proto,
   fprintf(f, "%s %s %s %s %s\n", variant, proto, host_port_str, to_dest,
           cont_port_str);
   fflush(f);
+}
+
+/* Return-path MASQUERADE for a forward. It used to match every source, which
+ * rewrote LAN clients to the gateway address and hid their real IPs from the
+ * container (Pi-hole saw one client). Loopback clients and other containers
+ * still need it: their replies would otherwise skip the host and get dropped.
+ * LAN clients already route back through the host, so they keep their real
+ * address. The loopback source is 127/8, not addrtype LOCAL: that is where the
+ * OUTPUT-chain DNAT sends from, and it needs no xt_addrtype module. */
+static const char *const pf_masq_src[] = {"127.0.0.0/8", DS_DEFAULT_SUBNET};
+#define PF_MASQ_SCOPED ((int)(sizeof(pf_masq_src) / sizeof(pf_masq_src[0])))
+
+/* Deletes also try one source-less rule past the end of pf_masq_src: the
+ * rule older builds inserted, so a container started before an upgrade is
+ * cleaned up on stop. Returns the number of insert rules that went in;
+ * deletes return 0. */
+static int pf_masq(int insert, const char *proto, const char *container_ip,
+                   const char *cont_port_str) {
+  int added = 0;
+  for (int i = 0; i < PF_MASQ_SCOPED + !insert; i++) {
+    const char *src = i < PF_MASQ_SCOPED ? pf_masq_src[i] : NULL;
+    char *argv[24];
+    int n = 0;
+    argv[n++] = "iptables";
+    argv[n++] = "-t";
+    argv[n++] = "nat";
+    argv[n++] = insert ? "-I" : "-D";
+    argv[n++] = "POSTROUTING";
+    if (insert)
+      argv[n++] = "1";
+    argv[n++] = "-p";
+    argv[n++] = (char *)(uintptr_t)proto;
+    if (src) {
+      argv[n++] = "-s";
+      argv[n++] = (char *)(uintptr_t)src;
+    }
+    argv[n++] = "-d";
+    argv[n++] = (char *)(uintptr_t)container_ip;
+    argv[n++] = "--dport";
+    argv[n++] = (char *)(uintptr_t)cont_port_str;
+    argv[n++] = "-j";
+    argv[n++] = "MASQUERADE";
+    argv[n] = NULL;
+    if (run_command_quiet(argv) == 0)
+      added++;
+  }
+  return insert ? added : 0;
 }
 
 /* Read the state file and issue iptables -D for every recorded rule.
@@ -136,13 +184,7 @@ static int pf_state_remove(const char *container_ip) {
       run_command_quiet(del);
     } else if (strcmp(variant, "local_post") == 0) {
       /* Localhost POSTROUTING MASQUERADE for return traffic */
-      char cont_ip_buf[INET_ADDRSTRLEN];
-      safe_strncpy(cont_ip_buf, container_ip, sizeof(cont_ip_buf));
-      char *del[] = {"iptables",    "-t",      "nat",         "-D",
-                     "POSTROUTING", "-p",      proto,         "-d",
-                     cont_ip_buf,   "--dport", cont_port_str, "-j",
-                     "MASQUERADE",  NULL};
-      run_command_quiet(del);
+      pf_masq(0, proto, container_ip, cont_port_str);
     }
   }
 
@@ -307,10 +349,8 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
      * tcp, udp, single ports, and symmetric/asymmetric-width ranges.
      *
      * OUTPUT DNAT rewrites packets a local process sends to lo:host_port so
-     * they target the container. POSTROUTING MASQUERADE rewrites the source
-     * back to the container's gateway IP so return traffic routes correctly
-     * (without it the container sees the real 127.0.0.1 source and replies
-     * are dropped/misrouted). */
+     * they target the container. The return-path MASQUERADE (pf_masq) covers
+     * these loopback clients and other containers, never LAN clients. */
     char *lo_dnat[] = {
         "iptables", "-t",          "nat",     "-I",   "OUTPUT",
         "1",        "-p",          pf->proto, "-o",   "lo",
@@ -321,24 +361,17 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
       ds_warn("portforward: localhost OUTPUT DNAT failed for port %s",
               host_port_str);
 
-    char *lo_masq[] = {"iptables",    "-t",
-                       "nat",         "-I",
-                       "POSTROUTING", "1",
-                       "-p",          pf->proto,
-                       "-d",          (char *)(uintptr_t)container_ip,
-                       "--dport",     cont_port_str,
-                       "-j",          "MASQUERADE",
-                       NULL};
-    int masq_ok = (run_command_quiet(lo_masq) == 0);
-    if (!masq_ok)
-      ds_warn("portforward: localhost POSTROUTING MASQUERADE failed for "
-              "port %s",
-              cont_port_str);
+    int masq_added = pf_masq(1, pf->proto, container_ip, cont_port_str);
+    if (masq_added != PF_MASQ_SCOPED)
+      ds_warn("portforward: POSTROUTING MASQUERADE %s for port %s",
+              masq_added ? "incomplete" : "failed", cont_port_str);
 
     if (lo_ok)
       pf_state_append(state_f, "local_out", pf->proto, host_port_str, to_dest,
                       cont_port_str);
-    if (masq_ok)
+    /* Record even a partial insert: removal walks every source variant, so
+     * one surviving rule is still cleaned up if the config changes. */
+    if (masq_added)
       pf_state_append(state_f, "local_post", pf->proto, host_port_str, to_dest,
                       cont_port_str);
   }
@@ -440,13 +473,7 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
     run_command_quiet(del_lo);
 
     /* Localhost POSTROUTING MASQUERADE */
-    char *del_masq[] = {
-        "iptables",   "-t",          "nat",
-        "-D",         "POSTROUTING", "-p",
-        pf->proto,    "-d",          (char *)(uintptr_t)container_ip,
-        "--dport",    cont_port_str, "-j",
-        "MASQUERADE", NULL};
-    run_command_quiet(del_masq);
+    pf_masq(0, pf->proto, container_ip, cont_port_str);
   }
 
   /* Nothing to sweep for a container that was booted without forwards: cfg
