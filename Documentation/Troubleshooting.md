@@ -90,9 +90,11 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 
 **Symptom.** On kernel 4.14 and neighbours, systemd freezes during boot, or `stop` runs for more than fifteen seconds and fails.
 
-**Cause.** A kernel bug in `grab_super()`, triggered by systemd's service sandboxing (`PrivateTmp`, `ProtectSystem`). Droidspaces cannot work around it.
+**Cause.** A bug in the kernel itself. Vendor kernels of this age carry their own mix of backports and missing upstream fixes, and systemd exercises more of the kernel than other init systems do, so it is usually the first thing to hit one. Different kernels hang in different places, and Droidspaces cannot work around a task that is stuck inside the kernel.
 
-**Fix.** Use a kernel that carries the upstream fix.
+**Check.** Processes that sit in `D` or `R` state and ignore `kill -9` are stuck in the kernel. As root on the host, `cat /proc/<pid>/stack` for one of them shows the function it is stuck in. That stack is what to search for upstream, or to take to whoever maintains your kernel.
+
+**Fix.** Fix the kernel. Apply the upstream fix for the function in that stack, or use a kernel that already carries it.
 
 ## The sparse image does not shrink after deleting files
 
