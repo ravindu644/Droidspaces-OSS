@@ -13,7 +13,8 @@
  * ds_apply_capability_hardening()
  *
  * Drops dangerous capabilities from the bounding set to reduce the container's
- * attack surface.
+ * attack surface. Clears the inheritable and ambient sets first in every mode,
+ * since the drops are void while inheritable is set.
  *
  * In Standard Mode (hw_access=0), we drop several sensitive capabilities.
  * In Hardware Mode (hw_access=1), we preserve most to ensure full
@@ -21,6 +22,24 @@
  */
 void ds_apply_capability_hardening(int hw_access, int privileged_mask,
                                    int sandboxing) {
+  /* APatch starts us with a full inheritable (and so ambient) set. Root's
+   * execve() sets permitted to bounding | inheritable, so every drop below
+   * would come straight back in the container, and the stray ambient caps
+   * make libcap-ng in dbus-daemon fail with EPERM. Emptying inheritable
+   * empties ambient too. Skipped when already clear, so a root solution that
+   * leaves them at zero never reaches the SELinux setcap check. */
+  struct __user_cap_header_struct hdr = {_LINUX_CAPABILITY_VERSION_3, 0};
+  struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3];
+  if (syscall(SYS_capget, &hdr, data) < 0) {
+    ds_warn("[SEC] capget failed: %s", strerror(errno));
+  } else if (data[0].inheritable || data[1].inheritable) {
+    data[0].inheritable = data[1].inheritable = 0;
+    if (syscall(SYS_capset, &hdr, data) < 0)
+      ds_warn("[SEC] Failed to clear inheritable caps, the bounding set "
+              "drops will not hold: %s",
+              strerror(errno));
+  }
+
   if (privileged_mask & DS_PRIV_NOCAPS) {
     ds_log("[SEC] --privileged=nocaps: skipping capability drops.");
     return;
