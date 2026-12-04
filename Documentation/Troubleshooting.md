@@ -27,7 +27,7 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 **Cause.** systemd creates new session keyrings for its services, and on these kernels a process that does so loses access to Android's encryption keys.
 
-**Fix.** On kernels before 5.0, Droidspaces makes the `keyctl` system call fail inside the container, so systemd keeps the keyring it inherited. That filter needs `CONFIG_SECCOMP_FILTER` in the kernel, and it is skipped when the container runs with `--privileged=noseccomp`. If you still see the error, check both; the container log shows `Failed to apply the keyring seccomp filter` when the kernel refused it. A sparse image rootfs avoids the problem entirely.
+**Fix.** On kernels before 5.0, Droidspaces makes the `keyctl` system call fail inside the container, so systemd keeps the keyring it inherited. That filter needs `CONFIG_SECCOMP_FILTER` in the kernel, which `droidspaces check` reports as **Seccomp support**, and it is skipped when the container runs with `--privileged=noseccomp`. If you still see the error, check both; the container log shows `Failed to apply the keyring seccomp filter` when the kernel refused it. A sparse image rootfs avoids the problem entirely.
 
 ## Volatile mode fails on f2fs
 
