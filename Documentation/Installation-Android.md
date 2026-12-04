@@ -14,7 +14,7 @@ Everything on Android happens in the app, from installing the backend to opening
 
 You need two things.
 
-**Root.** KernelSU is the recommended root method. Magisk and APatch work as well. Their root shells carry a seccomp filter that blocks what a container runtime needs, which is why the backend runs as a daemon started at boot rather than from the shell. That is the default, and the reboot the app asks for after installing is all it takes.
+**Root.** KernelSU is the recommended root method. Magisk and APatch work as well. The backend runs as a daemon started at boot, which is the default; **Daemon Mode** in the [app guide](Usage-Android-App.md#settings) explains why.
 
 **A kernel with container support.** Most stock kernels are missing options that Droidspaces needs, especially PID and IPC namespaces. The [kernel configuration guide](Kernel-Configuration.md) lists them and explains how to build a kernel with them. If you would rather not build one, the [community-supported devices](community-supported-devices.md) page links to kernels other users have built. If you cannot flash a kernel at all, read [this section](Kernel-Configuration.md#if-you-cannot-flash-a-kernel) first. The app tells you on first launch whether your kernel is supported.
 
@@ -28,9 +28,9 @@ You need two things.
 
 1. Download the APK from the [latest release](https://github.com/ravindu644/Droidspaces-OSS/releases/latest) and install it.
 2. On KernelSU and APatch, allow root for the Droidspaces app in your root manager first. Magisk asks when the app requests it.
-3. Open the app and tap **Get Started**.
+3. Open the app, tap **Get Started**, then **Next**.
 4. Tap **Check Root Access** and, on Magisk, allow the request.
-5. The app installs the backend on its own: the `droidspaces` binary and a static BusyBox go to `/data/local/Droidspaces/bin`, and a small boot module goes to your root manager so the daemon and your containers can start at boot. This takes a few seconds.
+5. The app installs the backend on its own: the `droidspaces` binary and a static BusyBox go to `/data/local/Droidspaces/bin`, and a small boot module goes to `/data/adb/modules/droidspaces`, where your root manager runs it at boot to start the daemon and your containers. This takes a few seconds.
 6. Read the result. "Droidspaces backend installed successfully" means your kernel passed the probe. If it says the kernel has no Droidspaces support, go to the [kernel configuration guide](Kernel-Configuration.md) before continuing.
 7. Reboot when the app asks. The reboot applies the SELinux rules the backend needs and starts the daemon.
 
@@ -47,13 +47,7 @@ Open the **Containers** tab and tap **+**. You get two choices.
 1. Pick a distribution and tap **Download**. The file goes to your Downloads folder, and a notification tells you when it is done.
 2. Tap **Install** on the same card.
 
-For more distributions, tap **Manage Repositories** in the same sheet and subscribe to the Linux Containers mirror:
-
-```
-https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/main/rootfs.json
-```
-
-Those images are stock upstream builds. The installer applies the same Android fixes to them, but they come without the extras of the official builds, such as a preconfigured desktop.
+More distributions: see [Repository](Usage-Android-App.md#repository) in the app guide.
 
 ### From a file
 
@@ -64,9 +58,9 @@ Those images are stock upstream builds. The installer applies the same Android f
 Both paths end in the same wizard.
 
 1. **Container Setup**: give the container a name. The hostname defaults to the name.
-2. **Container configuration**: the defaults are right for a first container. NAT networking gives it internet with no setup. Every toggle on this page is explained in [container settings](Features.md), and you can change any of them later from the container's menu.
+2. **Configuration**: the defaults are right for a first container. NAT networking gives it internet with no setup. Every toggle on this page is explained in [container settings](Features.md), and you can change any of them later from the container's menu.
 3. **Storage**: leave **Use Sparse Image** on. The rootfs then lives in a single ext4 image file, which is more reliable on Android's storage than a directory. The size you pick is the maximum; the file only grows as the container uses space. **Choose a folder** puts the image on an SD card or USB drive instead of internal storage.
-4. **Installation Summary**: check it and tap install.
+4. **Installation Summary**: check it and tap **Install Container**.
 
 The app validates the archive, extracts it and applies a set of fixes that every container needs on Android, such as the network groups Android requires for socket access and a journald configuration that does not fill the phone with kernel logs. Installing takes one to a few minutes depending on the distribution.
 
@@ -84,8 +78,8 @@ If you prefer Termux or another terminal app, tap the container's card on the **
 
 **Settings** has a **Requirements** page. **Check Requirements** runs every probe the backend has and tells you which kernel options are missing, which is the first thing to look at when a feature is greyed out in a container's settings.
 
+On Android, read next: [Android app guide](Usage-Android-App.md), [Container settings](Features.md) and [Display, audio and desktop](Graphics-and-Audio.md).
+
 ---
 
 Next: [Linux installation](Installation-Linux.md)
-
-On Android you can skip ahead. Read these next: [Android app guide](Usage-Android-App.md), [Container settings](Features.md) and [Display, audio and desktop](Graphics-and-Audio.md).

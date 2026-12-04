@@ -33,7 +33,7 @@ sudo install -m 755 droidspaces-v*/x86_64/droidspaces /usr/local/bin/droidspaces
 sudo droidspaces check
 ```
 
-Every line should pass. The optional ones at the bottom cover features such as bridges, macvlan, IPv6 NAT and resource limits, and a missing one only disables that feature.
+Every line under `[MUST HAVE]` has to pass. The `[OPTIONAL]` ones at the bottom cover features such as bridges, macvlan, IPv6 NAT and resource limits, and a missing one only disables that feature.
 
 ## Step 3: Get a rootfs
 

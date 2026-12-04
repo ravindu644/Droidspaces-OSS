@@ -153,6 +153,31 @@ the deviation buys and say it in the PR. An undocumented deviation is drift and 
 contributor will "fix" it. DESIGN.md's "Decided exceptions" section lists the deviations that
 are decisions, do not "fix" those.
 
+## Docs
+
+`README.md` is the front door: a two-paragraph intro, the feature bullets, requirements per
+platform, three steps to start, screenshots, one warning, the docs table. Everything else lives in `Documentation/`, one job per
+page:
+
+- `Installation-*.md` get it installed, `Uninstallation.md` takes it out.
+- `Usage-Android-App.md` covers every screen, in the app's order, with each control's label in
+  bold. `Features.md` covers every container setting, and `Linux-CLI.md` every command, flag,
+  config key, JSON key and exit code.
+- `Cool-things-you-can-do.md` holds step-by-step recipes, and `Troubleshooting.md` goes from
+  symptom to cause to fix.
+- A fact lives on one page. The others link to it.
+
+Every claim needs a source. Quote labels from `strings.xml`. Take behaviour from the screen code or
+the C source, flags from the option parser, and anything about another project from that
+project's tree at a commit hash. A sentence you cannot source does not go in.
+
+droidspaces.org builds from these files. It uses the file name as the URL and the comment block at
+the top as the sidebar entry (`section` is Basics, Guides, Recipes or Reference). So never rename a
+page, never move one into a subfolder, and never drop that block. Every page ends with the
+`Previous: | Next:` footer. Before committing, check that every relative link and anchor resolves
+and that no em dash slipped in. `Documentation/zh-CN/` is a translation: change it only when
+translating.
+
 ## Before you write it at all
 
 Work down this list and stop at the first answer that holds.

@@ -11,16 +11,14 @@ English | [简体中文](./Documentation/zh-CN/README.md)
 
 Droidspaces runs full Linux distributions as containers on a rooted Android phone or a Linux PC. Each container boots its own init system, whether systemd, OpenRC or any other, on the host's kernel.
 
-**There is no emulation and no virtual machine**, so programs run at native speed. One static binary under 400 KB does all of it, and the Android app drives that binary so you never need a terminal to get started.
+**There is no emulation and no virtual machine**, so programs run at native speed. One static binary of about 450 KB does all of it, and the Android app drives that binary so you never need a terminal to get started.
 
-## What you get
-
-- **A real Linux system, not a chroot, not a virtual machine.** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, `reboot` from inside the container, all of it works.
-- **Networking that works out of the box.** NAT mode gives every container its own address and internet, with no setup. Gateway mode hands a container's LAN to an OpenWrt container that does DHCP, DNS and firewalling. Macvlan puts a container straight on a wired LAN with its own address from your router.
-- **A desktop on your phone.** Anland or Termux:X11 for the display, VirGL or Qualcomm's Turnip for the GPU, and PulseAudio for sound, all started for you. Turn on the toggles, start the container, and the desktop environment appears with sound.
-- **Hardware when you want it.** GPU, USB, sensors and block devices can be exposed to a container with one toggle. Docker and Podman run inside containers on every supported kernel.
-- **Containers that stay up.** On Android a container can start at boot, before you unlock the phone, and keeps running **for months**, whether the app is open, closed or uninstalled. Everything lives in `/data/local/Droidspaces`.
-- **The same binary on Linux.** Every feature of the CLI works the same on a Linux PC. Packages are built for aarch64, armhf, x86_64, x86 and riscv64.
+- **A real Linux system, not a chroot, not PRoot, not a virtual machine.** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, `reboot` from inside the container, all of it works.
+- **Networking that works out of the box.** NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
+- **A desktop on your phone.** Anland or Termux:X11 for the display, VirGL or Qualcomm's Turnip for the GPU, and PulseAudio for sound. The display, VirGL and sound servers start with the container.
+- **Containers inside containers.** Docker and Podman run inside a container, and **Allow Sandboxing** lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
+- **Hardware when you want it.** One toggle gives a container the real `/dev`: GPU, USB and block devices. The same binary runs on Linux for x86_64, aarch64, armhf, x86 and riscv64.
+- **Containers that stay up.** On Android a container can start at boot, before you unlock the phone, and keeps running whether the app is open, closed or uninstalled.
 
 ## Requirements
 
@@ -28,11 +26,11 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 
 - A rooted device. **KernelSU is recommended**. Magisk and APatch work too.
 - A kernel built with the options Droidspaces needs. Most stock kernels lack them. See the [kernel configuration guide](Documentation/Kernel-Configuration.md), or pick a phone from the [community-supported devices](Documentation/community-supported-devices.md) list, which links to ready-made kernels.
-- Kernel 3.10 or newer. 4.9 and newer is where most distributions work well.
+- Kernel 3.10 or newer. For distributions with a current systemd, see [which kernel version to aim for](Documentation/Kernel-Configuration.md#which-kernel-version-to-aim-for).
 
 **Linux**
 
-- Kernel 3.10 or newer and root. Any current desktop distribution has everything else. Run `sudo ./droidspaces check` to confirm.
+- Kernel 3.10 or newer and root. Any current desktop distribution has everything else. Run `sudo droidspaces check` to confirm.
 
 ## Get started
 
@@ -58,17 +56,10 @@ The [Linux installation guide](Documentation/Installation-Linux.md) shows how to
   </tr>
 </table>
 
-## Security
-
 > [!WARNING]
->
-> Droidspaces is a privileged container runtime.
->
-> Root inside a container is powerful, and a hostile root process can reach the host.
->
-> Do not run code you do not trust in a container, and use a normal user with `sudo` for daily work, as you would on any Linux machine.
->
-> Hardware access and privileged mode relax the remaining barriers further, so turn them on only when you need them.
+> Droidspaces is a privileged container runtime: a hostile root process inside a container can reach the host.
+> Do not run code you do not trust in a container, and use a normal user with `sudo` for daily work.
+> Hardware access and privileged mode relax the remaining barriers, so turn them on only when you need them.
 
 ## Documentation
 
@@ -79,23 +70,19 @@ Everything below is also on the [documentation site](https://www.droidspaces.org
 | [Android installation](Documentation/Installation-Android.md) | From a rooted phone to a running container, in the app. |
 | [Linux installation](Documentation/Installation-Linux.md) | Installing the binary and preparing a rootfs on a PC. |
 | [Android app guide](Documentation/Usage-Android-App.md) | Every screen in the app and what it does. |
+| [Kernel configuration](Documentation/Kernel-Configuration.md) | Building an Android kernel with Droidspaces support. |
+| [Community-supported devices](Documentation/community-supported-devices.md) | Phones known to run Droidspaces, with kernel sources. |
 | [Container settings](Documentation/Features.md) | Each toggle and flag: what it does and when to use it. |
-| [Linux CLI](Documentation/Linux-CLI.md) | Every command, flag and config file key. |
-| [Networking from zero](Documentation/Networking-From-Zero.md) | How the network modes work, from IP addresses up to an OpenWrt gateway. |
+| [Command line reference](Documentation/Linux-CLI.md) | Every command and option, the config file and JSON output. |
 | [Display, audio and desktop](Documentation/Graphics-and-Audio.md) | GPU acceleration, sound and a desktop environment on Android and Linux. |
 | [Anland](Documentation/Anland.md) | A Wayland desktop on Android through the Anland app, for KDE Plasma and other Wayland compositors. |
-| [Kernel configuration](Documentation/Kernel-Configuration.md) | Building an Android kernel with Droidspaces support. |
 | [Recipes](Documentation/Cool-things-you-can-do.md) | A phone as a home server with Tailscale, Docker inside a container, and more. |
 | [Troubleshooting](Documentation/Troubleshooting.md) | Symptoms, causes and fixes. |
-| [Community-supported devices](Documentation/community-supported-devices.md) | Phones known to run Droidspaces, with kernel sources. |
 | [NixOS](Documentation/Nix-NixOS.md) | Building and configuring a NixOS container. |
+| [Networking from zero](Documentation/Networking-From-Zero.md) | How the network modes work, from IP addresses up to an OpenWrt gateway. |
 | [Uninstallation](Documentation/Uninstallation.md) | Removing Droidspaces from Android or Linux. |
 
-## Community and contributing
-
-Questions and help: the [Telegram channel](https://t.me/Droidspaces). Bugs and feature requests: [GitHub issues](https://github.com/ravindu644/Droidspaces-OSS/issues).
-
-Code contributions start with [CONTRIBUTING.md](CONTRIBUTING.md). App translations are on Weblate:
+Questions and help go to the [Telegram discussion group](https://t.me/DroidspacesDiscussion), bugs and feature requests to [GitHub issues](https://github.com/ravindu644/Droidspaces-OSS/issues). Code contributions start with [CONTRIBUTING.md](CONTRIBUTING.md), and app translations are on [Weblate](https://hosted.weblate.org/engage/droidspaces/).
 
 <a href="https://hosted.weblate.org/engage/droidspaces/">
 <img src="https://hosted.weblate.org/widget/droidspaces/open-graph.png" alt="Translation status" />

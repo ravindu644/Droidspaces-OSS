@@ -53,7 +53,7 @@ ufw allow in on tailscale0
 ufw --force enable
 ```
 
-If the container runs with IPv6 disabled, set `IPV6=no` in `/etc/default/ufw` first, or UFW fails to start.
+UFW answers `Firewall is active and enabled on system startup`. If the container runs with IPv6 disabled, set `IPV6=no` in `/etc/default/ufw` first, or UFW fails to start.
 
 **5. Fail2Ban**, which bans an address after repeated failed logins. Put this in `/etc/fail2ban/jail.local`, with your Tailscale address and LAN subnet filled in so you cannot lock yourself out:
 
@@ -77,19 +77,21 @@ systemctl restart fail2ban
 fail2ban-client status sshd
 ```
 
+The last command prints `Status for the jail: sshd` with its failed and banned counts.
+
 Turn on **Run at Boot** in the container's settings, and the server comes up with the phone.
 
 ## Docker inside a container
 
 Docker runs inside a Droidspaces container on every supported kernel, so Portainer, Home Assistant, Pi-hole or anything else packaged for Docker runs on the phone.
 
-The Base and desktop images in the repository, the ones named Base, XFCE or bspwm, ship with Docker installed and configured. Install one, start it, and this works straight away:
+The Base and XFCE images in the repository ship with Docker installed and configured. Install one, start it, and this prints `Hello from Docker!` straight away:
 
 ```bash
 docker run --rm hello-world
 ```
 
-The Minimal images and OpenWrt do not include it. The rest of this recipe is for those, and for a rootfs you prepared yourself.
+The Minimal, bspwm and OpenWrt images do not include it. The rest of this recipe is for those, and for a rootfs you prepared yourself.
 
 **Before you start.** The container needs its own network stack, so NAT mode, the default, or gateway mode; in host mode Docker cannot create its bridge. It needs an ext4 filesystem for Docker's `overlay2` storage, which a sparse image rootfs gives you. On Debian and Ubuntu the app's installer has already switched `iptables` to the legacy backend, which the Android kernel requires; on a rootfs you prepared yourself, do it by hand:
 
@@ -105,7 +107,7 @@ curl -fsSL https://get.docker.com | sh
 usermod -aG docker alice
 ```
 
-**2. Check it:**
+**2. Check it.** This prints `Hello from Docker!`:
 
 ```bash
 docker run --rm hello-world
@@ -186,8 +188,8 @@ WantedBy=multi-user.target
 systemctl enable --now wifi-watchdog
 ```
 
-Turn on **Run at Boot** for this container too.
+Within a minute, `iw dev wlan0 get power_save` prints `Power save: off`. Turn on **Run at Boot** for this container too.
 
 ---
 
-Previous: [Kernel configuration](Kernel-Configuration.md) | Next: [Troubleshooting](Troubleshooting.md)
+Previous: [Anland](Anland.md) | Next: [Troubleshooting](Troubleshooting.md)

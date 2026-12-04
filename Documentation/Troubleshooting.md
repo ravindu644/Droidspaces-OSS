@@ -12,11 +12,14 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 ## A modern distribution will not boot on an old kernel
 
-**Symptom.** Arch, Fedora, openSUSE or another current distribution refuses to boot on a 4.x kernel with "Unsupported Kernel", crashes early, or hangs with services that never start.
+**Symptom.** Arch, Fedora or another current distribution crashes early, or hangs with services that never start, on a 4.x or 5.4 kernel. systemd warns at boot that the kernel `is older than systemd's required baseline kernel version`.
 
-**Cause.** systemd 258, released in September 2025, dropped its fallbacks for kernels older than 5.4. It now calls system calls such as `clone3` and `openat2` that a 4.14 or 4.19 kernel does not have, and fails instead of falling back.
+**Cause.** systemd 258, released in September 2025, raised its minimum kernel to 5.4. systemd 260, released in March 2026, raised it to 5.10 and removed its code for older kernels. On an older kernel systemd only warns and carries on, then fails where the kernel lacks a feature it now assumes.
 
-**Fix.** Use a distribution whose systemd is older than 258, such as Ubuntu 22.04 or 24.04, Debian 12 or 13, or one with another init, such as Alpine with OpenRC or Void with runit. The kernel is the limit, not Droidspaces.
+**Fix.** Pick one:
+
+- **Keep the kernel.** Use a distribution with systemd 257 or older, such as Ubuntu 22.04 or 24.04 or Debian 12 or 13, or one with another init, such as Alpine with OpenRC or Void with runit.
+- **Patch the kernel.** [droidspaces-backports](https://github.com/Droidspaces/droidspaces-backports) has the patches that boot systemd 258 to 262 on 4.9, 4.14, 4.19 and 5.4 kernels, and the steps. It needs Droidspaces 7.2.0 or newer.
 
 ## "Required key not available"
 
@@ -24,7 +27,7 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 **Cause.** systemd creates new session keyrings for its services, and on these kernels a process that does so loses access to Android's encryption keys.
 
-**Fix.** Droidspaces already intercepts the keyring system calls on affected kernels so systemd keeps the existing keyring. If you still see the error, make sure the backend is current and that `droidspaces check` passes the seccomp probe, which needs `CONFIG_SECCOMP_FILTER`. A sparse image rootfs avoids the problem entirely.
+**Fix.** On kernels before 5.0, Droidspaces makes the `keyctl` system call fail inside the container, so systemd keeps the keyring it inherited. That filter needs `CONFIG_SECCOMP_FILTER` in the kernel, and it is skipped when the container runs with `--privileged=noseccomp`. If you still see the error, check both; the container log shows `Failed to apply the keyring seccomp filter` when the kernel refused it. A sparse image rootfs avoids the problem entirely.
 
 ## Volatile mode fails on f2fs
 
@@ -40,7 +43,7 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 **Cause.** Android's paranoid networking, present in many kernels up to 4.14, lets only processes in certain groups open network sockets: `aid_inet` (3003), `aid_net_raw` (3004) and `aid_net_admin` (3005).
 
-**Fix.** Containers installed by the app, and the official rootfs images, already have these groups and root is in them. For a rootfs you prepared yourself, add the groups to `/etc/group` and put your users in them. When building a kernel, `CONFIG_ANDROID_PARANOID_NETWORK=n` removes the restriction.
+**Fix.** Containers installed by the app already have these groups, and root is in `aid_inet` and `aid_net_raw`. For a rootfs you prepared yourself, add the groups to `/etc/group` and put your users in them. When building a kernel, `CONFIG_ANDROID_PARANOID_NETWORK=n` removes the restriction.
 
 ## Addresses work but names do not resolve
 
@@ -82,9 +85,11 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 
 ## A container with the same name is "already running"
 
-**Symptom.** `start` refuses because of a running container of that name, but nothing is running.
+**Symptom.** `start` fails with `Container name '<name>' is already in use by PID <n>.`, but you stopped that container.
 
-**Fix.** `droidspaces show` lists what is running. If the name is listed and should not be, `droidspaces scan` reconciles the records with the processes that exist. Otherwise pick another name.
+**Cause.** The container's init from an earlier run is still alive. Usually its monitor, the host process that manages it, died and left the init behind. A record pointing at a process that has exited never blocks a start.
+
+**Fix.** Run `droidspaces scan`. It restores the record of every container whose monitor still runs, and for an init without one it prints `Container init PID <n> has no monitor and is not managed. Stop it with: kill -KILL <n>`. Run that `kill` as root, then start the container again.
 
 ## systemd hangs, or a container will not stop, on a 4.14 kernel
 
@@ -102,7 +107,7 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 
 **Cause.** The host cannot know which blocks inside the image are free until the filesystem says so.
 
-**Fix.** Run `fstrim -av` as root inside the container. It reports how much it discarded, and the image file shrinks by that amount.
+**Fix.** Run `fstrim -av` as root inside the container. It tells the image which blocks are free, and the phone gets that space back. `ls -l` still shows the image at its full size; `du -h rootfs.img` on the phone shows the space it really takes.
 
 ## LuCI, or another tool, shows the host's RAM and load despite a limit
 
@@ -128,8 +133,8 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 2. Read the container's log: the log icon on its card in the app, or `Logs/<name>/` in the workspace.
 3. From the CLI, start with `--foreground` to watch the boot on your terminal.
 4. In the app, **Settings**, **Generate a bug report** collects logs and device details into one file.
-5. Ask in the [Telegram channel](https://t.me/Droidspaces) or open a [GitHub issue](https://github.com/ravindu644/Droidspaces-OSS/issues) with that file attached.
+5. Ask in the [Telegram discussion group](https://t.me/DroidspacesDiscussion) or open a [GitHub issue](https://github.com/ravindu644/Droidspaces-OSS/issues) with that file attached.
 
 ---
 
-Previous: [Recipes](Cool-things-you-can-do.md) | Next: [Community-supported devices](community-supported-devices.md)
+Previous: [Recipes](Cool-things-you-can-do.md) | Next: [NixOS](Nix-NixOS.md)

@@ -1,7 +1,7 @@
 <!--
 title: Networking from zero
-section: Guides
-order: 7
+section: Reference
+order: 3
 desc: Every networking concept behind Droidspaces gateway mode, from the start: IP addresses, LAN, WAN, DHCP, DNS, NAT, bridges, veth pairs, network namespaces and OpenWrt.
 keywords: droidspaces, networking, gateway, openwrt, nat, dhcp, dns, lan, wan, veth, bridge, namespace, linux, android
 -->
@@ -777,3 +777,7 @@ OpenWrt's `tc` (traffic control) and `sqm-scripts` can shape bandwidth per conta
 | **Delegated LAN** | The bridge network Droidspaces creates in gateway mode - policy owned by the gateway container, not Droidspaces |
 | **Segment** | One isolated LAN identified by `--gateway-net` - each segment gets its own bridge and its own interface inside the gateway container |
 | **Lazy attachment** | The gateway's LAN-side veth is only created when the first client container starts, not when the gateway container starts |
+
+---
+
+Previous: [NixOS](Nix-NixOS.md) | Next: [Uninstallation](Uninstallation.md)
