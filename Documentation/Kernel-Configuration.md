@@ -294,7 +294,7 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | Root privileges, Linux version | root, kernel 3.10 or newer | Containers cannot start. |
 | PID, mount, UTS and IPC namespaces | `CONFIG_NAMESPACES`, `CONFIG_PID_NS`, `CONFIG_UTS_NS`, `CONFIG_IPC_NS` | Containers cannot start. |
 | pivot_root, procfs, sysfs | always present | Containers cannot start. |
-| Seccomp | `CONFIG_SECCOMP`, `CONFIG_SECCOMP_FILTER` | Containers cannot start. |
+| Seccomp | `CONFIG_SECCOMP`, `CONFIG_SECCOMP_FILTER` | Containers start with a warning but without Droidspaces' system call filter, and on kernels before 5.0 without the fix for "Required key not available". |
 | devtmpfs | `CONFIG_DEVTMPFS` | Hardware access mode gets a plain `/dev` without the host's GPU and other hardware nodes. |
 | Cgroup v2 | `CONFIG_CGROUPS`, kernel 4.5 or newer | Containers get cgroup v1, and systemd 258 and newer refuse to boot on it. |
 | Cgroup namespace | `CONFIG_CGROUPS`, kernel 4.6 or newer | A container sees its cgroups under their host paths instead of at the root. |

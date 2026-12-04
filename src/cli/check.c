@@ -78,8 +78,11 @@ static int check_pivot_root(void) {
 static int check_loop(void) { return access("/dev/loop-control", F_OK) == 0; }
 
 static int check_seccomp(void) {
-  /* Probe for SECCOMP_MODE_FILTER support */
-  return (prctl(PR_GET_SECCOMP, 0, 0, 0, 0) >= 0 || errno == EINVAL);
+  /* Every filter we install needs SECCOMP_MODE_FILTER. The kernel copies the
+   * filter in before any other check, so a NULL one gets EFAULT and installs
+   * nothing when filters are supported, and EINVAL when they are not. */
+  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, NULL, 0, 0) < 0 &&
+         errno == EFAULT;
 }
 
 static int check_kernel_version_supported(void) {
