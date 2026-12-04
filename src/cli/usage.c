@@ -40,6 +40,8 @@ void print_usage(void) {
          "  docs                      Show interactive documentation\n"
          "  help                      Show this help message\n"
          "  version                   Show version information\n"
+         "  mode                      Show whether a daemon is serving "
+         "commands\n"
          "  daemon                    Run daemon mode (use --foreground for "
          "foreground execution)\n\n");
 
@@ -61,7 +63,7 @@ void print_usage(void) {
       "      --gateway-iface=IFACE Interface name inside gateway (default: "
       "eth1)\n"
       "      --gateway-bridge=BR   Host bridge for gateway LAN (default: "
-      "ds-NAME)\n"
+      "ds-<gateway-net>)\n"
       "      --macvlan-parent=IF   Host NIC for --net=macvlan, e.g. eth0\n"
       "      --macvlan-mode=MODE   bridge (default), private, vepa, passthru\n"
       "      --nat-ip=IP           Assign a fixed IP in 172.28.*.* range (nat "

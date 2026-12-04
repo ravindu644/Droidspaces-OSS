@@ -274,7 +274,7 @@ static void print_page(int page, const char *bin) {
     p_printf("  --gateway-iface=IFACE  Interface name inside the gateway "
              "(default: eth1)\n");
     p_printf("  --gateway-bridge=BR    Override host bridge name "
-             "(default: ds-NAME)\n\n");
+             "(default: ds-<gateway-net>)\n\n");
 
     p_printf("%sMacvlan Mode Configuration:%s\n", bold, reset);
     p_printf("  The container gets its own MAC on the host NIC's LAN and its "
