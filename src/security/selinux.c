@@ -45,6 +45,10 @@ int ds_get_selinux_status(void) {
   return atoi(buf);
 }
 
+/* Put back only what we changed: the marker exists while SELinux is permissive
+ * because we switched it, and holds the boot_id of the boot that happened in.
+ * A host the user left permissive has no marker, and one from an earlier boot
+ * does not match, so neither gets switched to enforcing behind their back. */
 void ds_set_selinux_permissive(int enable) {
   int status = ds_get_selinux_status();
   if (status == -1) {
@@ -54,6 +58,10 @@ void ds_set_selinux_permissive(int enable) {
     return;
   }
 
+  char marker[PATH_MAX], boot_id[64] = "", seen[64] = "";
+  snprintf(marker, sizeof(marker), "%s/selinux.enforcing", get_pids_dir());
+  read_file("/proc/sys/kernel/random/boot_id", boot_id, sizeof(boot_id));
+
   if (enable) {
     if (status == 1) {
       ds_log("Setting SELinux to permissive...");
@@ -62,10 +70,19 @@ void ds_set_selinux_permissive(int enable) {
         char *args[] = {"setenforce", "0", NULL};
         run_command_quiet(args);
       }
+      if (ds_get_selinux_status() == 0 && write_file(marker, boot_id) < 0)
+        ds_warn("Could not record the SELinux switch in %s: it stays "
+                "permissive after the container stops",
+                marker);
     }
   } else {
-    /* Set back to Enforcing if it's currently Permissive */
-    if (status == 0) {
+    if (access(marker, F_OK) != 0)
+      return;
+    read_file(marker, seen, sizeof(seen));
+    unlink(marker);
+    /* An unreadable boot_id reads "" both times and still matches */
+    if (status == 0 && strcmp(seen, boot_id) == 0) {
+      ds_log("Setting SELinux back to enforcing...");
       if (write_file("/sys/fs/selinux/enforce", "1") < 0) {
         char *args[] = {"setenforce", "1", NULL};
         run_command_quiet(args);

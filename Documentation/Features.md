@@ -128,7 +128,7 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ### SELinux Permissive
 
-`--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts. On Android it goes back to enforcing when the last running container that asked for it stops; on Linux it stays permissive.
+`--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts, and back to enforcing when the last running container that asked for it stops. A host that was already permissive before Droidspaces stays permissive.
 
 ### Allow Sandboxing
 
