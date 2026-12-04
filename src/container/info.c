@@ -178,7 +178,6 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     ds_json_int("cpu_quota", lim_quota, &first);
     ds_json_int("cpu_period", lim_period, &first);
     ds_json_int("pids_limit", lim_pids, &first);
-    ds_json_int("swap_allowed", swap_allowed, &first);
     ds_json_int("sandboxing_allowed", cfg->sandboxing_allowed, &first);
     ds_json_int("vts_allowed", cfg->allow_vts, &first);
     ds_json_int("foreground_mode", cfg->foreground, &first);
