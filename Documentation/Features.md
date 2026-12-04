@@ -24,21 +24,21 @@ A change takes effect the next time the container starts. In the app, the contai
 
 | Mode | What the container gets | Use it when |
 |------|-------------------------|-------------|
-| **NAT** | Its own network stack and a private address, with internet through the host. Nothing to set up. The host's active connection is followed as it changes between Wi-Fi, mobile data and Ethernet. | You want a container that just has internet. This is the right choice for almost everything. |
-| **Gateway** | Its own network stack, on a LAN owned by another running container, usually OpenWrt, which does DHCP, DNS, firewalling, routing and VPN for it. | You want a VPN kill switch, DNS filtering, or several containers on one isolated LAN behind one router. |
-| **Macvlan** | Its own MAC address on a wired network the phone is plugged into, and an address from that network's router. No NAT. | The container should be a first-class device on your home LAN, reachable without port forwarding. Needs a USB Ethernet adapter on a phone. |
+| **NAT (Default)** | Its own network stack and a private address, with internet through the host. Nothing to set up. The host's active connection is followed as it changes between Wi-Fi, mobile data and Ethernet. | You want a container with internet. This is the right choice for almost everything. |
+| **Gateway (Virtual Router)** | Its own network stack, on a LAN owned by another running container, usually OpenWrt, which does DHCP, DNS, firewalling, routing and VPN for it. | You want a VPN kill switch, DNS filtering, or several containers on one isolated LAN behind one router. |
+| **Macvlan (Wired LAN)** | Its own MAC address on a wired network the phone is plugged into, and an address from that network's router. No NAT. | The container should be a first-class device on your home LAN, reachable without port forwarding. Needs a USB Ethernet adapter on a phone. |
 | **Host** | The host's own network stack, shared. | A program needs an interface only the host has. Services bind host ports directly, and a network manager inside the container can break the phone's connectivity. |
-| **None** | A network stack with only loopback. | The container must be offline. |
+| **None (Air-gapped)** | A network stack with only loopback. | The container must be offline. |
 
 [Networking from zero](Networking-From-Zero.md) explains all five in depth, including how to set up an OpenWrt gateway.
 
 ### Static IP Address
 
-`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. Fixes the container's address in the `172.28.0.0/16` range. Without it the address is derived from the container's PID and can change between starts, which matters when another device or a port forward on your router has it written down.
+`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. The container's address in the `172.28.0.0/16` range. Leave it empty and the first start picks a free address from the container's name and saves it here, so it stays the same on every start. Set it when you want a specific address.
 
 ### Upstream Interface
 
-`--upstream=IFACE[,IFACE...]`, key `upstream_interfaces`. NAT mode only. Leave it empty and the container follows whatever connection the host is using. Set it and the container's internet goes out through the listed interfaces only, first one that is up and has internet wins. Wildcards work, and `rmnet*` is the way to name mobile data, whose interface number changes between reconnects.
+`--upstream=IFACE[,IFACE...]`, key `upstream_interfaces`. NAT mode only. Leave it empty and the container follows whatever connection the host is using. Set it and the container's internet goes out through the listed interfaces only, the first one in the list that is up and has a route wins. Wildcards work, and `rmnet*` is the way to name mobile data, whose interface number changes between reconnects.
 
 - `tun0`: the container can only reach the internet through a VPN app running on the phone. When the VPN is down, the container is offline.
 - `rmnet*`: the container stays on mobile data while the phone uses Wi-Fi. Turn on "Mobile data always active" in Developer Options for this.
@@ -46,7 +46,24 @@ A change takes effect the next time the container starts. In the app, the contai
 
 ### Port Forwarding
 
-`--port=[HOST:]CONTAINER[/tcp|udp]`, key `port_forwards`. NAT mode only. Makes a service inside the container reachable on a port of the host, from the host itself and from any network it is on. `--port=22` maps the same port on both sides, `--port=8080:80` maps host 8080 to container 80, and `--port=1000-2000:1000-2000` maps a range of the same size. Without a protocol, both TCP and UDP are forwarded. Repeat the flag or separate entries with commas.
+`--port=[HOST:]CONTAINER[/tcp|udp]`, key `port_forwards`. NAT mode only. Makes a service inside the container reachable on a port of the host, from the host itself and from any network it is on. `--port=22` maps the same port on both sides, `--port=8080:80` maps host 8080 to container 80, and `--port=1000-2000:1000-2000` maps a range of the same size. Without a protocol only TCP is forwarded; add `/udp` for UDP. Repeat the flag or separate entries with commas.
+
+### Gateway Container and Gateway LAN
+
+`--gateway=NAME`, key `gateway_container`. Gateway mode only. The container that routes for this one. The three **Gateway LAN** fields have defaults that work for one LAN behind one gateway:
+
+- **Interface in Gateway**: `--gateway-iface=IFACE`, key `gateway_lan_ifname`, default `eth1`. The name this link gets inside the gateway container. It must be the interface the gateway serves DHCP on.
+- **LAN Name**: `--gateway-net=NAME`, key `gateway_net`, default `lan`. Containers on the same gateway with the same LAN name share one virtual switch. A different name makes a separate segment.
+- **Host Bridge**: `--gateway-bridge=BR`, key `gateway_bridge`, default `ds-` followed by the LAN name. The switch's name on the host, at most 15 characters.
+
+### Host Interface and Macvlan Mode
+
+`--macvlan-parent=IF`, key `macvlan_parent`, and `--macvlan-mode=MODE`, key `macvlan_mode`. Macvlan mode only. **Host Interface** is the wired interface the container sits on, usually the USB Ethernet adapter, by its exact name. **Macvlan Mode** sets how containers on that interface reach each other:
+
+- **Bridge (Default)**: directly.
+- **Private**: not at all, only the LAN.
+- **VEPA**: through the LAN switch and back, which needs a switch with hairpin support.
+- **Passthru**: the whole interface goes to this one container, and the phone loses network on it.
 
 ### Disable IPv6
 
@@ -54,7 +71,7 @@ A change takes effect the next time the container starts. In the app, the contai
 
 ### DNS Servers
 
-`--dns=SERVER[,SERVER...]`, key `dns_servers`. Without it, NAT, host and none mode containers use Cloudflare and Google's public resolvers. Gateway and macvlan containers use whatever DNS their LAN's DHCP server hands out, which is what you want when the gateway filters ads or resolves local names, so set this only to override that on purpose.
+`--dns=SERVER[,SERVER...]`, key `dns_servers`. Without it, NAT, host and none mode containers use Cloudflare and Google's public resolvers: `1.1.1.1`, `8.8.8.8` and `2606:4700:4700::1111`. Gateway and macvlan containers use whatever DNS their LAN's DHCP server hands out, which is what you want when the gateway filters ads or resolves local names, so set this only to override that on purpose.
 
 ## Integration and hardware
 
@@ -84,7 +101,7 @@ Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualc
 
 ### Anland Display
 
-`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access, a patched compositor in the container and the Anland app on the phone, and it replaces Termux:X11 rather than adding to it. The [Anland guide](Anland.md) walks through it.
+`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone, and it replaces Termux:X11 rather than adding to it. The [Anland guide](Anland.md) walks through it.
 
 ### Configure VirGL 3D Acceleration
 
@@ -98,7 +115,7 @@ Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualc
 
 `--memory=SIZE`, `--cpus=COUNT` and `--pids-limit=N`, keys `memory_limit`, `cpu_quota` with `cpu_period`, and `pids_limit`. Off by default; a container shares everything the device has.
 
-- **Limit memory**: `--memory=512M` or `--memory=2G`. The container cannot grow past it into the device's swap, so at the limit its own OOM killer ends a process inside it instead of the phone slowing down as zram fills. Everything inside the container, `free` and fastfetch included, reports usage against this limit and no swap.
+- **Limit memory**: `--memory=512M` or `--memory=2G`, at least `4M`. The container cannot grow past it into the device's swap, so at the limit its own OOM killer ends a process inside it instead of the phone slowing down as zram fills. Everything inside the container, `free` and fastfetch included, reports usage against this limit and no swap.
 - **Allow swap**: `--allow-swap`, key `allow_swap`. Lets a memory-limited container use the device's swap past its limit, as it could before the cap, and shows it the device's swap. `droidspaces info` and `show --json` say whether a running container may swap.
 - **Limit CPU**: `--cpus=1.5` gives the container one and a half cores' worth of time, spread over all cores.
 - **Limit processes**: the most processes and threads the container may have at once, minimum 16. A systemd distribution needs a few hundred.
@@ -111,17 +128,17 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ### SELinux Permissive
 
-`--selinux-permissive`, key `selinux_permissive`. Android and supported Linux distros only. Switches the host's SELinux to permissive while the container runs, and back to enforcing when the last container that asked for it stops.
+`--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts. On Android it goes back to enforcing when the last running container that asked for it stops; on Linux it stays permissive.
 
 ### Allow Sandboxing
 
 `--allow-sandboxing`, key `allow_sandboxing`. Off by default. Turn it on when something inside the container builds its own sandbox: rootless Docker or Podman, Flatpak, bwrap, Firefox, Chromium. They all create a user namespace and mount their own `/proc` inside it, and a stock container blocks both. With the toggle on, user namespaces are allowed and the container gets the pristine `/proc` and read-only `/sys` instances the kernel requires for that, under `/run/droidspaces/`.
 
-The cost is that root in the container can reach the host's live sysctl tree through that pristine `/proc`, so this is a statement of trust in the container's root user. Needs `CONFIG_USER_NS`, reported by `droidspaces check` as user namespace support. For Docker inside the container, put `{"userns-remap": "default"}` in `/etc/docker/daemon.json` and restart it.
+The cost is that root in the container can reach the host's live sysctl tree through that pristine `/proc`, so this is a statement of trust in the container's root user. Needs `CONFIG_USER_NS`, reported by `droidspaces check` as **Sandboxing (user namespaces)**. [Docker inside a container](Cool-things-you-can-do.md#docker-inside-a-container) has the Docker setup.
 
 ### Volatile Mode
 
-`--volatile`, key `volatile_mode`. Every write goes to RAM and is thrown away when the container stops; the rootfs is never changed. Good for trying a package, for a clean environment on every boot, or for breaking things on purpose. Needs OverlayFS in the kernel. On Android it needs a sparse image rootfs, because OverlayFS on most Android kernels refuses an f2fs directory as its base.
+`--volatile`, key `volatile_mode`. Every write goes to RAM and is thrown away when the container stops; the rootfs is never changed. Good for trying a package, for a clean environment on every boot, or for breaking things on purpose. Needs OverlayFS in the kernel. A directory rootfs on f2fs, which Android's data partition usually is, is refused as the base, so on Android use a sparse image.
 
 ### Force Cgroup V1
 
@@ -151,7 +168,7 @@ Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container w
 
 ### Bind Mounts
 
-`--bind=SRC:DEST[:ro]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`. A source that is missing at start is skipped with a warning rather than failing the boot.
+`--bind=SRC:DEST[:ro]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot.
 
 ### Custom Init Binary
 
@@ -181,4 +198,4 @@ Chosen once, when the container is installed.
 
 ---
 
-Previous: [Android app guide](Usage-Android-App.md) | Next: [Linux CLI](Linux-CLI.md)
+Previous: [Android app guide](Usage-Android-App.md) | Next: [Command line reference](Linux-CLI.md)
