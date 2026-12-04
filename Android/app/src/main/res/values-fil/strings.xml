@@ -21,7 +21,6 @@
     <string name="backend_installed">Backend: Nakainstall</string>
     <string name="backend_update_available">Backend: May update na available</string>
     <string name="backend_not_installed">Backend: Hindi nakainstall</string>
-    <string name="backend_corrupted">Backend: Corrupted</string>
     <string name="root_unavailable">Hindi available ang root access.</string>
     <string name="grant_root_message">Magbigay ng root access upang patuloy na galugarin ang droidspaces !</string>
     <string name="unknown">Hindi alam</string>

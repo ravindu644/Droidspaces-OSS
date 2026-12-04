@@ -50,7 +50,6 @@
     <string name="backend_checking">后端：检查中…</string>
     <string name="backend_installed">后端：已安装</string>
     <string name="backend_update_available">后端：可升级</string>
-    <string name="backend_corrupted">后端：已损坏</string>
     <string name="root_unavailable">Root 权限不可用。</string>
     <string name="grant_root_message">请授予 Root 权限以继续使用 Droidspaces！</string>
     <string name="update_available_message">有可用的后端更新，点击此处更新</string>

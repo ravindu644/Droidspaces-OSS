@@ -37,7 +37,6 @@
     <string name="backend_installed">Backend: nainstalován</string>
     <string name="backend_update_available">Backend: je dostupná aktualizace</string>
     <string name="backend_not_installed">Backend: není nainstalován</string>
-    <string name="backend_corrupted">Backend: poškozen</string>
     <string name="root_unavailable">Přístup roota není dostupný.</string>
     <string name="grant_root_message">Chcete-li pokračovat v procházení aplikace Droidspaces, udělte přístup roota!</string>
     <string name="unknown">Neznámé</string>

@@ -26,7 +26,6 @@
     <string name="backend_installed">Backend: स्थापित</string>
     <string name="backend_update_available">Backend: अपडेट उपलब्ध है</string>
     <string name="backend_not_installed">Backend: स्थापित नहीं है</string>
-    <string name="backend_corrupted">Backend: दूषित</string>
     <string name="root_unavailable">रूट एक्सेस उपलब्ध नहीं है।</string>
     <string name="grant_root_message">Droidspaces का उपयोग जारी रखने के लिए रूट एक्सेस दें!</string>
     <string name="unknown">अज्ञात</string>

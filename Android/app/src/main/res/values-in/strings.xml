@@ -21,7 +21,6 @@
     <string name="backend_installed">Backend: Terinstall</string>
     <string name="backend_update_available">Backend: Update tersedia</string>
     <string name="backend_not_installed">Backend: Tidak Terinstall</string>
-    <string name="backend_corrupted">Backend: Rusak</string>
     <string name="root_unavailable">Akses Root tidak tersedia.</string>
     <string name="grant_root_message">Beri akses root untuk lanjut menjelajah droidspaces !</string>
     <string name="unknown">Tidak diketahui</string>

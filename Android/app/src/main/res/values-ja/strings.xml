@@ -22,7 +22,6 @@
     <string name="backend_installed">バックエンド: インストール済</string>
     <string name="backend_update_available">バックエンド: 更新可能</string>
     <string name="backend_not_installed">バックエンド: インストール未完了</string>
-    <string name="backend_corrupted">バックエンド: 破損</string>
     <string name="root_unavailable">ルートアクセス権限が利用できません。</string>
     <string name="grant_root_message">ドロイドスペースを探求し続けるにはルートアクセス権限を付与してください！</string>
     <string name="unknown">不明</string>

@@ -20,7 +20,6 @@
     <string name="back">Geri</string>
     <string name="refresh">Yenile</string>
     <string name="search">Ara</string>
-    <string name="backend_corrupted">Backend: Bozulmuş</string>
     <string name="backend_update_available">Backend: Yeni bir güncelleme var</string>
     <string name="running">Çalışıyor</string>
     <string name="root_unavailable">Root erişimi mevcut değil.</string>
