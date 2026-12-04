@@ -22,13 +22,13 @@ void cleanup_container_resources(struct ds_config *cfg, pid_t pid,
     if (count_running_containers(NULL, 0) == 0) {
       android_optimizations(0);
     }
-    /* SELinux: Restore enforcing mode if no other permissive containers are
-     * running, but only if at least one permissive container is installed. */
-    int selinux_needs = check_selinux_permissive_needs();
-    if (selinux_needs == 0) {
-      ds_set_selinux_permissive(0);
-    }
   }
+
+  /* Back to enforcing once no running container needs permissive. A restart
+   * (skip_unmount) keeps it, so the container never boots half enforcing. */
+  if (!skip_unmount && ds_get_selinux_status() == 0 &&
+      check_selinux_permissive_needs() != 1)
+    ds_set_selinux_permissive(0);
 
   /* 1. Cleanup firmware path (hw_access mode only; skip on force-cleanup
    * since accessing a zombie-held rootfs can hang).
