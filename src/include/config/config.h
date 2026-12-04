@@ -115,8 +115,8 @@ struct ds_config {
   /* A privileged= value with an unknown tag: the mask stays empty and this is
    * written back as it was until a valid --privileged replaces it. */
   char privileged_bad[256];
-  int json_output;    /* --json: JSON output (show, info, check) */
-  char prog_name[64]; /* argv[0] for logging */
+  int json_output;          /* --json: JSON output (show, info, check) */
+  char prog_name[PATH_MAX]; /* argv[0], for the "enter" hint after start */
 
   /* Runtime state */
   char volatile_dir[PATH_MAX]; /* temporary overlay dir */

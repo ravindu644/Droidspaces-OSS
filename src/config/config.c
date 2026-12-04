@@ -32,7 +32,7 @@ void ds_config_init(struct ds_config *cfg) {
  * snapshot values behind for every conditionally-written key. */
 void ds_config_reset_defaults(struct ds_config *cfg) {
   char save_name[256], save_rootfs[PATH_MAX], save_img[PATH_MAX];
-  char save_config[PATH_MAX], save_prog[64], save_uuid[64];
+  char save_config[PATH_MAX], save_prog[PATH_MAX], save_uuid[64];
   int save_is_img = cfg->is_img_mount;
   int save_specified = cfg->config_file_specified;
   int save_existed = cfg->config_file_existed;
