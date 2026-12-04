@@ -21,7 +21,6 @@
     <string name="backend_installed">Backend: ස්ථාපිතයි</string>
     <string name="backend_update_available">Backend: යාවත්කාලීනයක් පවතී</string>
     <string name="backend_not_installed">Backend: ස්ථාපනය කර නැත</string>
-    <string name="backend_corrupted">Backend: දෝෂ සහිතයි</string>
     <string name="root_unavailable">Root ප්‍රවේශය ලබාගත නොහැක.</string>
     <string name="grant_root_message">Droidspaces ගවේෂණය කිරීමට Root ප්‍රවේශය ලබා දෙන්න !</string>
     <string name="unknown">හඳුනාගත නොහැක</string>

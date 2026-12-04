@@ -22,7 +22,6 @@
     <string name="backend_installed">Backend: បានដំឡើង</string>
     <string name="backend_update_available">Backend: មានការធ្វើបច្ចុប្បន្នភាព</string>
     <string name="backend_not_installed">Backend: មិនត្រូវបានដំឡើង</string>
-    <string name="backend_corrupted">Backend: ខូច</string>
     <string name="root_unavailable">មិនមានសិទ្ធិ Root ទេ។</string>
     <string name="grant_root_message">ផ្តល់សិទ្ធិ Root ដើម្បីបន្តស្វែងយល់ពី Droidspaces!</string>
     <string name="unknown">មិនស្គាល់</string>

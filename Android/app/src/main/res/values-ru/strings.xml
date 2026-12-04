@@ -26,7 +26,6 @@
     <string name="backend_installed">Backend: Установлен</string>
     <string name="backend_update_available">Backend: Доступно обновление</string>
     <string name="backend_not_installed">Backend: Не установлен</string>
-    <string name="backend_corrupted">Backend: Повреждён</string>
     <string name="root_unavailable">Root-доступ недоступен.</string>
     <string name="grant_root_message">Предоставьте root-доступ для продолжения работы с Droidspaces!</string>
     <string name="unknown">Неизвестно</string>

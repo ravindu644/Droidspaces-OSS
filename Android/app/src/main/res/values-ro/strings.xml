@@ -21,7 +21,6 @@
     <string name="backend_installed">Backend: Instalat</string>
     <string name="backend_update_available">Backend: Actualizare disponibilă</string>
     <string name="backend_not_installed">Backend: Neinstalat</string>
-    <string name="backend_corrupted">Backend: Corupt</string>
     <string name="root_unavailable">Accesul la root este indisponibil.</string>
     <string name="grant_root_message">Permite accesul la root pentru a continua utilizarea droidspaces !</string>
     <string name="unknown">Necunoscut</string>

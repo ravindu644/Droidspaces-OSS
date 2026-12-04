@@ -36,7 +36,6 @@
     <string name="backend_installed">الخلفية: تم التثبيت</string>
     <string name="backend_update_available">الخلفية: تحديث متاح</string>
     <string name="backend_not_installed">الخلفية: غير مثبتة</string>
-    <string name="backend_corrupted">الخلفية: تالفة</string>
     <string name="unknown">غير معروف</string>
     <string name="welcome_headline">لينكس حقيقي في هاتفك</string>
     <string name="welcome_body">Droidspaces يقوم بتشغيل توزيعات كاملة في حاويات داخل نواة جهازك بدون أي محاكاة.</string>

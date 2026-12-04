@@ -324,7 +324,6 @@
     <string name="installation_logs">நிறுவல் பதிவுகள்</string>
     <string name="systemd">Systemd</string>
     <string name="search">தேடல்</string>
-    <string name="backend_corrupted">பின்பக்கம்: சிதைந்துள்ளது</string>
     <string name="termux_x11">Termux:X11ஐ உள்ளமைக்கவும்</string>
     <string name="feat_unkillable_desc">நேட்டிவ் init.rc ஒருங்கிணைப்பு மற்றும் 2-லேயர் யூசர்ச்பேச் டெமான்களை ஆதரிக்கிறது. முற்றிலும் அழிக்க முடியாதது.</string>
     <string name="backend_update_available">பின்தளம்: புதுப்பிப்பு உள்ளது</string>

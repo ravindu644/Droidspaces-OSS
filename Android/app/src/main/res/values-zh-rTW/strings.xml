@@ -179,7 +179,6 @@
     <string name="language">語言</string>
     <string name="systemd">Systemd</string>
     <string name="search">搜尋</string>
-    <string name="backend_corrupted">後端：已損壞</string>
     <string name="termux_x11">配置 Termux:X11</string>
     <string name="backend_update_available">後端：可升級</string>
     <string name="architecture">架構</string>

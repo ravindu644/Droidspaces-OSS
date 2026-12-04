@@ -21,7 +21,6 @@
     <string name="backend_installed">Backend: Nan-install</string>
     <string name="backend_update_available">Backend: Walay update ya available</string>
     <string name="backend_not_installed">Backend: Ag aka-install</string>
-    <string name="backend_corrupted">Backend: Corrupted</string>
     <string name="root_unavailable">Ag-available so root access.</string>
     <string name="grant_root_message">Ikdan na root access pian ituloy so pan-explore ed droidspaces !</string>
     <string name="unknown">Ag-amta</string>
