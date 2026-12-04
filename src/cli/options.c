@@ -242,6 +242,13 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       safe_strncpy(cfg->hostname, optarg, sizeof(cfg->hostname));
       break;
     case 'E':
+      /* The loader refuses the same paths, so one saved here would be gone
+       * from the next start */
+      if (!validate_bind_destination(optarg)) {
+        ds_error("--env needs an absolute path with no '.' or '..': %s",
+                 optarg);
+        return -1;
+      }
       safe_strncpy(cfg->env_file, optarg, sizeof(cfg->env_file));
       break;
     case 'u':

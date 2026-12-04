@@ -210,8 +210,13 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
       cfg->foreground = parse_bool(val);
     } else if (strcmp(key, "pidfile") == 0) {
     } else if (strcmp(key, "env_file") == 0) {
-      if (strstr(val, "..") ||
-          (val[0] == '/' && !is_subpath(get_workspace_dir(), val))) {
+      /* Any path, as with -E: whoever writes this file can already bind the
+       * host's / into the container, so a workspace-only rule guarded
+       * nothing and only made a -E file outside it vanish after one start. */
+      if (!validate_bind_destination(val)) {
+        ds_warn("config: ignoring env_file '%s': it must be an absolute path "
+                "with no '.' or '..'",
+                val);
         continue;
       }
       safe_strncpy(cfg->env_file, val, sizeof(cfg->env_file));
