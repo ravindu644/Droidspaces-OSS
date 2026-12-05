@@ -1,3 +1,298 @@
+---
+version: alpha
+name: Droidspaces
+description: The visual language of the Droidspaces Android app. Flat tonal surfaces, colour derived from the theme and never typed, state carried by accents and borders.
+colors:
+  primary: "#2D6A45"
+  on-primary: "#FFFFFF"
+  primary-container: "#B0F1C2"
+  secondary: "#4F6354"
+  secondary-container: "#D1E8D4"
+  tertiary: "#3B6470"
+  tertiary-container: "#BEEAF7"
+  error: "#B3261E"
+  on-error: "#FFFFFF"
+  error-container: "#F9DEDC"
+  warning-container: "#FFDF9E"
+  on-warning-container: "#261A00"
+  background: "#F6FBF3"
+  surface-container: "#EAEFE8"
+  surface-container-high: "#E5EAE2"
+  on-surface: "#181D19"
+  on-surface-variant: "#414942"
+  outline-variant: "#C0C9BF"
+  dismiss-container: "#181D190F"
+  disabled-container: "#181D191F"
+  disabled-content: "#181D1961"
+  dark-primary: "#95D5A8"
+  dark-on-primary: "#00391D"
+  dark-primary-container: "#0F512F"
+  dark-secondary: "#B6CCB9"
+  dark-secondary-container: "#384B3D"
+  dark-tertiary: "#A3CDDA"
+  dark-tertiary-container: "#214C57"
+  dark-error: "#F2B8B5"
+  dark-on-error: "#601410"
+  dark-error-container: "#8C1D18"
+  dark-warning-container: "#5D4200"
+  dark-on-warning-container: "#FFDF9E"
+  dark-background: "#0F1511"
+  dark-surface-container: "#1C211C"
+  dark-surface-container-high: "#262B27"
+  dark-on-surface: "#DFE4DD"
+  dark-on-surface-variant: "#C0C9BF"
+  dark-outline-variant: "#414942"
+  dark-dismiss-container: "#DFE4DD0F"
+  dark-disabled-container: "#DFE4DD1F"
+  dark-disabled-content: "#DFE4DD61"
+  amoled-black: "#000000"
+typography:
+  display-large:
+    fontFamily: sans-serif
+    fontSize: 57px
+    fontWeight: 700
+    lineHeight: 64px
+    letterSpacing: -0.25px
+  display-medium:
+    fontFamily: sans-serif
+    fontSize: 45px
+    fontWeight: 700
+    lineHeight: 52px
+    letterSpacing: 0px
+  display-small:
+    fontFamily: sans-serif
+    fontSize: 36px
+    fontWeight: 700
+    lineHeight: 44px
+    letterSpacing: 0px
+  headline-large:
+    fontFamily: sans-serif
+    fontSize: 32px
+    fontWeight: 600
+    lineHeight: 40px
+    letterSpacing: 0px
+  headline-medium:
+    fontFamily: sans-serif
+    fontSize: 28px
+    fontWeight: 600
+    lineHeight: 36px
+    letterSpacing: 0px
+  headline-small:
+    fontFamily: sans-serif
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 32px
+    letterSpacing: 0px
+  title-large:
+    fontFamily: sans-serif
+    fontSize: 22px
+    fontWeight: 600
+    lineHeight: 28px
+    letterSpacing: 0px
+  title-medium:
+    fontFamily: sans-serif
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0.15px
+  title-small:
+    fontFamily: sans-serif
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
+    letterSpacing: 0.1px
+  body-large:
+    fontFamily: sans-serif
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0.5px
+  body-medium:
+    fontFamily: sans-serif
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0.25px
+  body-small:
+    fontFamily: sans-serif
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 16px
+    letterSpacing: 0.4px
+  label-large:
+    fontFamily: sans-serif
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
+    letterSpacing: 0.1px
+  label-medium:
+    fontFamily: sans-serif
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.5px
+  label-small:
+    fontFamily: sans-serif
+    fontSize: 11px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.5px
+  screen-title:
+    fontFamily: sans-serif
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 28px
+    letterSpacing: 0px
+  card-title:
+    fontFamily: sans-serif
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0.15px
+  section-header:
+    fontFamily: sans-serif
+    fontSize: 14px
+    fontWeight: 700
+    lineHeight: 20px
+    letterSpacing: 0.1px
+  button-label:
+    fontFamily: sans-serif
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0.1px
+  pill-label:
+    fontFamily: sans-serif
+    fontSize: 11px
+    fontWeight: 900
+    lineHeight: 16px
+    letterSpacing: 0.5px
+  mono:
+    fontFamily: JetBrains Mono
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 16px
+    letterSpacing: 0.4px
+rounded:
+  badge: 8px
+  pill-wrapper: 12px
+  button: 16px
+  card: 20px
+  dialog: 24px
+  full: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 20px
+  xxl: 24px
+  xxxl: 32px
+  gutter: 16px
+  gutter-setup: 24px
+  gutter-compact: 8px
+  card-padding: 16px
+  card-padding-vertical: 12px
+  card-header: 48px
+  dialog-padding: 24px
+  touch: 48px
+  row: 56px
+  row-two-line: 72px
+  fab-end: 24px
+  setup-hero: 240px
+components:
+  card:
+    backgroundColor: "{colors.surface-container}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.card-title}"
+    rounded: "{rounded.card}"
+    padding: 16px
+  card-nested:
+    backgroundColor: "{colors.surface-container-high}"
+    textColor: "{colors.on-surface}"
+  settings-group:
+    backgroundColor: "{colors.surface-container}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.dialog}"
+  settings-row:
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-large}"
+    height: 56px
+    padding: 12px 16px
+  dialog:
+    backgroundColor: "{colors.surface-container}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.screen-title}"
+    rounded: "{rounded.dialog}"
+    padding: 24px
+  bottom-sheet:
+    backgroundColor: "{colors.surface-container}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.dialog}"
+  action-pill:
+    backgroundColor: "{colors.surface-container-high}"
+    rounded: "{rounded.pill-wrapper}"
+    padding: 4px
+  action-button-start:
+    backgroundColor: "{colors.primary-container}"
+    textColor: "{colors.primary}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  action-button-stop:
+    backgroundColor: "{colors.error-container}"
+    textColor: "{colors.error}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  action-button-restart:
+    backgroundColor: "{colors.secondary-container}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  dialog-dismiss:
+    backgroundColor: "{colors.dismiss-container}"
+    textColor: "{colors.on-surface-variant}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  dialog-confirm:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  dialog-confirm-destructive:
+    backgroundColor: "{colors.error}"
+    textColor: "{colors.on-error}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  dialog-confirm-disabled:
+    backgroundColor: "{colors.disabled-container}"
+    textColor: "{colors.disabled-content}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.button}"
+    height: 48px
+  status-pill:
+    typography: "{typography.pill-label}"
+    rounded: "{rounded.badge}"
+    padding: 4px 8px
+  text-field:
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-large}"
+    rounded: "{rounded.button}"
+  setup-action:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button-label}"
+    rounded: "{rounded.full}"
+  machine-output:
+    textColor: "{colors.on-surface}"
+    typography: "{typography.mono}"
+---
+
 # DESIGN.md
 
 The visual language of the Droidspaces Android app. Every value here was read out of
@@ -6,7 +301,14 @@ disagreed with itself, the value most of the app already uses won.
 
 The C backend has no UI, so none of this applies to `src/`.
 
-## How to use this file
+The front matter holds the values as tokens in the
+[design.md](https://github.com/google-labs-code/design.md) format; the prose says when each one
+applies. dp and sp are written as px there, because the format knows no other units.
+`npx @google/design.md lint DESIGN.md` must report 0 errors.
+
+## Overview
+
+### How to use this file
 
 **Components come first, values second.** The Reuse Inventory in
 [CONTRIBUTING.md](./CONTRIBUTING.md) lists what already exists. Go there first. A card is
@@ -18,13 +320,7 @@ you build it out of the values below, so the new thing looks like it belongs.
 
 Never hardcode a hex colour, an sp size, or a radius you picked by eye.
 
-## What the app looks like, and why
-
-**Flat, always.** Nothing in this app is elevated. `tonalElevation = 0.dp` appears at 55 sites
-and there is not one `CardDefaults.cardElevation` in the tree. Depth is expressed by stepping
-the surface colour up one level and drawing a 1dp border. If you reach for a shadow, you have
-left the design. The one thing that floats is the FAB menu on the Containers tab, and that is a
-decided exception below, not a precedent.
+### What the app looks like, and why
 
 **`Surface` is the primitive.** 123 `Surface` uses against a single `Card()`. Buttons are
 clickable Surfaces, not Material `Button`s. Dialogs are `Dialog { Surface { } }`, not
@@ -40,16 +336,27 @@ and for users who turn it off, and AMOLED collapses every surface to black. A ha
 is a normal card with a tinted button and an accent border. State lives in the accent, not in
 the background.
 
-## Colour
+**Flat, always.** See Elevation & Depth.
+
+## Colors
 
 Roles come from `MaterialTheme.colorScheme`. The scheme itself is built in `ui/theme/Theme.kt`,
 which is the only file allowed to name a colour literally.
+
+The colour tokens are **Broccoli**, the palette the app falls back to when dynamic colour is off
+or unavailable (`ThemePalette.BROCCOLI` in `ui/theme/Color.kt`, a Material You scheme read off a
+phone), light and then `dark-`. Its error roles are Material3's own defaults, which Broccoli does
+not override. On a device with dynamic colour the wallpaper replaces every value but keeps every
+role, so code names the role and never the value. `dismiss-container`, `disabled-container` and
+`disabled-content` are `on-surface` at `0.06f`, `0.12f` and `0.38f`. `amoled-black` is what the
+AMOLED switch turns the surfaces into.
 
 | Surface | Role |
 | --- | --- |
 | Screen background | `background` |
 | Card sitting on the background | `surfaceContainer` |
 | Card or pill nested inside another surface, and interactive settings rows | `surfaceContainerHigh` |
+| Settings group | `surfaceContainer` in light, `surfaceContainerHigh` in dark |
 | Dialog and bottom sheet shell | `surfaceContainer` |
 
 | Text | Role |
@@ -90,7 +397,8 @@ invent a parallel vocabulary.
 
 A tinted button takes its fill from the matching container role at alpha `0.4f`, for example
 `primaryContainer.copy(alpha = 0.4f)` for start and `errorContainer.copy(alpha = 0.4f)` for stop,
-with a 1dp border of the accent at `0.2f`.
+with a 1dp border of the accent at `0.2f`. The `action-button-*` tokens name the roles; the
+alphas are these.
 
 The init system screens are the one documented exception. Their status hues live in
 `statusColorFor()` in `ui/screen/InitServiceScreen.kt` and are a hand picked traffic light, not
@@ -100,26 +408,31 @@ function, never from a literal.
 
 ## Typography
 
-The scale lives in `ui/theme/Type.kt` and all fifteen slots are configured. Use the named styles.
-There are only twelve `fontSize` overrides in the whole app and none of them are a good example.
+The scale lives in `ui/theme/Type.kt` and all fifteen slots are configured; they are the first
+fifteen tokens. Use the named styles. There are only twelve `fontSize` overrides in the whole app
+and none of them are a good example.
 
-UI text is `FontFamily.Default`. Anything the machine produced, a log line, a unit name, a config
-file, a path, is JetBrains Mono, imported from `ui/theme/Type.kt`. Do not declare a local font
-family.
+UI text is `FontFamily.Default`, the system sans-serif. Anything the machine produced, a log line,
+a unit name, a config file, a path, is JetBrains Mono, imported from `ui/theme/Type.kt`. Do not
+declare a local font family.
 
-| Element | Style |
-| --- | --- |
-| Screen title in a `TopAppBar` | `titleLarge`, Bold |
-| Dialog title | `titleLarge`, Bold, left aligned |
-| Card title | `titleMedium`, SemiBold |
-| Section header inside a screen | `titleSmall`, Bold, `primary` |
-| Button label | `labelLarge`, SemiBold |
-| Body copy in a dialog | `bodyMedium` |
-| Helper text, metadata, subtitles | `bodySmall` with `onSurfaceVariant` at `0.7f` |
-| Status pill label | `labelSmall`, Black, `letterSpacing = 0.5.sp`, uppercase |
-| Machine output | `bodySmall` with the JetBrains Mono family |
+The other tokens are a slot with a weight applied at the call site, named for their job:
 
-## Spacing
+| Element | Style | Token |
+| --- | --- | --- |
+| Screen title in a `TopAppBar` | `titleLarge`, Bold | `screen-title` |
+| Dialog title | `titleLarge`, Bold, left aligned | `screen-title` |
+| Card title | `titleMedium`, SemiBold | `card-title` |
+| Section header inside a screen | `titleSmall`, Bold, `primary` | `section-header` |
+| Button label | `labelLarge`, SemiBold | `button-label` |
+| Body copy in a dialog | `bodyMedium` | `body-medium` |
+| Helper text, metadata, subtitles | `bodySmall` with `onSurfaceVariant` at `0.7f` | `body-small` |
+| Status pill label | `labelSmall`, Black, `letterSpacing = 0.5.sp`, uppercase | `pill-label` |
+| Machine output | `bodySmall` with the JetBrains Mono family | `mono` |
+
+## Layout
+
+### Spacing
 
 The scale is **4, 8, 12, 16, 20, 24, 32**. Nothing else. If a gap feels like it wants 14, it
 wants 12 or 16.
@@ -153,22 +466,72 @@ header is 48dp because the container card puts an icon button in it.
 If you add a card with this shape, take the values from there. If you change them, you are
 moving every card header in the app, which is the intended way round.
 
-## Shape
+### Small screens
 
-| Element | Radius |
+Droidspaces runs on 240x320 flip phones and on phones in landscape with the keyboard up, so
+every screen is checked at both.
+
+- Below 320dp wide (`isCompactWidth()`): side margins halve (`screenGutter()`), two fields
+  side by side stack, footer buttons stack.
+- Below 480dp tall (`isShortHeight()`): the top bar drops to 48dp and the action bar's padding
+  shrinks.
+- No fixed widths. Every text in a row takes `weight(1f)` and a `maxLines`.
+- Test with `adb shell wm size 240x320` and `wm density 120`, then 160. Read the current
+  `wm density` first and put it back after.
+
+### Alignment
+
+Rows are `Alignment.CenterVertically`. The app does this 101 times and deviates once.
+
+Card titles and dialog titles are left aligned, always. A card row that pairs a title with a
+control uses `Arrangement.SpaceBetween`.
+
+Centred text is reserved for full screen states: empty lists, loading, setup heroes. If content
+is centred inside a card, it is probably wrong.
+
+### Icons and touch targets
+
+| Use | Size |
 | --- | --- |
-| Card | 20 |
-| Dialog shell | 24 |
-| Bottom sheet, top corners only | 24 |
-| Full width primary button | 20 |
-| Dropdown menu | 20 |
-| Action button | 16 |
-| Text field | 16 |
-| Action pill wrapper | 12 |
-| Status pill, small badge | 8 |
-| FAB and FAB menu items | component default, the toggle morphs its own radius |
+| Leading icon on a card or list row | 20 |
+| Toolbar action, icon inside a button | 18 |
+| Inline with `bodySmall` text | 16 |
+| Dialog header, distro identity | 24 |
+| Empty state hero | 64 |
+| Status dot | 6 |
 
-## The action pill
+Anything tappable is at least **48dp**. That is an accessibility floor, not a style preference,
+and it is the one rule in this file that a design argument does not get to override.
+
+## Elevation & Depth
+
+**Flat, always.** Nothing in this app is elevated. `tonalElevation = 0.dp` appears at 55 sites
+and there is not one `CardDefaults.cardElevation` in the tree. Depth is expressed by stepping
+the surface colour up one level (`surfaceContainer`, then `surfaceContainerHigh` for anything
+nested) and drawing a 1dp border. If you reach for a shadow, you have left the design. The one
+thing that floats is the FAB menu on the Containers tab, and that is a decided exception below,
+not a precedent.
+
+## Shapes
+
+| Element | Radius | Token |
+| --- | --- | --- |
+| Card | 20 | `card` |
+| Dialog shell | 24 | `dialog` |
+| Settings group | 24 | `dialog` |
+| Bottom sheet, top corners only | 24 | `dialog` |
+| Full width primary button | 20 | `card` |
+| Dropdown menu | 20 | `card` |
+| Action button | 16 | `button` |
+| Text field | 16 | `button` |
+| Action pill wrapper | 12 | `pill-wrapper` |
+| Status pill, small badge | 8 | `badge` |
+| Setup flow button | full pill | `full` |
+| FAB and FAB menu items | component default, the toggle morphs its own radius | |
+
+## Components
+
+### The action pill
 
 This is the pattern that keeps getting "fixed", so it gets its own section.
 
@@ -199,7 +562,7 @@ Two sites use it: `ui/component/ContainerCard.kt` and `ui/screen/InitServiceScre
 a row of peer actions inside a card. A dialog's confirm and cancel are not that, and have their
 own rule below.
 
-## Floating action button
+### Floating action button
 
 A screen has at most one FAB. It sits bottom right in the screen's root `Box`, with
 `padding(end = 24.dp, bottom = bottomBarInset + 16.dp)` so it clears the floating tab bar.
@@ -219,7 +582,7 @@ menu" custom accessibility action because TalkBack reaches the toggle before the
 
 One site uses it: `ui/screen/ContainersScreen.kt`. A second screen copies that block.
 
-## Settings screens and forms
+### Settings screens and forms
 
 A screen of options is the settings screen's layout, the container config screen included:
 
@@ -263,27 +626,14 @@ one page with a button, because turning a flag on needs the typed phrase first: 
 `PrimaryActionBottomBar` is grey until something changed and the phrase matches, and back
 there never keeps the draft.
 
-## Bottom sheets
+### Bottom sheets
 
 `DsBottomSheet` lays out like `DsDialog`: title, a body that scrolls, and a `footer` measured
 first, so the actions stay above the keyboard. It stops below the status bar, pads for the
 navigation bar and the keyboard itself, and skips the half-open state. The footer is a
 `DialogFooterRow`.
 
-## Small screens
-
-Droidspaces runs on 240x320 flip phones and on phones in landscape with the keyboard up, so
-every screen is checked at both.
-
-- Below 320dp wide (`isCompactWidth()`): side margins halve (`screenGutter()`), two fields
-  side by side stack, footer buttons stack.
-- Below 480dp tall (`isShortHeight()`): the top bar drops to 48dp and the action bar's padding
-  shrinks.
-- No fixed widths. Every text in a row takes `weight(1f)` and a `maxLines`.
-- Test with `adb shell wm size 240x320` and `wm density 120`, then 160. Read the current
-  `wm density` first and put it back after.
-
-## Dialogs
+### Dialogs
 
 Every dialog is `DsDialog`, and it owns the layout, not just the frame:
 
@@ -318,7 +668,7 @@ wrap when the list is short, because a lazy list cannot live inside a scrolling 
 
 The title is `titleLarge` Bold, left aligned, and is the first thing in the content.
 
-## Dialog actions
+### Dialog actions
 
 Every dialog ends with `DialogFooterRow`. It is two equal-weight buttons, a quiet tonal dismiss
 and a filled confirm:
@@ -344,29 +694,18 @@ on a control that is half a dialog wide.
 A dialog with a single action uses the dismiss button on its own, full width. The footer always
 draws a pair.
 
-## Icons and touch targets
+### The setup flow
 
-| Use | Size |
-| --- | --- |
-| Leading icon on a card or list row | 20 |
-| Toolbar action, icon inside a button | 18 |
-| Inline with `bodySmall` text | 16 |
-| Dialog header, distro identity | 24 |
-| Empty state hero | 64 |
-| Status dot | 6 |
-
-Anything tappable is at least **48dp**. That is an accessibility floor, not a style preference,
-and it is the one rule in this file that a design argument does not get to override.
-
-## Alignment
-
-Rows are `Alignment.CenterVertically`. The app does this 101 times and deviates once.
-
-Card titles and dialog titles are left aligned, always. A card row that pairs a title with a
-control uses `Arrangement.SpaceBetween`.
-
-Centred text is reserved for full screen states: empty lists, loading, setup heroes. If content
-is centred inside a card, it is probably wrong.
+Welcome, the feature pager, the root check and the backend installer share one geometry, and
+it lives in `ui/component/SetupHero.kt`. `SetupPage` is the skeleton under the Scaffold: a 40dp
+row above, the frame slot that centres its content or scrolls when the window is too short, and
+a 44dp row below. `SetupFrame` is the frame: a 240dp hero box, then the title and the copy in a
+fixed text block. `SetupHero` is the hero of a screen that does work, a 240dp
+`MaterialShapes.Cookie12Sided` in `primaryContainer`, `warningContainer` or `errorContainer`
+holding the loader or a 96dp glyph, and only its colour and content change between states.
+`SetupActionBar` is the one button: a full pill with no bar surface and no divider, which is a
+decided exception to the 20dp bar button. Build a new setup screen out of these and the
+hero, the title and the button land on the same rows as every other.
 
 ## Motion and loading
 
@@ -385,26 +724,27 @@ stopping only at the top of a turn. Most reloads finish in milliseconds, and wit
 tap looks ignored. A top bar refresh that swaps the screen to its own loading state does not need
 it, the loading state is the feedback.
 
-### The setup flow
+## Do's and Don'ts
 
-Welcome, the feature pager, the root check and the backend installer share one geometry, and
-it lives in `ui/component/SetupHero.kt`. `SetupPage` is the skeleton under the Scaffold: a 40dp
-row above, the frame slot that centres its content or scrolls when the window is too short, and
-a 44dp row below. `SetupFrame` is the frame: a 240dp hero box, then the title and the copy in a
-fixed text block. `SetupHero` is the hero of a screen that does work, a 240dp
-`MaterialShapes.Cookie12Sided` in `primaryContainer`, `warningContainer` or `errorContainer`
-holding the loader or a 96dp glyph, and only its colour and content change between states.
-`SetupActionBar` is the one button: a full pill with no bar surface and no divider, which is a
-decided exception to the 20dp bar button below. Build a new setup screen out of these and the
-hero, the title and the button land on the same rows as every other.
+Each of these is a rule from a section above, gathered here.
 
-## When the rule does not fit
-
-Sometimes it will not, and the answer is not to quietly use a different number.
-
-Say it in the PR, and leave a comment at the site explaining what the deviation buys, the way the
-action pill wrappers now do. An undocumented deviation is drift and the next contributor will
-"fix" it. A documented one is a decision, and it survives.
+- Do reach for the shared component in CONTRIBUTING.md's Reuse Inventory before building from
+  these values.
+- Don't hardcode a hex colour, an sp size or a radius picked by eye. `ui/theme/Theme.kt` is the
+  only file that names a colour.
+- Don't elevate anything. Step the surface up one level and draw a 1dp border instead.
+- Do carry state in the accent and the border, never in the card's fill.
+- Don't match the action pill's button radius to its wrapper. The buttons are rounder on purpose.
+- Do put a dialog's actions in `DsDialog`'s `footer` slot, never in its content.
+- Don't let a button label wrap. Shorten the string instead.
+- Don't use a spacing value off the 4 to 32 scale.
+- Do keep everything tappable at 48dp or more.
+- Don't size a spinner by hand or type a spring. Use `LoadingSize` and the motion scheme.
+- Do check every screen at 240x320 and in landscape with the keyboard up.
+- When a rule genuinely does not fit, do not quietly use a different number. Say it in the PR,
+  and leave a comment at the site explaining what the deviation buys, the way the action pill
+  wrappers now do. An undocumented deviation is drift and the next contributor will "fix" it. A
+  documented one is a decision, and it survives.
 
 ## Decided exceptions
 

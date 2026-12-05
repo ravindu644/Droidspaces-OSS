@@ -153,6 +153,12 @@ the deviation buys and say it in the PR. An undocumented deviation is drift and 
 contributor will "fix" it. DESIGN.md's "Decided exceptions" section lists the deviations that
 are decisions, do not "fix" those.
 
+DESIGN.md is in the [design.md](https://github.com/google-labs-code/design.md) format: tokens in
+the front matter, prose below. After editing it, `npx @google/design.md lint DESIGN.md` must show
+0 errors. Its warnings `orphaned-tokens` (code reads `MaterialTheme`, not the tokens) and
+`contrast-ratio` on `dialog-dismiss` and `dialog-confirm-disabled` (the linter does not composite
+their translucent fills over the dialog) are expected.
+
 ## Docs
 
 `README.md` is the front door: a two-paragraph intro, the feature bullets, requirements per
