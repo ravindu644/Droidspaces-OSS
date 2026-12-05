@@ -83,6 +83,25 @@ jobs:
         make all-tarball
         scripts/mkdeb.sh
 
+    # The black-box suite drives the installed binary through the daemon as a
+    # droidspaces group member, the way a Linux user runs it. require_daemon()
+    # skips a whole module instead of failing, so a daemon that never came up
+    # would pass as "all skipped": wait for it and fail loudly instead
+    - name: Test the backend
+      run: |
+        sudo install -m755 output/droidspaces-x86_64 /usr/bin/droidspaces
+        sudo groupadd -f droidspaces
+        sudo usermod -aG droidspaces "$USER"
+        sudo cp init/systemd-service/droidspaces.service /etc/systemd/system/
+        sudo systemctl daemon-reload
+        sudo systemctl start droidspaces
+        # A Docker host's policy (set when Docker itself turns ip_forward on);
+        # NAT must pass through it, not only on a runner where nothing drops
+        sudo iptables -P FORWARD DROP
+        for i in $(seq 20); do [ "$(droidspaces mode)" = daemon ] && break; sleep 0.5; done
+        droidspaces show >/dev/null || { sudo journalctl -u droidspaces --no-pager; exit 1; }
+        make test
+
     # The key lives in a secret as base64; without it the APK is signed with a throwaway key
     - name: Decode Keystore
       env:
