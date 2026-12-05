@@ -17,7 +17,7 @@ MASKED = ("/proc/sysrq-trigger", "/proc/kcore", "/proc/timer_list", "/proc/irq",
 
 
 def caps(c):
-    out = c.sh("grep -E '^(CapBnd|CapEff|Seccomp):' /proc/self/status")
+    out = c.sh("grep -E '^(Cap(Inh|Prm|Eff|Bnd|Amb)|Seccomp):' /proc/self/status")
     return dict(line.replace(":", "").split() for line in out.splitlines())
 
 
@@ -30,6 +30,12 @@ class DefaultPosture(DsTest):
         d = caps(self.c)
         self.assertEqual(d["CapBnd"], cap_mask(CAPS_DROPPED_NO_HW))
         self.assertEqual(d["CapEff"], d["CapBnd"])
+        # A root exec gets bounding | inheritable, so a launcher with a full inheritable set (APatch)
+        # would hand every dropped cap back. The systemd daemon starts with none, so this pins the
+        # result, not that path.
+        self.assertEqual(d["CapPrm"], d["CapBnd"])
+        self.assertEqual(d["CapInh"], "0" * 16)
+        self.assertEqual(d["CapAmb"], "0" * 16)
 
     def test_seccomp_filter_is_active(self):
         self.assertEqual(caps(self.c)["Seccomp"], "2")

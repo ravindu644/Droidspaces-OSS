@@ -268,6 +268,19 @@ class Environment(DsTest):
         self.assertEqual(c.sh(". /etc/profile.d/droidspaces_env.sh; echo $FOO-$QUOTED"), "bar-q v")
         self.assertEqual(c.sh("echo $FOO-$QUOTED", env_file=env), "bar-q v")
         self.assertEqual(c.saved_config()["env_file"], str(env))
+        # The file sits outside the workspace; a bare start must still load it from the saved config
+        c.stop()
+        c.start(rootfs=False, reset=False)
+        self.assertIn("FOO=bar", c.sh("tr '\\0' '\\n' < /proc/1/environ").splitlines())
+        self.assertEqual(c.saved_config()["env_file"], str(env))
+
+    def test_env_file_with_dotdot_is_refused(self):
+        # The loader drops such a path, so -E refuses it up front instead of losing it on the next start
+        c = self.container("env-dotdot", start=False)
+        (c.work / "env").write_text("FOO=bar\n")
+        p = c.start("-E", f"{c.rootfs}/../env", expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("--env needs an absolute path", p.stdout + p.stderr)
 
 
 class Binds(DsTest):

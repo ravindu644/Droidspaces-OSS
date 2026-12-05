@@ -1,6 +1,7 @@
 """Networking: nat, fixed IP, DNS, IPv6, port forwards, upstream pinning, host, none, gateway, macvlan."""
 
 import os
+import socket
 import subprocess
 import time
 import unittest
@@ -102,6 +103,23 @@ class Nat(DsTest):
         peer.dhcp()
         self.assertEqual(peer.sh(WGET.format(url="http://172.28.0.1:18080/")), "SERVED",
                          "PREROUTING DNAT from another host interface")
+
+    def test_port_forward_keeps_a_lan_client_address(self):
+        # The host dialing its own LAN address goes through the same OUTPUT DNAT as localhost, but its
+        # source is neither 127/8 nor the bridge, so the container must see it unmasqueraded, as it
+        # would a LAN client. Before 8a5aa46e every client showed up as 172.28.0.1.
+        route = subprocess.run(["ip", "-4", "route", "get", "1.1.1.1"], capture_output=True, text=True).stdout.split()
+        if "src" not in route:
+            self.skipTest("host has no IPv4 default route")
+        lan_ip = route[route.index("src") + 1]
+        c = self.container("port-src", "--nat-ip=172.28.200.202", "--port=18081:80")
+        c.dhcp()
+        c.sh("(sleep 30 | nc -l -p 80) >/dev/null 2>&1 &"
+             " for i in $(seq 50); do netstat -ltn | grep -q ':80 ' && break; sleep 0.1; done")
+        # busybox nc listens dual-stack, so the peer shows as ::ffff:<v4>
+        with socket.create_connection((lan_ip, 18081), timeout=5):
+            peers = c.sh("netstat -tn | awk '$4 ~ /:80$/ {sub(/:[0-9]+$/, \"\", $5); sub(/^::ffff:/, \"\", $5); print $5}'").split()
+        self.assertEqual(peers, [lan_ip])
 
     def test_port_syntax_variants_are_saved(self):
         c = self.container("ports", "--port=22", "--port=80:8080/tcp", "--port=1000-1001:2000-2001/udp")

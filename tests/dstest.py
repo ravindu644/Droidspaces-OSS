@@ -58,9 +58,17 @@ def ds(*args, stdin=None, check=False, timeout=TIMEOUT):
     return p
 
 
+def _no_duplicate_keys(pairs):
+    keys = [k for k, _ in pairs]
+    dups = {k for k in keys if keys.count(k) > 1}
+    if dups:
+        raise AssertionError(f"duplicate JSON keys {sorted(dups)}: strict parsers reject them")
+    return dict(pairs)
+
+
 def ds_json(*args):
     """`--json` output. Only the first line is JSON: `info` appends a human block when limits are set."""
-    return json.loads(ds("--json", *args, check=True).stdout.splitlines()[0])
+    return json.loads(ds("--json", *args, check=True).stdout.splitlines()[0], object_pairs_hook=_no_duplicate_keys)
 
 
 def tree_version():
