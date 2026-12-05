@@ -168,6 +168,11 @@ A release is a tag: `make bump NEW=x.y.z`, commit, then push the tag `vx.y.z`. C
 tag that does not match `DS_VERSION`, and publishes the APK, tarball, Debian packages and a
 `SHA256SUMS` file with a changelog of every commit since the previous tag.
 
+To announce it, `python3 scripts/release-post/release_post.py --theme <palette> --style <style>`
+renders the Telegram poster into `output/release-post/`, in any of the app's `ThemePalette`s and
+three styles (`cookies`, `rack`, `shapes`, or `all` of either). It reads the version, the logo
+and the palettes from the tree, so it needs no edits between releases.
+
 ## Code Style
 
 ### No em-dashes

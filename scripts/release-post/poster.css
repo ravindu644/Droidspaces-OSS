@@ -1,0 +1,18 @@
+/* Shared by the three poster styles. release_post.py inlines it and fills :root with the theme. */
+html,body{margin:0}
+.art{position:relative;width:1080px;height:1080px;overflow:hidden;background:var(--background);color:var(--onSurface);
+  font-family:'IBM Plex Sans',sans-serif}
+.art>*{position:absolute}
+.links{left:72px;top:56px;display:flex;gap:34px;font-size:24px;font-weight:500}
+.links span{display:flex;align-items:center;gap:12px}
+.links svg{height:26px;width:auto}
+.links .gh{fill:var(--onSurface)}
+.links .ds{fill:var(--primary)}
+.date{padding:12px 26px;border:3px solid var(--outlineVariant);border-radius:999px;font-size:26px;font-weight:600}
+.shapes{left:0;top:0;width:1080px;height:1080px}
+/* A dark app in a dark bezel loses its edge without the light rim and the gap round the screen */
+.phone{width:430px;padding:14px;border-radius:66px;background:#0b0f12;border:3px solid color-mix(in srgb,var(--onSurfaceVariant) 40%,#0b0f12);
+  filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.phone .screen{position:relative;height:700px;border-radius:50px;overflow:hidden}
+.phone .screen img{width:100%;height:auto;display:block}
+.phone .hole{position:absolute;left:50%;top:14px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#05070a}
