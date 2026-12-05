@@ -244,6 +244,12 @@ long ds_collect_status(struct ds_status *st, int n) {
   long long host2 = host_cpu_ticks();
 
   long long delta_host = host2 - host1;
+  /* cpu_permill is a share of every online CPU's ticks, so a limit is a
+   * share of the same CPUs */
+  cpu_set_t up;
+  long ncpu = ds_cpus_online(&up);
+  if (ncpu < 1)
+    ncpu = sysconf(_SC_NPROCESSORS_ONLN);
   for (int i = 0; i < n; i++) {
     long long delta = t2[i] - t1[i];
     if (delta < 0)
@@ -267,9 +273,22 @@ long ds_collect_status(struct ds_status *st, int n) {
                          &swap_capped);
     st[i].ram_limit_kb = (long)(lim_mem / 1024);
     st[i].swap_allowed = !swap_capped;
-    long ncpu = sysconf(_SC_NPROCESSORS_ONLN);
+    /* What the container may use, as a share of the host: its CPU limit or
+     * the cores its init may run on (a pin, or a mask it inherited), whichever
+     * is less. The app shows usage against that, as htop inside does. */
     long cpu_lim =
         quota > 0 && ncpu > 0 ? (long)(quota * 1000 / (period * ncpu)) : 0;
+    cpu_set_t on;
+    CPU_ZERO(&on);
+    long pinned = 0;
+    if (ds_task_cpus_allowed(st[i].pid, &on) == 0) {
+      if (CPU_COUNT(&up))
+        CPU_AND(&on, &on, &up);
+      pinned = CPU_COUNT(&on);
+    }
+    if (pinned > 0 && pinned < ncpu &&
+        (!cpu_lim || pinned * 1000 / ncpu < cpu_lim))
+      cpu_lim = pinned * 1000 / ncpu;
     st[i].cpu_limit_permill = cpu_lim > 1000 ? 1000 : cpu_lim;
   }
 

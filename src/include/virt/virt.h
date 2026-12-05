@@ -10,6 +10,10 @@
 
 /* affinity.c */
 void ds_virtualize_join(pid_t init_pid);
+/* The CPUs a task may run on, from its Cpus_allowed_list: the pin, or what it
+ * inherited. -1 when unreadable or empty. */
+int ds_task_cpus_allowed(pid_t pid, cpu_set_t *mask);
+int ds_cpus_online(cpu_set_t *up);
 
 /* vproc.c */
 /* The LXCFS-style views of /proc and /sys/devices/system/cpu, built in virt/ */

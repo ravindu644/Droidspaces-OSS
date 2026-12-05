@@ -18,19 +18,16 @@
  * Once a CPU limit has narrowed init to this set, cutting it again gives the
  * same set, so both sides agree. Returns how many. */
 int container_cpu_set(struct ds_config *cfg, cpu_set_t *set) {
-  char online[256];
-  cpu_set_t up;
   pid_t init = getpid() == 1 ? 1 : cfg->container_pid;
+  cpu_set_t up;
+  int online = ds_cpus_online(&up);
   CPU_ZERO(set);
-  CPU_ZERO(&up);
-  if (read_file("/sys/devices/system/cpu/online", online, sizeof(online)) >= 0)
-    ds_parse_cpu_list(online, &up);
-  /* The mask keeps offline cores unless a v1 cpuset dropped them (nosmt
-   * leaves possible 0-15 with 0-7 online), so it is cut to the online ones */
-  if (init <= 0 || task_cpus_allowed(init, set) < 0)
-    CPU_OR(set, set, &up);
-  else if (CPU_COUNT(&up))
-    CPU_AND(set, set, &up);
+  if (init > 0 && ds_task_cpus_allowed(init, set) == 0) {
+    if (online > 0)
+      CPU_AND(set, set, &up);
+  } else if (online > 0) {
+    *set = up; /* init's mask unknown: whatever is online */
+  }
   if (!CPU_COUNT(set)) {
     int host = (int)sysconf(_SC_NPROCESSORS_ONLN);
     for (int i = 0; i < (host < 1 ? 1 : host) && i < CPU_SETSIZE; i++)

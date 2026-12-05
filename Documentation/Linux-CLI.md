@@ -271,7 +271,7 @@ Every JSON output is one flat object on one line, with strings and integers only
 ```
 
 - `total`: the containers in the workspace, running or not. `ram_total_kb`: the host's memory.
-- `running`: one object per running container, with `name`, `pid`, `os` (the `PRETTY_NAME` from its `os-release`), `hostname`, `ip` and `ip6` (its addresses, comma-separated, without loopback and IPv6 link-local), `anland_sock`, `x11`, `uptime_sec`, `uptime` (as text), `ram_used_kb`, `cpu_permill` (its share of the host's CPU over 250 ms, 0 to 1000), `ram_limit_kb`, `cpu_limit_permill` and `swap_allowed`.
+- `running`: one object per running container, with `name`, `pid`, `os` (the `PRETTY_NAME` from its `os-release`), `hostname`, `ip` and `ip6` (its addresses, comma-separated, without loopback and IPv6 link-local), `anland_sock`, `x11`, `uptime_sec`, `uptime` (as text), `ram_used_kb`, `cpu_permill` (its share of the host's CPU over 250 ms, 0 to 1000), `ram_limit_kb`, `cpu_limit_permill` (the share of the host's online CPUs it may use: its CPU limit or the cores its init may run on, such as a pin, whichever is less, 0 when that is all of them) and `swap_allowed`.
 
 **`info --json`** has one container's keys from `running` above, plus:
 

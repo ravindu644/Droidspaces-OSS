@@ -34,7 +34,7 @@ void ds_virtualize_affinity(struct ds_config *cfg) {
  * session to whichever of init's CPUs happened to be awake, or leaves it on
  * every host CPU when none were. Cpus_allowed_list is the mask init was given.
  */
-int task_cpus_allowed(pid_t pid, cpu_set_t *mask) {
+int ds_task_cpus_allowed(pid_t pid, cpu_set_t *mask) {
   char path[64], line[1024];
   snprintf(path, sizeof(path), DS_PROC_STATUS_FMT, (int)pid);
   FILE *f = fopen(path, "re");
@@ -52,10 +52,23 @@ int task_cpus_allowed(pid_t pid, cpu_set_t *mask) {
   return (found && CPU_COUNT(mask) > 0) ? 0 : -1;
 }
 
+/* The online CPUs, which /proc/stat counts. Not sysconf(): musl answers
+ * _SC_NPROCESSORS_ONLN with the caller's own affinity. A task's mask keeps
+ * offline cores unless a v1 cpuset dropped them (nosmt leaves possible 0-15
+ * with 0-7 online), so it is cut to these. How many, -1 if unreadable. */
+int ds_cpus_online(cpu_set_t *up) {
+  char buf[256];
+  CPU_ZERO(up);
+  if (read_file("/sys/devices/system/cpu/online", buf, sizeof(buf)) < 0)
+    return -1;
+  ds_parse_cpu_list(buf, up);
+  return CPU_COUNT(up) ? CPU_COUNT(up) : -1;
+}
+
 void ds_virtualize_join(pid_t init_pid) {
   cpu_set_t mask;
   CPU_ZERO(&mask);
-  if (task_cpus_allowed(init_pid, &mask) < 0 &&
+  if (ds_task_cpus_allowed(init_pid, &mask) < 0 &&
       sched_getaffinity(init_pid, sizeof(mask), &mask) < 0)
     return;
   if (sched_setaffinity(0, sizeof(mask), &mask) < 0) {

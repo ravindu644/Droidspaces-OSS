@@ -10,7 +10,6 @@
 
 int container_cpus(struct ds_config *cfg);
 int container_cpu_set(struct ds_config *cfg, cpu_set_t *set);
-int task_cpus_allowed(pid_t pid, cpu_set_t *mask);
 /* Per-resource content generators
  * Each returns a malloc'd buffer + length. Caller must free(). */
 char *gen_meminfo(struct ds_config *cfg, size_t *out_len);

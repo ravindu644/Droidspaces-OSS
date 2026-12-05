@@ -78,6 +78,11 @@ class Limits(DsTest):
             "cat /sys/devices/system/cpu/online; ls -d /sys/devices/system/cpu/cpu[0-9]* | wc -l"
         )
         self.assertEqual(c.sh(view).split(), ["2", "2", "2", "0-1", "2"])
+        # The app shows CPU usage against this share of the host, so two busy pinned
+        # cores read as full and not as 2/N
+        entry = [e for e in ds_json("show")["running"] if e["name"] == c.name][0]
+        n = os.cpu_count()
+        self.assertEqual(entry["cpu_limit_permill"], 0 if n <= 2 else 2 * 1000 // n)
         # A CPU limit takes that many of the pinned CPUs
         c.restart("--cpus=1")
         self.assertEqual(c.sh(view).split(), ["1", "1", "1", "0", "1"])
