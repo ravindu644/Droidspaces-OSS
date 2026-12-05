@@ -29,7 +29,7 @@
 #define NL_BUFSIZE 8192
 
 struct ds_nl_ctx {
-  int fd;       /* AF_NETLINK / NETLINK_ROUTE socket */
+  int fd;       /* AF_NETLINK socket, protocol from nl_open() */
   uint32_t seq; /* monotonically increasing sequence number */
   pid_t pid;    /* our PID used as nl_portid */
 };
@@ -42,5 +42,6 @@ struct rtattr *nl_nest_begin(struct nlmsghdr *n, int maxlen, int type);
 void nl_nest_end(struct nlmsghdr *n, struct rtattr *nest);
 uint32_t nl_rta_u32(struct rtattr *rta);
 int ds_nl_talk(ds_nl_ctx_t *ctx, struct nlmsghdr *req);
+ds_nl_ctx_t *nl_open(int protocol);
 
 #endif /* DS_NET_NL_INTERNAL_H */

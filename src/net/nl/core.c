@@ -80,14 +80,19 @@ uint32_t nl_rta_u32(struct rtattr *rta) {
 
 /* Context lifecycle */
 
-ds_nl_ctx_t *ds_nl_open(void) {
+ds_nl_ctx_t *ds_nl_open(void) { return nl_open(NETLINK_ROUTE); }
+
+ds_nl_ctx_t *nl_open(int protocol) {
   ds_nl_ctx_t *ctx = calloc(1, sizeof(*ctx));
   if (!ctx)
     return NULL;
 
-  ctx->fd = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_ROUTE);
+  ctx->fd = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, protocol);
   if (ctx->fd < 0) {
+    /* Kept for the caller: EPROTONOSUPPORT tells nft.c there is no nfnetlink */
+    int err = errno;
     free(ctx);
+    errno = err;
     return NULL;
   }
 

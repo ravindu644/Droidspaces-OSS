@@ -30,9 +30,12 @@ static const char *const k_mss_spec[] = {
  *   nat    POSTROUTING -s <cidr> ! -d <cidr> MASQUERADE
  *   nat    PREROUTING  DNAT                     (only if expect_dnat)
  *   mangle POSTROUTING TCPMSS
+ * plus, on a Linux host with iptables-nft chains, the copies of the three
+ * filter ACCEPTs in them (ds_nft_iface_accept).
  *
  * The route monitor polls this as its "have our rules been removed?" signal,
- * so it must stay cheap: one getsockopt pair per table, no iptables binary.
+ * so it must stay cheap: one getsockopt pair per table, a chain lookup and a
+ * filtered rule dump per nftables copy, no iptables binary.
  * Checking every rule rather than one canary matters because a netd restart is
  * not the only thing that removes them - firewall apps rewrite the filter
  * chains while leaving nat's MASQUERADE untouched, which a MASQUERADE-only
@@ -80,6 +83,14 @@ int ds_ipt_host_rules_present(int family, const char *iface,
       rule_exists_in_hook(f, &info, ENTRIES_BLOB(base), NF_INET_FORWARD, NULL,
                           iface, NULL, NULL, "ACCEPT");
   free(base);
+
+  /* The copies in iptables-nft's chains. 0 is missing; < 0 is a host without
+   * those chains, where there is nothing to miss. This also catches Docker
+   * starting after the container. */
+  present = present &&
+            ds_nft_iface_accept(DS_NFT_CHECK, family, "INPUT", iface, 0) &&
+            ds_nft_iface_accept(DS_NFT_CHECK, family, "FORWARD", iface, 0) &&
+            ds_nft_iface_accept(DS_NFT_CHECK, family, "FORWARD", iface, 1);
 
   /* nat: MASQUERADE, plus a port-forward DNAT when --port is configured.
    * Skipped once something is already known missing - the caller reinstalls
@@ -294,19 +305,26 @@ static int raw_ensure_iface_accept(const struct xt_family *f, int fd,
   return ret;
 }
 
-/* Raw first, then the binary for whatever the kernel would not take. */
+/* Raw first, then the binary for whatever the kernel would not take. Then the
+ * same rule in iptables-nft's chain when the host has one: a Docker or ufw
+ * drop policy lives there, and the legacy copy cannot get past it. */
 static int ensure_iface_accept(const struct xt_family *f, int fd,
                                unsigned int hook, const char *chain,
                                const char *iface, int is_out) {
   int ret = raw_ensure_iface_accept(f, fd, hook, chain, iface, is_out);
-  if (ret == 0)
-    return 0;
+  if (ret != 0) {
+    ds_log("[IPT] %s %s -%c %s raw path failed (ret=%d), using the binary",
+           f->bin, chain, is_out ? 'o' : 'i', iface, ret);
+    const char *const spec[] = {is_out ? "-o" : "-i", iface, "-j", "ACCEPT",
+                                NULL};
+    ret = bin_ensure(f, "filter", chain, spec);
+  }
 
-  ds_log("[IPT] %s %s -%c %s raw path failed (ret=%d), using the binary",
-         f->bin, chain, is_out ? 'o' : 'i', iface, ret);
-  const char *const spec[] = {is_out ? "-o" : "-i", iface, "-j", "ACCEPT",
-                              NULL};
-  return bin_ensure(f, "filter", chain, spec);
+  int nft = ds_nft_iface_accept(DS_NFT_ENSURE, f->af, chain, iface, is_out);
+  if (nft < 0 && nft != -ENOENT)
+    ds_warn("[IPT] nftables %s -%c %s ACCEPT failed: %s", chain,
+            is_out ? 'o' : 'i', iface, strerror(-nft));
+  return ret;
 }
 
 /* Public API: ds_ipt_ensure_forward_accept
@@ -433,6 +451,10 @@ static void remove_iface_accepts(const struct xt_family *f, int fd,
               DS_IPT_MATCH_OUT, out_spec);
   remove_rule(f, fd, "filter", NF_INET_LOCAL_IN, "INPUT", NULL, NULL, iface,
               DS_IPT_MATCH_IN, in_spec);
+
+  ds_nft_iface_accept(DS_NFT_REMOVE, f->af, "FORWARD", iface, 0);
+  ds_nft_iface_accept(DS_NFT_REMOVE, f->af, "FORWARD", iface, 1);
+  ds_nft_iface_accept(DS_NFT_REMOVE, f->af, "INPUT", iface, 0);
 }
 
 int ds_ipt_remove_iface_rules(int family, const char *iface) {

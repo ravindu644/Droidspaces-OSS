@@ -239,6 +239,15 @@ int ds_nl_add_rule4(ds_nl_ctx_t *ctx, uint32_t src_be, uint8_t src_len,
 int ds_nl_del_rule4(ds_nl_ctx_t *ctx, uint32_t src_be, uint8_t src_len,
                     uint32_t dst_be, uint8_t dst_len, int table, int priority);
 
+/* nl/nft.c
+ * The iface ACCEPT rule `iptables -I <chain> -i|-o <iface> -j ACCEPT` in
+ * iptables-nft's own chain. Returns 1 when the rule is there (inserted for
+ * ENSURE), 0 when CHECK finds it missing or REMOVE has removed every copy,
+ * -ENOENT when this host has no such chain, which on Android is always. */
+enum { DS_NFT_ENSURE, DS_NFT_CHECK, DS_NFT_REMOVE };
+int ds_nft_iface_accept(int op, int family, const char *chain,
+                        const char *iface, int is_out);
+
 /* route/monitor.c */
 void ds_net_start_route_monitor(const char *container_name);
 void ds_net_stop_route_monitor(void);
