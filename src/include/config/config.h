@@ -48,6 +48,9 @@ struct ds_tty_info {
 
 #define DS_MAX_PORT_FORWARDS 32
 #define DS_MAX_UPSTREAM_IFACES 32
+/* ponytail: room for any phone's CPU list; a long comma list of a big box
+ * may not fit, ranges always will */
+#define DS_CPUSET_LEN 128
 
 struct ds_port_forward {
   uint16_t host_port;          /* port on the Android/Linux host  */
@@ -190,6 +193,7 @@ struct ds_config {
   long long cpu_quota;    /* us per period */
   long long cpu_period;   /* us (default 100000) */
   long long pids_limit;
+  char cpuset_cpus[DS_CPUSET_LEN]; /* "0-3,6", empty = any CPU */
 
   /* Resource virtualization (auto-enabled when limits are set) */
   struct timespec start_time; /* container start time (CLOCK_MONOTONIC) */
@@ -226,6 +230,9 @@ void sort_bind_mounts(struct ds_config *cfg);
 void free_config_env_vars(struct ds_config *cfg);
 void parse_env_file_to_config(struct ds_config *cfg);
 int validate_bind_destination(const char *dest);
+/* --cpuset-cpus / cpuset_cpus= holds only digits, commas and dashes. */
+int ds_valid_cpu_list(const char *s);
+void ds_parse_cpu_list(const char *s, cpu_set_t *mask);
 
 /* --net / net_mode= value to its mode, -1 if unknown. */
 int ds_parse_net_mode(const char *s);

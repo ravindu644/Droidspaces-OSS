@@ -192,6 +192,13 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
         cfg->pids_limit = v;
       else
         ds_warn("config: ignoring invalid pids_limit '%s'", val);
+    } else if (strcmp(key, "cpuset_cpus") == 0) {
+      if (ds_valid_cpu_list(val))
+        safe_strncpy(cfg->cpuset_cpus, val, sizeof(cfg->cpuset_cpus));
+      else
+        ds_warn("config: ignoring cpuset_cpus '%s', expected CPU numbers and "
+                "ranges under %d characters",
+                val, DS_CPUSET_LEN);
     } else if (strcmp(key, "privileged") == 0) {
       if (parse_privileged(val, cfg) < 0)
         ds_warn("config: privileged mode off until the tag is fixed");

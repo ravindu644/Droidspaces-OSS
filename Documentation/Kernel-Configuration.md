@@ -49,8 +49,8 @@ CONFIG_FAIR_GROUP_SCHED=y
 CONFIG_CGROUP_FREEZER=y
 CONFIG_CGROUP_NET_PRIO=y
 
-# Resource limits: --memory, --cpus, --pids-limit, in that order, then the
-# accounting that reports CPU usage on kernels before 4.15.
+# Resource limits: --memory, --cpus, --pids-limit, --cpuset-cpus, in that
+# order, then the accounting that reports CPU usage on kernels before 4.15.
 # Optional: a limit whose option is missing is skipped with a warning
 CONFIG_MEMCG=y
 # Keeps a memory-limited container out of swap. Before 6.1 only; before 5.8
@@ -58,6 +58,9 @@ CONFIG_MEMCG=y
 CONFIG_MEMCG_SWAP=y
 CONFIG_CFS_BANDWIDTH=y
 CONFIG_CGROUP_PIDS=y
+# 6.12 and later also need CONFIG_CPUSETS_V1=y where cpuset is mounted as v1,
+# which on Android it always is
+CONFIG_CPUSETS=y
 CONFIG_CGROUP_CPUACCT=y
 
 # Device filesystem support
@@ -243,7 +246,8 @@ CONFIG_NETFILTER_XT_SET=y
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG is already on in GKI.
+# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG, and CONFIG_CPUSETS for
+# --cpuset-cpus, are already on in GKI.
 # These two BREAK the kABI and no patch covers them: they resize scheduler and
 # cgroup structures, which changes the CRC of thousands of exported symbols.
 # Stock vendor modules then refuse to load and the device bootloops.
@@ -307,7 +311,7 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | OverlayFS | `CONFIG_OVERLAY_FS` | Volatile mode is unavailable. |
 | FUSE, TUN | `CONFIG_FUSE_FS`, `CONFIG_TUN` | FUSE filesystems and VPNs inside the container do not work. |
 | User namespaces | `CONFIG_USER_NS` | **Allow Sandboxing** is unavailable. |
-| Memory, CPU and process limits | `CONFIG_MEMCG`, `CONFIG_CFS_BANDWIDTH`, `CONFIG_CGROUP_PIDS`, and no `cgroup_disable=` for them on the kernel command line | That limit is skipped. |
+| Memory, CPU and process limits, pinning to cores | `CONFIG_MEMCG`, `CONFIG_CFS_BANDWIDTH`, `CONFIG_CGROUP_PIDS`, `CONFIG_CPUSETS` (with `CONFIG_CPUSETS_V1` on 6.12 and later where cpuset is v1), and no `cgroup_disable=` for them on the kernel command line | That limit is skipped. |
 | Swap limit | `CONFIG_MEMCG_SWAP` with swap accounting on, `swapaccount=1` before 5.8 | A memory-limited container can still use swap. |
 | CPU usage accounting | `CONFIG_CGROUP_CPUACCT` on kernels before 4.15 | `info` shows no CPU usage, and a CPU-limited container sees the host's figures in `/proc/stat`. |
 

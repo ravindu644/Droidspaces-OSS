@@ -165,6 +165,7 @@ const struct option long_options[] = {
     {"json", no_argument, 0, 265},
     {"memory", required_argument, 0, 266},
     {"cpus", required_argument, 0, 267},
+    {"cpuset-cpus", required_argument, 0, 285},
     {"pids-limit", required_argument, 0, 268},
     {"init", required_argument, 0, 269},
     {"help", no_argument, 0, 'v'},
@@ -473,6 +474,15 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       cfg->pids_limit = p;
       break;
     }
+    case 285:
+      if (!ds_valid_cpu_list(optarg)) {
+        ds_error("--cpuset-cpus: expected CPU numbers and ranges, e.g. 0-3,6, "
+                 "under %d characters: %s",
+                 DS_CPUSET_LEN, optarg);
+        return -1;
+      }
+      safe_strncpy(cfg->cpuset_cpus, optarg, sizeof(cfg->cpuset_cpus));
+      break;
     case 269:
       if (strchr(optarg, ' ')) {
         ds_error("--init: path cannot contain spaces: %s", optarg);

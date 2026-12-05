@@ -9,14 +9,19 @@
 
 #include "internal.h"
 
-/* LXC's cpuset1_initialize: a new cpuset cgroup starts with no cpus and no
- * mems and refuses every attach until it has both. Copy the root's into our
- * parent and let children clone from there. Android mounts cpuset with
- * noprefix, hence both spellings. Fails quietly on every other hierarchy. */
-static void v1_seed_cpuset(const char *mnt) {
+/* Make our parent in this hierarchy, then LXC's cpuset1_initialize: a new
+ * cpuset cgroup starts with no cpus and no mems and refuses every attach
+ * until it has both. Copy the root's into our parent and let children clone
+ * from there. Every start, not only when the parent is new: Android mounts
+ * cpuset without cpuset_v2_mode, so a CPU that was offline once is gone from
+ * the parent until it is copied again. Android also mounts it with noprefix,
+ * hence both spellings. Fails quietly on every other hierarchy. */
+void v1_seed_cpuset(const char *mnt) {
   static const char *const files[] = {"cpuset.cpus", "cpuset.mems", "cpus",
                                       "mems", NULL};
   char path[PATH_MAX + 64], buf[256];
+  snprintf(path, sizeof(path), "%s/droidspaces", mnt);
+  mkdir(path, 0755);
   for (int i = 0; files[i]; i++) {
     snprintf(path, sizeof(path), "%s/%s", mnt, files[i]);
     if (read_file(path, buf, sizeof(buf)) <= 0)
@@ -64,12 +69,9 @@ void v1_each(const char *container_name, int op) {
       continue;
 
     char dir[PATH_MAX + 512], path[PATH_MAX + 640];
-    snprintf(dir, sizeof(dir), "%s/droidspaces", mnt);
-    if (op == V1_CREATE) {
-      /* Not fatal: schedtune on 4.14 has a hard cap on group count */
-      if (mkdir(dir, 0755) == 0)
-        v1_seed_cpuset(mnt);
-    }
+    /* Not fatal: schedtune on 4.14 has a hard cap on group count */
+    if (op == V1_CREATE)
+      v1_seed_cpuset(mnt);
     snprintf(dir, sizeof(dir), "%s/droidspaces/%s", mnt, safe_name);
     if (op == V1_CREATE) {
       mkdir_fresh(dir);

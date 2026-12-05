@@ -224,6 +224,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `--memory` | size with `K`, `M`, `G` or `T`, minimum `4M` | `memory_limit`, in bytes |
 | `--allow-swap` | | `allow_swap` |
 | `--cpus` | cores, fractions allowed, minimum `0.01` | `cpu_quota` and `cpu_period`, in microseconds |
+| `--cpuset-cpus` | CPU numbers and ranges, such as `0-3,6`; empty removes the pin | `cpuset_cpus` |
 | `--pids-limit` | process count, 16 to 4194304 | `pids_limit` |
 | `-P`, `--selinux-permissive` | | `selinux_permissive` |
 | `--allow-sandboxing` | | `allow_sandboxing` |
@@ -278,7 +279,7 @@ Every JSON output is one flat object on one line, with strings and integers only
 - `networking_mode` (`NAT`, `host`, `none`, `gateway` or `macvlan`), then by mode: `nat_ip` and `upstream_interfaces`; `gateway_container`, `gateway_net`, `gateway_bridge` and `gateway_iface`; or `macvlan_parent` and `macvlan_mode`.
 - `disable_ipv6`, `hw_access` (`full`, `GPU` or `none`), and on Android `android_storage`, `tx11_flags`, `virgl`, `virgl_flags`, `pulseaudio` and `anland`.
 - `selinux` (`Permissive` or `Enforcing`) on a host with SELinux.
-- `volatile_mode`, `force_cgroup_v1`, `memory_limit` (bytes), `cpu_quota`, `cpu_period`, `pids_limit`, `sandboxing_allowed`, `vts_allowed`, `foreground_mode`, `dns_servers`, `port_forwards`, `privileged_mode` (when set), `bind_mount_count`, `env_var_count`.
+- `volatile_mode`, `force_cgroup_v1`, `memory_limit` (bytes), `cpu_quota`, `cpu_period`, `cpuset_cpus` (the CPUs a pinned container runs on, empty when it is not pinned), `pids_limit`, `sandboxing_allowed`, `vts_allowed`, `foreground_mode`, `dns_servers`, `port_forwards`, `privileged_mode` (when set), `bind_mount_count`, `env_var_count`.
 
 Keys that do not apply are left out, and the limits are read from the container's cgroup, not from its config.
 
@@ -288,7 +289,7 @@ Keys that do not apply are left out, and the limits are read from the container'
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
 ```
 
-One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed.
+One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed.
 
 ## Examples
 

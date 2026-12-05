@@ -29,6 +29,8 @@ void ds_cgroup_apply_limits(struct ds_config *cfg);
 void ds_cgroup_get_limits(const char *container_name, long long *mem,
                           long long *cpu_quota, long long *cpu_period,
                           long long *pids, int *swap_capped);
+void ds_cgroup_get_cpuset(const char *container_name, const char *want,
+                          char *buf, size_t size);
 
 /* mount.c */
 int setup_cgroups(int is_systemd, int force_cgroupv1);

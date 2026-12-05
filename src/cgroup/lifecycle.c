@@ -37,11 +37,12 @@ void ds_cgroup_setup(struct ds_config *cfg) {
      * /sys/fs/cgroup -> /sys/fs/cgroup/droidspaces */
     char enable[64] = "", buf[256], dir[PATH_MAX], safe_name[256];
     if (read_file("/sys/fs/cgroup/cgroup.controllers", buf, sizeof(buf)) > 0)
-      snprintf(enable, sizeof(enable), "%s%s%s",
-               cfg->memory_limit && ctrl_in_list(buf, "memory") ? "+memory "
-                                                                : "",
-               cfg->cpu_quota && ctrl_in_list(buf, "cpu") ? "+cpu " : "",
-               cfg->pids_limit && ctrl_in_list(buf, "pids") ? "+pids" : "");
+      snprintf(
+          enable, sizeof(enable), "%s%s%s%s",
+          cfg->memory_limit && ctrl_in_list(buf, "memory") ? "+memory " : "",
+          cfg->cpu_quota && ctrl_in_list(buf, "cpu") ? "+cpu " : "",
+          cfg->cpuset_cpus[0] && ctrl_in_list(buf, "cpuset") ? "+cpuset " : "",
+          cfg->pids_limit && ctrl_in_list(buf, "pids") ? "+pids" : "");
 
     mkdir("/sys/fs/cgroup/droidspaces", 0755);
     if (enable[0]) {

@@ -397,6 +397,10 @@ int check_requirements_detailed(int json_output) {
                  "CONFIG_CGROUP_PIDS, and no cgroup_disable=pids on the kernel "
                  "command line; --pids-limit is skipped if absent",
                  ds_cgroup_has_controller("pids"), "OPT");
+  print_ds_check("cpu_pinning", "CPU pinning support",
+                 "CONFIG_CPUSETS, and no cgroup_disable=cpuset on the kernel "
+                 "command line; --cpuset-cpus is skipped if absent",
+                 ds_cgroup_has_controller("cpuset"), "OPT");
 
   print_ds_check("user_ns", "Sandboxing (user namespaces)",
                  "CONFIG_USER_NS; enable per container with "

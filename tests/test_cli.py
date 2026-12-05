@@ -26,7 +26,7 @@ class Cli(DsTest):
             self.assertRegex(out, re.compile(rf"^\s+{cmd}\b", re.M), f"{cmd} missing from help")
         for flag in ("--rootfs", "--rootfs-img", "--name", "--hostname", "--conf", "--net", "--gateway", "--macvlan-parent",
                      "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu", "--x11",
-                     "--memory", "--allow-swap", "--cpus", "--pids-limit", "--privileged", "--allow-sandboxing",
+                     "--memory", "--allow-swap", "--cpus", "--cpuset-cpus", "--pids-limit", "--privileged", "--allow-sandboxing",
                      "--allow-vts", "--foreground", "--init", "--user", "--stdin", "--env", "--bind", "--reset", "--json"):
             self.assertIn(flag, out, f"{flag} missing from help")
 
@@ -46,7 +46,7 @@ class Cli(DsTest):
         self.assertEqual(d["kernel_version"], 1)
         self.assertIn("requirements_met", d)
         self.assertIn(tree_version(), d["version"])
-        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs"):
+        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs", "cpu_pinning"):
             self.assertIn(d[probe], (0, 1), probe)
         # The probe asks for a real filter; every kernel this suite runs on has seccomp filters
         self.assertEqual(d["seccomp"], 1)
@@ -69,6 +69,11 @@ class Cli(DsTest):
         p = ds("frobnicate")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("Unknown command", p.stdout + p.stderr)
+
+    def test_cpuset_cpus_takes_only_a_cpu_list(self):
+        # The value goes into container.config, so a newline must never get through
+        for value in ("0\nnet_mode=host", "1 2", "a"):
+            self.assertNotEqual(ds(f"--cpuset-cpus={value}", "version").returncode, 0, value)
 
     def test_unknown_option_is_rejected(self):
         # A misspelt flag must not be dropped on the floor.

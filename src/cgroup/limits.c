@@ -41,6 +41,9 @@ static int apply_limit(struct ds_config *cfg, const char *ctrl,
   }
 
   snprintf(path, sizeof(path), "%s/%s", dir, file);
+  /* Android mounts cpuset with noprefix: cpus, not cpuset.cpus */
+  if (ver == 1 && access(path, F_OK) != 0 && strchr(file, '.'))
+    snprintf(path, sizeof(path), "%s/%s", dir, strchr(file, '.') + 1);
   if (ver == 0 && ds_cgroup_has_controller(ctrl)) {
     /* The kernel has it, we just cannot get at it: not in our cgroup2 dir
      * and on no v1 hierarchy we can find. Do not blame the kernel config. */
@@ -131,6 +134,20 @@ void ds_cgroup_apply_limits(struct ds_config *cfg) {
             "command line"))
       cfg->pids_limit = 0;
   }
+  if (cfg->cpuset_cpus[0]) {
+    /* A cgroup2 container gets its v1 cpuset dir only here, below a parent
+     * v1_setup() never made. Seed that parent first, so the dir clones its
+     * cpus and mems on mkdir and the join is not refused. */
+    char mnt[PATH_MAX];
+    if (find_host_cgroup_mount("cpuset", mnt, sizeof(mnt)))
+      v1_seed_cpuset(mnt);
+    /* The kernel refuses a CPU that is absent, or offline on Android */
+    if (!apply_limit(cfg, "cpuset", "cpuset.cpus", cfg->cpuset_cpus,
+                     "cpuset.cpus", cfg->cpuset_cpus,
+                     "CONFIG_CPUSETS, and no cgroup_disable=cpuset on the "
+                     "kernel command line"))
+      cfg->cpuset_cpus[0] = '\0';
+  }
 }
 
 /* The limits actually in force, read back from the cgroup files. The config
@@ -186,4 +203,33 @@ void ds_cgroup_get_limits(const char *container_name, long long *mem,
     *cpu_period = 100000; /* the kernel's default period */
   if (*pids < 0)
     *pids = 0;
+}
+
+static int read_cpus(const char *dir, char *buf, size_t size) {
+  char path[PATH_MAX + 64];
+  snprintf(path, sizeof(path), "%s/cpuset.cpus", dir);
+  if (access(path, F_OK) != 0)
+    snprintf(path, sizeof(path), "%s/cpus", dir); /* noprefix, as above */
+  return read_file(path, buf, size);
+}
+
+/* The CPUs in a container's cgroup when they are its pin, else empty. A
+ * refused write leaves a v1 cgroup with its parent's CPUs, more than were
+ * asked for, and a cgroup2 one with none. Fewer is still the pin: v1 drops a
+ * core that goes offline. As sets, since the kernel prints "0,1,2,3" back as
+ * "0-3"; a pin on every core is the parent's list and still a pin. */
+void ds_cgroup_get_cpuset(const char *container_name, const char *want,
+                          char *buf, size_t size) {
+  char dir[PATH_MAX];
+  cpu_set_t have, asked, both;
+  CPU_ZERO(&have);
+  CPU_ZERO(&asked);
+  if (ds_cgroup_ctrl_dir("cpuset", container_name, dir, sizeof(dir)) &&
+      read_cpus(dir, buf, size) > 0) {
+    ds_parse_cpu_list(buf, &have);
+    ds_parse_cpu_list(want, &asked);
+  }
+  CPU_AND(&both, &have, &asked);
+  if (!CPU_COUNT(&have) || !CPU_EQUAL(&both, &have))
+    buf[0] = '\0';
 }

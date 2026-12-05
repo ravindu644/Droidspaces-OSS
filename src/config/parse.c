@@ -9,6 +9,31 @@
 
 #include "internal.h"
 
+/* The kernel parses the list itself when it is written to cpuset.cpus, as
+ * LXC leaves it. This only keeps a newline or a key out of container.config. */
+int ds_valid_cpu_list(const char *s) {
+  size_t n = strlen(s);
+  return n < DS_CPUSET_LEN && strspn(s, "0123456789,-") == n;
+}
+
+/* "0-1,4,6-7" into mask, as the kernel prints a CPU list */
+void ds_parse_cpu_list(const char *s, cpu_set_t *mask) {
+  for (const char *p = s; *p;) {
+    char *end;
+    long a = strtol(p, &end, 10);
+    if (end == p) {
+      p++;
+      continue;
+    }
+    long b = a;
+    if (*end == '-')
+      b = strtol(end + 1, &end, 10);
+    for (long i = a; i >= 0 && i <= b && i < CPU_SETSIZE; i++)
+      CPU_SET((int)i, mask);
+    p = end;
+  }
+}
+
 int ds_parse_net_mode(const char *s) {
   if (strcmp(s, "nat") == 0)
     return DS_NET_NAT;

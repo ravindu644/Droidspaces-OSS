@@ -10,24 +10,55 @@
 
 #include "internal.h"
 
-/* Compute container CPU count from quota/period, capped at host CPUs. */
-int container_cpus(struct ds_config *cfg) {
-  int host = (int)sysconf(_SC_NPROCESSORS_ONLN);
-  if (host < 1)
-    host = 1;
-  if (cfg->cpu_quota <= 0 || cfg->cpu_period <= 0)
-    return host;
-  int n = (int)((cfg->cpu_quota + cfg->cpu_period - 1) / cfg->cpu_period);
-  if (n < 1)
-    n = 1;
-  if (n > host)
-    n = host;
+/* The real CPUs the container sees, in order; every view numbers them from 0.
+ * The CPUs the kernel lets its init run on, cut to the CPU limit's core count
+ * the way LXCFS's cpuview does. That mask is the pin, or without one whatever
+ * init inherited (taskset, systemd's CPUAffinity), less any offline core.
+ * Init is PID 1 in its namespace and reads its own; the monitor reads init's.
+ * Once a CPU limit has narrowed init to this set, cutting it again gives the
+ * same set, so both sides agree. Returns how many. */
+int container_cpu_set(struct ds_config *cfg, cpu_set_t *set) {
+  char online[256];
+  cpu_set_t up;
+  pid_t init = getpid() == 1 ? 1 : cfg->container_pid;
+  CPU_ZERO(set);
+  CPU_ZERO(&up);
+  if (read_file("/sys/devices/system/cpu/online", online, sizeof(online)) >= 0)
+    ds_parse_cpu_list(online, &up);
+  /* The mask keeps offline cores unless a v1 cpuset dropped them (nosmt
+   * leaves possible 0-15 with 0-7 online), so it is cut to the online ones */
+  if (init <= 0 || task_cpus_allowed(init, set) < 0)
+    CPU_OR(set, set, &up);
+  else if (CPU_COUNT(&up))
+    CPU_AND(set, set, &up);
+  if (!CPU_COUNT(set)) {
+    int host = (int)sysconf(_SC_NPROCESSORS_ONLN);
+    for (int i = 0; i < (host < 1 ? 1 : host) && i < CPU_SETSIZE; i++)
+      CPU_SET(i, set);
+  }
+  int n = CPU_COUNT(set);
+  if (cfg->cpu_quota > 0 && cfg->cpu_period > 0) {
+    long long q = (cfg->cpu_quota + cfg->cpu_period - 1) / cfg->cpu_period;
+    if (q < n)
+      n = q < 1 ? 1 : (int)q;
+  }
+  for (int i = 0, k = 0; i < CPU_SETSIZE; i++)
+    if (CPU_ISSET(i, set) && ++k > n)
+      CPU_CLR(i, set);
   return n;
 }
 
-/* /proc/cpuinfo - truncated to container_cpus() entries */
+int container_cpus(struct ds_config *cfg) {
+  cpu_set_t set;
+  return container_cpu_set(cfg, &set);
+}
+
+/* /proc/cpuinfo: only the container's CPUs, numbered from 0 as LXCFS does.
+ * A blank line ends a processor block, so the Hardware and Revision lines
+ * ARM kernels print after the last one stay whichever CPUs are hidden. */
 char *gen_cpuinfo(struct ds_config *cfg, size_t *out_len) {
-  int max_cpus = container_cpus(cfg);
+  cpu_set_t set;
+  container_cpu_set(cfg, &set);
   FILE *f = fopen("/proc/cpuinfo", "r");
   if (!f)
     return NULL;
@@ -39,15 +70,21 @@ char *gen_cpuinfo(struct ds_config *cfg, size_t *out_len) {
     return NULL;
   }
   size_t off = 0;
-  int cur_cpu = -1;
+  int show = 1, next = 0;
   char line[4096];
 
   while (fgets(line, sizeof(line), f)) {
     int id;
-    if (sscanf(line, "processor : %d", &id) == 1)
-      cur_cpu = id;
-    if (cur_cpu >= max_cpus)
-      break;
+    if (sscanf(line, "processor : %d", &id) == 1) {
+      show = id >= 0 && id < CPU_SETSIZE && CPU_ISSET(id, &set);
+      if (show)
+        snprintf(line, sizeof(line), "processor\t: %d\n", next++);
+    } else if (!show && line[0] == '\n') {
+      show = 1;
+      continue;
+    }
+    if (!show)
+      continue;
     size_t len = strlen(line);
     if (off + len + 1 >= cap) {
       cap *= 2;
@@ -105,12 +142,14 @@ static double container_uptime_secs(struct ds_config *cfg) {
  * the cgroup is created for this boot, so its totals already start at zero
  * and only grow.
  *
- * Without cgroup accounting for the container, fall back to the host's first
- * max_cpus lines, as LXCFS does too. */
+ * Without a quota, or without cgroup accounting for the container, fall back
+ * to the host's lines for the container's own CPUs, as LXCFS does too. A
+ * pinned container then sees the real load on its pinned cores. */
 #define STAT_CPU_FMT "cpu%s %llu 0 %llu %llu 0 0 0 0 0 0\n"
 
 char *gen_stat(struct ds_config *cfg, size_t *out_len) {
-  int max_cpus = container_cpus(cfg);
+  cpu_set_t set;
+  int max_cpus = container_cpu_set(cfg, &set);
   FILE *f = fopen("/proc/stat", "r");
   if (!f)
     return NULL;
@@ -126,7 +165,7 @@ char *gen_stat(struct ds_config *cfg, size_t *out_len) {
 
   long long user_us = 0, system_us = 0;
   long hz = ds_clk_tck();
-  int own = cfg->cpu_period > 0 && hz > 0 &&
+  int own = cfg->cpu_quota > 0 && cfg->cpu_period > 0 && hz > 0 &&
             ds_cgroup_cpu_times(cfg->container_name, &user_us, &system_us) == 0;
   unsigned long long own_user = 0, own_system = 0, own_idle = 0;
   if (own) {
@@ -161,7 +200,9 @@ char *gen_stat(struct ds_config *cfg, size_t *out_len) {
                      ssoft = 0, sst = 0, sgu = 0, sgn = 0;
   while (!own && fgets(line, sizeof(line), f)) {
     int id;
-    if (sscanf(line, "cpu%d", &id) == 1 && id < max_cpus) {
+    /* isdigit: "cpu  1234" is the summary line, its user time is no id */
+    if (isdigit((unsigned char)line[3]) && sscanf(line, "cpu%d", &id) == 1 &&
+        id < CPU_SETSIZE && CPU_ISSET(id, &set)) {
       unsigned long long u, n, s, i, io, ir, sf, st, gu, gn;
       u = n = s = i = io = ir = sf = st = gu = gn = 0;
       sscanf(line, "cpu%*d %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu",
@@ -181,7 +222,7 @@ char *gen_stat(struct ds_config *cfg, size_t *out_len) {
   rewind(f);
 
   /* Pass 2: emit with recomputed aggregate */
-  int agg_done = 0;
+  int agg_done = 0, next = 0;
   while (fgets(line, sizeof(line), f)) {
     /* A single /proc/stat line (intr, softirq) can be up to sizeof(line)-1
      * bytes on hosts with many IRQ vectors.  A fixed-headroom guard is not
@@ -241,9 +282,17 @@ char *gen_stat(struct ds_config *cfg, size_t *out_len) {
       }
       continue;
     }
-    int id;
-    if (sscanf(line, "cpu%d", &id) == 1 && id >= max_cpus)
+    /* The container's own CPUs, numbered from 0 like every other view */
+    int id, at;
+    if (isdigit((unsigned char)line[3]) &&
+        sscanf(line, "cpu%d%n", &id, &at) == 1) {
+      if (id >= CPU_SETSIZE || !CPU_ISSET(id, &set))
+        continue;
+      int n = snprintf(buf + off, cap - off, "cpu%d%s", next++, line + at);
+      if (n > 0)
+        off += (size_t)n;
       continue;
+    }
     size_t len = strlen(line);
     memcpy(buf + off, line, len);
     off += len;
@@ -396,7 +445,7 @@ char *gen_loadavg(struct ds_config *cfg, size_t *out_len) {
   return buf;
 }
 
-/* /sys/devices/system/cpu/{online,possible,present} - for nproc */
+/* /sys/devices/system/cpu/online: the CPUs shown, for nproc */
 char *gen_cpu_sysfs(struct ds_config *cfg, size_t *out_len) {
   int n = container_cpus(cfg);
   char *buf = malloc(32);

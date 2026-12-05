@@ -107,6 +107,7 @@ void print_usage(void) {
       "      --allow-swap          Let a memory-limited container use host "
       "swap\n"
       "      --cpus=COUNT          CPU limit (e.g. 1.5, 2)\n"
+      "      --cpuset-cpus=LIST    Run only on these CPUs (e.g. 0-3,6)\n"
       "      --pids-limit=N        Max number of PIDs\n"
       "      --privileged=TAGS     Relax security: nomask, nocaps, noseccomp, "
       "shared, full\n"

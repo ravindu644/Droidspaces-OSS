@@ -95,19 +95,23 @@ static const struct {
     {"swaps", gen_swaps, V_MEM | V_SWAPCAP},
 };
 
+/* A CPU limit or a pin changes which CPUs the container sees */
+static int cpu_view(const struct ds_config *cfg) {
+  return cfg->cpu_quota > 0 || cfg->cpuset_cpus[0];
+}
+
 static int vproc_wanted(const struct ds_config *cfg, int flags) {
   return !((flags & V_MEM) && cfg->memory_limit <= 0) &&
-         !((flags & V_CPU) && cfg->cpu_quota <= 0) &&
+         !((flags & V_CPU) && !cpu_view(cfg)) &&
          !((flags & V_SWAPCAP) && cfg->swap_uncapped);
 }
 
 int ds_virtualize_init(struct ds_config *cfg) {
   int has_mem = (cfg->memory_limit > 0);
-  int has_cpu = (cfg->cpu_quota > 0);
+  int has_cpu = cpu_view(cfg);
 
   /* Apply CPU affinity masking so syscall-based tools (nproc) are fooled */
-  if (has_cpu)
-    ds_virtualize_affinity(cfg);
+  ds_virtualize_affinity(cfg);
 
   /* Create tmpfs backing store inside container */
   if (mkdir_p(VPROC_PATH, 0755) < 0) {
@@ -135,18 +139,21 @@ int ds_virtualize_init(struct ds_config *cfg) {
     free(buf);
   }
 
-  /* CPU sysfs for nproc/htop (only when cpu-limited) */
+  /* CPU sysfs for nproc/htop (only when cpu-limited or pinned) */
   if (has_cpu) {
     char sysfs_base[PATH_MAX];
     snprintf(sysfs_base, sizeof(sysfs_base), VPROC_PATH "/cpu_sysfs");
     if (mkdir_p(sysfs_base, 0755) == 0) {
       /* 1. Populate the virtual /sys/devices/system/cpu with masked cpuX dirs.
-       * We bind-mount the real allowed cpuN directories into our virtual
-       * sysfs base. This preserves all sub-files (cpufreq, topology, etc). */
-      int n = container_cpus(cfg);
-      for (int i = 0; i < n; i++) {
+       * The k-th CPU the container sees is the real one bound in as cpuk,
+       * so cpufreq, topology and the rest describe the core it runs on. */
+      cpu_set_t set;
+      container_cpu_set(cfg, &set);
+      for (int i = 0, k = 0; i < CPU_SETSIZE; i++) {
+        if (!CPU_ISSET(i, &set))
+          continue;
         char vcpu[PATH_MAX + 32], realcpu[PATH_MAX];
-        snprintf(vcpu, sizeof(vcpu), "%s/cpu%d", sysfs_base, i);
+        snprintf(vcpu, sizeof(vcpu), "%s/cpu%d", sysfs_base, k++);
         snprintf(realcpu, sizeof(realcpu), "/sys/devices/system/cpu/cpu%d", i);
         if (access(realcpu, F_OK) == 0) {
           if (mkdir(vcpu, 0755) == 0) {
@@ -154,20 +161,61 @@ int ds_virtualize_init(struct ds_config *cfg) {
               ds_warn("[VIRT] bind_mount %s -> %s failed", realcpu, vcpu);
           }
         }
+
+        /* cpuN/cpufreq links to ../cpufreq/policyM, which must sit beside it
+         * or the clock reads as missing. Only the policies of the CPUs shown,
+         * so fastfetch counts no hidden cluster. It sums each policy's
+         * affected_cpus, the whole cluster: ponytail, a pin on part of one
+         * counts all of it, fake affected_cpus if that ever matters. Before
+         * 4.3 the link is ../cpuM/cpufreq, the policy's owner, which has no
+         * folder here unless it is shown under its own number: no clock then
+         * for the cores it covers. */
+        char link[PATH_MAX + 16], pol[64];
+        snprintf(link, sizeof(link), "%s/cpufreq", realcpu);
+        ssize_t l = readlink(link, pol, sizeof(pol) - 1);
+        pol[l > 0 ? l : 0] = '\0';
+        const char *name = strrchr(pol, '/');
+        if (name && strncmp(name + 1, "policy", 6) == 0) {
+          char vpol[PATH_MAX + 96], rpol[PATH_MAX];
+          snprintf(vpol, sizeof(vpol), "%s/cpufreq", sysfs_base);
+          mkdir(vpol, 0755);
+          snprintf(vpol, sizeof(vpol), "%s/cpufreq%s", sysfs_base, name);
+          snprintf(rpol, sizeof(rpol), "/sys/devices/system/cpu/cpufreq%s",
+                   name);
+          if (mkdir(vpol, 0755) == 0 && bind_mount(rpol, vpol) < 0)
+            ds_warn("[VIRT] bind_mount %s -> %s failed", rpol, vpol);
+        }
       }
 
-      /* 2. Write virtualized online/possible/present files into the base. */
-      const char *sysfs_names[] = {"online", "possible", "present"};
-      for (size_t i = 0; i < ARRAY_SIZE(sysfs_names); i++) {
-        size_t len = 0;
-        char *buf = gen_cpu_sysfs(cfg, &len);
-        if (!buf)
-          continue;
-        char vpath[PATH_MAX + 32];
-        snprintf(vpath, sizeof(vpath), "%s/%s", sysfs_base, sysfs_names[i]);
+      /* 2. online lists the CPUs shown, as LXCFS's does. */
+      size_t len = 0;
+      char *buf = gen_cpu_sysfs(cfg, &len), vpath[PATH_MAX + 288];
+      snprintf(vpath, sizeof(vpath), "%s/online", sysfs_base);
+      if (buf)
         write_file(vpath, buf);
-        free(buf);
+      free(buf);
+
+      /* Everything else comes through as it is, as LXCFS leaves it:
+       * possible and present (libbpf and per-CPU allocators size buffers
+       * from possible and index them by sched_getcpu(), which still gives
+       * real ids), vulnerabilities for lscpu, cpuidle for powertop, smt. */
+      DIR *d = opendir("/sys/devices/system/cpu");
+      struct dirent *e;
+      while (d && (e = readdir(d))) {
+        unsigned id;
+        char real[PATH_MAX];
+        if (e->d_name[0] == '.' || e->d_type == DT_LNK ||
+            strcmp(e->d_name, "online") == 0 ||
+            strcmp(e->d_name, "cpufreq") == 0 ||
+            sscanf(e->d_name, "cpu%u", &id) == 1)
+          continue;
+        snprintf(real, sizeof(real), "/sys/devices/system/cpu/%s", e->d_name);
+        snprintf(vpath, sizeof(vpath), "%s/%s", sysfs_base, e->d_name);
+        if (bind_mount(real, vpath) < 0)
+          ds_warn("[VIRT] bind_mount %s -> %s failed", real, vpath);
       }
+      if (d)
+        closedir(d);
 
       /* 3. Bind-mount the entire virtual directory over the real one.
        * readdir() on /sys/devices/system/cpu will now only see cpu0...cpu(N-1).
