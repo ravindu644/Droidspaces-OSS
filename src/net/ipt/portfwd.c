@@ -18,15 +18,17 @@
 #include "internal.h"
 
 /* Internal: check if xt_addrtype match is available on this kernel.
- * Reads /proc/net/ip_tables_matches which lists every loaded/built-in match.
+ * Reads /proc/net/ip(6)_tables_matches which lists every loaded/built-in match.
  * Falls back to false if the file is unreadable (e.g. no CONFIG_NETFILTER). */
 
-static int addrtype_available(void) {
+static int addrtype_available(int family) {
   /* A match the kernel has not loaded is not listed. Nothing asks the kernel
    * to load one until a rule names it, so load the module batch once before
    * giving up, as the old unconditional batch did. */
   for (int tried = 0;; tried = 1) {
-    FILE *f = fopen("/proc/net/ip_tables_matches", "re");
+    FILE *f = fopen(family == AF_INET6 ? "/proc/net/ip6_tables_matches"
+                                       : "/proc/net/ip_tables_matches",
+                    "re");
     if (!f)
       return 0;
     char line[64];
@@ -282,7 +284,7 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
 
   /* Probe once before the loop - avoids reopening /proc/net/ip_tables_matches
    * for every port forward entry. */
-  int use_addrtype = addrtype_available();
+  int use_addrtype = addrtype_available(AF_INET);
 
   /* Every port-forward rule below also gets a matching localhost DNAT
    * (OUTPUT chain, -o lo) so 127.0.0.1:HOST reaches the container the same
@@ -427,6 +429,16 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
   if (!ip6[0])
     return 0;
 
+  /* No addrtype means no IPv6 forward at all: there is no broad fallback (see
+   * pf_dnat6), and retrying would only repeat the warning every tick. */
+  if (!addrtype_available(AF_INET6)) {
+    static int warned;
+    if (!warned++)
+      ds_warn("portforward: IPv6 forwards need the kernel's addrtype match "
+              "for ip6tables - skipping them");
+    return 0;
+  }
+
   char path[PATH_MAX];
   pf_state_path(container_ip, 1, path, sizeof(path));
   FILE *state = fopen(path, "we");
@@ -438,7 +450,7 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
 
   char addr[INET6_ADDRSTRLEN + 2];
   snprintf(addr, sizeof(addr), "[%s]", ip6);
-  int installed = 0;
+  int installed = 0, failed = 0;
   for (int i = 0; i < count; i++) {
     const struct ds_port_forward *pf = &pfs[i];
     if (!ds_port_forward_is_ipv6(pf))
@@ -462,13 +474,12 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
       ds_log("portforward: %s %s -> %s", pf->proto, host, target);
       installed++;
     } else {
-      ds_warn("portforward: IPv6 DNAT failed for %s %s (requires ip6tables "
-              "DNAT and addrtype support)",
-              proto, host);
+      ds_warn("portforward: IPv6 DNAT failed for %s %s", proto, host);
+      failed = 1;
     }
   }
   fclose(state);
-  return installed;
+  return failed ? -1 : installed;
 }
 
 /* Public API: ds_ipt_remove_portforwards

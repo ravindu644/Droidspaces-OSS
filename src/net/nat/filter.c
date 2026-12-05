@@ -113,13 +113,13 @@ void sync_ipv6_portforwards(int force) {
   }
 
   if (force || strcmp(current, next) != 0) {
-    g_host_port_forward6_active =
-        ds_ipt_sync_portforwards6(g_host_port_forwards,
-                                  g_host_port_forward_count,
-                                  g_host_container_ip, next) > 0;
-    /* Record the address even on failure so a kernel without ip6tables DNAT or
-     * addrtype does not re-attempt and spam warnings on every 1.5s tick. */
-    safe_strncpy(current, next, sizeof(current));
+    int n = ds_ipt_sync_portforwards6(g_host_port_forwards,
+                                      g_host_port_forward_count,
+                                      g_host_container_ip, next);
+    g_host_port_forward6_active = n > 0;
+    /* Forget the address when an insert failed (netd holding the xtables
+     * lock, say), so the next tick sees it as new and tries again. */
+    safe_strncpy(current, n < 0 ? "" : next, sizeof(current));
   }
 }
 

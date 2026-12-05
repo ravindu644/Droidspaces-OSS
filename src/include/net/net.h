@@ -139,6 +139,7 @@ void parse_cidr(const char *cidr, uint32_t *ip_out, uint32_t *mask_out);
 /* ipt/portfwd.c */
 int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
                             const char *container_ip);
+/* Returns the rules installed, or -1 if one failed and a retry may help */
 int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
                               const char *container_ip, const char *ip6);
 int ds_ipt_remove_portforwards(struct ds_config *cfg);
