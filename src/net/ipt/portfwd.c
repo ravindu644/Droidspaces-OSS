@@ -54,8 +54,8 @@ static int addrtype_available(int family) {
  *
  * State file path : <workspace>/Net/pf_<container_ip>.state (pf6_ for IPv6)
  * Format          : one line per inserted rule, 5 space-separated fields:
- *   <addrtype|basic|local_out|local_post|dnat6> <proto> <host_port_str>
- *   <to_dest> <cont_port_str>
+ *   <addrtype|basic|local_out|local_post|dnat6|masq6> <proto> <host_port_str>
+ *   <to_dest> <cont_port_str>     (masq6 records the bare address in to_dest)
  *
  * The file is created/truncated at ds_ipt_add_portforwards() time and
  * unlinked after ds_ipt_remove_portforwards() consumes it. */
@@ -100,6 +100,32 @@ static int pf_dnat6(char *op, char *proto, char *host_port, char *target) {
                   "DNAT",
                   "--to-destination",
                   target,
+                  NULL};
+  return run_command_quiet(args);
+}
+
+/* The IPv6 half of pf_masq, for other containers only (there is no loopback
+ * forward), and like it installed in both modes. On the bridge the reply to a
+ * sibling leaves on the interface the request came in on, so the host sends
+ * the container an ICMPv6 redirect and its next replies go straight over the
+ * bridge, past the un-DNAT: TCP works once and then hangs. IPv6 has no
+ * send_redirects knob to turn that off. */
+static int pf_masq6(char *op, char *proto, const char *addr, char *port) {
+  char *args[] = {"ip6tables",
+                  "-t",
+                  "nat",
+                  op,
+                  "POSTROUTING",
+                  "-p",
+                  proto,
+                  "-s",
+                  (char *)(uintptr_t)DS_NAT6_SUBNET,
+                  "-d",
+                  (char *)(uintptr_t)addr,
+                  "--dport",
+                  port,
+                  "-j",
+                  "MASQUERADE",
                   NULL};
   return run_command_quiet(args);
 }
@@ -177,6 +203,8 @@ static int pf_state_remove(const char *container_ip, int ipv6) {
     if (ipv6) {
       if (strcmp(variant, "dnat6") == 0)
         pf_dnat6("-D", proto, host_port_str, to_dest);
+      else if (strcmp(variant, "masq6") == 0)
+        pf_masq6("-D", proto, to_dest, cont_port_str);
     } else if (strcmp(variant, "addrtype") == 0) {
       char *del[] = {"iptables",    "-t",         "nat",   "-D",
                      "PREROUTING",  "-p",         proto,   "-m",
@@ -478,6 +506,14 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
     if (ok) {
       ds_log("portforward: %s %s -> %s", pf->proto, host, target);
       installed++;
+      if (pf_state_append(state, "masq6", proto, host, ip6, port) < 0 ||
+          (pf_masq6("-C", proto, ip6, port) != 0 &&
+           pf_masq6("-I", proto, ip6, port) != 0)) {
+        ds_warn("portforward: IPv6 MASQUERADE failed for %s %s - other "
+                "containers cannot reach it",
+                proto, host);
+        failed = 1;
+      }
     } else {
       ds_warn("portforward: IPv6 DNAT failed for %s %s", proto, host);
       failed = 1;
