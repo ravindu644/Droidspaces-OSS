@@ -117,9 +117,14 @@ void sync_ipv6_portforwards(int force) {
                                       g_host_port_forward_count,
                                       g_host_container_ip, next);
     g_host_port_forward6_active = n > 0;
-    /* Forget the address when an insert failed (netd holding the xtables
-     * lock, say), so the next tick sees it as new and tries again. */
-    safe_strncpy(current, n < 0 ? "" : next, sizeof(current));
+    /* Forget the address when an insert failed, so the next tick sees it as
+     * new and tries again, but only a few times: a failure that lasts (a
+     * missing DNAT target, say) would fork and warn on every tick. */
+    static int retries;
+    int retry = n < 0 && retries++ < DS_PORTFWD6_RETRIES;
+    if (!retry)
+      retries = 0;
+    safe_strncpy(current, retry ? "" : next, sizeof(current));
   }
 }
 

@@ -17,6 +17,8 @@
 #define DS_NET_INTERNAL_H
 
 #define DS_RESOLV_CONF "/run/droidspaces/resolv.conf"
+/* Monitor ticks a failed IPv6 port-forward insert is retried for */
+#define DS_PORTFWD6_RETRIES 3
 
 extern int g_current_gw_table;
 extern pthread_mutex_t g_gw_mutex;

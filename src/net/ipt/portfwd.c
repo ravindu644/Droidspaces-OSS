@@ -465,6 +465,7 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
     /* Record before insert so an interrupted setup leaves a deletable rule. */
     if (pf_state_append(state, "dnat6", proto, host, target, port) < 0) {
       ds_warn("portforward: could not save IPv6 rule for %s", host);
+      failed = 1;
       break;
     }
     int ok = pf_dnat6("-C", proto, host, target) == 0 ||
