@@ -83,7 +83,10 @@ const char *target_label(const struct xt_entry_target *t) {
 /* Internal: walk the blob to find an existing rule matching our fingerprint.
  *
  * All non-NULL criteria must match simultaneously.  src and src_mask point at
- * addr_len bytes, or are NULL for "any source". */
+ * addr_len bytes, or are NULL for "any source".  A source means the uplink
+ * MASQUERADE's fingerprint, -s net ! -d net, the same test
+ * remove_matching_rules() uses: a port forward's return-path MASQUERADE has
+ * the same -s but a plain -d, and must not pass for the uplink rule. */
 
 int rule_exists_in_hook(const struct xt_family *f,
                         const struct ipt_getinfo *info,
@@ -130,7 +133,10 @@ int rule_exists_in_hook(const struct xt_family *f,
       match = 0;
     if (match && src &&
         (memcmp(v.src, src, f->addr_len) != 0 ||
-         memcmp(v.smsk, src_mask, f->addr_len) != 0))
+         memcmp(v.smsk, src_mask, f->addr_len) != 0 ||
+         memcmp(v.dst, src, f->addr_len) != 0 ||
+         memcmp(v.dmsk, src_mask, f->addr_len) != 0 ||
+         !(*v.invflags & IPT_INV_DSTIP)))
       match = 0;
 
     if (match)
