@@ -112,6 +112,14 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
    * process with more than one thread. */
   ds_cmd_serve_start(cfg->container_name);
 
+  /* ds_cgroup_apply_limits() clears a limit the kernel refuses, so what this
+   * monitor serves is what is in force. Every boot asks again for what the
+   * container started with: a pin on cores that were offline may hold now. */
+  long long asked_mem = cfg->memory_limit, asked_quota = cfg->cpu_quota;
+  long long asked_pids = cfg->pids_limit;
+  char asked_cpus[DS_CPUSET_LEN];
+  safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
+
 reboot_loop:;
   /* Close whatever is left of the previous cycle's pipes. The handshake
    * closes each end as it finishes with it, so normally nothing is. */
@@ -670,48 +678,19 @@ reboot_loop:;
      * so the command socket never hands out a dead pid. */
     cfg->container_pid = 0;
 
-    /* Reload from workspace (canonical path the user edits) */
-    {
-      free_config_binds(cfg);
-      /* Preserve env_vars across the reboot */
-      struct ds_env_var *saved_vars = cfg->env_vars;
-      int saved_count = cfg->env_var_count;
-      int saved_cap = cfg->env_var_capacity;
-      int old_force_cgv1 = cfg->force_cgroupv1;
-
-      /* The host config, never a copy the guest could have written. The
-       * command socket is ours, so there is nothing to ask either. */
-      struct ds_config reboot_cfg = *cfg;
-      if (ds_config_load_host(cfg->container_name, &reboot_cfg) == 0) {
-        reboot_cfg.env_vars = saved_vars;
-        reboot_cfg.env_var_count = saved_count;
-        reboot_cfg.env_var_capacity = saved_cap;
-        if (strcmp(cfg->dns_servers, reboot_cfg.dns_servers) != 0) {
-          reboot_cfg.dns_server_content[0] = '\0';
-          ds_get_dns_servers(reboot_cfg.dns_servers,
-                             reboot_cfg.dns_server_content,
-                             sizeof(reboot_cfg.dns_server_content));
-        }
-        /* Cgroup namespace is locked at monitor startup - can't change */
-        if (reboot_cfg.force_cgroupv1 != old_force_cgv1) {
-          printf("\n" C_BOLD C_YELLOW "force_cgroupv1 changed but "
-                 "requires a full stop/start to take effect" C_RESET "\n");
-          reboot_cfg.force_cgroupv1 = old_force_cgv1;
-        }
-        *cfg = reboot_cfg;
-        /* Restore mount point for img-based containers */
-        if (cfg->is_img_mount && cfg->img_mount_point[0]) {
-          safe_strncpy(cfg->rootfs_path, cfg->img_mount_point,
-                       sizeof(cfg->rootfs_path));
-        }
-      }
-    }
-
+    /* Like LXC, a reboot from inside boots the config this monitor started
+     * with: each cycle rebuilds the cgroup and the network from it, so
+     * nothing of the last boot is left over. Edits to container.config wait
+     * for restart, which reads it again and runs start's steps for it. */
+    cfg->memory_limit = asked_mem;
+    cfg->cpu_quota = asked_quota;
+    cfg->pids_limit = asked_pids;
+    safe_strncpy(cfg->cpuset_cpus, asked_cpus, sizeof(cfg->cpuset_cpus));
     cfg->reboot_cycle = 1;
     clock_gettime(CLOCK_BOOTTIME, &cfg->start_time);
 
-    /* The reloaded config may have turned a helper on or off since the
-     * last boot. */
+    /* A helper that went down with the last boot comes back; a live one is
+     * reused. */
     ds_android_helpers_sync(cfg);
 
     /* Refresh ns_inode: new container has a new PID namespace inode.

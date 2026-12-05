@@ -78,7 +78,7 @@ Asks the container's init to shut down the way its init system expects, waits up
 droidspaces --name=NAME [flags] restart
 ```
 
-The container must be running. `restart` stops it and starts it again with nothing else able to act on it in between, and an image rootfs stays mounted, so it is fast. It reads `container.config` again, so edits made while the container ran take effect, and flags apply as on `start`. Running `reboot` inside the container restarts it the same way.
+The container must be running. `restart` stops it and starts it again with nothing else able to act on it in between, and an image rootfs stays mounted, so it is fast. It reads `container.config` again, so edits made while the container ran take effect, and flags apply as on `start`. Running `reboot` inside the container boots it again with the config it started with, as LXC does, so edits wait for `restart`.
 
 ## enter
 

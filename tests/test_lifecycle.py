@@ -49,6 +49,20 @@ class Lifecycle(DsTest):
         self.assertNotEqual(c.pid(), before)
         self.assertEqual(c.sh("hostname"), "after-restart")
 
+    def test_a_reboot_from_inside_keeps_its_config(self):
+        # Like LXC: the new init boots the config the container started with. Editing the
+        # saved config in between needs root, so that case is checked on a phone; this
+        # guards the reboot itself and that it keeps the limits and hostname.
+        c = self.container("reboot", "--memory=64M", "--hostname=before")
+        old = c.pid()
+        c.run("reboot", check=False)
+        end = time.time() + 30
+        while time.time() < end and c.pid() in (None, old):
+            time.sleep(0.5)
+        self.assertNotIn(c.pid(), (None, old), "no new init after reboot")
+        self.assertEqual(c.sh("hostname"), "before")
+        self.assertEqual(c.cgroup("memory.max"), "67108864")
+
     def test_stop_several_with_a_comma_list(self):
         a, b = self.container("multi-a"), self.container("multi-b")
         ds("-n", f"{a.name},{b.name}", "stop", check=True)
