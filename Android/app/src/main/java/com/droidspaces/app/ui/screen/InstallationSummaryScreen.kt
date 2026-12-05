@@ -161,8 +161,10 @@ fun InstallationSummaryScreen(
                     val pidsLabel = ResourceLimits.pidsLabel(context, config)
                     Option(memoryLabel != null, stringResource(R.string.limit_memory), memoryLabel.orEmpty(), Icons.Default.Memory)
                     Option(memoryLabel != null && config.allowSwap, stringResource(R.string.limit_swap), stringResource(R.string.enabled_legend), Icons.Default.SwapVert)
-                    Option(cpuLabel != null, stringResource(R.string.limit_cpu), cpuLabel.orEmpty(), Icons.Default.Speed)
                     Option(pidsLabel != null, stringResource(R.string.limit_pids), pidsLabel.orEmpty(), Icons.Default.Tag)
+                    Option(cpuLabel != null, stringResource(R.string.limit_cpu), cpuLabel.orEmpty(), Icons.Default.Speed)
+                    val pinLabel = ResourceLimits.pinLabel(context, config.cpusetCpus)
+                    Option(pinLabel != null, stringResource(R.string.limit_pin), pinLabel.orEmpty(), Icons.Default.PushPin)
 
                     val envCount = com.droidspaces.app.util.ValidationUtils.countEnvVars(config.envFileContent)
                     Option(envCount > 0, stringResource(R.string.environment_variables), stringResource(R.string.environment_variables_configured, envCount), Icons.Default.Code)

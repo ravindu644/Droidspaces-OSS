@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Speed
@@ -313,41 +314,6 @@ fun ContainerConfigForm(
         }
         GroupDivider()
 
-        val cpuLimit = state.cpuQuota.toFloat() / ResourceLimits.CPU_PERIOD_US
-        val shownCpu = rememberWhileOn(cpuLimit, cpuLimit > 0)
-        SwitchItem(
-            icon = Icons.Default.Speed,
-            title = context.getString(R.string.limit_cpu),
-            summary = when {
-                !ok("cpu_limit") -> context.getString(R.string.limit_not_supported, context.getString(R.string.limit_cpu_requirement))
-                cpuLimit > 0 -> context.getString(R.string.limit_cpu_on, ResourceLimits.formatCores(context, cpuCores.toFloat()))
-                else -> context.getString(R.string.limit_cpu_off, ResourceLimits.formatCores(context, cpuCores.toFloat()))
-            },
-            checked = cpuLimit > 0,
-            enabled = ok("cpu_limit"),
-            onCheckedChange = { on ->
-                clearFocus()
-                // Half the device, as for memory. Always a multiple of half a core.
-                val half = (cpuCores / 2f).coerceAtLeast(0.5f)
-                onStateChange(state.copy(cpuQuota = if (on) (half * ResourceLimits.CPU_PERIOD_US).toLong() else 0))
-            }
-        )
-        AnimatedVisibility(visible = cpuLimit > 0) {
-            LimitSlider(
-                value = shownCpu.coerceIn(0.5f, cpuCores.toFloat()),
-                valueRange = 0.5f..cpuCores.toFloat(),
-                minLabel = ResourceLimits.formatCores(context, 0.5f),
-                valueLabel = ResourceLimits.formatCores(context, shownCpu),
-                maxLabel = ResourceLimits.formatCores(context, cpuCores.toFloat()),
-                onValueChange = {
-                    // Half-core steps
-                    val snapped = ((it * 2).roundToInt() / 2f).coerceIn(0.5f, cpuCores.toFloat())
-                    onStateChange(state.copy(cpuQuota = (snapped * ResourceLimits.CPU_PERIOD_US).toLong()))
-                }
-            )
-        }
-        GroupDivider()
-
         // Its own flag, not pidsLimit > 0: emptying the field while retyping a
         // number must not flip the switch off and fold the field away mid-edit.
         var pidsOn by rememberSaveable { mutableStateOf(state.pidsLimit > 0) }
@@ -395,6 +361,54 @@ fun ContainerConfigForm(
                 )
             }
         }
+        GroupDivider()
+
+        val cpuLimit = state.cpuQuota.toFloat() / ResourceLimits.CPU_PERIOD_US
+        val shownCpu = rememberWhileOn(cpuLimit, cpuLimit > 0)
+        SwitchItem(
+            icon = Icons.Default.Speed,
+            title = context.getString(R.string.limit_cpu),
+            summary = when {
+                !ok("cpu_limit") -> context.getString(R.string.limit_not_supported, context.getString(R.string.limit_cpu_requirement))
+                cpuLimit > 0 -> context.getString(R.string.limit_cpu_on, ResourceLimits.formatCores(context, cpuCores.toFloat()))
+                else -> context.getString(R.string.limit_cpu_off, ResourceLimits.formatCores(context, cpuCores.toFloat()))
+            },
+            checked = cpuLimit > 0,
+            enabled = ok("cpu_limit"),
+            onCheckedChange = { on ->
+                clearFocus()
+                // Half the device, as for memory. Always a multiple of half a core.
+                val half = (cpuCores / 2f).coerceAtLeast(0.5f)
+                onStateChange(state.copy(cpuQuota = if (on) (half * ResourceLimits.CPU_PERIOD_US).toLong() else 0))
+            }
+        )
+        AnimatedVisibility(visible = cpuLimit > 0) {
+            LimitSlider(
+                value = shownCpu.coerceIn(0.5f, cpuCores.toFloat()),
+                valueRange = 0.5f..cpuCores.toFloat(),
+                minLabel = ResourceLimits.formatCores(context, 0.5f),
+                valueLabel = ResourceLimits.formatCores(context, shownCpu),
+                maxLabel = ResourceLimits.formatCores(context, cpuCores.toFloat()),
+                onValueChange = {
+                    // Half-core steps
+                    val snapped = ((it * 2).roundToInt() / 2f).coerceIn(0.5f, cpuCores.toFloat())
+                    onStateChange(state.copy(cpuQuota = (snapped * ResourceLimits.CPU_PERIOD_US).toLong()))
+                }
+            )
+        }
+        GroupDivider()
+        NavRow(
+            icon = Icons.Default.PushPin,
+            title = context.getString(R.string.limit_pin),
+            value = if (ok("cpu_pinning")) ResourceLimits.pinLabel(context, state.cpusetCpus) else null,
+            summary = when {
+                !ok("cpu_pinning") -> context.getString(R.string.limit_not_supported, context.getString(R.string.limit_pin_requirement))
+                state.cpusetCpus.isEmpty() -> context.getString(R.string.limit_pin_off)
+                else -> null
+            },
+            enabled = ok("cpu_pinning"),
+            onClick = { clearFocus(); onOpenPage(ConfigPage.Cores) }
+        )
     }
 
     GroupHeader(context.getString(R.string.cat_security))

@@ -67,6 +67,8 @@ data class ContainerInfo(
     val memoryLimit: Long = 0,
     val cpuQuota: Long = 0,
     val pidsLimit: Long = 0,
+    /** cpuset_cpus, the cores it may run on ("0,1,2,3" or the CLI's "0-3"). Empty is any core. */
+    val cpusetCpus: String = "",
     /** Only matters with a memory limit: without one the container shares the host's swap anyway. */
     val allowSwap: Boolean = false,
     val uuid: String = ""
@@ -148,6 +150,7 @@ data class ContainerInfo(
             appendLine("cpu_period=${ResourceLimits.CPU_PERIOD_US}")
         }
         if (pidsLimit > 0) appendLine("pids_limit=$pidsLimit")
+        if (cpusetCpus.isNotEmpty()) appendLine("cpuset_cpus=$cpusetCpus")
         if (customInit.isNotEmpty()) {
             appendLine("custom_init=$customInit")
         }
@@ -413,6 +416,7 @@ object ContainerManager {
                 cpuQuota = (configMap["cpu_quota"]?.toLongOrNull() ?: 0) * ResourceLimits.CPU_PERIOD_US /
                     (configMap["cpu_period"]?.toLongOrNull()?.takeIf { it > 0 } ?: ResourceLimits.CPU_PERIOD_US),
                 pidsLimit = configMap["pids_limit"]?.toLongOrNull() ?: 0,
+                cpusetCpus = configMap["cpuset_cpus"] ?: "",
                 allowSwap = configMap["allow_swap"] == "1",
                 uuid = configMap["uuid"] ?: ""
             )

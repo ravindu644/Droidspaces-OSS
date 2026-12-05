@@ -66,4 +66,7 @@ object ResourceLimits {
 
     fun pidsLabel(context: Context, c: ContainerInfo): String? =
         c.pidsLimit.takeIf { it > 0 }?.let { context.getString(R.string.limit_pids_value, it) }
+
+    fun pinLabel(context: Context, cpusetCpus: String): String? =
+        cpusetCpus.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.limit_pin_value, it.replace(",", ", ")) }
 }

@@ -274,6 +274,13 @@
     <string name="limit_pids_value">%1$d PIDs</string>
     <string name="limit_pids_hint">Leave empty for no limit</string>
     <string name="limit_pids_error">At least %1$d</string>
+    <string name="limit_pin">Pin to cores</string>
+    <string name="limit_pin_off">Runs on any core</string>
+    <string name="limit_pin_value">Cores %1$s</string>
+    <string name="limit_pin_intro">Pick which cores the container runs on. Limit CPU sets how much time it gets, this sets where. A higher clock means a bigger core. With none picked, it runs on any core.</string>
+    <string name="limit_pin_core">Core %1$d</string>
+    <string name="limit_pin_clock">Up to %1$s GHz</string>
+    <string name="limit_pin_requirement">CONFIG_CPUSETS, and no cgroup_disable=cpuset on the kernel command line</string>
     <string name="limit_not_supported">Not supported by this kernel (needs %1$s)</string>
     <string name="limit_memory_requirement">CONFIG_MEMCG, and no cgroup_disable=memory on the kernel command line</string>
     <string name="limit_cpu_requirement">CONFIG_CFS_BANDWIDTH, and no cgroup_disable=cpu on the kernel command line</string>

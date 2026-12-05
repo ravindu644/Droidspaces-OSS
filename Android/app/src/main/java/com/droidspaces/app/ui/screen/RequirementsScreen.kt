@@ -142,8 +142,8 @@ CONFIG_FAIR_GROUP_SCHED=y
 CONFIG_CGROUP_FREEZER=y
 CONFIG_CGROUP_NET_PRIO=y
 
-# Resource limits: --memory, --cpus, --pids-limit, in that order, then the
-# accounting that reports CPU usage on kernels before 4.15.
+# Resource limits: --memory, --cpus, --pids-limit, --cpuset-cpus, in that
+# order, then the accounting that reports CPU usage on kernels before 4.15.
 # Optional: a limit whose option is missing is skipped with a warning
 CONFIG_MEMCG=y
 # Keeps a memory-limited container out of swap. Before 6.1 only; before 5.8
@@ -151,6 +151,9 @@ CONFIG_MEMCG=y
 CONFIG_MEMCG_SWAP=y
 CONFIG_CFS_BANDWIDTH=y
 CONFIG_CGROUP_PIDS=y
+# 6.12 and later also need CONFIG_CPUSETS_V1=y where cpuset is mounted as v1,
+# which on Android it always is
+CONFIG_CPUSETS=y
 CONFIG_CGROUP_CPUACCT=y
 
 # Device filesystem support
@@ -266,7 +269,8 @@ CONFIG_NETFILTER_XT_SET=y
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG is already on in GKI.
+# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG, and CONFIG_CPUSETS for
+# --cpuset-cpus, are already on in GKI.
 # These two BREAK the kABI and no patch covers them: they resize scheduler and
 # cgroup structures, which changes the CRC of thousands of exported symbols.
 # Stock vendor modules then refuse to load and the device bootloops.
