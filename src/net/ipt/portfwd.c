@@ -285,6 +285,7 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
   /* Probe once before the loop - avoids reopening /proc/net/ip_tables_matches
    * for every port forward entry. */
   int use_addrtype = addrtype_available(AF_INET);
+  int dnat_added = 0;
 
   /* Every port-forward rule below also gets a matching localhost DNAT
    * (OUTPUT chain, -o lo) so 127.0.0.1:HOST reaches the container the same
@@ -373,6 +374,7 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
      * The FORWARD rule is always attempted; if it failed ds_warn was already
      * emitted, but we still record the entry so removal can clean up the
      * DNAT side on stop. */
+    dnat_added |= inserted_variant != NULL;
     if (inserted_variant)
       pf_state_append(state_f, inserted_variant, pf->proto, host_port_str,
                       to_dest, cont_port_str);
@@ -413,6 +415,8 @@ int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
 
   if (state_f)
     fclose(state_f);
+  if (dnat_added)
+    note_dnat_installed(AF_INET);
 
   return 0;
 }
@@ -479,6 +483,8 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
     }
   }
   fclose(state);
+  if (installed)
+    note_dnat_installed(AF_INET6);
   return failed ? -1 : installed;
 }
 

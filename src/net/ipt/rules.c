@@ -21,6 +21,27 @@ static const char *const k_mss_spec[] = {
     "-p", "tcp",    "--tcp-flags",         "SYN,RST", "SYN",
     "-j", "TCPMSS", "--clamp-mss-to-pmtu", NULL};
 
+/* Set per family when a DNAT the binary just inserted is missing from the raw
+ * nat table: iptables-nft put it in nftables, where the probe below cannot see
+ * it, and expecting it would reinstall everything on every heartbeat. */
+static int dnat_hidden[2];
+
+void note_dnat_installed(int family) {
+  const struct xt_family *f = xt_family_of(family);
+  int fd = open_raw_socket(f);
+  if (fd < 0)
+    return;
+  struct ipt_getinfo info;
+  unsigned char *base = NULL;
+  if (get_table(f, fd, "nat", &info, &base) == 0) {
+    dnat_hidden[family == AF_INET6] =
+        !rule_exists_in_hook(f, &info, ENTRIES_BLOB(base), NF_INET_PRE_ROUTING,
+                             NULL, NULL, NULL, NULL, "DNAT");
+    free(base);
+  }
+  close(fd);
+}
+
 /* Public API: ds_ipt_host_rules_present
  *
  * Fork-free probe for the whole host-side rule set of one family:
@@ -28,7 +49,8 @@ static const char *const k_mss_spec[] = {
  *   filter FORWARD     -i <iface> ACCEPT
  *   filter FORWARD     -o <iface> ACCEPT
  *   nat    POSTROUTING -s <cidr> ! -d <cidr> MASQUERADE
- *   nat    PREROUTING  DNAT                     (only if expect_dnat)
+ *   nat    PREROUTING  DNAT                     (only if expect_dnat, and
+ *                                                not hidden in nftables)
  *   mangle POSTROUTING TCPMSS
  * plus, on a Linux host with iptables-nft chains, the copies of the three
  * filter ACCEPTs in them (ds_nft_iface_accept).
@@ -104,7 +126,7 @@ int ds_ipt_host_rules_present(int family, const char *iface,
     present =
         rule_exists_in_hook(f, &info, ENTRIES_BLOB(base), NF_INET_POST_ROUTING,
                             NULL, NULL, net, mask, "MASQUERADE");
-    if (present && expect_dnat)
+    if (present && expect_dnat && !dnat_hidden[family == AF_INET6])
       present =
           rule_exists_in_hook(f, &info, ENTRIES_BLOB(base), NF_INET_PRE_ROUTING,
                               NULL, NULL, NULL, NULL, "DNAT");

@@ -98,6 +98,7 @@ struct xt_standard_target *entry_standard_target(const struct xt_family *f,
                                                  unsigned char *e,
                                                  unsigned int next);
 unsigned int clamp_rule(const struct xt_family *f, unsigned char *buf);
+void note_dnat_installed(int family);
 int is_our_clamp(const struct xt_family *f, const unsigned char *e);
 
 int insert_rule_at_hook(const struct xt_family *f, int fd,
