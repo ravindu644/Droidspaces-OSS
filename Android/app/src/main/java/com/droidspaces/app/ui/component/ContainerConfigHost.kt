@@ -84,6 +84,7 @@ fun ContainerConfigHost(
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
     collisionContainer: ContainerInfo?,
+    unsaved: Boolean = false,
     leadingContent: @Composable ColumnScope.() -> Unit = {},
 ) {
     val clearFocus = rememberClearFocus()
@@ -116,9 +117,20 @@ fun ContainerConfigHost(
         CompositionLocalProvider(LocalPageActive provides (current == page)) {
             when (current) {
                 ConfigPage.Root -> saved.SaveableStateProvider(ConfigPage.Root) {
+                    // Leaving with edits not saved asks first, as a page with a draft does.
+                    // With nothing to lose, back stays the navigation's.
+                    var askDiscard by rememberSaveable { mutableStateOf(false) }
+                    BackHandler(enabled = unsaved && LocalPageActive.current) { clearFocus(); askDiscard = true }
+                    if (askDiscard) {
+                        DiscardEditsDialog(
+                            explicit = true,
+                            onDiscard = { askDiscard = false; onBack() },
+                            onKeepEditing = { askDiscard = false }
+                        )
+                    }
                     ConfigPageScaffold(
                         title = title,
-                        onBack = { clearFocus(); onBack() },
+                        onBack = { clearFocus(); if (unsaved) askDiscard = true else onBack() },
                         bottomBar = bottomBar,
                         scrollState = rootScroll
                     ) {

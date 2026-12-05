@@ -187,6 +187,7 @@ fun EditContainerScreen(
         gatewayErrors = gatewayErrors,
         macvlanErrors = macvlanErrors,
         collisionContainer = collisionContainer,
+        unsaved = hasChanges && !isSaving,
         leadingContent = {
             val gutter = Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp)
             errorMessage?.let { InlineWarning(it, gutter) }
