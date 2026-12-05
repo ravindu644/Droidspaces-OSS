@@ -56,10 +56,15 @@ class Lifecycle(DsTest):
         c = self.container("reboot", "--memory=64M", "--hostname=before")
         old = c.pid()
         c.run("reboot", check=False)
+        # The new init is listed before its pivot_root, and run says "try again" until
+        # then, so wait for a command to go through, not only for the new pid
         end = time.time() + 30
-        while time.time() < end and c.pid() in (None, old):
+        while time.time() < end:
+            if c.pid() not in (None, old) and c.run("true", check=False).returncode == 0:
+                break
             time.sleep(0.5)
-        self.assertNotIn(c.pid(), (None, old), "no new init after reboot")
+        else:
+            self.fail("the rebooted container never took a command")
         self.assertEqual(c.sh("hostname"), "before")
         self.assertEqual(c.cgroup("memory.max"), "67108864")
 
