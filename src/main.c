@@ -221,6 +221,7 @@ int main(int argc, char **argv) {
   const char *discovered_cmd = NULL;
   char temp_r[PATH_MAX] = {0}, temp_i[PATH_MAX] = {0};
   char run_user[256] = {0};
+  int help_requested = 0;
   int run_stdin = 0;
   int opt;
 
@@ -264,6 +265,8 @@ int main(int argc, char **argv) {
       safe_strncpy(run_user, optarg, sizeof(run_user));
     } else if (opt == 280) {
       run_stdin = 1;
+    } else if (opt == 'v') {
+      help_requested = 1;
     }
     /* Discover --net early so kernel probe can run before config load */
     if (opt == 257) {
@@ -292,13 +295,11 @@ int main(int argc, char **argv) {
    * must be run locally to avoid recursive loops (mode) are never proxied.
    */
   int is_no_root_cmd =
-      (discovered_cmd && (strcmp(discovered_cmd, "docs") == 0 ||
+      help_requested || (discovered_cmd && (strcmp(discovered_cmd, "docs") == 0 ||
                           strcmp(discovered_cmd, "help") == 0 ||
                           strcmp(discovered_cmd, "version") == 0 ||
                           strcmp(discovered_cmd, "mode") == 0 ||
                           strcmp(discovered_cmd, "check") == 0));
-
-  int has_no_args = !discovered_cmd || discovered_cmd[0] == '\0';
 
   if (!is_daemon_cmd && !is_no_root_cmd && getenv("DS_NO_PROXY") == NULL) {
     int proxy_ret =
@@ -311,12 +312,14 @@ int main(int argc, char **argv) {
 
   /* Unified root gate: block all non-exempt commands before any work begins */
   if (!is_no_root_cmd && getuid() != 0) {
-    if (has_no_args) {
-      print_usage();
-      ret = 0;
+    if (argc <= 1) {
+      print_usage(stderr);
+      // help is commonly exit 2
+      ret = 2;
     }
     else {
-      ds_error("Root privileges required for '%s'", discovered_cmd);
+      if (!discovered_cmd) { ds_error("Root privileges required"); }
+      else ds_error("Root privileges required for '%s'", discovered_cmd);
       ret = 1;
     }
     goto cleanup;
@@ -437,7 +440,7 @@ int main(int argc, char **argv) {
     goto cleanup;
   }
   if (strcmp(cmd, "help") == 0) {
-    print_usage();
+    print_usage(stdout);
     ret = 0;
     goto cleanup;
   }

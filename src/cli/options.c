@@ -353,7 +353,7 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       break;
     }
     case 'v':
-      print_usage();
+      print_usage(stdout);
       return 1;
     case 257: {
       int mode = ds_parse_net_mode(optarg);

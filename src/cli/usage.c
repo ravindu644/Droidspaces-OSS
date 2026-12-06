@@ -13,19 +13,19 @@ void print_ds_banner(void) {
   fflush(stdout);
 }
 
-void print_usage(void) {
-  printf(C_BOLD
+void print_usage(FILE *out) {
+  fprintf(out,C_BOLD
          "%s v%s - High-performance Container Runtime for Android/Linux" C_RESET
          "\n",
          DS_PROJECT_NAME, DS_VERSION);
-  printf("by " C_CYAN "%s" C_RESET "\n", DS_AUTHOR);
-  printf("\n" C_BLUE "%s" C_RESET "\n", DS_REPO);
+  fprintf(out,"by " C_CYAN "%s" C_RESET "\n", DS_AUTHOR);
+  fprintf(out,"\n" C_BLUE "%s" C_RESET "\n", DS_REPO);
   /* __DATE__ space-pads single-digit days ("Nov  3 2026"), skip the pad */
-  printf(C_DIM "Built on: %.4s%s %s" C_RESET "\n\n", __DATE__,
+  fprintf(out,C_DIM "Built on: %.4s%s %s" C_RESET "\n\n", __DATE__,
          __DATE__ + 4 + (__DATE__[4] == ' '), __TIME__);
-  printf("Usage: droidspaces [options] <command> [args]\n\n");
+  fprintf(out,"Usage: droidspaces [options] <command> [args]\n\n");
 
-  printf(C_BOLD
+  fprintf(out,C_BOLD
          "Commands:" C_RESET "\n"
          "  start                     Start a new container\n"
          "  stop                      Stop one or more containers\n"
@@ -45,14 +45,14 @@ void print_usage(void) {
          "  daemon                    Run daemon mode (use --foreground for "
          "foreground execution)\n\n");
 
-  printf(C_BOLD "Options (Container Setup):" C_RESET "\n"
+  fprintf(out,C_BOLD "Options (Container Setup):" C_RESET "\n"
                 "  -r, --rootfs=PATH         Path to rootfs directory\n"
                 "  -i, --rootfs-img=PATH     Path to rootfs image (.img)\n"
                 "  -n, --name=NAME           Container name (mandatory)\n"
                 "  -h, --hostname=NAME       Set container hostname\n"
                 "  -C, --conf=PATH           Load configuration from file\n\n");
 
-  printf(
+  fprintf(out,
       C_BOLD
       "Options (Networking):" C_RESET "\n"
       "      --net=MODE            Modes: nat (default), host, none, gateway, "
@@ -80,7 +80,7 @@ void print_usage(void) {
       "                            e.g. --dns 1.1.1.1,8.8.8.8\n"
       "  -I, --disable-ipv6        Disable IPv6 inside the container\n\n");
 
-  printf(
+  fprintf(out,
       C_BOLD
       "Options (Integration & Hardware):" C_RESET "\n"
       "  -S, --enable-android-storage\n"
@@ -97,7 +97,7 @@ void print_usage(void) {
       "      --anland              Embed the anland display daemon "
       "(Android)\n\n");
 
-  printf(
+  fprintf(out,
       C_BOLD
       "Options (Security & Boot):" C_RESET "\n"
       "  -P, --selinux-permissive  Set host SELinux to permissive mode\n"
@@ -116,7 +116,7 @@ void print_usage(void) {
       "      --allow-vts           Leave host VTs (tty1-6) visible with "
       "--hw-access\n\n");
 
-  printf(
+  fprintf(out,
       C_BOLD
       "Options (Advanced):" C_RESET "\n"
       "  -f, --foreground          Run in foreground (attach console)\n"
@@ -137,7 +137,7 @@ void print_usage(void) {
       "      --json                JSON output (show, info, check)\n"
       "      --help                Show this help message\n\n");
 
-  printf(C_BOLD
+  fprintf(out,C_BOLD
          "Examples:" C_RESET "\n"
          "  droidspaces --name=mycontainer --rootfs=/path/to/rootfs start\n"
          "  droidspaces --name=mycontainer enter\n"
