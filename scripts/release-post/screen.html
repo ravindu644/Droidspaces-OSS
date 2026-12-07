@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The app's Home tab, rebuilt for the release poster. Written in dp: release_post.py renders it
+     at 471x1020 with scale 2.29375 (a 1080x2340 phone at 367 dpi). Sizes, weights, icons and
+     strings come from MainTabScreen.kt, DroidspacesStatusCard.kt, StatusPill.kt,
+     SystemInfoCard.kt, HelpCard.kt and Type.kt, and the layout was matched against a real
+     capture to within a pixel. Colours are the theme's scheme roles; the values are examples. -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;900&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=block" rel="stylesheet">
+<style>
+:root{ {{colors}} }
+html,body{margin:0;background:var(--background)}
+/* Compose lays most of this screen out at Roboto's natural line height, not Type.kt's lineHeight:
+   a system info row measured 71.4 dp, which is 16 + 18.75 + 4 + 16.4 + 16 */
+body{line-height:normal;width:471px;height:1020px;overflow:hidden;position:relative;color:var(--onSurface);font-family:Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.mi{font-family:'Material Icons';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-feature-settings:'liga'}
+.fade6{color:color-mix(in srgb,var(--onSurfaceVariant) 60%,transparent)}
+.status{height:42px;display:flex;align-items:center;justify-content:space-between;padding:12px 22px 0 31px;box-sizing:border-box;font-weight:700;font-size:16.5px;letter-spacing:.2px}
+.status .r{display:flex;align-items:center;gap:3px}.status .r .mi{font-size:19px}
+.batt{margin-left:5px;width:30px;height:16px;border-radius:6px;background:var(--onSurface);color:var(--background);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px}
+.bar .t{display:flex;align-items:center;font-size:22px;font-weight:900}
+.logo{width:24px;height:24px;margin-right:8px;fill:currentColor}
+.icbtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--onSurfaceVariant)}.icbtn .mi{font-size:24px}
+.content{padding:8px 16px 0}
+.card{background:var(--surfaceContainer);border:1px solid color-mix(in srgb,var(--outlineVariant) 35%,var(--surfaceContainer));border-radius:20px;box-sizing:border-box}
+.status-card{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.hdr{height:48px;display:flex;align-items:center;justify-content:space-between}
+.hdr .l{display:flex;align-items:center;gap:10px;color:var(--primary);font-size:14px;font-weight:900;letter-spacing:.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.pill{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary);font-size:11px;font-weight:900;letter-spacing:.5px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.div{height:1px;background:color-mix(in srgb,var(--outlineVariant) 30%,transparent)}
+.name{font-size:22px;font-weight:900}
+.ver{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.counts{display:flex;gap:16px;margin-top:16px}
+.count{flex:1;height:140px;border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.count .mi{font-size:28px}
+/* the count tiles do follow Type.kt's line heights */
+.count b{display:block;line-height:36px;font-size:28px;font-weight:900}
+.count span{display:block;line-height:12px;font-size:12px;font-weight:500;letter-spacing:1px}
+/* Spacer(6) plus SystemInfoCard's padding(vertical = 8), which sits outside its background */
+.info{margin-top:14px}
+.row{display:flex;align-items:center;padding:16px 25px}
+.row .mi{font-size:24px;color:var(--onSurfaceVariant);margin-right:16px}
+.row b{display:block;font-size:16px;font-weight:600;letter-spacing:.15px}
+.row span{display:block;margin-top:4px;font-size:14px;letter-spacing:.25px;color:color-mix(in srgb,var(--onSurfaceVariant) 70%,transparent)}
+.help{margin-top:24px;padding:16px;display:flex;flex-direction:column;gap:6.7px;color:var(--onSurfaceVariant)}
+.help b{font-size:16px;font-weight:600;letter-spacing:.15px}
+.help span{font-size:14px;letter-spacing:.25px;color:color-mix(in srgb,var(--onSurfaceVariant) 80%,transparent)}
+.nav{position:absolute;left:0;right:0;bottom:0;background:var(--surfaceContainer);border-top:1px solid color-mix(in srgb,var(--outlineVariant) 25%,var(--surfaceContainer));padding:8px 12px 22px}
+.tabs{position:relative;height:56px;display:flex}
+.ind{position:absolute;left:0;top:0;width:33.333%;height:56px;border-radius:18px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;letter-spacing:.5px}
+.tab .mi{font-size:22px}.tab svg{width:22px;height:22px;fill:currentColor}
+.tab.on{color:var(--primary);font-weight:700}.tab.on .mi{font-size:24px}
+.handle{position:absolute;left:50%;bottom:7px;width:165px;height:3px;margin-left:-82.5px;border-radius:2px;background:color-mix(in srgb,var(--onSurfaceVariant) 55%,transparent)}
+</style></head><body>
+<div class="status"><span>12:00</span><span class="r"><i class="mi">wifi</i><i class="mi">signal_cellular_alt</i><span class="batt">100</span></span></div>
+<div class="bar"><div class="t"><svg class="logo" viewBox="{{logo_viewbox}}">{{logo}}</svg>Home</div><div class="icbtn"><i class="mi">settings</i></div></div>
+<div class="content">
+ <div class="card status-card">
+  <div class="hdr"><div class="l"><i class="dot"></i>BACKEND: INSTALLED</div><div class="pill"><i></i>DAEMON</div></div>
+  <div class="div"></div>
+  <div><div class="name">DROIDSPACES</div><div class="ver fade6">VERSION: v{{version}}</div></div>
+ </div>
+ <div class="counts">
+  <div class="card count"><i class="mi" style="color:var(--primary)">layers</i><div><b>{{containers}}</b><span class="fade6">CONTAINERS</span></div></div>
+  <div class="card count"><i class="mi" style="color:var(--secondary)">play_circle</i><div><b>{{running}}</b><span class="fade6">RUNNING</span></div></div>
+ </div>
+ <div class="card info">
+  <div class="row"><i class="mi">developer_board</i><div><b>Kernel</b><span>{{kernel}}</span></div></div>
+  <div class="row"><i class="mi">security</i><div><b>SELinux Status</b><span>Enforcing</span></div></div>
+  <div class="row"><i class="mi">android</i><div><b>Android Version</b><span>{{android}}</span></div></div>
+  <div class="row"><i class="mi">build_circle</i><div><b>Architecture</b><span>{{arch}}</span></div></div>
+  <div class="row"><i class="mi">memory</i><div><b>Supported ABIs</b><span>{{abis}}</span></div></div>
+ </div>
+ <div class="card help"><b>New to Droidspaces?</b><span>Tap here to learn how to setup your first Linux container!</span></div>
+</div>
+<div class="nav"><div class="tabs"><div class="ind"></div>
+ <div class="tab on"><i class="mi">home</i>Home</div>
+ <div class="tab fade6"><svg viewBox="{{logo_viewbox}}">{{logo}}</svg>Containers</div>
+ <div class="tab fade6"><i class="mi">dashboard</i>Panel</div>
+</div><div class="handle"></div></div>
+</body></html>
