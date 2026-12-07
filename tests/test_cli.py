@@ -70,6 +70,16 @@ class Cli(DsTest):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("Unknown command", p.stdout + p.stderr)
 
+    def test_no_command_and_help_need_no_root(self):
+        # Without the daemon, a user who is not root hit the root gate before these
+        env = dict(os.environ, DS_NO_PROXY="1")
+        p = subprocess.run([DS], capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("Missing command", p.stderr)
+        p = subprocess.run([DS, "--help"], capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("Usage: droidspaces", p.stdout)
+
     def test_cpuset_cpus_takes_only_a_cpu_list(self):
         # The value goes into container.config, so a newline must never get through
         for value in ("0\nnet_mode=host", "1 2", "a"):

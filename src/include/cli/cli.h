@@ -8,8 +8,6 @@
 #ifndef DS_CLI_CLI_H
 #define DS_CLI_CLI_H
 
-#include <stdio.h>
-
 /* check.c */
 int check_ns(int flag, const char *name);
 int check_requirements_hw(int hw_access);
@@ -36,6 +34,6 @@ const char *ds_command_word(int argc, char **argv);
 /* usage.c */
 void print_ds_banner(void);
 
-void print_usage(FILE *out);
+void print_usage(void);
 
 #endif /* DS_CLI_CLI_H */
