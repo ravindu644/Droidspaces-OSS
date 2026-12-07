@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- rack: the logo's three server bars at poster size, one line of the news in each, with the
+     version's bar pulled out of the rack like a new unit being slid in -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root{ {{colors}} }
+{{poster_css}}
+/* the logo's bars have corners a third of their height and a round hole near the left end */
+.unit{height:262px;border-radius:84px;display:flex;align-items:center;box-sizing:border-box;padding-left:210px}
+.unit::before{content:"";position:absolute;left:50px;top:71px;width:120px;height:120px;border-radius:50%;background:var(--background)}
+.u1{left:72px;top:150px;width:936px;background:var(--surfaceContainerHighest)}
+.u2{left:132px;top:448px;width:1000px;background:var(--primary);color:var(--onPrimary)}
+.u3{left:72px;top:746px;width:936px;background:var(--surfaceContainer);flex-direction:column;align-items:flex-start;justify-content:center;gap:18px}
+.u1 b{font-size:124px;font-weight:700;letter-spacing:-0.035em;line-height:1}
+.u2 b{font-size:164px;font-weight:700;letter-spacing:-0.03em;line-height:1}
+.u3 b{font-size:56px;font-weight:600;letter-spacing:-0.01em;line-height:1}
+.u3 .date{position:static}
+</style></head><body><div class="art">
+{{links}}
+<div class="unit u1"><b>Droidspaces</b></div>
+<div class="unit u2"><b>v{{version}}</b></div>
+<div class="unit u3"><b>Out now on GitHub</b><div class="date">{{date}}</div></div>
+</div></body></html>
