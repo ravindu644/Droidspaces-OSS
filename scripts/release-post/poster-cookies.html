@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- cookies: the name, the version in a tilted pill, and the app inside two nested cookie
+     shapes, the way a container sits inside the system it runs on -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root{ {{colors}} }
+{{poster_css}}
+h1{margin:0;left:64px;top:104px;font-size:168px;font-weight:700;letter-spacing:-0.035em;line-height:1}
+.ver{left:72px;top:318px;padding:6px 44px 18px;border-radius:999px;background:var(--primary);color:var(--onPrimary);
+  font-size:128px;font-weight:700;letter-spacing:-0.03em;line-height:1;transform:rotate(-5deg);transform-origin:left center}
+.out{left:76px;top:520px;font-size:54px;font-weight:600;line-height:1.05;letter-spacing:-0.01em}
+.art .date{left:76px;top:668px}
+.phone{left:525px;top:600px;transform:rotate(7deg)}
+</style></head><body><div class="art">
+<svg class="shapes" viewBox="0 0 1080 1080">
+ <path d="{{cookie_outer}}" style="fill:var(--surfaceContainer)"/>
+ <path d="{{cookie_inner}}" style="fill:var(--surfaceContainerHighest)"/>
+</svg>
+<div class="phone"><div class="screen"><img src="screen.png" alt="Droidspaces Home screen showing VERSION: v{{version}}"><div class="hole"></div></div></div>
+{{links}}
+<h1>Droidspaces</h1>
+<div class="ver">v{{version}}</div>
+<div class="out">Out now<br>on GitHub</div>
+<div class="date">{{date}}</div>
+</div></body></html>

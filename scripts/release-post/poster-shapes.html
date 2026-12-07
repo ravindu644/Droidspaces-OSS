@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- shapes: a light poster in the theme's light scheme. The ground is primaryContainer and the
+     ink onPrimaryContainer, which the scheme pairs for contrast; two Expressive shapes come in
+     from opposite corners, and the app stands upright in its dark scheme on the right. -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{ {{colors}} }
+{{poster_css}}
+.art{background:var(--light-primaryContainer);color:var(--light-onPrimaryContainer);font-family:Outfit,sans-serif}
+.mark{left:72px;top:72px;width:64px;height:55px;fill:var(--light-onPrimaryContainer)}
+.text{left:72px;top:330px;width:450px;display:flex;flex-direction:column}
+.text h1{margin:0;font-size:78px;font-weight:500;line-height:1.1;letter-spacing:-1.5px}
+.text p{margin:14px 0 0;font-size:50px;font-weight:400;line-height:1.2;letter-spacing:-0.5px}
+/* onSurfaceVariant would vanish on the mid blue containers of One UI and Fedora; a step of the ink does not */
+.text .soft{color:color-mix(in srgb,var(--light-onPrimaryContainer) 75%,var(--light-primaryContainer))}
+.text .when{margin-top:30px;font-size:26px}
+.text .row{display:flex;align-items:center;gap:16px;font-size:22px}
+.text .row svg{width:46px;height:46px;flex:none}
+.text .gh{margin-top:34px}.text .gh svg{fill:var(--light-onPrimaryContainer)}
+.text .site{margin-top:14px}.text .site svg{fill:none;stroke:var(--light-onPrimaryContainer);stroke-width:1.6;stroke-linecap:round}
+/* a black bezel on a near-black screen has no edge: the metal rim and the gap give it one */
+.handset{left:556px;top:330px;width:384px;box-sizing:border-box;padding:14px;border-radius:62px;background:#05070a;
+  border:4px solid #8D958F;box-shadow:0 24px 48px rgba(0,0,0,.2)}
+.handset .screen{position:relative;height:800px;border-radius:46px;overflow:hidden}
+.handset img{display:block;width:100%;height:auto}
+.handset .hole{position:absolute;left:50%;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#05070a}
+</style></head><body><div class="art">
+<svg class="shapes" viewBox="0 0 1080 1080">
+ <path d="{{corner_cookie}}" style="fill:var(--light-primary)"/>
+ <path d="{{corner_clover}}" style="fill:var(--light-tertiary)"/>
+</svg>
+<div class="handset"><div class="screen"><img src="screen.png" alt="Droidspaces Home screen showing VERSION: v{{version}}"><div class="hole"></div></div></div>
+<svg class="mark" viewBox="{{logo_viewbox}}">{{logo}}</svg>
+<div class="text">
+ <h1>Droidspaces</h1>
+ <p>v{{version}} is out<br>on GitHub.</p>
+ <div class="when soft">{{date}}</div>
+ <div class="row gh soft"><svg viewBox="0 0 98 96"><path d="{{github_mark}}"/></svg>{{repo}}</div>
+ <div class="row site soft"><svg viewBox="2.4 2.4 19.2 19.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9s1.2-6.4 3.8-9z"/></svg>{{site}}</div>
+</div>
+</div></body></html>
