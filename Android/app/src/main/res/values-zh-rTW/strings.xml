@@ -91,7 +91,7 @@
     <string name="hardware_access">硬體存取</string>
     <string name="back">返回</string>
     <string name="start_container_first">請先啟動容器以便在此處查看</string>
-    <string name="daemon_mode_description">將 Droidspaces 作為持久的系統級守護程序運行，以繞過來自 Magisk/APatch、GrapheneOS 等的 seccomp 限制。這允許透過從用戶獲取空間並運行命令來實現高權限操作。 （重啟後生效）</string>
+    <string name="daemon_mode_description">將 Droidspaces 作為持久的系統級守護程序運行，以繞過來自 Magisk及APatch的 seccomp 限制。這允許透過從用戶獲取空間並運行命令來實現高權限操作。 （重啟後生效）</string>
     <string name="start">啟動</string>
     <string name="maximum_size_512gb">最大容量為512 GB</string>
     <string name="container_name_label">容器名稱 *</string>
@@ -677,4 +677,11 @@
     <string name="toggle_run_at_boot">切換 run-at-boot</string>
     <string name="termux_x11_option">Termux:X11</string>
     <string name="launch_x11_description">在Termux:X11 app中顯示X11桌面</string>
+    <string name="limit_pin">釘選至核心</string>
+    <string name="limit_pin_off">在任何核心上執行</string>
+    <string name="limit_pin_value">核心 %1$s</string>
+    <string name="limit_pin_intro">選擇容器要在哪些核心上執行。限制 CPU 決定了它能獲得多少時間，而這項設定則決定了它在何處執行。時脈較高的核心，效能也較強。若未指定，容器便可在任何核心上執行。</string>
+    <string name="limit_pin_core">核心 %1$d</string>
+    <string name="limit_pin_clock">最高可達 %1$s GHz</string>
+    <string name="limit_pin_requirement">CONFIG_CPUSETS，且核心命令列中未設定 cgroup_disable=cpuset</string>
 </resources>
