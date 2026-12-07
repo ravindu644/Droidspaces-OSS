@@ -264,6 +264,11 @@ int main(int argc, char **argv) {
       safe_strncpy(run_user, optarg, sizeof(run_user));
     } else if (opt == 280) {
       run_stdin = 1;
+    } else if (opt == 'v') {
+      /* Help needs neither root nor the daemon, so it must not reach either */
+      print_usage();
+      ret = 0;
+      goto cleanup;
     }
     /* Discover --net early so kernel probe can run before config load */
     if (opt == 257) {
@@ -277,6 +282,16 @@ int main(int argc, char **argv) {
       }
       cfg.net_mode = (enum ds_net_mode)mode;
     }
+  }
+  /* Checked before the root gate, which would answer a bare `droidspaces`
+   * with "root required" instead. optind sits past a `--`, so a command
+   * after one still counts. */
+  if (!discovered_cmd && optind >= argc) {
+    ds_error(C_BOLD "Missing command" C_RESET);
+    ds_log("Run '" C_BOLD "%s help" C_RESET "' for usage information.",
+           cfg.prog_name);
+    ret = 1;
+    goto cleanup;
   }
   optind = 0; /* Reset for next steps */
 
@@ -391,15 +406,7 @@ int main(int argc, char **argv) {
   /* 2. Override Pass: Apply CLI flags on top of config. It also handles
    * --reset internally, wiping the loaded config before the flags land. */
   int strict = (discovered_cmd && (strcmp(discovered_cmd, "run") == 0));
-  int orc = ds_apply_cli_overrides(argc, argv, &cfg, strict);
-  if (orc != 0) {
-    ret = (orc < 0) ? 1 : 0;
-    goto cleanup;
-  }
-  if (optind >= argc) {
-    ds_error(C_BOLD "Missing command" C_RESET);
-    ds_log("Run '" C_BOLD "%s help" C_RESET "' for usage information.",
-           cfg.prog_name);
+  if (ds_apply_cli_overrides(argc, argv, &cfg, strict) < 0) {
     ret = 1;
     goto cleanup;
   }

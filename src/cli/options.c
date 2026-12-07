@@ -191,7 +191,7 @@ const char *ds_command_word(int argc, char **argv) {
  * three-pass scheme, and restart runs it a SECOND time over the same argv
  * after its post-stop workspace config reload, so every case here must stay
  * idempotent and must never write into argv. Returns 0 on success, -1 on a
- * bad flag value, 1 when help was printed. */
+ * bad flag value. */
 int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
                            int strict) {
   int opt;
@@ -352,9 +352,6 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
         return -1;
       break;
     }
-    case 'v':
-      print_usage();
-      return 1;
     case 257: {
       int mode = ds_parse_net_mode(optarg);
       if (mode < 0) {
