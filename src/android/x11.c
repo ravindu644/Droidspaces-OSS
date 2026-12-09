@@ -32,9 +32,9 @@ static int resolve_termux_uid(void) {
     ds_warn("Termux:X11: termux or termux-x11 package missing");
     return -1;
   }
-  if (access(TX11_LOADER, F_OK) != 0) {
-    ds_warn(
-        "Termux:X11: loader.apk not found. Is termux-x11 package installed?");
+  if (access(TX11_LOADER, X_OK) != 0) {
+    ds_warn("Termux:X11: " TX11_LOADER
+            " not found. Is the termux-x11-nightly package installed?");
     return -1;
   }
   return uid;
@@ -50,7 +50,7 @@ struct xserver_args {
 };
 
 /*
- * Set up the forked child and exec app_process as the Termux-X11 server.
+ * Set up the forked child and exec Termux's own termux-x11 launcher.
  * ready_fd: write-end of a pipe; closed by execv (O_CLOEXEC) on success,
  * written + closed on failure so the parent knows exec failed.
  * This function never returns on success.
@@ -77,16 +77,6 @@ static void xserver_child_wrapper(int ready_fd, void *user_data) {
     _exit(1);
   }
 
-  /* Prepare environment */
-  const char *ldp = getenv("LD_LIBRARY_PATH");
-  const char *ldpr = getenv("LD_PRELOAD");
-  const char *cp = getenv("CLASSPATH");
-  setenv("XSTARTUP_LD_LIBRARY_PATH", ldp ? ldp : "", 1);
-  setenv("XSTARTUP_LD_PRELOAD", ldpr ? ldpr : "", 1);
-  setenv("XSTARTUP_CLASSPATH", cp ? cp : "", 1);
-  unsetenv("LD_LIBRARY_PATH");
-  unsetenv("LD_PRELOAD");
-  setenv("CLASSPATH", TX11_LOADER, 1);
   setenv("TMPDIR", TX11_PREFIX "/tmp", 1);
   setenv("XKB_CONFIG_ROOT", TX11_PREFIX "/share/X11/xkb", 1);
   setenv("HOME", TX11_HOME, 1);
@@ -112,23 +102,12 @@ static void xserver_child_wrapper(int ready_fd, void *user_data) {
   fprintf(stdout, "[X11] uid=%d display=%s\n", (int)getuid(), args->display);
   fflush(stdout);
 
-  char nice[256];
-  snprintf(nice, sizeof(nice), "--nice-name=termux-x11 com.termux.x11 %s",
-           args->display);
-
-  /* Base argv (7 slots: app_process … display + NULL) */
-  char *base_argv[] = {
-      "/system/bin/app_process",
-      "-Xnoimage-dex2oat",
-      "/",
-      nice,
-      "com.termux.x11.Loader",
-      (char *)(uintptr_t)args->display,
-      NULL,
-  };
-  int base_argc = 6; /* not counting NULL */
-
-  /* Build final argv */
+  /* Upstream owns how the server starts: the launcher was a bash script
+   * around a Java loader until termux-x11 db80d7e made it a native one, and
+   * the loader.apk we used to hand app_process went away with it. Both
+   * versions sit at this path and end in exec app_process on this pid, so the
+   * pidfile and the socket wait keep working whichever one is installed. */
+  int base_argc = 2;
   int total = base_argc + args->extra_argc;
   char **argv = malloc((size_t)(total + 1) * sizeof(char *));
   if (!argv) {
@@ -136,8 +115,8 @@ static void xserver_child_wrapper(int ready_fd, void *user_data) {
     }
     _exit(1);
   }
-  for (int i = 0; i < base_argc; i++)
-    argv[i] = base_argv[i];
+  argv[0] = TX11_LOADER;
+  argv[1] = (char *)(uintptr_t)args->display;
   for (int i = 0; i < args->extra_argc; i++)
     argv[base_argc + i] = args->extra[i];
   argv[total] = NULL;

@@ -25,7 +25,7 @@
 #define TX11_DATA_ALT "/data/data/com.termux"
 #define TX11_PREFIX "/data/data/com.termux/files/usr"
 #define TX11_HOME "/data/data/com.termux/files/home"
-#define TX11_LOADER TX11_PREFIX "/libexec/termux-x11/loader.apk"
+#define TX11_LOADER TX11_PREFIX "/bin/termux-x11"
 #define TX11_SOCK_DIR TX11_PREFIX "/tmp/.X11-unix"
 #define TX11_PACKAGES "/data/system/packages.list"
 
