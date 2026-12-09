@@ -191,6 +191,7 @@
     <string name="container_info">Container Info</string>
     <string name="distribution">Distribution</string>
     <string name="version">Version</string>
+    <string name="version_with_rev" translatable="false">%1$s (%2$s)</string>
     <string name="hostname">Hostname</string>
     <string name="ip_address">IP Address</string>
     <string name="uptime">Uptime</string>

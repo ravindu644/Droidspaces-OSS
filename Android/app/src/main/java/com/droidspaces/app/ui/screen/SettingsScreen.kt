@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import android.content.Intent
 import android.net.Uri
 import com.droidspaces.app.ui.component.DsDialog
+import com.droidspaces.app.BuildConfig
 import com.droidspaces.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.droidspaces.app.ui.component.DialogCloseButton
@@ -554,7 +555,11 @@ private fun LinkRow(url: String, title: String, subtitle: String? = null, leadin
 private fun getAppVersion(context: Context): String {
     return try {
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-        packageInfo.versionName ?: context.getString(R.string.unknown)
+        context.getString(
+            R.string.version_with_rev,
+            packageInfo.versionName ?: context.getString(R.string.unknown),
+            BuildConfig.GIT_REV
+        )
     } catch (e: PackageManager.NameNotFoundException) {
         context.getString(R.string.unknown)
     }
