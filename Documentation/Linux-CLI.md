@@ -37,6 +37,7 @@ Options and the command can come in any order, short and long forms are intercha
 | [`enter`](#enter) | Opens a shell inside a running container. |
 | [`run`](#run) | Runs one command inside a running container. |
 | [`show`](#show) | Lists the running containers. |
+| [`list`](#list) | List available container configurations. |
 | [`info`](#info) | Shows a running container's settings and live state. |
 | [`pid`](#pid) | Prints the PID of the container's init. |
 | [`scan`](#scan) | Re-registers running containers whose host-side records were lost. |
@@ -110,6 +111,13 @@ The command starts in `/`, with `/run/current-system/sw/bin` added to `PATH` for
 ```
 droidspaces show              # a table of running containers: name and PID
 droidspaces --json show       # the same with OS, addresses, uptime, CPU and RAM
+```
+
+## list
+
+```
+drodspaces list            # container names from workspaces
+droidspaces --json list    # container names in json output
 ```
 
 ## info
@@ -287,6 +295,12 @@ Keys that do not apply are left out, and the limits are read from the container'
 
 ```json
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
+```
+
+**`list --json`**, run without root
+
+```json
+{"available":[{"name":"alpine","running":false},{"name":"arch","running":true}]}
 ```
 
 One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed.
