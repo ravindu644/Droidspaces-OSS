@@ -229,14 +229,9 @@ int main(int argc, char **argv) {
   while ((opt = getopt_long(argc, argv, "-" DS_OPTSTRING, long_options,
                             NULL)) != -1) {
     if (opt == '?') {
-      /* opterr is 0, so this is the only word the user gets. optopt names a
-       * bad short letter; for a long option it is 0 and optind has moved
-       * past the word. */
-      if (optopt)
-        ds_error("Unknown or incomplete option: -%c", optopt);
-      else
-        ds_error("Unknown or incomplete option: %s", argv[optind - 1]);
-      ret = 1;
+      /* opterr is 0, so this is the only word the user gets */
+      ds_report_bad_option(argv, cfg.prog_name);
+      ret = DS_EXIT_USAGE;
       goto cleanup;
     }
     if (opt == 1) { /* Non-option argument */
@@ -264,7 +259,7 @@ int main(int argc, char **argv) {
       safe_strncpy(run_user, optarg, sizeof(run_user));
     } else if (opt == 280) {
       run_stdin = 1;
-    } else if (opt == 'v') {
+    } else if (opt == 286) {
       /* Help needs neither root nor the daemon, so it must not reach either */
       print_usage();
       ret = 0;
@@ -287,10 +282,15 @@ int main(int argc, char **argv) {
    * with "root required" instead. optind sits past a `--`, so a command
    * after one still counts. */
   if (!discovered_cmd && optind >= argc) {
-    ds_error(C_BOLD "Missing command" C_RESET);
-    ds_log("Run '" C_BOLD "%s help" C_RESET "' for usage information.",
-           cfg.prog_name);
-    ret = 1;
+    ds_error("Missing command. Run '%s help' for usage.", cfg.prog_name);
+    ret = DS_EXIT_USAGE;
+    goto cleanup;
+  }
+  /* A typo must not reach the daemon or the root gate, which would answer
+   * "root required" for a command that does not exist */
+  if (ds_check_command(discovered_cmd ? discovered_cmd : argv[optind],
+                       cfg.prog_name) < 0) {
+    ret = DS_EXIT_USAGE;
     goto cleanup;
   }
   optind = 0; /* Reset for next steps */
@@ -552,10 +552,9 @@ int main(int argc, char **argv) {
     goto cleanup;
   }
 
+  /* ds_check_command let it through, so its list and this chain disagree */
   ds_error("Unknown command: '%s'", cmd);
-  ds_log("Run '" C_BOLD "%s help" C_RESET "' for usage information.",
-         cfg.prog_name);
-  ret = 1;
+  ret = DS_EXIT_USAGE;
 
 cleanup:
   ds_config_free(&cfg);

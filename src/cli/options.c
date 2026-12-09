@@ -168,8 +168,120 @@ const struct option long_options[] = {
     {"cpuset-cpus", required_argument, 0, 285},
     {"pids-limit", required_argument, 0, 268},
     {"init", required_argument, 0, 269},
-    {"help", no_argument, 0, 'v'},
+    {"help", no_argument, 0, 286},
     {0, 0, 0, 0}};
+
+/* Levenshtein distance, enough to catch a typo in a command or flag name.
+ * Past 63 characters it calls the two unrelated. */
+static size_t edit_distance(const char *a, const char *b) {
+  size_t la = strlen(a), lb = strlen(b), row[64];
+  if (la >= 64 || lb >= 64)
+    return SIZE_MAX;
+  for (size_t j = 0; j <= lb; j++)
+    row[j] = j;
+  for (size_t i = 1; i <= la; i++) {
+    size_t diag = row[0];
+    row[0] = i;
+    for (size_t j = 1; j <= lb; j++) {
+      size_t up = row[j], best = diag + (a[i - 1] != b[j - 1]);
+      if (up + 1 < best)
+        best = up + 1;
+      if (row[j - 1] + 1 < best)
+        best = row[j - 1] + 1;
+      row[j] = best;
+      diag = up;
+    }
+  }
+  return row[lb];
+}
+
+/* Keep cand in *best if it is the closest typo of word so far: at most two
+ * edits, and fewer than word has letters, so "x" never turns into "pid". */
+static void closer(const char *word, const char *cand, const char **best,
+                   size_t *best_d) {
+  size_t d = edit_distance(word, cand);
+  if (d <= 2 && d < strlen(word) && d < *best_d) {
+    *best = cand;
+    *best_d = d;
+  }
+}
+
+/* getopt returned '?' with opterr off. Say which mistake it was. optopt is 0
+ * for an unknown or ambiguous long option, which getopt has already stepped
+ * past, and otherwise the option's val: an unknown short letter, or a known
+ * option missing its value or given one it does not take. */
+void ds_report_bad_option(char **argv, const char *prog) {
+  if (optopt) {
+    const struct option *o = long_options;
+    while (o->name && o->val != optopt)
+      o++;
+    /* No table entry: an unknown letter, ':' from the optstring syntax, or
+     * a non-ASCII one, which musl hands back above 255 and cannot be printed
+     * as a char */
+    if (!o->name || (optopt < 256 && !strchr(DS_OPTSTRING, optopt))) {
+      if (optopt < 127 && isgraph(optopt))
+        ds_error("Unknown option: -%c. Run '%s help' for usage.", optopt, prog);
+      else
+        ds_error("Unknown option. Run '%s help' for usage.", prog);
+    } else if (o->has_arg == no_argument)
+      ds_error("--%s takes no value", o->name);
+    else if (optopt < 256)
+      ds_error("--%s (-%c) needs a value", o->name, optopt);
+    else
+      ds_error("--%s needs a value", o->name);
+    return;
+  }
+
+  /* "--name=value" or "--name", the value is not part of the mistake */
+  char word[64];
+  const char *arg = argv[optind - 1] + 2;
+  snprintf(word, sizeof(word), "%.*s", (int)strcspn(arg, "="), arg);
+  size_t len = strlen(word);
+  char matches[512] = "";
+  const char *best = NULL;
+  size_t best_d = SIZE_MAX;
+  int count = 0;
+  for (const struct option *o = long_options; o->name; o++) {
+    if (strncmp(o->name, word, len) == 0) {
+      count++;
+      size_t used = strlen(matches);
+      snprintf(matches + used, sizeof(matches) - used, "%s--%s",
+               used ? ", " : "", o->name);
+    }
+    closer(word, o->name, &best, &best_d);
+  }
+
+  if (count > 1)
+    ds_error("Ambiguous option: --%.*s could be %s", (int)len, word, matches);
+  else if (best)
+    ds_error("Unknown option: --%.*s. Did you mean --%s?", (int)len, word,
+             best);
+  else
+    ds_error("Unknown option: --%.*s. Run '%s help' for usage.", (int)len, word,
+             prog);
+}
+
+/* Every command main dispatches. A new one goes here and in usage.c. */
+static const char *const commands[] = {
+    "start", "stop",  "restart", "enter",   "run",  "info",   "pid", "show",
+    "scan",  "check", "help",    "version", "mode", "daemon", NULL};
+
+/* 0 for a known command. Otherwise one line naming the closest real one, or
+ * where to look, and -1, before anything needs root or the daemon. */
+int ds_check_command(const char *cmd, const char *prog) {
+  const char *best = NULL;
+  size_t best_d = SIZE_MAX;
+  for (const char *const *c = commands; *c; c++) {
+    if (strcmp(cmd, *c) == 0)
+      return 0;
+    closer(cmd, *c, &best, &best_d);
+  }
+  if (best)
+    ds_error("Unknown command: '%s'. Did you mean '%s'?", cmd, best);
+  else
+    ds_error("Unknown command: '%s'. Run '%s help' for usage.", cmd, prog);
+  return -1;
+}
 
 /* The command word in argv: the first argument that is neither an option nor
  * the value one takes, found with the real option table so a flag without a

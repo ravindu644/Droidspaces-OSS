@@ -60,14 +60,33 @@ class Cli(DsTest):
 
     def test_unknown_command(self):
         p = ds("frobnicate")
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("Unknown command", p.stdout + p.stderr)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("Unknown command: 'frobnicate'", p.stderr)
+        self.assertIn("help", p.stderr)
+        self.assertEqual(p.stdout, "")
+
+    def test_typo_suggests_the_real_spelling(self):
+        self.assertIn("Did you mean 'start'?", ds("strat").stderr)
+        self.assertIn("Did you mean --name?", ds("--nmae=x", "start").stderr)
+
+    def test_option_mistakes_are_named(self):
+        # Each case once printed "Unknown or incomplete option", --memory with
+        # a raw byte where the letter should be
+        for args, msg in ((["--v"], "Ambiguous option: --v could be --volatile, --virgl"),
+                          (["--memory"], "--memory needs a value"),
+                          (["-n"], "--name (-n) needs a value"),
+                          (["--json=1", "show"], "--json takes no value"),
+                          (["-v"], "Unknown option: -v"),
+                          (["-:"], "Unknown option: -:")):
+            p = ds(*args)
+            self.assertEqual(p.returncode, 2, args)
+            self.assertIn(msg, p.stderr, args)
 
     def test_no_command_and_help_need_no_root(self):
         # Without the daemon, a user who is not root hit the root gate before these
         env = dict(os.environ, DS_NO_PROXY="1")
         p = subprocess.run([DS], capture_output=True, text=True, env=env, timeout=60)
-        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.returncode, 2)
         self.assertIn("Missing command", p.stderr)
         p = subprocess.run([DS, "--help"], capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -81,7 +100,7 @@ class Cli(DsTest):
     def test_unknown_option_is_rejected(self):
         # A misspelt flag must not be dropped on the floor.
         p = ds("--bogus-option", "version")
-        self.assertNotEqual(p.returncode, 0)
+        self.assertEqual(p.returncode, 2)
 
     def test_daemon_needs_root(self):
         p = ds("daemon")

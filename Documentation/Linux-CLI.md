@@ -339,7 +339,8 @@ sudo droidspaces --json show
 | Code | Meaning |
 |------|---------|
 | `0` | Success. `check` always exits `0`: read `requirements_met` instead. |
-| `1` | A bad option or command, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list, a daemon that refused you. |
+| `1` | A bad flag value such as `--net=foo`, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list, a daemon that refused you. |
+| `2` | A mistyped command line: an unknown, ambiguous or incomplete option, or a missing or unknown command. The error names the closest real spelling when there is one. |
 | `255` | `start`, `stop` or `restart` failed, or `info`, `enter` or `run` found the container not running. |
 
 `run` and `enter` exit with the command's or the shell's own status instead: `128` plus the signal number when it was killed, `127` when the command does not exist, `126` when it exists but cannot run. A command that exits `255` itself looks the same as a failure of Droidspaces.
