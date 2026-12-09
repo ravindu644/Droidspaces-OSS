@@ -13,9 +13,6 @@ int check_ns(int flag, const char *name);
 int check_requirements_hw(int hw_access);
 int check_requirements_detailed(int json_output);
 
-/* docs.c */
-void print_documentation(const char *argv0);
-
 /* options.c */
 void ds_resolve_argv_paths(int argc, char **argv);
 int parse_and_validate_names(const char *optarg, char *out_buf,

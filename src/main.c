@@ -303,12 +303,11 @@ int main(int argc, char **argv) {
   int is_daemon_cmd = (discovered_cmd && strcmp(discovered_cmd, "daemon") == 0);
 
   /*
-   * Commands that do not require root access (docs, help, version) or
+   * Commands that do not require root access (help, version) or
    * must be run locally to avoid recursive loops (mode) are never proxied.
    */
   int is_no_root_cmd =
-      (discovered_cmd && (strcmp(discovered_cmd, "docs") == 0 ||
-                          strcmp(discovered_cmd, "help") == 0 ||
+      (discovered_cmd && (strcmp(discovered_cmd, "help") == 0 ||
                           strcmp(discovered_cmd, "version") == 0 ||
                           strcmp(discovered_cmd, "mode") == 0 ||
                           strcmp(discovered_cmd, "check") == 0));
@@ -438,11 +437,6 @@ int main(int argc, char **argv) {
   }
   if (strcmp(cmd, "help") == 0) {
     print_usage();
-    ret = 0;
-    goto cleanup;
-  }
-  if (strcmp(cmd, "docs") == 0) {
-    print_documentation(argv[0]);
     ret = 0;
     goto cleanup;
   }

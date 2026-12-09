@@ -37,7 +37,6 @@ void print_usage(void) {
          "  show                      List all running containers\n"
          "  scan                      Scan for untracked containers\n"
          "  check                     Check system requirements\n"
-         "  docs                      Show interactive documentation\n"
          "  help                      Show this help message\n"
          "  version                   Show version information\n"
          "  mode                      Show whether a daemon is serving "

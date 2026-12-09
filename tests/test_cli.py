@@ -1,4 +1,4 @@
-"""Commands that need no container: version, help, docs, mode, check, scan, argument validation."""
+"""Commands that need no container: version, help, mode, check, scan, argument validation."""
 
 import os
 import re
@@ -22,20 +22,13 @@ class Cli(DsTest):
         out = ds("help", check=True).stdout
         self.assertTrue(out.startswith("Droidspaces v"), out[:80])
         self.assertIn("Usage: droidspaces [options] <command> [args]", out)
-        for cmd in ("start", "stop", "restart", "enter", "run", "info", "pid", "show", "scan", "check", "docs", "help", "version", "daemon", "mode"):
+        for cmd in ("start", "stop", "restart", "enter", "run", "info", "pid", "show", "scan", "check", "help", "version", "daemon", "mode"):
             self.assertRegex(out, re.compile(rf"^\s+{cmd}\b", re.M), f"{cmd} missing from help")
         for flag in ("--rootfs", "--rootfs-img", "--name", "--hostname", "--conf", "--net", "--gateway", "--macvlan-parent",
                      "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu", "--x11",
                      "--memory", "--allow-swap", "--cpus", "--cpuset-cpus", "--pids-limit", "--privileged", "--allow-sandboxing",
                      "--allow-vts", "--foreground", "--init", "--user", "--stdin", "--env", "--bind", "--reset", "--json"):
             self.assertIn(flag, out, f"{flag} missing from help")
-
-    def test_docs_print_every_page_without_a_tty(self):
-        out = ds("docs", check=True).stdout
-        lines = [l for l in out.splitlines() if l.strip()]
-        self.assertGreater(len(lines), 100)
-        for topic in ("--rootfs", "--net", "--privileged", "--bind"):
-            self.assertIn(topic, out)
 
     def test_mode_is_daemon(self):
         self.assertEqual(ds("mode", check=True).stdout.strip(), "daemon")
