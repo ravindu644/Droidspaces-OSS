@@ -169,6 +169,7 @@ const struct option long_options[] = {
     {"pids-limit", required_argument, 0, 268},
     {"init", required_argument, 0, 269},
     {"help", no_argument, 0, 286},
+    {"version", no_argument, 0, 287},
     {0, 0, 0, 0}};
 
 /* Levenshtein distance, enough to catch a typo in a command or flag name.

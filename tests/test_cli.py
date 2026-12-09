@@ -17,6 +17,7 @@ class Cli(DsTest):
     def test_version_matches_tree(self):
         # The daemon serves every command with the installed binary, so a stale install fails here first.
         self.assertEqual(ds("version", check=True).stdout.strip(), "v" + tree_version())
+        self.assertEqual(ds("--version", check=True).stdout.strip(), "v" + tree_version())
 
     def test_help_lists_every_command(self):
         out = ds("help", check=True).stdout
@@ -27,7 +28,7 @@ class Cli(DsTest):
         for flag in ("--rootfs", "--rootfs-img", "--name", "--hostname", "--conf", "--net", "--gateway", "--macvlan-parent",
                      "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu", "--x11",
                      "--memory", "--allow-swap", "--cpus", "--cpuset-cpus", "--pids-limit", "--privileged", "--allow-sandboxing",
-                     "--allow-vts", "--foreground", "--init", "--user", "--stdin", "--env", "--bind", "--reset", "--json"):
+                     "--allow-vts", "--foreground", "--init", "--user", "--stdin", "--env", "--bind", "--reset", "--json", "--version"):
             self.assertIn(flag, out, f"{flag} missing from help")
 
     def test_mode_is_daemon(self):
@@ -91,6 +92,9 @@ class Cli(DsTest):
         p = subprocess.run([DS, "--help"], capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("Usage: droidspaces", p.stdout)
+        p = subprocess.run([DS, "--version"], capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(p.stdout.startswith("v"), p.stdout)
 
     def test_cpuset_cpus_takes_only_a_cpu_list(self):
         # The value goes into container.config, so a newline must never get through

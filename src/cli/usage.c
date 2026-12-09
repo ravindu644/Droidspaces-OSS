@@ -137,7 +137,8 @@ void print_usage(void) {
       "      --reset               Reset config to defaults (keeps "
       "name/rootfs)\n"
       "      --json                JSON output (show, info, check)\n"
-      "      --help                Show this help message\n\n");
+      "      --help                Show this help message\n"
+      "      --version             Show version information\n\n");
 
   printf(C_BOLD
          "Examples:" C_RESET "\n"

@@ -264,6 +264,11 @@ int main(int argc, char **argv) {
       print_usage();
       ret = 0;
       goto cleanup;
+    } else if (opt == 287) {
+      /* Same as the version command, answered here for the same reason */
+      printf("v%s\n", DS_VERSION);
+      ret = 0;
+      goto cleanup;
     }
     /* Discover --net early so kernel probe can run before config load */
     if (opt == 257) {

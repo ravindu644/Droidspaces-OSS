@@ -25,6 +25,7 @@ Options and the command can come in any order, short and long forms are intercha
 | `-C`, `--conf`, `--config=FILE` | Load the container's config from this file. |
 | `--json` | JSON output from `show`, `info` and `check`. |
 | `--help` | Same as `help`. |
+| `--version` | Same as `version`. |
 | `DS_NO_PROXY=1` | An environment variable, not a flag: the binary does the work itself instead of handing it to the daemon. |
 
 ## Commands
