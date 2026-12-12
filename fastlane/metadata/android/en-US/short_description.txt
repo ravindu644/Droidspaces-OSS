@@ -1,0 +1,1 @@
+Real Linux distributions with their own init, on your rooted phone's kernel
