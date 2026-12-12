@@ -202,11 +202,14 @@ int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
   if (!validate_bind_destination(dest))
     return -1;
 
-  /* Check for duplication */
+  /* A pair already there keeps its slot but takes the later flag: CLI flags
+   * land on top of the saved config, so -B a:b makes a saved a:b:ro
+   * writable instead of being dropped */
   for (int i = 0; i < cfg->bind_count; i++) {
     if (strcmp(cfg->binds[i].src, src) == 0 &&
         strcmp(cfg->binds[i].dest, dest) == 0) {
-      return 0; /* Already exists, skip */
+      cfg->binds[i].ro = ro;
+      return 0;
     }
   }
 
