@@ -38,6 +38,8 @@ jobs:
     - uses: actions/checkout@v5
       with:
         fetch-depth: 0
+        # The APK's BusyBox builds from external/busybox
+        submodules: true
 
     # One version, DS_VERSION in droidspaces.h. A tag must match it, so a
     # forgotten `make bump` fails here instead of shipping.

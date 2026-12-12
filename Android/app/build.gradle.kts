@@ -155,16 +155,18 @@ tasks.register<Copy>("generateBootModule") {
     inputs.property("versionCode", dsVersionCodeVal)
 }
 
-// The backend the APK ships. make is incremental, so an unchanged src/ costs one no-op per arch
+// The backend and the BusyBox the APK ships. make is incremental, so an unchanged
+// src/ costs one no-op per arch
 val phoneArches = listOf("aarch64", "armhf", "x86_64", "x86")
 val buildBackend = tasks.register<Exec>("buildBackend") {
     workingDir(repo)
-    commandLine(listOf("make") + phoneArches)
+    commandLine(listOf("make") + phoneArches + phoneArches.map { "busybox-$it" })
     inputs.dir(repo.dir("src"))
+    inputs.dir(repo.dir("external/busybox"))
     inputs.file(repo.file("Makefile"))
     // A commit or a stash changes no source, but the binary prints the commit
     inputs.property("gitRev", gitRev)
-    outputs.files(phoneArches.map { repo.file("output/droidspaces-$it") })
+    outputs.files(phoneArches.flatMap { listOf(repo.file("output/droidspaces-$it"), repo.file("output/busybox-$it")) })
 }
 val backendAssets = tasks.register<Sync>("backendAssets") {
     from(buildBackend)

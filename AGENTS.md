@@ -12,8 +12,10 @@ Droidspaces is a container runtime. Two halves:
 - `Android/` is the Compose app that drives that binary over a root shell.
 
 The compiled backend ships inside the APK. Gradle runs `make` for the four phone arches and
-packages `output/droidspaces-<arch>` as a generated asset, so the APK always carries the
-backend from the tree it was built from.
+packages `output/droidspaces-<arch>` and `output/busybox-<arch>` as generated assets, so the
+APK always carries the backend from the tree it was built from. BusyBox builds from the
+`external/busybox` submodule: clone with `--recurse-submodules`, or run
+`git submodule update --init`.
 
 ## Build
 

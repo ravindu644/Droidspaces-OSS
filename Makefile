@@ -184,7 +184,8 @@ find-cc = $(shell \
 		echo "$(1)-gcc"; \
 	fi)
 
-.PHONY: all help clean native x86_64 aarch64 armhf x86 riscv64 all-build all-tarball debug-hardened format bump test
+.PHONY: all help clean native x86_64 aarch64 armhf x86 riscv64 all-build all-tarball debug-hardened format bump test \
+        busybox-x86_64 busybox-aarch64 busybox-armhf busybox-x86
 
 all: help
 
@@ -202,6 +203,7 @@ help:
 	@echo "Advanced targets:"
 	@echo "  make all-build   - Build for all supported architectures"
 	@echo "  make all-tarball - Build all and create unified distribution"
+	@echo "  make busybox-<arch> - BusyBox for the app (aarch64, armhf, x86_64, x86)"
 	@echo ""
 	@echo "Options:"
 	@echo "  V=1            - Show full compiler commands"
@@ -251,6 +253,38 @@ x86_64 aarch64 x86 armhf riscv64:
 	@CROSS_CC="$(call find-cc,$(triplet_$@))"; \
 	if [ -n "$$CROSS_CC" ]; then $(MAKE) --no-print-directory -j$(NPROC) $(OUT_DIR)/$(BINARY_NAME)-$@ CC=$$CROSS_CC && cp -f $(OUT_DIR)/$(BINARY_NAME)-$@ $(OUT_DIR)/$(BINARY_NAME); \
 	else echo "Error: $(triplet_$@)-gcc not found. Run scripts/install-musl.sh $@ or set MUSL_CROSS"; exit 1; fi
+
+# BusyBox for the app, from the external/busybox submodule with its own
+# droidspaces.config and the flags of its build-bb.sh. kconfig stamps the build
+# with the time, so pin it to the submodule's commit, formatted in UTC, and the
+# same source always gives the same binary.
+BB_SRC = external/busybox
+bb_arch_x86_64  = x86_64
+bb_arch_aarch64 = arm64
+bb_arch_armhf   = arm
+bb_arch_x86     = x86
+
+# oldconfig reruns when the config or the submodule commit changes: a bump can
+# add options, and BusyBox's own make would then stop to ask about them, which
+# fails with no terminal. New options take their defaults.
+busybox-x86_64 busybox-aarch64 busybox-armhf busybox-x86: busybox-%:
+	@[ -f $(BB_SRC)/Makefile ] || { echo "Error: $(BB_SRC) is empty. Run git submodule update --init"; exit 1; }
+	@o=$(CURDIR)/$(OUT_DIR)/.obj/$@; \
+	CROSS_CC="$(call find-cc,$(triplet_$*))"; \
+	[ -n "$$CROSS_CC" ] || { echo "Error: $(triplet_$*)-gcc not found. Run scripts/install-musl.sh $* or set MUSL_CROSS"; exit 1; }; \
+	set -- -C $(BB_SRC) O=$$o ARCH=$(bb_arch_$*) CROSS_COMPILE=$${CROSS_CC%gcc}; \
+	export TZ=UTC SOURCE_DATE_EPOCH=$$(git -C $(BB_SRC) log -1 --format=%ct); \
+	stamp="$$(git -C $(BB_SRC) rev-parse HEAD) $$(cksum < $(BB_SRC)/droidspaces.config)"; \
+	mkdir -p $$o; \
+	if [ "$$stamp" != "$$(cat $$o/config-stamp 2>/dev/null)" ]; then \
+		cp $(BB_SRC)/droidspaces.config $$o/.config && \
+		{ yes '' | $(MAKE) -s "$$@" oldconfig >/dev/null; } && \
+		echo "$$stamp" > $$o/config-stamp || exit 1; \
+	fi; \
+	$(MAKE) -s "$$@" AR=$${CROSS_CC}-ar \
+		EXTRA_CFLAGS="-flto -Os -ffunction-sections -fdata-sections" \
+		EXTRA_LDFLAGS="-flto -Wl,--gc-sections" -j$(NPROC) busybox && \
+	cp $$o/busybox $(OUT_DIR)/$@ && echo "[+] Built: $(OUT_DIR)/$@"
 
 debug-hardened:
 	@echo "[*] Building hardened debug binary..."

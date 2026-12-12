@@ -155,8 +155,10 @@ From `Android/`:
 ```
 
 Use the script rather than calling gradle directly. The APK build runs `make` for the four
-phone arches and packages `output/droidspaces-<arch>` as a generated asset, so it needs the
-musl toolchains and never reads a binary you copied by hand.
+phone arches and packages `output/droidspaces-<arch>` and `output/busybox-<arch>` as generated
+assets, so it needs the musl toolchains and never reads a binary you copied by hand. BusyBox
+builds from the `external/busybox` submodule with `make busybox-<arch>`, so run
+`git submodule update --init` once after cloning.
 
 ### CI
 
