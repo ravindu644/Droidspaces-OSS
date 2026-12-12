@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -98,34 +97,23 @@ fun DroidspacesStatusCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Left side: Status Beacon + Status Label
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(10.dp),
-                        shape = CircleShape,
-                        color = if (isChecking) MaterialTheme.colorScheme.outline else accentColor
-                    ) {}
-                    Text(
-                        text = when {
-                            !isRootAvailable -> context.getString(R.string.root_unavailable)
-                            kernelBlocked -> context.getString(R.string.kernel_unsupported)
-                            isChecking -> context.getString(R.string.backend_checking)
-                            isWorking -> context.getString(R.string.backend_installed)
-                            status == DroidspacesStatus.UpdateAvailable -> context.getString(R.string.backend_update_available)
-                            else -> context.getString(R.string.backend_attention_required)
-                        }.uppercase(),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 0.5.sp,
-                        color = accentColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Text(
+                    text = when {
+                        !isRootAvailable -> context.getString(R.string.root_unavailable)
+                        kernelBlocked -> context.getString(R.string.kernel_unsupported)
+                        isChecking -> context.getString(R.string.backend_checking)
+                        isWorking -> context.getString(R.string.backend_installed)
+                        status == DroidspacesStatus.UpdateAvailable -> context.getString(R.string.backend_update_available)
+                        else -> context.getString(R.string.backend_attention_required)
+                    }.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.5.sp,
+                    color = accentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
 
                 // Right side: mode pill
                 if (isWorking && backendMode != null) {
