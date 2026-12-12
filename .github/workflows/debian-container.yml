@@ -1,0 +1,66 @@
+name: Debian 13 build container
+
+# Every week, a Droidspaces rootfs of Debian 13 with everything the backend and
+# the APK build need, from container/Debian-13-build.Dockerfile, published as a
+# debian-container-<date> release; the newest two are kept. A push that changes
+# what goes into the image rebuilds it too, from any branch.
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+  push:
+    paths:
+      - container/**
+      - scripts/debian-musl-cross.sh
+      - .github/workflows/debian-container.yml
+
+concurrency:
+  group: debian-container
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & publish the container
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+
+    # The image, its exported tarball and the xz copy together need more than
+    # the runner has free
+    - name: Free disk space
+      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+
+    - name: Build the rootfs
+      run: container/build.sh "$GITHUB_SHA"
+
+    # A tarball that does not unpack, or lacks the warm gradle cache, never
+    # reaches the release
+    - name: Check the tarball
+      run: |
+        xz -dc Debian-13-build-Droidspaces-rootfs-x86_64.tar.xz | tar -t > contents.txt
+        grep -q '^home/debian/.gradle/caches/' contents.txt
+        grep -q '^usr/local/bin/aarch64-linux-musl-gcc$' contents.txt
+
+    # Each run is a release of its own, debian-container-<date>, as the
+    # rootfs-builder's are: releases here are immutable, so one cannot take a
+    # new tarball. The oldest go only after the new one is up, keeping two, so a
+    # tarball stays up two weeks and a failed run removes nothing. Never the
+    # latest release: the app's update check and droidspaces.org read
+    # releases/latest
+    - name: Publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        F=Debian-13-build-Droidspaces-rootfs-x86_64.tar.xz
+        TAG=debian-container-$(date -u +%Y%m%d-%H%M%S)
+        NOTES="Debian 13 with the musl cross compilers, JDK 21, the Android SDK and a warm gradle cache, to build the Droidspaces backend and APK. Rebuilt every week; this one on $(date -u +%Y-%m-%d) from ${GITHUB_SHA::12}.
+
+        Extract it as root (\`tar -xpf $F -C <dir>\`), start it with \`droidspaces --name=debian-build --rootfs=<dir> start\`, and build as the \`debian\` user in ~/Droidspaces-OSS."
+        gh release create "$TAG" "$F" --target "$GITHUB_SHA" \
+          --title "Debian 13 build container $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
+        gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+          -q '.[] | select(.tag_name | startswith("debian-container")) | select(.draft | not) | "\(.created_at) \(.tag_name)"' |
+          sort -r | tail -n +3 | while read -r _ tag; do gh release delete "$tag" -y --cleanup-tag; done

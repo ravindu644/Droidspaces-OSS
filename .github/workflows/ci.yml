@@ -276,10 +276,11 @@ jobs:
     # Every commit since the previous tag, pull requests included, so GitHub's
     # own notes, which list only pull requests, are not wanted on top. HEAD is
     # the commit being released, the build job made sure of it, so the
-    # previous tag is found from its parent
+    # previous tag is found from its parent. Only v* tags count, not the
+    # debian-container release's tag
     - name: Generate Changelog
       run: |
-        PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+        PREV=$(git describe --tags --match 'v*' --abbrev=0 HEAD^ 2>/dev/null || true)
         echo "Previous tag: ${PREV:-none}"
         {
           echo "## What's Changed"
