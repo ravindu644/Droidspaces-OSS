@@ -498,7 +498,7 @@ is centred inside a card, it is probably wrong.
 | Inline with `bodySmall` text | 16 |
 | Dialog header, distro identity | 24 |
 | Empty state hero | 64 |
-| Status dot | 6 |
+| Status pill busy spinner | 10 |
 
 Anything tappable is at least **48dp**. That is an accessibility floor, not a style preference,
 and it is the one rule in this file that a design argument does not get to override.

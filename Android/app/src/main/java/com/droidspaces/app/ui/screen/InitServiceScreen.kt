@@ -101,12 +101,11 @@ data class InitServiceRow(
 
 /**
  * A filter chip. [predicate] is used both to filter the list and to compute the
- * chip's count, so counts and filtering can never drift. [dotColor] null = "All".
+ * chip's count, so counts and filtering can never drift.
  */
 data class InitServiceFilterChip(
     val id: String,
     val labelRes: Int,
-    val dotColor: Color?,
     val emptyRes: Int,
     val predicate: (InitServiceRow) -> Boolean,
 )
@@ -290,14 +289,7 @@ private fun InitServiceFilterChipsRow(
             FilterChip(
                 selected = isSelected,
                 onClick = { onFilterSelected(chip.id) },
-                label = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (chip.dotColor != null) {
-                            Surface(modifier = Modifier.size(6.dp), shape = CircleShape, color = chip.dotColor) {}
-                        }
-                        Text("${context.getString(chip.labelRes)} ($count)", style = MaterialTheme.typography.labelLarge)
-                    }
-                },
+                label = { Text("${context.getString(chip.labelRes)} ($count)", style = MaterialTheme.typography.labelLarge) },
                 shape = RoundedCornerShape(12.dp),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
                 border = FilterChipDefaults.filterChipBorder(selected = isSelected, enabled = true,

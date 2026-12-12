@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.R
 import com.droidspaces.app.util.ContainerRunitManager
 import com.droidspaces.app.util.ServiceInfo
-import com.droidspaces.app.util.ServiceStatus
 
 private fun ServiceInfo.toRow(containerName: String) = InitServiceRow(
     name = name,
@@ -39,10 +38,10 @@ fun RunitScreen(
     LaunchedEffect(Unit) { ContainerRunitManager.initialize(context) }
 
     val filters = listOf(
-        InitServiceFilterChip("RUNNING", R.string.running, statusColorFor(ServiceStatus.ENABLED_RUNNING), R.string.no_running_services) { it.isRunning && it.isEnabled },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, statusColorFor(ServiceStatus.ENABLED_STOPPED), R.string.no_enabled_services) { it.isEnabled && !it.isRunning },
-        InitServiceFilterChip("DISABLED", R.string.disabled_legend, statusColorFor(ServiceStatus.DISABLED_STOPPED), R.string.no_disabled_services) { !it.isEnabled && !it.isRunning },
-        InitServiceFilterChip("ALL", R.string.all_legend, null, R.string.no_services_found) { true },
+        InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning },
+        InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
     )
 
     InitServiceScreen(

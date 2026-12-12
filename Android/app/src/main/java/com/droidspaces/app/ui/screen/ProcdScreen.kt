@@ -39,12 +39,12 @@ fun ProcdScreen(
     LaunchedEffect(Unit) { ContainerProcdManager.initialize(context) }
 
     val filters = listOf(
-        InitServiceFilterChip("RUNNING", R.string.running, statusColorFor(ServiceStatus.ENABLED_RUNNING), R.string.no_running_services) { it.isRunning && it.isEnabled },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, statusColorFor(ServiceStatus.ENABLED_STOPPED), R.string.no_enabled_services) { it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
-        InitServiceFilterChip("DISABLED", R.string.disabled_legend, statusColorFor(ServiceStatus.DISABLED_STOPPED), R.string.no_disabled_services) { !it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
-        InitServiceFilterChip("ABNORMAL", R.string.abnormal_legend, statusColorFor(ServiceStatus.ABNORMAL), R.string.no_abnormal_services) { it.isRunning && !it.isEnabled },
-        InitServiceFilterChip("UNKNOWN", R.string.unknown_legend, statusColorFor(ServiceStatus.UNKNOWN), R.string.no_unknown_services) { it.status == ServiceStatus.UNKNOWN },
-        InitServiceFilterChip("ALL", R.string.all_legend, null, R.string.no_services_found) { true },
+        InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
+        InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
+        InitServiceFilterChip("ABNORMAL", R.string.abnormal_legend, R.string.no_abnormal_services) { it.isRunning && !it.isEnabled },
+        InitServiceFilterChip("UNKNOWN", R.string.unknown_legend, R.string.no_unknown_services) { it.status == ServiceStatus.UNKNOWN },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
     )
 
     InitServiceScreen(
