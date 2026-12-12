@@ -78,7 +78,6 @@ Everything below is also on the [documentation site](https://www.droidspaces.org
 | [Anland](Documentation/Anland.md) | A Wayland desktop on Android through the Anland app, for KDE Plasma and other Wayland compositors. |
 | [Recipes](Documentation/Cool-things-you-can-do.md) | A phone as a home server with Tailscale, Docker inside a container, and more. |
 | [Troubleshooting](Documentation/Troubleshooting.md) | Symptoms, causes and fixes. |
-| [NixOS](Documentation/Nix-NixOS.md) | Building and configuring a NixOS container. |
 | [Networking from zero](Documentation/Networking-From-Zero.md) | How the network modes work, from IP addresses up to an OpenWrt gateway. |
 | [Uninstallation](Documentation/Uninstallation.md) | Removing Droidspaces from Android or Linux. |
 

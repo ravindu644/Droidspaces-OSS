@@ -88,7 +88,6 @@ Droidspaces 在已 root 的 Android 手机或 Linux PC 上，以容器方式运�
 | [实用配方](Cool-things-you-can-do.md) | 用 Tailscale 把手机变成家庭服务器、在容器里跑 Docker，以及更多。 |
 | [故障排查](Troubleshooting.md) | 症状、原因和解决办法。 |
 | [社区支持的设备](community-supported-devices.md) | 已知可运行 Droidspaces 的手机及其内核源码。 |
-| [NixOS](Nix-NixOS.md) | 构建并配置 NixOS 容器。 |
 | [卸载](Uninstallation.md) | 从 Android 或 Linux 上移除 Droidspaces。 |
 
 ## 社区与贡献

@@ -780,4 +780,4 @@ OpenWrt's `tc` (traffic control) and `sqm-scripts` can shape bandwidth per conta
 
 ---
 
-Previous: [NixOS](Nix-NixOS.md) | Next: [Uninstallation](Uninstallation.md)
+Previous: [Troubleshooting](Troubleshooting.md) | Next: [Uninstallation](Uninstallation.md)

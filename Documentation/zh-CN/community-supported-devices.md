@@ -278,4 +278,4 @@ keywords: droidspaces, supported, devices, android, device, compatibility, kerne
 
 ---
 
-上一页：[故障排查](./Troubleshooting.md) | 下一页：[NixOS](./Nix-NixOS.md)
+上一页：[故障排查](./Troubleshooting.md) | 下一页：[卸载](./Uninstallation.md)

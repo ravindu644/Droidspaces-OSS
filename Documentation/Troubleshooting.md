@@ -137,4 +137,4 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 ---
 
-Previous: [Recipes](Cool-things-you-can-do.md) | Next: [NixOS](Nix-NixOS.md)
+Previous: [Recipes](Cool-things-you-can-do.md) | Next: [Networking from zero](Networking-From-Zero.md)

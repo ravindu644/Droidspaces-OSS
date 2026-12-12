@@ -43,4 +43,4 @@ sudo rm -f /usr/local/bin/droidspaces     # 如果是从 tarball 安装的
 
 ---
 
-上一页：[NixOS](Nix-NixOS.md) | 回到开头：[Android 安装](Installation-Android.md)
+上一页：[社区支持的 Android 设备](community-supported-devices.md) | 回到开头：[Android 安装](Installation-Android.md)
