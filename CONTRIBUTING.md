@@ -126,16 +126,17 @@ make format            # clang-format over src/, using the repo .clang-format
 make clean
 ```
 
-Bare `make` prints help and builds nothing. `make native` needs a musl toolchain; if it is
-missing, run `scripts/install-musl.sh <arch>` as the error message tells you.
+Bare `make` prints help and builds nothing. Every build runs on an amd64 Debian 13, a machine
+or a container: `sudo scripts/debian-musl-cross.sh` installs the musl cross compilers for every
+arch from Debian's own packages, the way CI and F-Droid get theirs. Other distributions do not
+package musl for the phone arches, so on those, build in a Debian 13 container.
 
 The build is incremental: a header edit rebuilds only the objects that include it, and an
 unchanged arch is a no-op, so `make aarch64` after `make native` costs a full build once and
 nothing afterwards. Objects live under `output/.obj/<arch>`. A compiler or `CFLAGS` change is
 not tracked, so `make clean` after those.
 
-Useful options: `V=1` for full compiler command lines, `NO_STRIP=1` to keep symbols,
-`MUSL_CROSS=dir` to point at a directory of `<triplet>-gcc`.
+Useful options: `V=1` for full compiler command lines, `NO_STRIP=1` to keep symbols.
 
 The build runs with `-Wall -Wextra -Wpedantic -Werror` plus format, shadow, and truncation
 warnings. A warning is a build failure, not a review comment.
@@ -156,15 +157,20 @@ From `Android/`:
 
 Use the script rather than calling gradle directly. The APK build runs `make` for the four
 phone arches and packages `output/droidspaces-<arch>` and `output/busybox-<arch>` as generated
-assets, so it needs the musl toolchains and never reads a binary you copied by hand. BusyBox
+assets, so it runs on Debian 13 like the backend build and never reads a binary you copied by
+hand. It also needs a JDK and the Android SDK: Debian's `openjdk-21-jdk-headless` and
+`sdkmanager` are what CI uses. BusyBox
 builds from the `external/busybox` submodule with `make busybox-<arch>`, so run
 `git submodule update --init` once after cloning.
 
 ### CI
 
 `.github/workflows/ci.yml` runs `make all-tarball`, `scripts/mkdeb.sh`, and the gradle
-release build on every push and pull request. It does **not** check formatting, so running
-`make format` is your responsibility.
+release build on every push and pull request, then `make test` against the x86_64 build. The
+build runs in a Debian 13 container with `scripts/debian-musl-cross.sh`, Debian's JDK 21 and
+`sdkmanager`, the environment F-Droid rebuilds releases in, so keep it that way: a toolchain
+from anywhere else makes F-Droid's APK differ from ours. It does **not** check formatting, so
+running `make format` is your responsibility.
 
 A release is a tag: `make bump NEW=x.y.z`, commit, then push the tag `vx.y.z`. CI refuses a
 tag that does not match `DS_VERSION`, and publishes the APK, tarball, Debian packages and a

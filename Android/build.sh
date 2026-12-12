@@ -1,6 +1,7 @@
 #!/bin/sh
-# Build the APK: ./build.sh [debug|release]. Needs the musl toolchains, the
-# APK carries the backend built from this tree.
+# Build the APK: ./build.sh [debug|release]. Runs on Debian 13 with the musl
+# toolchains from scripts/debian-musl-cross.sh, the APK carries the backend
+# built from this tree.
 cd "$(dirname "$0")" || exit 1
 type=${1:-debug}
 case $type in

@@ -186,14 +186,10 @@ FORCE:
 # The link target is a real file, so an unchanged arch is a no-op
 BINARY = $(OUT_DIR)/$(BINARY_NAME)-$(ARCH)
 
-find-cc = $(shell \
-	if [ -n "$(MUSL_CROSS)" ] && [ -f "$(MUSL_CROSS)/$(1)-gcc" ]; then \
-		echo "$(MUSL_CROSS)/$(1)-gcc"; \
-	elif [ -f "$(HOME)/toolchains/$(1)-cross/bin/$(1)-gcc" ]; then \
-		echo "$(HOME)/toolchains/$(1)-cross/bin/$(1)-gcc"; \
-	elif command -v $(1)-gcc >/dev/null 2>&1; then \
-		echo "$(1)-gcc"; \
-	fi)
+# The musl cross compilers come from Debian 13's own packages, set up by
+# scripts/debian-musl-cross.sh, the way CI and F-Droid build
+find-cc = $(shell command -v $(1)-gcc 2>/dev/null)
+NO_CC = On an amd64 Debian 13, run: sudo scripts/debian-musl-cross.sh
 
 .PHONY: all help clean native x86_64 aarch64 armhf x86 riscv64 all-build all-tarball debug-hardened format bump test \
         busybox-x86_64 busybox-aarch64 busybox-armhf busybox-x86
@@ -218,7 +214,6 @@ help:
 	@echo ""
 	@echo "Options:"
 	@echo "  V=1            - Show full compiler commands"
-	@echo "  MUSL_CROSS=dir - Directory holding <triplet>-gcc"
 	@echo "  NO_STRIP=1     - Keep symbols"
 	@echo ""
 	@echo "Other:"
@@ -248,7 +243,7 @@ $(BINARY): $(OBJS)
 # device-test instructions
 native:
 	@if [ -n "$(NATIVE_CC)" ]; then $(MAKE) --no-print-directory -j$(NPROC) $(BINARY) CC="$(NATIVE_CC)" && cp -f $(BINARY) $(OUT_DIR)/$(BINARY_NAME); \
-	else echo "Error: no musl toolchain for $(ARCH) ($(triplet_$(ARCH))-gcc). Run scripts/install-musl.sh $(ARCH) or set MUSL_CROSS"; exit 1; fi
+	else echo "Error: no musl toolchain for $(ARCH) ($(triplet_$(ARCH))-gcc). $(NO_CC)"; exit 1; fi
 
 triplet_x86_64  = x86_64-linux-musl
 triplet_aarch64 = aarch64-linux-musl
@@ -263,7 +258,7 @@ NATIVE_CC := $(if $(findstring musl,$(shell $(CC) -dumpmachine 2>/dev/null)),$(C
 x86_64 aarch64 x86 armhf riscv64:
 	@CROSS_CC="$(call find-cc,$(triplet_$@))"; \
 	if [ -n "$$CROSS_CC" ]; then $(MAKE) --no-print-directory -j$(NPROC) $(OUT_DIR)/$(BINARY_NAME)-$@ CC=$$CROSS_CC && cp -f $(OUT_DIR)/$(BINARY_NAME)-$@ $(OUT_DIR)/$(BINARY_NAME); \
-	else echo "Error: $(triplet_$@)-gcc not found. Run scripts/install-musl.sh $@ or set MUSL_CROSS"; exit 1; fi
+	else echo "Error: $(triplet_$@)-gcc not found. $(NO_CC)"; exit 1; fi
 
 # BusyBox for the app, from the external/busybox submodule with its own
 # droidspaces.config and the flags of its build-bb.sh. kconfig stamps the build
@@ -282,7 +277,7 @@ busybox-x86_64 busybox-aarch64 busybox-armhf busybox-x86: busybox-%:
 	@[ -f $(BB_SRC)/Makefile ] || { echo "Error: $(BB_SRC) is empty. Run git submodule update --init"; exit 1; }
 	@o=$(CURDIR)/$(OUT_DIR)/.obj/$@; \
 	CROSS_CC="$(call find-cc,$(triplet_$*))"; \
-	[ -n "$$CROSS_CC" ] || { echo "Error: $(triplet_$*)-gcc not found. Run scripts/install-musl.sh $* or set MUSL_CROSS"; exit 1; }; \
+	[ -n "$$CROSS_CC" ] || { echo "Error: $(triplet_$*)-gcc not found. $(NO_CC)"; exit 1; }; \
 	set -- -C $(BB_SRC) O=$$o ARCH=$(bb_arch_$*) CROSS_COMPILE=$${CROSS_CC%gcc}; \
 	export TZ=UTC SOURCE_DATE_EPOCH=$$(git -C $(BB_SRC) log -1 --format=%ct); \
 	stamp="$$(git -C $(BB_SRC) rev-parse HEAD) $$(cksum < $(BB_SRC)/droidspaces.config)"; \

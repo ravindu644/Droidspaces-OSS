@@ -39,8 +39,8 @@ Android app, from `Android/`:
 ./build.sh release     # signed release
 ```
 
-Use the script, not gradle directly. It needs the musl toolchains, because the APK build runs
-`make`. CI runs `make all-tarball`, `scripts/mkdeb.sh`, then gradle, and does not check
+Use the script, not gradle directly. Every build, backend or APK, runs on an amd64 Debian 13
+with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs `make all-tarball`, `scripts/mkdeb.sh`, then gradle, and does not check
 formatting, so `make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes
 a release.
 
