@@ -233,13 +233,14 @@ jobs:
     # Every commit since the previous tag, pull requests included, so GitHub's
     # own notes, which list only pull requests, are not wanted on top. On a tag
     # push HEAD is the tag, so the previous one is found from its parent; a
-    # manual run for a tag not made yet ends at HEAD
+    # manual run for a tag not made yet ends at HEAD. Only v* tags count, not
+    # the debian-container release's tag
     - name: Generate Changelog
       if: env.TAG != ''
       run: |
         END=HEAD
         git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null && END="${TAG}"
-        PREV=$(git describe --tags --abbrev=0 "${END}^" 2>/dev/null || true)
+        PREV=$(git describe --tags --match 'v*' --abbrev=0 "${END}^" 2>/dev/null || true)
         echo "Previous tag: ${PREV:-none}"
         {
           echo "## What's Changed"

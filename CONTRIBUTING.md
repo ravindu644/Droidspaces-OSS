@@ -129,7 +129,11 @@ make clean
 Bare `make` prints help and builds nothing. Every build runs on an amd64 Debian 13, a machine
 or a container: `sudo scripts/debian-musl-cross.sh` installs the musl cross compilers for every
 arch from Debian's own packages, the way CI and F-Droid get theirs. Other distributions do not
-package musl for the phone arches, so on those, build in a Debian 13 container.
+package musl for the phone arches, so on those, build in a Debian 13 container. The
+[`debian-container`](https://github.com/ravindu644/Droidspaces-OSS/releases/tag/debian-container)
+release is one, rebuilt every week from `container/Debian-13-build.Dockerfile`: a Droidspaces
+rootfs with the toolchains, JDK, Android SDK and a warm gradle cache, where the `debian` user
+builds both halves. `container/build.sh` makes the same tarball locally.
 
 The build is incremental: a header edit rebuilds only the objects that include it, and an
 unchanged arch is a no-op, so `make aarch64` after `make native` costs a full build once and

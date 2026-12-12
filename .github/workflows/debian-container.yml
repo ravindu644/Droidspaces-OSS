@@ -1,0 +1,56 @@
+name: Debian 13 build container
+
+# Every week, a Droidspaces rootfs of Debian 13 with everything the backend and
+# the APK build need, from container/Debian-13-build.Dockerfile. It goes to the
+# debian-container release, made on the first run; later runs replace its
+# tarball, so the download URL never changes. A push that changes what goes
+# into the image rebuilds it too, from any branch.
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+  push:
+    paths:
+      - container/**
+      - scripts/debian-musl-cross.sh
+      - .github/workflows/debian-container.yml
+
+concurrency:
+  group: debian-container
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & publish the container
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+
+    # The image, its exported tarball and the xz copy together need more than
+    # the runner has free
+    - name: Free disk space
+      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+
+    - name: Build the rootfs
+      run: container/build.sh "$GITHUB_SHA"
+
+    # Never the latest release: the app's update check and droidspaces.org
+    # both read releases/latest
+    - name: Publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        F=Debian-13-build-Droidspaces-rootfs-x86_64.tar.xz
+        NOTES="Debian 13 with the musl cross compilers, JDK 21, the Android SDK and a warm gradle cache, to build the Droidspaces backend and APK. Rebuilt every week; this one on $(date -u +%Y-%m-%d) from ${GITHUB_SHA::12}.
+
+        Extract it as root (\`tar -xpf $F -C <dir>\`), start it with \`droidspaces --name=debian-build --rootfs=<dir> start\`, and build as the \`debian\` user in ~/Droidspaces-OSS."
+        if gh release view debian-container >/dev/null 2>&1; then
+          gh release upload debian-container "$F" --clobber
+          gh release edit debian-container --notes "$NOTES" --latest=false
+        else
+          gh release create debian-container "$F" --target "$GITHUB_SHA" \
+            --title "Debian 13 build container" --notes "$NOTES" --latest=false
+        fi
