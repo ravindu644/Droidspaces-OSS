@@ -171,7 +171,7 @@ A shell in the container, in tabs.
 - **Apply System's Default Color Palette**: Android 12 and newer. With it off, you pick an accent colour.
 - **Terminal**: the terminal settings above.
 
-**Updates**: **Check for app updates** looks for a new release on GitHub when the app opens, and shows it on Home.
+**Updates**: **Check for app updates** looks for a new release on GitHub when the app opens, and shows it on Home. It is off until you turn it on.
 
 **Debugging**: **Generate a bug report** collects logs and device information into one file to attach to an issue.
 

@@ -121,9 +121,11 @@ class PreferencesManager private constructor(context: Context) {
 
     val treatAs64BitFlow: Flow<Boolean> = booleanPrefFlow(KEY_TREAT_AS_64BIT, false)
 
-    // One GET to the GitHub releases API per app open. Default on, since the
-    // app only ships through GitHub Releases and nobody polls that page by hand.
-    var checkAppUpdates: Boolean by pref(KEY_CHECK_APP_UPDATES, true)
+    // One GET to the GitHub releases API per app open. Default off: F-Droid
+    // marks an app that contacts a server unasked with the Tracking
+    // anti-feature, and its build must be the same APK as ours, so the
+    // default cannot differ between the two.
+    var checkAppUpdates: Boolean by pref(KEY_CHECK_APP_UPDATES, false)
 
     private fun booleanPrefFlow(key: String, default: Boolean): Flow<Boolean> = callbackFlow {
         trySend(prefs.getBoolean(key, default))
