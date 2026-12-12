@@ -1,10 +1,13 @@
 name: Droidspaces CI
 
-# One workflow. Every push and pull request builds the backend for every arch,
-# the Debian packages and the APK, and uploads them as an artifact. A v* tag, or
-# a manual run with tag_name, also publishes them as a GitHub release. The musl
-# toolchains come from this repo's compilers-* release and are cached between
-# runs. The APK is signed with the release key when the RELEASE_KEYSTORE,
+# Every push and pull request builds the backend for every arch, the Debian
+# packages and the APK, tests the backend, and uploads them as an artifact. A v*
+# tag, or a manual run with tag_name, also publishes them as a GitHub release.
+#
+# The build runs in Debian 13 with Debian's own musl, cross gcc, JDK and
+# sdkmanager, the environment F-Droid builds in, so F-Droid's rebuild of a tag
+# can come out byte-identical to the APK released here and ship under our key.
+# The APK is signed with the release key when the RELEASE_KEYSTORE,
 # KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD secrets are set, and with a
 # throwaway key when they are not (a fork, a pull request).
 on:
@@ -24,22 +27,36 @@ permissions:
   # Needed to create the release on a tag; a pull request token is read-only regardless
   contents: write
 
+env:
+  # The tag being released, if any
+  TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
 jobs:
   build:
     name: Build Backend & Android App
     runs-on: ubuntu-latest
+    container: debian:trixie
+    defaults:
+      run:
+        shell: bash
     env:
-      # The tag being released, if any
-      TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
-      # The Makefile finds the toolchains in ~/toolchains/<triplet>-cross/bin
-      TOOLCHAINS_URL: https://github.com/ravindu644/Droidspaces-OSS/releases/download/compilers-25843896720
-      HAS_TELEGRAM: ${{ secrets.API_ID != '' && secrets.API_HASH != '' }}
+      ANDROID_HOME: /opt/android-sdk
     steps:
+    # Without git in the image, checkout downloads a tarball with no history,
+    # and the versionCode counts commits
+    - name: Install git
+      run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+
     - uses: actions/checkout@v5
       with:
         fetch-depth: 0
         # The APK's BusyBox builds from external/busybox
         submodules: true
+
+    # The checkout belongs to the runner's user, not the container's root, and
+    # git refuses to read a repository someone else owns
+    - name: Trust the checkout
+      run: git config --global --add safe.directory '*'
 
     # One version, DS_VERSION in droidspaces.h. A tag must match it, so a
     # forgotten `make bump` fails here instead of shipping.
@@ -51,32 +68,11 @@ jobs:
         fi
         echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: gradle
-
-    # The release URL names a fixed set of toolchains, so it is the whole key
-    - name: Cache Toolchains
-      id: toolchains
-      uses: actions/cache@v4
-      with:
-        path: ~/toolchains
-        key: musl-toolchains-${{ env.TOOLCHAINS_URL }}
-
-    - name: Download Toolchains
-      if: steps.toolchains.outputs.cache-hit != 'true'
+    - name: Install the toolchains
       run: |
-        mkdir -p $HOME/toolchains
-        cd $HOME/toolchains
-        for t in aarch64-linux-musl arm-linux-musleabihf i686-linux-musl x86_64-linux-musl riscv64-linux-musl; do
-          echo "[*] Downloading $t toolchain..."
-          wget -q $TOOLCHAINS_URL/$t-cross.tar.zst
-          tar -xf $t-cross.tar.zst && rm $t-cross.tar.zst
-        done
-        echo "[+] Toolchains ready."
+        sh scripts/debian-musl-cross.sh
+        apt-get install -y --no-install-recommends openjdk-21-jdk-headless sdkmanager
+        sdkmanager --install "platforms;android-36" "build-tools;35.0.0"
 
     # Gradle's buildBackend makes the four phone arches again later, which is a
     # no-op once this has built them
@@ -84,25 +80,6 @@ jobs:
       run: |
         make all-tarball
         scripts/mkdeb.sh
-
-    # The black-box suite drives the installed binary through the daemon as a
-    # droidspaces group member, the way a Linux user runs it. require_daemon()
-    # skips a whole module instead of failing, so a daemon that never came up
-    # would pass as "all skipped": wait for it and fail loudly instead
-    - name: Test the backend
-      run: |
-        sudo install -m755 output/droidspaces-x86_64 /usr/bin/droidspaces
-        sudo groupadd -f droidspaces
-        sudo usermod -aG droidspaces "$USER"
-        sudo cp init/systemd-service/droidspaces.service /etc/systemd/system/
-        sudo systemctl daemon-reload
-        sudo systemctl start droidspaces
-        # A Docker host's policy (set when Docker itself turns ip_forward on);
-        # NAT must pass through it, not only on a runner where nothing drops
-        sudo iptables -P FORWARD DROP
-        for i in $(seq 20); do [ "$(droidspaces mode)" = daemon ] && break; sleep 0.5; done
-        droidspaces show >/dev/null || { sudo journalctl -u droidspaces --no-pager; exit 1; }
-        make test
 
     # The key lives in a secret as base64; without it the APK is signed with a throwaway key
     - name: Decode Keystore
@@ -129,22 +106,85 @@ jobs:
           -PKEY_ALIAS="${{ secrets.KEY_ALIAS }}" \
           -PKEY_PASSWORD="${{ secrets.KEY_PASSWORD }}"
 
-    # Every build, release or not, is named <version>-<commit> so the exact
-    # source an artifact came from is legible from its filename
+    # Every build is named <version>-<commit> so the exact source an artifact
+    # came from is legible from its filename. A release APK drops the commit:
+    # the tag already names it, and F-Droid's Binaries: URL can be built only
+    # from the version. output-metadata.json, which AGP writes next to the APK,
+    # carries the versionCode for F-Droid's update check.
     - name: Stage & Rename Artifacts
       run: |
         HASH=$(git log -1 --pretty=%h)
-        APK_NAME="Droidspaces-universal-v${VERSION}-${HASH}.apk"
-        TAR_NAME=$(ls droidspaces-v*-*.tar.gz)
+        if [ -n "$TAG" ]; then
+          APK_NAME="Droidspaces-universal-v${VERSION}.apk"
+        else
+          APK_NAME="Droidspaces-universal-v${VERSION}-${HASH}.apk"
+        fi
         mkdir -p dist
         mv Android/app/build/outputs/apk/release/app-release.apk dist/${APK_NAME}
-        mv ${TAR_NAME} droidspaces_*.deb dist/
+        cp Android/app/build/outputs/apk/release/output-metadata.json dist/
+        mv droidspaces-v*-*.tar.gz droidspaces_*.deb dist/
         (cd dist && sha256sum * > SHA256SUMS)
-        echo "APK_FILE=dist/${APK_NAME}" >> $GITHUB_ENV
-        echo "TAR_FILE=dist/${TAR_NAME}" >> $GITHUB_ENV
+
+    - name: Upload Final Artifacts (APK, Tarball & Debian Packages)
+      uses: actions/upload-artifact@v4
+      with:
+        name: droidspaces-artifacts
+        path: dist/
+        if-no-files-found: error
+        retention-days: 14
+
+  # The black-box suite drives the installed binary through the daemon as a
+  # droidspaces group member, the way a Linux user runs it, so it needs the
+  # runner's own systemd and runs outside the build's container
+  test:
+    name: Test the backend
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: droidspaces-artifacts
+        path: dist
+
+    # require_daemon() skips a whole module instead of failing, so a daemon
+    # that never came up would pass as "all skipped": wait for it and fail
+    # loudly instead
+    - name: Test the backend
+      run: |
+        tar -xzf dist/droidspaces-v*.tar.gz --wildcards -O '*/x86_64/droidspaces' > droidspaces
+        sudo install -m755 droidspaces /usr/bin/droidspaces
+        sudo groupadd -f droidspaces
+        sudo usermod -aG droidspaces "$USER"
+        sudo cp init/systemd-service/droidspaces.service /etc/systemd/system/
+        sudo systemctl daemon-reload
+        sudo systemctl start droidspaces
+        # A Docker host's policy (set when Docker itself turns ip_forward on);
+        # NAT must pass through it, not only on a runner where nothing drops
+        sudo iptables -P FORWARD DROP
+        for i in $(seq 20); do [ "$(droidspaces mode)" = daemon ] && break; sleep 0.5; done
+        droidspaces show >/dev/null || { sudo journalctl -u droidspaces --no-pager; exit 1; }
+        make test
+
+  publish:
+    name: Notify & Release
+    needs: [build, test]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      HAS_TELEGRAM: ${{ secrets.API_ID != '' && secrets.API_HASH != '' }}
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: droidspaces-artifacts
+        path: dist
 
     - name: Generate Telegram Message
-      if: github.event_name != 'pull_request'
       run: |
         if [ -n "$TAG" ]; then
           EVENT_TYPE="Official Release"
@@ -157,6 +197,8 @@ jobs:
         COMMIT_SHA=$(git log -1 --pretty=format:%h)
         COMMIT_AUTHOR=$(git log -1 --pretty=format:%an)
         {
+          echo "APK_FILE=$(ls dist/*.apk)"
+          echo "TAR_FILE=$(ls dist/*.tar.gz)"
           echo "TELEGRAM_MESSAGE<<EOF"
           echo "**Droidspaces Build Successful**"
           echo ""
@@ -174,18 +216,8 @@ jobs:
           echo "EOF"
         } >> "$GITHUB_ENV"
 
-    - name: Upload Final Artifacts (APK, Tarball & Debian Packages)
-      uses: actions/upload-artifact@v4
-      with:
-        name: droidspaces-artifacts
-        path: dist/
-        if-no-files-found: error
-        retention-days: 14
-
     - name: Send Telegram Notification
-      if: |
-        github.event_name != 'pull_request' &&
-        env.HAS_TELEGRAM == 'true'
+      if: env.HAS_TELEGRAM == 'true'
       uses: xz-dev/TelegramFileUploader@v1
       with:
         to-who: ${{ secrets.TELEGRAM_TO }}
@@ -229,6 +261,7 @@ jobs:
           dist/*.apk
           dist/*.tar.gz
           dist/*.deb
+          dist/output-metadata.json
           dist/SHA256SUMS
         body_path: dist/CHANGELOG.md
         draft: false
