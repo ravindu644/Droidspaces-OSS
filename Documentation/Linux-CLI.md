@@ -183,7 +183,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `--reset` | reset the config to defaults, keeping name and rootfs | |
 | `--init` | absolute path of the init binary, no spaces, default `/sbin/init` | `custom_init` |
 | `-E`, `--env` | file of `KEY=value` lines, read again on every start, `enter` and `run`; a path with a `.` or `..` component is refused | `env_file` |
-| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro]`, repeatable or comma-separated | `bind_mounts` |
+| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro]`, repeatable or comma-separated; a saved `SRC:DEST` given again takes the new `:ro` or its absence | `bind_mounts` |
 
 **Networking**
 

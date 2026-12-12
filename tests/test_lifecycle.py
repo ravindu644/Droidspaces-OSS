@@ -317,6 +317,16 @@ class Binds(DsTest):
         self.assertEqual(c.info()["bind_mount_count"], 3)
         self.assertIn(f"{c.work}/share:/mnt/ro:ro", c.saved_config()["bind_mounts"])
 
+    def test_bind_flag_overrides_the_saved_one(self):
+        # The saved config loads first and -B lands on top, so a saved pair passed again takes the new flag
+        c = self.container("bind-reflag", start=False)
+        (c.work / "share").mkdir()
+        c.start("-B", f"{c.work}/share:/mnt/s:ro")
+        c.stop(expect=0)
+        c.start("-B", f"{c.work}/share:/mnt/s", reset=False)
+        c.run("touch", "/mnt/s/x")
+        self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
+
     def test_missing_source_warns_but_starts(self):
         c = self.container("bind-missing", start=False)
         p = c.start("-B", f"{c.work}/nope:/mnt/nope")
