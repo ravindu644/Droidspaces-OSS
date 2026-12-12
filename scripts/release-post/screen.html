@@ -25,10 +25,8 @@ body{line-height:normal;width:471px;height:1020px;overflow:hidden;position:relat
 .card{background:var(--surfaceContainer);border:1px solid color-mix(in srgb,var(--outlineVariant) 35%,var(--surfaceContainer));border-radius:20px;box-sizing:border-box}
 .status-card{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
 .hdr{height:48px;display:flex;align-items:center;justify-content:space-between}
-.hdr .l{display:flex;align-items:center;gap:10px;color:var(--primary);font-size:14px;font-weight:900;letter-spacing:.5px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--primary)}
-.pill{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary);font-size:11px;font-weight:900;letter-spacing:.5px}
-.pill i{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.hdr .l{flex:1;color:var(--primary);font-size:14px;font-weight:900;letter-spacing:.5px}
+.pill{padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary);font-size:11px;font-weight:900;letter-spacing:.5px}
 .div{height:1px;background:color-mix(in srgb,var(--outlineVariant) 30%,transparent)}
 .name{font-size:22px;font-weight:900}
 .ver{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.5px}
@@ -59,7 +57,7 @@ body{line-height:normal;width:471px;height:1020px;overflow:hidden;position:relat
 <div class="bar"><div class="t"><svg class="logo" viewBox="{{logo_viewbox}}">{{logo}}</svg>Home</div><div class="icbtn"><i class="mi">settings</i></div></div>
 <div class="content">
  <div class="card status-card">
-  <div class="hdr"><div class="l"><i class="dot"></i>BACKEND: INSTALLED</div><div class="pill"><i></i>DAEMON</div></div>
+  <div class="hdr"><div class="l">BACKEND: INSTALLED</div><div class="pill">DAEMON</div></div>
   <div class="div"></div>
   <div><div class="name">DROIDSPACES</div><div class="ver fade6">VERSION: v{{version}}</div></div>
  </div>
