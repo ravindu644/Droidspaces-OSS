@@ -291,7 +291,10 @@ private fun InitServiceFilterChipsRow(
                 onClick = { onFilterSelected(chip.id) },
                 label = { Text("${context.getString(chip.labelRes)} ($count)", style = MaterialTheme.typography.labelLarge) },
                 shape = RoundedCornerShape(12.dp),
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
                 border = FilterChipDefaults.filterChipBorder(selected = isSelected, enabled = true,
                     borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                     selectedBorderColor = MaterialTheme.colorScheme.primary)
