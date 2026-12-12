@@ -1,0 +1,17 @@
+Droidspaces runs full Linux distributions as containers on a rooted Android phone. Each container boots its own init system, whether systemd, OpenRC or any other, on the phone's own kernel.
+
+There is no emulation and no virtual machine, so programs run at native speed. One static binary of about 450 KB does all of it, and the app drives that binary so you never need a terminal to get started.
+
+• <b>A real Linux system, not a chroot, not PRoot, not a virtual machine.</b> Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, reboot from inside the container, all of it works.
+• <b>Networking that works out of the box.</b> NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
+• <b>A desktop on your phone.</b> Anland or Termux:X11 for the display, VirGL or Qualcomm's Turnip for the GPU, and PulseAudio for sound.
+• <b>Containers inside containers.</b> Docker and Podman run inside a container, and Allow Sandboxing lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
+• <b>Hardware when you want it.</b> One toggle gives a container the real /dev: GPU, USB and block devices.
+• <b>Containers that stay up.</b> A container can start at boot, before you unlock the phone, and keeps running whether the app is open, closed or uninstalled.
+
+<b>Requirements</b>
+• A rooted device. KernelSU is recommended; Magisk and APatch work too.
+• A kernel built with the options Droidspaces needs. Most stock kernels lack them: the kernel configuration guide at droidspaces.org lists them, and the community-supported devices list links to ready-made kernels.
+• Kernel 3.10 or newer.
+
+Linux distributions are downloaded from the Droidspaces rootfs repository on GitHub only when you choose one in the app.
