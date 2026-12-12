@@ -121,13 +121,6 @@ jobs:
       run: |
         [ -n "$RELEASE_KEYSTORE" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "Releases are signed with the release key: set RELEASE_KEYSTORE and KEYSTORE_PASSWORD"; exit 1; }
 
-    - name: Generate Contributors
-      continue-on-error: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        python3 scripts/generate_contributors.py
-
     - name: Build Android App with Gradle
       run: |
         cd Android

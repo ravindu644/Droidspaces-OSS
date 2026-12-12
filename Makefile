@@ -12,8 +12,19 @@ CC ?= cc
 # DS_VERSION in droidspaces.h is the one place the version lives; `make bump` rewrites it
 VERSION := $(shell grep "DS_VERSION" $(SRC_DIR)/include/droidspaces.h | awk '{print $$3}' | tr -d '"')
 
-# Commit the build came from, -dirty with uncommitted changes, unknown outside git
-GIT_REV := $(or $(shell git describe --always --dirty --exclude='*' 2>/dev/null),unknown)
+# Commit the build came from, unknown outside git. No -dirty mark: F-Droid's
+# scanner deletes gradlew before every build, so its tree is always dirty and
+# its APK would never match ours. A fixed length, because git's default grows
+# with the object count, which need not match between two clones.
+GIT_REV := $(or $(shell git rev-parse --short=12 HEAD 2>/dev/null),unknown)
+
+# The help's "Built on" comes from __DATE__ and __TIME__, which GCC takes from
+# SOURCE_DATE_EPOCH, in UTC, when it is set. The commit's time makes the same
+# commit always give the same binary; F-Droid exports this very value too.
+SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null)
+ifneq ($(SOURCE_DATE_EPOCH),)
+  export SOURCE_DATE_EPOCH
+endif
 
 NPROC := $(shell nproc 2>/dev/null || sysctl -n hw.logicalcpu 2>/dev/null || echo 4)
 
@@ -211,7 +222,7 @@ help:
 	@echo "  NO_STRIP=1     - Keep symbols"
 	@echo ""
 	@echo "Other:"
-	@echo "  make bump NEW=x.y.z - Set the version (droidspaces.h)"
+	@echo "  make bump NEW=x.y.z - Set the version (droidspaces.h), refresh contributors.json"
 	@echo "  make clean     - Remove build artifacts"
 	@echo "  make debug-hardened - Build with ASan/UBSan/LSan to find bugs"
 	@echo "  make format    - Run clang-format on all .c/.h/.cpp files"
@@ -320,10 +331,15 @@ all-tarball: all-build
 	rm -rf $$TEMP_DIR; \
 	echo "[+] Created: $$TARBALL ($$(du -h $$TARBALL | cut -f1))"
 
+# The About screen's contributors ship as a committed asset, so a release builds
+# the same APK wherever it is built. The API wants a token past 60 requests an
+# hour; gh's will do.
 bump:
 	@echo "$(NEW)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "Usage: make bump NEW=x.y.z"; exit 1; }
 	@sed -i 's/define DS_VERSION ".*"/define DS_VERSION "$(NEW)"/' $(SRC_DIR)/include/droidspaces.h
-	@echo "[+] Version $(VERSION) -> $(NEW). Commit it, then tag v$(NEW) to release."
+	@GITHUB_TOKEN=$${GITHUB_TOKEN:-$$(gh auth token 2>/dev/null)} python3 scripts/generate_contributors.py || \
+		echo "[!] contributors.json was not refreshed, the release ships the old list"
+	@echo "[+] Version $(VERSION) -> $(NEW). Commit droidspaces.h and contributors.json, then tag v$(NEW) to release."
 
 format:
 	@command -v clang-format >/dev/null 2>&1 || { echo "Error: clang-format not found"; exit 1; }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Generate contributors.json for the Droidspaces Android app.
-Run before building the APK:
+Generate contributors.json for the Droidspaces Android app. `make bump` runs
+it and the result is committed, so every build of a commit ships the same list:
 
     GITHUB_TOKEN=ghp_xxx python3 scripts/generate_contributors.py
 """

@@ -14,9 +14,9 @@ val gitCommitCount = runCatching {
 }.getOrDefault(0)
 
 // Same string as GIT_REV in the Makefile, so the About row and the backend's
-// help name the same commit
+// help name the same commit, with no -dirty mark for the same reason
 val gitRev = runCatching {
-    providers.exec { commandLine("git", "describe", "--always", "--dirty", "--exclude=*") }
+    providers.exec { commandLine("git", "rev-parse", "--short=12", "HEAD") }
         .standardOutput.asText.get().trim().ifEmpty { null }
 }.getOrNull() ?: "unknown"
 
@@ -132,6 +132,13 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+
+    // AGP otherwise puts a dependency list, encrypted to Google Play's key, in the
+    // signing block. It differs on every build, so no rebuild could match a
+    // release, and F-Droid's scanner rejects it as a blob only Google can read.
+    dependenciesInfo {
+        includeInApk = false
     }
 }
 
