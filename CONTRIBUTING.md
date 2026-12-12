@@ -173,6 +173,11 @@ renders the Telegram poster into `output/release-post/`, in any of the app's `Th
 three styles (`cookies`, `rack`, `shapes`, or `all` of either). It reads the version, the logo
 and the palettes from the tree, so it needs no edits between releases.
 
+`python3 scripts/readme-hero/readme_hero.py` redraws the README hero in English and Chinese
+and the website's link preview (`output/readme-hero/og-image.png`, which goes to the site as
+`assets/images/og-image.png`). It reads the binary size from `README.md`, so rerun it when that
+changes, or with `--shot` when the terminal capture it shows gets old.
+
 ## Code Style
 
 ### No em-dashes
