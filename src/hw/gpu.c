@@ -4,8 +4,10 @@
  * This module manages GPU acceleration and hardware device nodes.
  *
  * --gpu mode mirrors a fixed table of GPU nodes into a private tmpfs /dev.
- * That table only carries render nodes (/dev/dri/renderD*), because render
- * nodes let several processes share the GPU while card nodes need DRM master.
+ * That table carries render nodes (/dev/dri/renderD*) in preference to card
+ * nodes, because render nodes let several processes share the GPU while a card
+ * node needs DRM master.  A host that has no render node at all gets its card
+ * nodes mirrored instead, see mirror_dri_card_fallback().
  * On Android it keeps only the hardware codecs of /dev/video*, see
  * do_mirror_gpu_dir().
  * --hw-access mode exposes the host devtmpfs as-is, card nodes included, and
@@ -289,6 +291,44 @@ static void do_mirror_gpu_dir(const char *host_dir, const char *prefix,
 }
 
 /*
+ * mirror_dri_card_fallback()
+ *
+ * Mirror /dev/dri/card* when the host exposes no render node.
+ *
+ * The render node is the handle --gpu mode wants: no DRM master, any number of
+ * container processes can share the GPU.  Some SoCs ship no render node at all
+ * and hang the GPU off a plain card node, and there the renderD scan above
+ * mirrored nothing, which left the container with no DRM device and no GPU
+ * acceleration.  A card node needs DRM master, so it is only
+ * handed over when there is no alternative: on a host that has a render node
+ * the container still sees exactly what it saw before.
+ *
+ * --hw-access needs no fallback, its /dev is the host devtmpfs and already
+ * carries whatever card nodes exist.
+ */
+static void mirror_dri_card_fallback(const char *dev_path,
+                                     const char *staging) {
+  if (staging)
+    return;
+
+  DIR *dir = opendir("/dev/dri");
+  if (!dir)
+    return; /* no DRM at all on this host, nothing to fall back to */
+
+  int have_render = 0;
+  struct dirent *entry;
+  while (!have_render && (entry = readdir(dir)) != NULL)
+    have_render = strncmp(entry->d_name, "renderD", 7) == 0;
+  closedir(dir);
+
+  if (have_render)
+    return;
+
+  ds_log("[GPU] Host has no /dev/dri/renderD node, mirroring card nodes");
+  do_mirror_gpu_dir("/dev/dri", "card", dev_path, staging);
+}
+
+/*
  * mirror_gpu_nodes()
  *
  * Public entry point called from setup_dev() once /dev is mounted.  staging
@@ -301,6 +341,8 @@ void mirror_gpu_nodes(const char *dev_path, const char *staging) {
   for (int i = 0; gpu_scan_dirs[i].dir != NULL; i++)
     do_mirror_gpu_dir(gpu_scan_dirs[i].dir, gpu_scan_dirs[i].prefix, dev_path,
                       staging);
+
+  mirror_dri_card_fallback(dev_path, staging);
 
   for (int i = 0; gpu_static_devices[i] != NULL; i++)
     mirror_gpu_node(gpu_static_devices[i], dev_path, staging);
