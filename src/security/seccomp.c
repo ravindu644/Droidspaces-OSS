@@ -233,6 +233,64 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed) {
       BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
 #endif
 
+  /*
+   * 11. mknod/mknodat, block and char devices only.
+   *
+   * The container /dev is built by setup_dev() from the host's own table, so a
+   * process inside has no reason to create device nodes.  One that can, can
+   * reach hardware the config never exposed: the raw block device behind its
+   * own rootfs is the obvious one.
+   *
+   * Denying the syscall outright is not an option.  mkfifo(3), dpkg and rpm
+   * maintainer scripts, Wine creating a prefix and systemd-tmpfiles all reach
+   * mknod for a FIFO or a regular file, and mode 0 is what those paths pass
+   * when they mean "plain file".  So the filter reads the mode argument and
+   * returns EPERM only when S_IFMT says S_IFBLK or S_IFCHR.  FIFO, regular
+   * file, socket and mode 0 fall through to ALLOW, and the kernel applies its
+   * own checks to whatever is left.
+   *
+   * mode is args[1] for mknod(path, mode, dev) and args[2] for
+   * mknodat(dirfd, path, mode, dev).  aarch64 has no __NR_mknod at all, only
+   * mknodat, hence the guard.
+   *
+   * Jump offsets, both blocks identical: the leading JEQ skips 6 to land on
+   * the LD nr that closes the block, S_IFBLK jumps 1 onto the RET, S_IFCHR
+   * falls onto it and jumps 1 over it.  This costs 15 instructions on x86_64
+   * and 8 on aarch64, which takes the worst case to 65 of the 74 slots.
+   */
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
+#ifdef __NR_mknod
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_mknod, 0, 6);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[1]));
+  filter[curr++] =
+      (struct sock_filter)BPF_STMT(BPF_ALU | BPF_AND | BPF_K, S_IFMT);
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                S_IFBLK, 1, 0);
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                S_IFCHR, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
+#endif
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_mknodat, 0, 6);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[2]));
+  filter[curr++] =
+      (struct sock_filter)BPF_STMT(BPF_ALU | BPF_AND | BPF_K, S_IFMT);
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                S_IFBLK, 1, 0);
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                S_IFCHR, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
+
   /* Allow everything else */
   filter[curr++] =
       (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
