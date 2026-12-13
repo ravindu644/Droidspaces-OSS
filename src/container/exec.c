@@ -192,6 +192,8 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
       /* Only the guest shell loses the protection. The session leader above
        * holds the tty, and an OOM kill of it would end the session. */
       ds_oom_unprotect();
+      /* The leader's SIGHUP ignore is for the leader alone */
+      signal(SIGHUP, SIG_DFL);
       /* Not the session leader on purpose, see above: no setsid, no
        * TIOCSCTTY, the slave is already our controlling terminal. */
       if (ds_terminal_set_stdfds(tty.slave) < 0)

@@ -2,6 +2,7 @@
 
 import os
 import pty
+import re
 import select
 import shutil
 import subprocess
@@ -14,6 +15,15 @@ from dstest import DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_runnin
 
 def setUpModule():
     require_daemon()
+
+
+def sig_masks(status):
+    """The blocked and ignored signal masks out of /proc/<pid>/status text."""
+    return {k: int(v, 16) for k, v in re.findall(r"(SigBlk|SigIgn):\s+([0-9a-f]+)", status)}
+
+
+# Ignored signals and the blocked mask survive execve, so ours must not reach guest code.
+DEFAULT_SIGNALS = {"SigBlk": 0, "SigIgn": 0}
 
 
 class Lifecycle(DsTest):
@@ -180,6 +190,10 @@ class Run(DsTest):
         p = ds("-n", self.c.name, "run", "printf", "%s ", "-B", "/a:/b", "--rootfs=x", check=True)
         self.assertEqual(p.stdout, "-B /a:/b --rootfs=x ")
 
+    def test_command_starts_with_default_signals(self):
+        # Several arguments, so no shell sits between us and grep to change them.
+        self.assertEqual(sig_masks(self.c.run("grep", "Sig", "/proc/self/status").stdout), DEFAULT_SIGNALS)
+
     def test_missing_command(self):
         p = ds("-n", self.c.name, "run")
         self.assertNotEqual(p.returncode, 0)
@@ -213,6 +227,10 @@ class Enter(DsTest):
         text, code = self.c.enter("echo MARK-$(id -un)", user="tester")
         self.assertIn("MARK-tester", text)
         self.assertEqual(code, 0)
+
+    def test_shell_starts_with_default_signals(self):
+        text, _ = self.c.enter("grep Sig /proc/self/status")
+        self.assertEqual(sig_masks(text), DEFAULT_SIGNALS)
 
     def test_enter_needs_a_tty(self):
         p = ds("-n", self.c.name, "enter")
@@ -261,6 +279,13 @@ class Init(DsTest):
         c.start("--init=/test-init")
         self.assertEqual(c.sh("cat /run/init-mark"), "INIT-MARK")
         self.assertEqual(c.saved_config()["custom_init"], "/test-init")
+
+    def test_init_starts_with_default_signals(self):
+        c = self.container("init-signals", start=False)
+        (c.rootfs / "test-init").write_text("#!/bin/sh\ngrep Sig /proc/self/status > /run/init-signals\nexec /sbin/init\n")
+        (c.rootfs / "test-init").chmod(0o755)
+        c.start("--init=/test-init")
+        self.assertEqual(sig_masks(c.sh("cat /run/init-signals")), DEFAULT_SIGNALS)
 
     def test_init_that_exits_takes_the_container_down(self):
         c = self.container("init-dies", "--init=/bin/false", expect=None)

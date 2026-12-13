@@ -119,3 +119,16 @@ void ds_oom_protect(void) { set_oom_score_adj("-1000\n"); }
  * global OOM free to pass over the container and take Android instead.
  * Raising the value needs no privilege. */
 void ds_oom_unprotect(void) { set_oom_score_adj("0\n"); }
+
+/* An ignored signal and a blocked one both survive execve(), so what the
+ * daemon and the monitor ignore to protect themselves would reach the code
+ * they start. A handler does not survive, so only these two need putting
+ * back. */
+void ds_reset_signals(void) {
+  sigset_t none;
+  /* Fails for SIGKILL, SIGSTOP and the three musl keeps for itself, fine */
+  for (int sig = 1; sig < NSIG; sig++)
+    signal(sig, SIG_DFL);
+  sigemptyset(&none);
+  sigprocmask(SIG_SETMASK, &none, NULL);
+}

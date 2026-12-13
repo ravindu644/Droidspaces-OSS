@@ -13,6 +13,7 @@ int run_command_quiet(char *const argv[]);
 int run_command_log(char *const argv[]);
 void ds_oom_protect(void);
 void ds_oom_unprotect(void);
+void ds_reset_signals(void);
 int ds_thread_create(pthread_t *tid, void *(*fn)(void *), void *arg);
 
 /* fdpass.c */

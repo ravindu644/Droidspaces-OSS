@@ -161,6 +161,9 @@ void handle_session(int conn, ds_req_t *r) {
      * daemon's 022. */
     if (r->flags & REQ_FLAG_UMASK)
       umask((r->flags >> REQ_UMASK_SHIFT) & 0777);
+    /* Our SIGPIPE and SIGHUP ignores are ours, and so is whatever our launcher
+     * left ignored or blocked. None of it is the client's. */
+    ds_reset_signals();
     /* Prevent the spawned child from proxying back to the daemon */
     setenv("DS_NO_PROXY", "1", 1);
     reexec(av);

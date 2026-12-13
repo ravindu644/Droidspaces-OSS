@@ -580,6 +580,10 @@ int internal_boot(struct ds_config *cfg) {
 
   init_args[argc] = NULL;
 
+  /* The monitor's ignores would otherwise reach every service of an init that
+   * does not reset them itself, as busybox init does not */
+  ds_reset_signals();
+
   if (execve(init_bin, init_args, environ) < 0) {
     ds_error("Failed to execute %s: %s", init_bin, strerror(errno));
     ds_die("Container boot failed. Please ensure the rootfs path is correct "
