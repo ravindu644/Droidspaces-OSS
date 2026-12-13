@@ -62,5 +62,5 @@ jobs:
         gh release create "$TAG" "$F" --target "$GITHUB_SHA" \
           --title "Debian 13 build container $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
         gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
-          -q '.[] | select(.tag_name | startswith("debian-container")) | select(.draft | not) | "\(.created_at) \(.tag_name)"' |
+          -q '.[] | select(.tag_name | startswith("debian-container")) | select(.draft | not) | "\(.published_at) \(.tag_name)"' |
           sort -r | tail -n +3 | while read -r _ tag; do gh release delete "$tag" -y --cleanup-tag; done
