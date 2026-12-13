@@ -38,6 +38,17 @@ static void close_pipe(int p[2]) {
   p[0] = p[1] = -1;
 }
 
+/* The client is gone, so its command goes with it: the whole process group,
+ * not child alone. For run, child only relays the exit status of a command two
+ * forks below it, which lived on in the container with nobody to read it (in
+ * a frozen container it ran at the thaw, long after the caller gave up). The
+ * monitor that a start forks is in a session of its own and never sees this.
+ * A child signalled before it made its group has forked nothing yet. */
+static void end_child(pid_t child, int sig) {
+  if (kill(-child, sig) < 0)
+    end_child(child, sig);
+}
+
 /* unified session handler for both pty and pipe modes
  *
  * note on pipe hangs: start_rootfs leaks descriptors to the intermediate
@@ -127,6 +138,9 @@ void handle_session(int conn, ds_req_t *r) {
       if (slave > STDERR_FILENO)
         close(slave);
     } else {
+      /* A group of its own for end_child(), which the pty child gets from
+       * its setsid(). A group is all that takes, so no new session here. */
+      setpgid(0, 0);
       close(out[0]);
       close(err[0]);
       int dn = in[0] >= 0 ? in[0] : open("/dev/null", O_RDWR);
@@ -164,8 +178,7 @@ void handle_session(int conn, ds_req_t *r) {
       close_pipe(err);
       close_pipe(in);
     }
-    kill(child, SIGTERM);
-    waitpid(child, NULL, 0);
+    end_child(child, SIGTERM);
     send_exit(conn, 1);
     return;
   }
@@ -261,16 +274,14 @@ void handle_session(int conn, ds_req_t *r) {
       } else if (fd == conn) {
         if (events[i].events & (EPOLLHUP | EPOLLERR)) {
           /* client died unexpectedly, kill the child */
-          kill(child, is_pty ? SIGHUP : SIGTERM);
-          waitpid(child, NULL, 0);
+          end_child(child, is_pty ? SIGHUP : SIGTERM);
           goto session_end;
         }
         if (events[i].events & EPOLLIN) {
           uint8_t type;
           uint32_t mlen;
           if (ds_recv_frame_hdr(conn, &type, &mlen) < 0) {
-            kill(child, is_pty ? SIGHUP : SIGTERM);
-            waitpid(child, NULL, 0);
+            end_child(child, is_pty ? SIGHUP : SIGTERM);
             goto session_end;
           }
           if (type == MSG_OUT && mlen <= (uint32_t)sizeof(buf)) {
@@ -413,8 +424,7 @@ void handle_session(int conn, ds_req_t *r) {
             ssize_t n = read(master, buf, sizeof(buf));
             if (n > 0) {
               if (ds_send_frame(conn, MSG_OUT, buf, (uint32_t)n) < 0) {
-                kill(child, SIGHUP);
-                waitpid(child, NULL, 0);
+                end_child(child, SIGHUP);
                 goto session_end;
               }
             } else {
@@ -433,8 +443,7 @@ void handle_session(int conn, ds_req_t *r) {
             if (n > 0) {
               uint8_t t = (fd == err[0]) ? MSG_ERR : MSG_OUT;
               if (ds_send_frame(conn, t, buf, (uint32_t)n) < 0) {
-                kill(child, is_pty ? SIGHUP : SIGTERM);
-                waitpid(child, NULL, 0);
+                end_child(child, is_pty ? SIGHUP : SIGTERM);
                 goto session_end;
               }
             } else if (n == 0) {
