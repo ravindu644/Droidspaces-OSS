@@ -135,7 +135,7 @@ fun ContainerTerminalScreen(
     var hostnameReady by remember { mutableStateOf(hostname != containerName.take(12)) }
     LaunchedEffect(containerName) {
         val resolved = ContainerOSInfoManager.getCachedOSInfo(containerName, context)?.hostname
-            ?: ContainerOSInfoManager.fetchAll(context)[containerName]?.hostname
+            ?: ContainerOSInfoManager.fetchAll(context)?.get(containerName)?.hostname
         if (resolved != null) hostname = resolved
         hostnameReady = true
     }
@@ -172,9 +172,8 @@ fun ContainerTerminalScreen(
 
     // Users change from inside the container (adduser in another tab), so ask every time
     // instead of trusting the cache. A picker with root as its only row is skipped.
-    // The fetch belongs to the screen, not the effect. A restarted LaunchedEffect cancels
-    // its coroutine, but Shell.exec runs to the end first, so the restart would find the
-    // fetch still busy and skip, and the cancelled one never opened anything.
+    // The fetch belongs to the screen, not the effect, so an effect restart neither cancels
+    // it nor starts a second one.
     fun pickUserOrOpenRoot() {
         if (pickJob?.isActive == true) return
         pickJob = scope.launch {

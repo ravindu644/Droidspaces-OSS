@@ -492,7 +492,8 @@ fun DroidspacesNavigation(
             LaunchedEffect(containerName) {
                 isLoading = true
                 containerInfo = withContext(Dispatchers.IO) {
-                    ContainerManager.getContainerInfo(containerName)
+                    // No answer from the backend leaves the screen, like a container that is gone
+                    try { ContainerManager.getContainerInfo(containerName) } catch (e: java.io.IOException) { null }
                 }
                 isLoading = false
             }

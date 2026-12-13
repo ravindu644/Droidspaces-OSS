@@ -1,6 +1,5 @@
 package com.droidspaces.app.util
 
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -23,10 +22,12 @@ object ContainerUsersManager {
             cache[containerName]?.let { return@withContext it }
         }
 
-        val result = Shell.cmd(
+        val result = Root.read(
             "${Constants.DROIDSPACES_BINARY_PATH} --name=${ContainerCommandBuilder.quote(containerName)} run 'awk -F: \"\\\$3 >= 1000 && \\\$3 < 65534 && \\\$1 !~ /^(nixbld)/ {print \\\$1}\" /etc/passwd 2>/dev/null | tr \"\\n\" \",\" | sed \"s/,\\$//\"'"
-        ).exec()
+        )
 
+        // No answer is not "no users": the last list stands until the container answers again
+        if (result.timedOut) return@withContext cache[containerName].orEmpty()
         if (!result.isSuccess) return@withContext emptyList()
 
         // A container with only root yields an empty list. Cache that too, or a
@@ -58,9 +59,12 @@ object ContainerUsersManager {
      * regular users, from one `run`. Null if the container could not be entered.
      */
     suspend fun probe(containerName: String): Pair<String, List<String>>? = withContext(Dispatchers.IO) {
-        val out = Shell.cmd(
+        val result = Root.read(
             "${Constants.DROIDSPACES_BINARY_PATH} --name=${ContainerCommandBuilder.quote(containerName)} run ${ContainerCommandBuilder.quote(PROBE_SCRIPT)}"
-        ).exec().out.map { it.trim() }.filter { it.isNotEmpty() }
+        )
+        // What a killed probe printed is half an answer
+        if (result.timedOut) return@withContext null
+        val out = result.out.map { it.trim() }.filter { it.isNotEmpty() }
 
         val init = out.firstOrNull()?.takeIf { it in INIT_SYSTEMS } ?: return@withContext null
         val users = out.drop(1)

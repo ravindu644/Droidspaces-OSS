@@ -96,12 +96,13 @@ class PreferencesManager private constructor(context: Context) {
     var terminalKeyboardLeft: Boolean by pref(KEY_TERMINAL_KEYBOARD_LEFT, false)
 
     /** Mirrored into the root-owned flag file the backend's boot scripts read. */
-    var isDaemonModeEnabled: Boolean
+    val isDaemonModeEnabled: Boolean
         get() = prefs.getBoolean(KEY_DAEMON_MODE_ENABLED, false)
-        set(value) {
-            prefs.edit().putBoolean(KEY_DAEMON_MODE_ENABLED, value).apply()
-            Shell.cmd("echo '${if (value) 1 else 0}' > '${Constants.DAEMON_MODE_FILE}'").submit()
-        }
+
+    suspend fun setDaemonModeEnabled(value: Boolean) {
+        prefs.edit().putBoolean(KEY_DAEMON_MODE_ENABLED, value).apply()
+        Root.change("echo '${if (value) 1 else 0}' > '${Constants.DAEMON_MODE_FILE}'")
+    }
 
     var isSymlinkEnabled: Boolean by pref(KEY_SYMLINK_ENABLED, false)
 

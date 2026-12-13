@@ -3,10 +3,6 @@ package com.droidspaces.app.util
 import android.content.Context
 import android.util.Base64
 import android.util.Log
-import com.topjohnwu.superuser.Shell
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.resume
 
 /** How a service stands, the union over the four init systems. */
 enum class ServiceStatus { ENABLED_RUNNING, ENABLED_STOPPED, DISABLED_STOPPED, ABNORMAL, STATIC, MASKED, UNKNOWN }
@@ -21,8 +17,16 @@ data class ServiceInfo(
     val isStatic: Boolean = false,
 )
 
+// What timeout(1) exits with; a command the deadline ended reports it too
+private const val EXIT_TIMED_OUT = 124
+
+// A service action is killed at this deadline, so it must outlast a slow honest one: systemd
+// gives a unit 90 s to stop before it kills it itself. Past two minutes the tool is stuck
+private const val ACTION_TIMEOUT_MS = 2 * 60_000L
+
 data class CommandResult(val exitCode: Int, val output: List<String>, val error: List<String>) {
     val isSuccess: Boolean get() = exitCode == 0
+    val timedOut: Boolean get() = exitCode == EXIT_TIMED_OUT
 }
 
 /**
@@ -37,7 +41,6 @@ data class CommandResult(val exitCode: Int, val output: List<String>, val error:
 abstract class ContainerInitManager(
     private val scriptAsset: String,
     private val probeCommand: String,
-    private val timeoutMs: Long = 10_000L,
 ) {
     private val tag = javaClass.simpleName
     private var scriptBase64: String? = null
@@ -64,22 +67,36 @@ abstract class ContainerInitManager(
     private fun inContainer(containerName: String, command: String) =
         "${Constants.DROIDSPACES_BINARY_PATH} --name=${ContainerCommandBuilder.quote(containerName)} run '$command'"
 
+    /** A deadline that passed becomes exit code 124 and one line saying so, which every screen can show. */
+    private fun RootResult.bounded(command: String, timeoutMs: Long): CommandResult {
+        if (!timedOut) return CommandResult(code, out, err)
+        // The first token names the tool; the rest may be a base64 blob logcat would truncate.
+        Log.e(tag, "Command timed out: ${command.take(120)}")
+        return CommandResult(EXIT_TIMED_OUT, listOf("Command timed out after ${timeoutMs / 1000} seconds"), emptyList())
+    }
+
     /**
-     * [command] inside the container, through the shared root shell, for as long as
-     * it takes. A caller that stops waiting leaves the exec alone: libsu runs it on
-     * its own worker and resumes us from there, and nothing interrupts that thread.
-     * An interrupt mid-command returns early but leaves libsu's stream gobbler
-     * reading, and every later command in the process then races it for stdout.
+     * [command] inside the container, as a read: it never waits behind a change. A
+     * container that does not answer (a frozen cgroup stops whatever enters it) costs
+     * [READ_TIMEOUT_MS], then the command is killed.
      */
     protected suspend fun exec(containerName: String, command: String): CommandResult =
-        suspendCancellableCoroutine { cont ->
-            Shell.cmd(inContainer(containerName, command)).submit(null) { cont.resume(CommandResult(it.code, it.out, it.err)) }
-        }
+        Root.read(inContainer(containerName, command)).bounded(command, READ_TIMEOUT_MS)
+
+    /**
+     * [command] inside the container, one at a time with every other change. A hung
+     * init tool is killed at [ACTION_TIMEOUT_MS], and so is a stop or a restart it was
+     * in the middle of, which is why the deadline is that long.
+     */
+    protected suspend fun change(containerName: String, command: String): CommandResult =
+        Root.change(inContainer(containerName, command), ACTION_TIMEOUT_MS).bounded(command, ACTION_TIMEOUT_MS)
 
     /** The query script's output for one flag; false when the script is missing or failed. */
     protected suspend fun runScript(containerName: String, flag: String): Pair<Boolean, List<String>> {
         val b64 = scriptBase64 ?: return Pair(false, emptyList())
         val result = exec(containerName, "echo $b64 | base64 -d | sh -s -- $flag")
+        // An empty list would read as "no services", so the screen gets its unavailable state
+        check(!result.timedOut) { "$scriptAsset $flag: no answer from $containerName" }
         return Pair(result.isSuccess, result.output)
     }
 
@@ -87,17 +104,8 @@ abstract class ContainerInitManager(
     protected fun scriptAction(flag: String, name: String): String? =
         scriptBase64?.let { "echo $it | base64 -d | sh -s -- $flag $name" }
 
-    /**
-     * A management command, bounded by [timeoutMs] so a hung init tool cannot hang
-     * the screen; the caller gets exit code 124 at the deadline while the command
-     * itself finishes on its own.
-     */
-    suspend fun run(containerName: String, command: String): CommandResult =
-        withTimeoutOrNull(timeoutMs) { exec(containerName, "$command 2>&1") } ?: run {
-            // The first token names the tool; the rest may be a base64 blob logcat would truncate.
-            Log.e(tag, "Command timed out: ${command.take(120)}")
-            CommandResult(124, listOf("Command timed out after ${timeoutMs / 1000} seconds"), emptyList())
-        }
+    /** A management command, bounded by [ACTION_TIMEOUT_MS] so a hung init tool cannot hang the screen. */
+    suspend fun run(containerName: String, command: String): CommandResult = change(containerName, "$command 2>&1")
 
     /** Every action's gate: a name the allow-list rejects never reaches a command. */
     protected suspend fun action(containerName: String, serviceName: String, command: (String) -> String?): CommandResult {

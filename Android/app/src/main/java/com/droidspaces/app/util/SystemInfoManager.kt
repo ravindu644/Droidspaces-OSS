@@ -3,7 +3,6 @@ package com.droidspaces.app.util
 import android.content.Context
 import android.os.Build
 import android.system.Os
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -63,7 +62,8 @@ object SystemInfoManager {
     /** `droidspaces mode`, DAEMON or DIRECT, cached like the version. */
     suspend fun getBackendMode(context: Context, force: Boolean = false): String? {
         if (!force) mode?.let { return it }
-        val result = withContext(Dispatchers.IO) { Shell.cmd("${Constants.getDroidspacesCommand()} mode 2>/dev/null").exec() }
+        // mode connects to the daemon's socket, so it waits on the daemon
+        val result = withContext(Dispatchers.IO) { Root.read("${Constants.getDroidspacesCommand()} mode 2>/dev/null") }
         return result.out.firstOrNull()?.trim()?.takeIf { result.isSuccess && it.isNotEmpty() }?.uppercase()?.also {
             mode = it
             PreferencesManager.getInstance(context).cachedBackendMode = it

@@ -411,6 +411,8 @@ conventions: 24.dp for dialog and screen horizontal padding, 16.dp for card inne
 | `ContainerCommandBuilder.buildStart/Stop/Restart/Usage/GetIpCommand(...)` | same | Driving the backend binary. Do not assemble these by hand |
 | `ContainerCommandBuilder.buildDeleteCommand(path, useSparseImage)` | same | Deleting a container's files on uninstall. Clears the immutable and append-only flags a guest can leave in a directory rootfs, which stop a bare `rm -rf` |
 | `ContainerCommandBuilder.getConfigPath(container)` | same | The canonical container config path |
+| `Root.read(cmd, timeoutMs)` | `util/RootExec.kt` | A root command that changes nothing but can wait: it enters a container, asks the daemon, or touches a path the user picked. Its own `su` process, killed at the timeout, never queued |
+| `Root.change(cmd, timeoutMs, onLine)` | same | A root command that changes something. Its own `su` process, one change at a time in order, killed at the timeout. The named timeouts sit at the top of the file |
 | `ContainerOperationExecutor.executeCommand(command, operation, logger, ...)` | `util/ContainerOperationExecutor.kt` | Any long root command whose output must stream into the UI |
 | `ContainerOperationExecutor.checkCommandSuccess(command)` | same | Fire and check, no logging |
 | `ContainerLogger` / `ViewModelLogger(onLog)` | `util/ContainerLogger.kt` | The log sink every installer and executor takes |
@@ -418,7 +420,11 @@ conventions: 24.dp for dialog and screen horizontal padding, 16.dp for card inne
 | `Constants.getDroidspacesCommand()` | `util/Constants.kt` | Resolving the binary in PATH versus its full path |
 
 The global libsu configuration lives in `DroidspacesApplication.kt`. That is the only place
-it should be set.
+it should be set. Its shared shell runs one command at a time and has no timeout, so one
+command that never returns hangs every root call behind it (#359). `Shell.cmd` is therefore
+only for quick reads of host state that wait on no other process: a `test -f`, a `cat` of a
+file under our own workspace, `/proc` or `/sys`. Everything else goes through `Root`, and its
+caller handles a result whose `timedOut` is set.
 
 ### Android: validation and security
 

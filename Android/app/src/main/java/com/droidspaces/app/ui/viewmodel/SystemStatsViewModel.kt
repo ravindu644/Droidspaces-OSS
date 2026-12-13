@@ -39,7 +39,12 @@ class SystemStatsViewModel(application: Application) : AndroidViewModel(applicat
         while (true) {
             // One `show --json` call covers every container, so a tick costs the same
             // for ten containers as for one. Absence from the result means it died.
+            // No result at all means nothing: the cards keep their last reading.
             val live = ContainerOSInfoManager.fetchAll(getApplication())
+            if (live == null) {
+                delay(CONTAINER_INTERVAL_MS)
+                continue
+            }
             val dead = running.filter { it.name !in live }
             dead.forEach { container ->
                 com.droidspaces.app.service.TerminalSessionService.stopContainerSessions(getApplication(), container.name)

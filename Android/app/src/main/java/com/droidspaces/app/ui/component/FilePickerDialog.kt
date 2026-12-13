@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.droidspaces.app.ui.util.FocusUtils
 import com.droidspaces.app.ui.util.rememberClearFocus
-import com.topjohnwu.superuser.Shell
+import com.droidspaces.app.util.Root
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -87,7 +87,7 @@ private fun Modifier.lazyListVerticalScrollbar(
 
 /**
  * A root-aware file and directory picker dialog that allows browsing from the root (/).
- * Uses libsu (Shell) to bypass Android's scoped storage restrictions for administrative tasks.
+ * Lists as root to bypass Android's scoped storage restrictions for administrative tasks.
  */
 @Composable
 fun FilePickerDialog(
@@ -136,7 +136,7 @@ fun FilePickerDialog(
             if (targetDir != currentPath && targetDir.isNotEmpty()) {
                 delay(300)
                 val exists = withContext(Dispatchers.IO) {
-                    val result = Shell.cmd("[ -d ${ContainerCommandBuilder.quote(targetDir)} ] && echo yes").exec()
+                    val result = Root.read("[ -d ${ContainerCommandBuilder.quote(targetDir)} ] && echo yes")
                     result.isSuccess && result.out.firstOrNull() == "yes"
                 }
                 if (exists) currentPath = targetDir
@@ -348,7 +348,9 @@ private suspend fun fetchItems(path: String, showFiles: Boolean): List<FileItem>
         done
     """.trimIndent()
 
-    val result = Shell.cmd(script).exec()
+    // Not the shared shell: the user browses any volume, and one that hangs must not take
+    // every other root call down with it
+    val result = Root.read(script)
     if (!result.isSuccess) return@withContext emptyList()
 
     result.out.mapNotNull { line ->

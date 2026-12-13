@@ -8,7 +8,6 @@ package com.droidspaces.app.util
 object ContainerProcdManager : ContainerInitManager(
     "chkprocd.sh",
     "[ -f /etc/openwrt_release ] && { [ -x /sbin/procd ] || [ -x /sbin/ubusd ] || command -v ubus >/dev/null 2>&1 || command -v service >/dev/null 2>&1; }",
-    timeoutMs = 15_000L,
 ) {
     private val safeActions = setOf("start", "stop", "restart", "reload", "enable", "disable", "status")
 

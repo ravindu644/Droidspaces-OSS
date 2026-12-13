@@ -1,6 +1,5 @@
 package com.droidspaces.app.util
 
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -41,7 +40,9 @@ object ContainerDiskUsageManager {
      */
     suspend fun getUsage(imgPath: String): DiskUsage? = withContext(Dispatchers.IO) {
         val cmd = "${Constants.BUSYBOX_BINARY_PATH} stat -c '%s %b' ${ContainerCommandBuilder.quote(imgPath)} 2>/dev/null"
-        val result = Shell.cmd(cmd).exec()
+        // Not the shared shell: the image may sit on a volume the user picked, and a stat
+        // there waits on whatever serves that volume
+        val result = Root.read(cmd)
         if (!result.isSuccess) return@withContext null
 
         val parts = result.out.firstOrNull()?.trim()?.split(Regex("\\s+")) ?: return@withContext null

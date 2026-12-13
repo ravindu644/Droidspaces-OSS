@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import java.io.File
+import java.io.IOException
 
 enum class ContainerStatus {
     RUNNING,
@@ -160,10 +161,6 @@ data class ContainerInfo(
     }
 }
 
-/** What a failed root command said, or its exit code when it said nothing. */
-fun Shell.Result.errorText(): String =
-    (out + err).joinToString("\n").trim().ifEmpty { "Unknown error (exit code: $code)" }
-
 object ContainerManager {
     private const val CONTAINERS_BASE_PATH = Constants.CONTAINERS_BASE_PATH
 
@@ -189,14 +186,18 @@ object ContainerManager {
      * Copy [src] over [dst] as root so a hard reboot leaves the old file or the new one, never
      * an empty one. A plain cp truncates in place, and on f2fs nobarrier mounts the data can sit
      * in page cache for seconds, so a crash dropped container.config (#364).
+     *
+     * The bulk deadline, small as the file is: sync flushes the whole device, and right
+     * after an extraction that is the rootfs just written.
      */
-    fun installFileDurably(src: String, dst: String, mode: String = "644"): Shell.Result {
+    suspend fun installFileDurably(src: String, dst: String, mode: String = "644"): RootResult {
         val q = ContainerCommandBuilder::quote
         val tmp = "$dst.new"
-        return Shell.cmd(
+        return Root.change(
             "{ cp ${q(src)} ${q(tmp)} && chmod $mode ${q(tmp)} && sync && mv -f ${q(tmp)} ${q(dst)} && sync; } 2>&1" +
-                " || { rm -f ${q(tmp)}; false; }"
-        ).exec()
+                " || { rm -f ${q(tmp)}; false; }",
+            BULK_TIMEOUT_MS
+        )
     }
 
     /**
@@ -242,7 +243,7 @@ object ContainerManager {
     }
 
     /** Every non-blank line of a command's output to the logger, stdout as info, stderr as error. */
-    private suspend fun logResult(result: Shell.Result, logger: ViewModelLogger) {
+    private suspend fun logResult(result: RootResult, logger: ViewModelLogger) {
         result.out.forEach { line -> line.trim().takeIf { it.isNotEmpty() }?.let { logger.i(it) } }
         result.err.forEach { line -> line.trim().takeIf { it.isNotEmpty() }?.let { logger.e(it) } }
     }
@@ -269,7 +270,7 @@ object ContainerManager {
             return
         }
 
-        val result = Shell.cmd(ContainerCommandBuilder.buildDeleteCommand(rootfsPath, name == "rootfs.img")).exec()
+        val result = Root.change(ContainerCommandBuilder.buildDeleteCommand(rootfsPath, name == "rootfs.img"), BULK_TIMEOUT_MS)
         logResult(result, logger)
         if (!result.isSuccess) {
             // The volume may simply be unplugged. Say so and carry on: refusing to
@@ -282,7 +283,7 @@ object ContainerManager {
 
         val parent = rootfsPath.substringBeforeLast('/', "")
         if (parent.isNotEmpty()) {
-            Shell.cmd("rmdir ${ContainerCommandBuilder.quote(parent)} 2>/dev/null").exec()
+            Root.change("rmdir ${ContainerCommandBuilder.quote(parent)} 2>/dev/null")
         }
     }
 
@@ -447,9 +448,13 @@ object ContainerManager {
      *  - Checks kill(pid, 0) to confirm the process is alive
      *  - Prints just the PID number or "NONE"
      *  - NEVER calls cleanup_container_resources (safe to call post-start)
+     *
+     * Null when the backend gave no answer in time. That is not "stopped": a caller
+     * that deletes, moves or archives a rootfs on "stopped" must not take it for one.
      */
-    suspend fun checkContainerStatus(containerName: String): Pair<Boolean, Int?> = withContext(Dispatchers.IO) {
-        val result = Shell.cmd("\"${Constants.DROIDSPACES_BINARY_PATH}\" --name=${ContainerCommandBuilder.quote(containerName)} pid 2>/dev/null").exec()
+    suspend fun checkContainerStatus(containerName: String): Pair<Boolean, Int?>? = withContext(Dispatchers.IO) {
+        val result = Root.read("\"${Constants.DROIDSPACES_BINARY_PATH}\" --name=${ContainerCommandBuilder.quote(containerName)} pid 2>/dev/null")
+        if (result.timedOut) return@withContext null
         // "NONE", or no output at all, is the stopped answer.
         val pid = result.out.firstOrNull()?.trim()?.toIntOrNull()
         if (pid != null && pid > 0) Pair(true, pid) else Pair(false, null)
@@ -458,6 +463,9 @@ object ContainerManager {
     /**
      * Get container info by name.
      * Note: name should be the sanitized directory name (spaces replaced with dashes).
+     *
+     * Throws when the config is there but the backend gave no answer about the container:
+     * listing it as stopped would be a guess, so the caller keeps what it shows.
      */
     suspend fun getContainerInfo(name: String): ContainerInfo? = withContext(Dispatchers.IO) {
         val sanitizedName = sanitizeContainerName(name)
@@ -465,6 +473,7 @@ object ContainerManager {
         val config = loadContainerConfig(configPath, sanitizedName) ?: return@withContext null
         // The pidfile is keyed by the real name from the config, not the directory's
         val (running, pid) = checkContainerStatus(config.name)
+            ?: throw IOException("No answer from the backend for ${config.name}")
         config.copy(status = if (running) ContainerStatus.RUNNING else ContainerStatus.STOPPED, pid = pid)
     }
 
@@ -543,7 +552,7 @@ object ContainerManager {
             // Handle .env file
             val envFilePath = "${getContainerDirectory(containerName)}/.env"
             if (newConfig.envFileContent.isNullOrBlank()) {
-                Shell.cmd("rm -f ${ContainerCommandBuilder.quote(envFilePath)}").exec()
+                Root.change("rm -f ${ContainerCommandBuilder.quote(envFilePath)}")
             } else {
                 val tempEnvFile = File("${context.cacheDir}/.env_${sanitizedName}")
                 tempEnvFile.writeText(newConfig.envFileContent + "\n")
@@ -593,7 +602,9 @@ object ContainerManager {
 
             // Step 1: Check if container is running
             logger.i("Step 1: Checking container status...")
-            val isRunning = checkContainerStatus(container.name).first
+            // No answer counts as running: the stop below then decides, and a stop that
+            // fails aborts the uninstall instead of deleting a rootfs that may be in use
+            val isRunning = checkContainerStatus(container.name)?.first ?: true
 
             if (isRunning) {
                 logger.i("Container is currently running. Stopping it first...")
@@ -603,7 +614,7 @@ object ContainerManager {
                 val stopCommand = ContainerCommandBuilder.buildStopCommand(container)
                 logger.i("Executing: $stopCommand")
 
-                val stopResult = Shell.cmd("$stopCommand 2>&1").exec()
+                val stopResult = Root.change("$stopCommand 2>&1", LIFECYCLE_TIMEOUT_MS)
                 logResult(stopResult, logger)
 
                 if (!stopResult.isSuccess) {
@@ -641,7 +652,7 @@ object ContainerManager {
             val deleteCommand = ContainerCommandBuilder.buildDeleteCommand(containerPath, container.useSparseImage)
             logger.i("Executing: $deleteCommand")
 
-            val deleteResult = Shell.cmd(deleteCommand).exec()
+            val deleteResult = Root.change(deleteCommand, BULK_TIMEOUT_MS)
             logResult(deleteResult, logger)
 
             if (!deleteResult.isSuccess) {

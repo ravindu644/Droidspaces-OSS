@@ -4,6 +4,7 @@ import android.util.Base64
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.io.IOException
 
 /** systemd: chksystemd.sh for the lists, systemctl for everything else. */
 object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command -v systemctl") {
@@ -39,26 +40,27 @@ object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command 
     suspend fun maskService(containerName: String, serviceName: String) = systemctl(containerName, "mask", serviceName)
     suspend fun unmaskService(containerName: String, serviceName: String) = systemctl(containerName, "unmask", serviceName)
 
-    /** Any systemctl invocation, bounded like an action; the unit name is the caller's to validate. */
+    /** Any systemctl query, as a read; the unit name is the caller's to validate. */
     suspend fun executeSystemctlCommand(containerName: String, command: String): CommandResult =
-        run(containerName, "systemctl $command")
+        exec(containerName, "systemctl $command 2>&1")
 
     /** Tail of the unit's journal. Empty if the unit name is unsafe or journalctl is missing. */
     suspend fun dumpJournal(containerName: String, unitName: String, lines: Int): List<String> =
         if (isSafeServiceName(unitName)) exec(containerName, "journalctl -u $unitName --no-pager -n $lines 2>/dev/null").output
         else emptyList()
 
-    /** Key properties, the raw status text and the dependency tree of one unit; null for an unsafe name. */
+    /** Key properties, the raw status text and the dependency tree of one unit; null for an
+     * unsafe name, or when the container gave no answer. */
     suspend fun inspectUnit(containerName: String, unitName: String): UnitInspection? {
         if (!isSafeServiceName(unitName)) return null
-        val props = executeSystemctlCommand(
-            containerName,
+        suspend fun query(command: String) = executeSystemctlCommand(containerName, command).takeUnless { it.timedOut }
+        val props = query(
             "show $unitName --no-pager -p " +
                 "Description,LoadState,ActiveState,SubState,UnitFileState,FragmentPath," +
                 "DropInPaths,MainPID,ExecMainStartTimestamp,Restart,MemoryCurrent,CPUUsageNSec"
-        )
-        val status = executeSystemctlCommand(containerName, "status $unitName --no-pager -l")
-        val deps = executeSystemctlCommand(containerName, "list-dependencies $unitName --no-pager --plain")
+        ) ?: return null
+        val status = query("status $unitName --no-pager -l") ?: return null
+        val deps = query("list-dependencies $unitName --no-pager --plain") ?: return null
         return UnitInspection(
             properties = props.output.mapNotNull { line ->
                 val idx = line.indexOf('=')
@@ -74,29 +76,31 @@ object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command 
     private fun overrideDirPath(unitName: String) = "/etc/systemd/system/$unitName.d"
     private fun overridePath(unitName: String) = "${overrideDirPath(unitName)}/override.conf"
 
-    /** The unit's override.conf, or null when the name is unsafe or the file is missing. */
-    suspend fun getOverrideConf(containerName: String, unitName: String): String? {
-        if (!isSafeServiceName(unitName)) return null
+    /** The unit's override.conf, null when the name is unsafe or the file is missing. A
+     * failure when the container gave no answer: that is not "no override", and the editor
+     * saving its template over a real one would lose it. */
+    suspend fun getOverrideConf(containerName: String, unitName: String): Result<String?> {
+        if (!isSafeServiceName(unitName)) return Result.success(null)
         val path = overridePath(unitName)
         val result = exec(containerName, "[ -f $path ] && cat $path")
-        return if (result.isSuccess && result.output.isNotEmpty()) result.output.joinToString("\n") else null
+        if (result.timedOut) return Result.failure(IOException(result.output.joinToString("\n")))
+        return Result.success(if (result.isSuccess && result.output.isNotEmpty()) result.output.joinToString("\n") else null)
     }
 
     /** Writes override.conf and reloads systemd. The content is base64-streamed, like the
      * query script, so user-typed quotes, `$` or backticks never leave the single-quoted payload.
-     * Unbounded on purpose: daemon-reload on a big unit set outlives the action timeout, and
-     * a deadline here would report a write that already happened as failed. */
+     * A change, with an action's deadline: daemon-reload on a big unit set takes its time. */
     suspend fun setOverrideConf(containerName: String, unitName: String, content: String): CommandResult {
         if (!isSafeServiceName(unitName))
             return CommandResult(2, emptyList(), listOf("Invalid unit name: $unitName"))
         val b64 = Base64.encodeToString(content.toByteArray(), Base64.NO_WRAP)
-        return exec(containerName, "mkdir -p ${overrideDirPath(unitName)} && echo $b64 | base64 -d > ${overridePath(unitName)} && systemctl daemon-reload 2>&1")
+        return change(containerName, "mkdir -p ${overrideDirPath(unitName)} && echo $b64 | base64 -d > ${overridePath(unitName)} && systemctl daemon-reload 2>&1")
     }
 
     /** Removes override.conf and its drop-in dir if that is now empty, then reloads systemd. */
     suspend fun deleteOverrideConf(containerName: String, unitName: String): CommandResult {
         if (!isSafeServiceName(unitName))
             return CommandResult(2, emptyList(), listOf("Invalid unit name: $unitName"))
-        return exec(containerName, "rm -f ${overridePath(unitName)} && rmdir --ignore-fail-on-non-empty ${overrideDirPath(unitName)} 2>/dev/null; systemctl daemon-reload 2>&1")
+        return change(containerName, "rm -f ${overridePath(unitName)} && rmdir --ignore-fail-on-non-empty ${overrideDirPath(unitName)} 2>/dev/null; systemctl daemon-reload 2>&1")
     }
 }

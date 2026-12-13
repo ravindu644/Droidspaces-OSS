@@ -3,27 +3,26 @@ package com.droidspaces.app.util
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import com.topjohnwu.superuser.CallbackList
-import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
 /**
- * Executes container operations (start/stop/restart) with TRUE real-time output streaming.
+ * Executes container operations (start/stop/restart) with real-time output streaming.
  *
- * Uses libsu's CallbackList API to receive each line of output as the binary produces it.
- * Each line is immediately dispatched to the logger via logImmediate() - no coroutines,
- * no fire-and-forget detached scopes, no race conditions.
+ * The command runs in its own root process ([Root]), so a stuck one costs its timeout
+ * and nothing else. Each line of output is posted to the main thread as it arrives and
+ * goes to the logger via logImmediate() - no coroutines, no detached scopes, no races.
  *
- * Flow: Binary stdout → CallbackList.onAddElement() [main thread] → logImmediate() → TerminalConsole
+ * Flow: Binary stdout → RootExec's onLine [IO thread] → Handler.post → logImmediate() → TerminalConsole
  */
 object ContainerOperationExecutor {
     // Pre-compiled error pattern for efficient matching
     private val errorPattern = Regex("""(?i)(error|failed|fail)""")
 
-    // A plain sync Handler on purpose: libsu posts onAddElement through one, and
+    // A plain sync Handler on purpose: every line and the summary go through it, and
     // Dispatchers.Main is an async Handler on API 28+, which may jump a frame's
     // sync barrier and land the summary above lines still queued behind it.
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -31,29 +30,27 @@ object ContainerOperationExecutor {
     /**
      * Execute a container command with real-time output streaming.
      *
-     * Each line from the binary appears in the terminal immediately as it's printed.
-     * The coroutine blocks on exec() until the process exits, but output streams in real-time
-     * via CallbackList's onAddElement() callback - which libsu calls on the main thread.
-     *
-     * We call logger.logImmediate() synchronously inside onAddElement instead of spinning up
-     * MainScope().launch coroutines, which were detached, untracked, and caused the terminal
-     * to cut off before all lines were flushed to the UI.
+     * Each line from the binary appears in the terminal as it's printed. The coroutine
+     * waits until the process exits or [timeoutMs] kills it, which reads as a failure
+     * with exit code -1.
      *
      * Final log lines ("Command executed", operationCompletedMessage) are posted via
-     * Handler.post() - which enqueues them AFTER any already-pending onAddElement callbacks
-     * in the main thread's message queue. This guarantees they always appear at the bottom,
-     * even if libsu's reader thread posted some onAddElement calls just before exec() returned.
+     * Handler.post() - which enqueues them AFTER every line already posted to the main
+     * thread's message queue. This guarantees they always appear at the bottom.
      *
      * @param operationCompletedMessage Optional message to log after success.
      *        Logged in guaranteed order after all binary output, before the function returns.
      *        Pass null to skip (e.g. for internal checks).
+     * @param timeoutMs What the command may take: [LIFECYCLE_TIMEOUT_MS] for the backend's
+     *        own commands, [BULK_TIMEOUT_MS] for a script that walks a whole rootfs.
      */
     suspend fun executeCommand(
         command: String,
         operation: String, // "start", "stop", "restart", "check"
         logger: ViewModelLogger,
         skipHeader: Boolean = false,
-        operationCompletedMessage: String? = null
+        operationCompletedMessage: String? = null,
+        timeoutMs: Long = LIFECYCLE_TIMEOUT_MS
     ) = withContext(Dispatchers.IO) {
         try {
             if (!skipHeader) {
@@ -64,32 +61,26 @@ object ContainerOperationExecutor {
 
             val lastLineWasEmpty = java.util.concurrent.atomic.AtomicBoolean(false)
 
-            // onAddElement is called by libsu on the main thread as each line arrives.
-            // We call logImmediate() directly - synchronous, no coroutines, no races.
-            val callbackList = object : CallbackList<String>() {
-                override fun onAddElement(s: String?) {
-                    s ?: return
-                    val trimmed = s.trim()
-                    if (trimmed.isEmpty()) {
-                        logger.logImmediate(Log.INFO, "")
-                        lastLineWasEmpty.set(true)
+            fun show(s: String) {
+                val trimmed = s.trim()
+                if (trimmed.isEmpty()) {
+                    logger.logImmediate(Log.INFO, "")
+                    lastLineWasEmpty.set(true)
+                } else {
+                    if (errorPattern.containsMatchIn(trimmed)) {
+                        logger.logImmediate(Log.ERROR, s)
                     } else {
-                        if (errorPattern.containsMatchIn(trimmed)) {
-                            logger.logImmediate(Log.ERROR, s)
-                        } else {
-                            logger.logImmediate(Log.INFO, s)
-                        }
-                        lastLineWasEmpty.set(false)
+                        logger.logImmediate(Log.INFO, s)
                     }
+                    lastLineWasEmpty.set(false)
                 }
             }
 
-            // exec() blocks on IO until the process exits.
-            val result = Shell.cmd("$command 2>&1").to(callbackList).exec()
+            val result = Root.change("$command 2>&1", timeoutMs) { line -> mainHandler.post { show(line) } }
 
-            // libsu may still have onAddElement callbacks queued on the main looper when
-            // exec() returns. A post through the same kind of Handler lands behind every
-            // one of them, so the summary stays last.
+            // Lines may still be queued on the main looper when the command has ended.
+            // A post through the same Handler lands behind every one of them, so the
+            // summary stays last.
             suspendCancellableCoroutine<Unit> { continuation ->
                 mainHandler.post {
                     if (!lastLineWasEmpty.get()) {
@@ -110,6 +101,8 @@ object ContainerOperationExecutor {
 
             result.isSuccess
         } catch (e: Exception) {
+            // The screen that asked is gone, so nothing is left to log to
+            if (e is CancellationException) throw e
             logger.e("Exception executing command: ${e.message}")
             logger.e(e.stackTraceToString())
             false

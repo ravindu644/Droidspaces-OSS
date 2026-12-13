@@ -12,8 +12,9 @@ import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.ContainerOSInfoManager
 import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.PreferencesManager
-import com.topjohnwu.superuser.Shell
 import com.droidspaces.app.util.Constants
+import com.droidspaces.app.util.LIFECYCLE_TIMEOUT_MS
+import com.droidspaces.app.util.Root
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -132,7 +133,9 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
         if (showIndicator) isRefreshing = true
         try {
             withContext(Dispatchers.IO) {
-                Shell.cmd("${Constants.getDroidspacesCommand()} scan").exec()
+                // A change: scan rewrites pidfiles and unmounts orphans, so it takes its
+                // turn with start and stop. The list below is read whatever it did
+                Root.change("${Constants.getDroidspacesCommand()} scan", LIFECYCLE_TIMEOUT_MS)
                 val result = ContainerManager.listContainers()
                 withContext(Dispatchers.Main) { updateState(result) }
             }

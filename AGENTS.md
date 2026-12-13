@@ -223,6 +223,10 @@ These are choke points. Bypassing one is a bug, not a shortcut.
 
 - `ContainerCommandBuilder.quote()` in `Android/app/src/main/java/com/droidspaces/app/util/ContainerCommandBuilder.kt`
   wraps every dynamic value that reaches a root shell.
+- `Root` in `Android/app/src/main/java/com/droidspaces/app/util/RootExec.kt` runs every root
+  command that can block or that changes something, each in its own `su` process with a
+  timeout. `Shell.cmd` is libsu's one shared shell, where a command that never returns hangs
+  every root call behind it: only quick reads of host state go there.
 - `ContainerInitManager.isSafeServiceName()` allow-lists service names that came from inside a
   container. It fails closed. So does `ValidationUtils`.
 - `ds_peer_authorized()` in `src/security/peer_auth.c` is the only authorization gate in the tree, and

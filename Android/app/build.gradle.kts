@@ -239,4 +239,7 @@ dependencies {
 
     // Debug
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // RootExecTest runs on the build machine, its sh standing in for su
+    testImplementation("junit:junit:4.13.2")
 }

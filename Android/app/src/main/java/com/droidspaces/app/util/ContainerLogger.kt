@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 /**
  * Streams a container operation's log lines to the UI. The suspend forms hop to
  * the main thread because the list they feed is Compose state; [logImmediate]
- * is for callers already there, libsu's CallbackList.onAddElement among them.
+ * is for callers already there, the lines ContainerOperationExecutor posts among them.
  */
 class ViewModelLogger(private val onLog: (Int, String) -> Unit) {
     fun logImmediate(level: Int, msg: String) = onLog(level, msg)

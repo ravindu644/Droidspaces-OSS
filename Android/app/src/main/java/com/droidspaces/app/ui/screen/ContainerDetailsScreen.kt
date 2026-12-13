@@ -105,9 +105,11 @@ fun ContainerDetailsScreen(
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 try {
-                    // Missing from `show` means the container died; navigate back
-                    val newOSInfo = ContainerOSInfoManager.fetchAll(context)[container.name]
-                    if (newOSInfo == null) {
+                    // Missing from `show` means the container died; navigate back. No
+                    // answer from `show` says nothing, so the card keeps its last reading
+                    val live = ContainerOSInfoManager.fetchAll(context)
+                    val newOSInfo = live?.get(container.name)
+                    if (live != null && newOSInfo == null) {
                         // Kill all terminal sessions for this container
                         context.startService(
                             android.content.Intent(context, TerminalSessionService::class.java).apply {
@@ -119,7 +121,7 @@ fun ContainerDetailsScreen(
                         break
                     }
 
-                    if (osInfo != newOSInfo) osInfo = newOSInfo
+                    if (newOSInfo != null && osInfo != newOSInfo) osInfo = newOSInfo
                 } catch (e: Exception) {
                     // Silently ignore refresh errors to keep the UI smooth
                 }

@@ -50,7 +50,11 @@ fun OverrideEditorScreen(
     var text by remember { mutableStateOf("") }
 
     LaunchedEffect(containerName, unitName) {
-        val existing = ContainerSystemdManager.getOverrideConf(containerName, unitName)
+        val existing = ContainerSystemdManager.getOverrideConf(containerName, unitName).getOrElse {
+            snackbarHostState.showError(context.getString(R.string.failed_to_load_override))
+            onNavigateBack()
+            return@LaunchedEffect
+        }
         hasExistingOverride = existing != null
         text = existing ?: OVERRIDE_TEMPLATE
         isLoading = false

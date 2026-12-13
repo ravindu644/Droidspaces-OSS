@@ -1,6 +1,5 @@
 package com.droidspaces.app.util
 
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -71,10 +70,10 @@ object StorageChecker {
 
         // Resolve symlinks and read the mount table in one root round-trip. The marker
         // keeps the resolved path apart from the mount lines even when it contains a space.
-        val result = Shell.cmd(
+        val result = Root.read(
             "cd ${ContainerCommandBuilder.quote(target)} 2>/dev/null && " +
                 "printf 'resolved:%s\\n' \"\$(pwd -P)\"; cat /proc/mounts"
-        ).exec()
+        )
         if (!result.isSuccess || result.out.isEmpty()) {
             return@withContext StorageTarget(
                 target, "unknown", StorageSupport.UNUSABLE,
@@ -194,7 +193,7 @@ object StorageChecker {
         val quoted = ContainerCommandBuilder.quote(path)
 
         // Try using stat first (more accurate)
-        val statResult = Shell.cmd("stat -f -c '%a %S' $quoted 2>/dev/null").exec()
+        val statResult = Root.read("stat -f -c '%a %S' $quoted 2>/dev/null")
         if (statResult.isSuccess && statResult.out.isNotEmpty()) {
             val parts = statResult.out[0].trim().split(" ")
             if (parts.size == 2) {
@@ -208,7 +207,7 @@ object StorageChecker {
         }
 
         // Fallback: use busybox df
-        val dfResult = Shell.cmd("$BUSYBOX_PATH df -k $quoted 2>/dev/null | $BUSYBOX_PATH tail -n1 | $BUSYBOX_PATH awk '{print \$4}'").exec()
+        val dfResult = Root.read("$BUSYBOX_PATH df -k $quoted 2>/dev/null | $BUSYBOX_PATH tail -n1 | $BUSYBOX_PATH awk '{print \$4}'")
         if (dfResult.isSuccess && dfResult.out.isNotEmpty()) {
             val freeKB = dfResult.out[0].trim().toLongOrNull()
             if (freeKB != null && freeKB > 0) {

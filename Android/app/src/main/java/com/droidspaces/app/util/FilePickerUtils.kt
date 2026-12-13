@@ -6,7 +6,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.system.Os
 import android.util.Log
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -42,9 +41,9 @@ object FilePickerUtils {
                 val path = Os.readlink("/proc/self/fd/${pfd.fd}")
                 val st = Os.fstat(pfd.fileDescriptor)
                 // Checked from root's side, root is the one that opens it later.
-                val seen = Shell.cmd(
+                val seen = Root.read(
                     "${Constants.BUSYBOX_BINARY_PATH} stat -c '%d %i' ${ContainerCommandBuilder.quote(path)}"
-                ).exec().out.singleOrNull()
+                ).out.singleOrNull()
                 path.takeIf { it.startsWith("/") && seen == "${st.st_dev} ${st.st_ino}" }
             }
         }.onFailure { Log.w(TAG, "No direct path for $uri", it) }.getOrNull()

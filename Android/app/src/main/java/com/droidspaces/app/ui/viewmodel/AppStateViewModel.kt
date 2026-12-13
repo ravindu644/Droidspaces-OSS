@@ -15,6 +15,7 @@ import com.droidspaces.app.util.DroidspacesBackendStatus
 import com.droidspaces.app.util.DroidspacesChecker
 import com.droidspaces.app.util.ModuleInstaller
 import com.droidspaces.app.util.PreferencesManager
+import com.droidspaces.app.util.Root
 import com.droidspaces.app.util.RootChecker
 import com.droidspaces.app.util.RootStatus
 import com.droidspaces.app.util.SymlinkInstaller
@@ -192,7 +193,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
         if (!isAtomicUpdate) {
             // Clean Slate: Remove the old module, but NEVER the bin directory.
-            Shell.cmd("rm -rf '/data/adb/modules/droidspaces' 2>&1").exec()
+            Root.change("rm -rf '/data/adb/modules/droidspaces' 2>&1")
         }
 
         // Step 2: Install binaries (atomic mv to canonical path)
@@ -211,7 +212,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                             Shell.cmd("test -f '${Constants.DAEMON_MODE_FILE}'").exec().isSuccess
                         }
                         if (!daemonFileExists) {
-                            PreferencesManager.getInstance(context).isDaemonModeEnabled = true
+                            PreferencesManager.getInstance(context).setDaemonModeEnabled(true)
                         }
                         if (wasSymlinkEnabled) {
                             withContext(Dispatchers.IO) {

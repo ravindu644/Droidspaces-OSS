@@ -4,7 +4,6 @@ import com.droidspaces.app.R
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -67,9 +66,9 @@ object ContainerOSInfoManager {
     suspend fun prefetchDistroIcon(containerName: String, appContext: Context) = withContext(Dispatchers.IO) {
         context = appContext.applicationContext
         try {
-            val result = Shell.cmd(
+            val result = Root.read(
                 "${Constants.DROIDSPACES_BINARY_PATH} --name=${ContainerCommandBuilder.quote(containerName)} run 'cat /etc/os-release 2>/dev/null || echo'"
-            ).exec()
+            )
             if (!result.isSuccess || result.out.isEmpty()) return@withContext
             val osInfo = parseOSRelease(result.out)
             val existing = cache[containerName]
@@ -96,13 +95,14 @@ object ContainerOSInfoManager {
 
     /**
      * One `show --json` round trip: live status of every running container, keyed by
-     * name. A container missing from the result is not running.
+     * name. A container missing from the result is not running. Null when `show` failed
+     * or gave no answer, which says nothing about any container: callers keep what they have.
      */
-    suspend fun fetchAll(appContext: Context): Map<String, OSInfo> = withContext(Dispatchers.IO) {
+    suspend fun fetchAll(appContext: Context): Map<String, OSInfo>? = withContext(Dispatchers.IO) {
         context = appContext.applicationContext
         try {
-            val result = Shell.cmd(ContainerCommandBuilder.buildShowCommand()).exec()
-            if (!result.isSuccess) return@withContext emptyMap()
+            val result = Root.read(ContainerCommandBuilder.buildShowCommand())
+            if (!result.isSuccess) return@withContext null
             val root = JSONObject(result.out.joinToString(""))
             val ramTotalKb = root.optLong("ram_total_kb")
             val running = root.getJSONArray("running")
@@ -118,7 +118,7 @@ object ContainerOSInfoManager {
             out
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching container status", e)
-            emptyMap()
+            null
         }
     }
 

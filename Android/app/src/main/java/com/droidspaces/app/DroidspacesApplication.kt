@@ -19,6 +19,9 @@ class DroidspacesApplication : Application() {
 
         // Initialize Shell early - critical for instant root checks
         // This is done synchronously to avoid any delay on first root access
+        // This shared shell is for quick host reads only (a test -f, a cat of our own files):
+        // one command that never returns blocks every caller behind it. Whatever can block
+        // or changes something goes through Root, in util/RootExec.kt
         Shell.setDefaultBuilder(Shell.Builder.create().setFlags(Shell.FLAG_MOUNT_MASTER))
 
         // Set TMPDIR for native operations (if any)

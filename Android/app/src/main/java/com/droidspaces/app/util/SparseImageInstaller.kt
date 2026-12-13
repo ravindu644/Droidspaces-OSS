@@ -1,7 +1,6 @@
 package com.droidspaces.app.util
 
 import android.content.Context
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -9,7 +8,7 @@ import kotlinx.coroutines.withContext
 /**
  * Native Kotlin implementation of the Sparse Image Installer.
  * Optimized for stability on Samsung and other devices with strict kernel policies.
- * Uses libsu directly to manage the lifecycle: Truncate -> Format -> Mount -> Extract -> Unmount.
+ * Manages the lifecycle itself: Truncate -> Format -> Mount -> Extract -> Unmount.
  */
 object SparseImageInstaller {
     private const val TAG = "SparseImageInstaller"
@@ -46,7 +45,7 @@ object SparseImageInstaller {
             runRootCommand(truncateCmd, logger) ?: throw Exception("Failed to create sparse image file")
 
             // Wait for filesystem to settle
-            Shell.cmd("${Constants.BUSYBOX_BINARY_PATH} sync").exec()
+            root("${Constants.BUSYBOX_BINARY_PATH} sync")
             delay(1000)
 
             // 2. Format as ext4
@@ -60,9 +59,9 @@ object SparseImageInstaller {
 
             // 2c. Verify with e2fsck
             logger.i("[SPARSE] Verifying filesystem integrity (e2fsck)...")
-            val checkResult = Shell.cmd("e2fsck -fy ${quote(imgPath)}").exec()
+            val checkResult = root("e2fsck -fy ${quote(imgPath)}")
             // e2fsck exit codes: 0 (No Errors), 1 (Corrected), 2 (Reboot suggested - safe for us), 4 (Uncorrected)
-            if (checkResult.code >= 4) {
+            if (checkResult.code >= 4 || checkResult.timedOut) {
                 logger.e("[SPARSE] e2fsck failed with exit code ${checkResult.code}")
                 throw Exception("Filesystem verification failed (e2fsck error ${checkResult.code})")
             }
@@ -70,7 +69,7 @@ object SparseImageInstaller {
 
             // 2d. Settle Delay (Samsung/Kernel 3.18 stability)
             logger.i("[SPARSE] Waiting for filesystem to settle (2.5s)...")
-            Shell.cmd("${Constants.BUSYBOX_BINARY_PATH} sync").exec()
+            root("${Constants.BUSYBOX_BINARY_PATH} sync")
             delay(2500)
 
             // 3. Create Mount Point
@@ -95,7 +94,7 @@ object SparseImageInstaller {
                 val extractCmd = ContainerInstaller.extractCommand(tarball, mountPoint)
 
                 // For extraction, we stream the output to the logger's debug level
-                val extractResult = Shell.cmd(extractCmd).exec()
+                val extractResult = root(extractCmd)
                 if (!extractResult.isSuccess) {
                     throw Exception("Tarball extraction failed: ${extractResult.err.joinToString("\n")}")
                 }
@@ -107,29 +106,32 @@ object SparseImageInstaller {
             } finally {
                 // 7. Unmount (Always attempt)
                 logger.i("[SPARSE] Unmounting sparse image...")
-                Shell.cmd("${Constants.BUSYBOX_BINARY_PATH} sync").exec()
+                root("${Constants.BUSYBOX_BINARY_PATH} sync")
                 delay(1000)
 
                 val umountCmd = "${Constants.BUSYBOX_BINARY_PATH} umount -l ${quote(mountPoint)} || umount -l ${quote(mountPoint)}"
-                Shell.cmd(umountCmd).exec()
+                root(umountCmd)
 
                 // Cleanup mount point directory
-                Shell.cmd("rmdir ${quote(mountPoint)}").exec()
+                root("rmdir ${quote(mountPoint)}")
             }
 
         } catch (e: Exception) {
             logger.e("[SPARSE] Error: ${e.message}")
             // Cleanup incomplete image on failure
-            Shell.cmd("rm -f ${quote(imgPath)}").exec()
+            root("rm -f ${quote(imgPath)}")
             throw e
         }
     }
 
+    // Every step here writes a multi-GB image or syncs after one, so each gets the bulk deadline
+    private suspend fun root(cmd: String) = Root.change(cmd, BULK_TIMEOUT_MS)
+
     /**
      * Runs a root command and logs output. Returns result if successful, null otherwise.
      */
-    private suspend fun runRootCommand(cmd: String, logger: ViewModelLogger): Shell.Result? {
-        val result = Shell.cmd(cmd).exec()
+    private suspend fun runRootCommand(cmd: String, logger: ViewModelLogger): RootResult? {
+        val result = root(cmd)
         result.out.forEach { line -> if (line.isNotBlank()) logger.d(line) }
         result.err.forEach { line -> if (line.isNotBlank()) logger.w(line) }
         return if (result.isSuccess) result else null

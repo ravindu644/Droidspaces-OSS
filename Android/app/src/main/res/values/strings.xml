@@ -510,6 +510,7 @@
     <string name="failed_to_save_override">Failed to save override</string>
     <string name="override_removed">Override removed.</string>
     <string name="failed_to_remove_override">Failed to remove override</string>
+    <string name="failed_to_load_override">Could not read the override, the container did not answer</string>
     <string name="edit_override_title">Edit Override · %1$s</string>
     <string name="delete_override">Delete override</string>
     <string name="save_override">Save override</string>

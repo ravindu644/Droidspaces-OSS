@@ -193,8 +193,13 @@ fun MainTabScreen(
                 }
                 TabItem.ControlPanel -> {
                     // Control Panel: snappy refresh, but background recovery
-                    val rawList = withContext(Dispatchers.IO) {
-                        com.droidspaces.app.util.ContainerManager.listContainers()
+                    val rawList = try {
+                        withContext(Dispatchers.IO) {
+                            com.droidspaces.app.util.ContainerManager.listContainers()
+                        }
+                    } catch (e: java.io.IOException) {
+                        // No answer from the backend: the list on screen stands
+                        return
                     }
                     val anyRunning = rawList.any { it.isRunning }
 

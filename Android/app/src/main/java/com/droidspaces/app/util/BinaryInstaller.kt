@@ -25,7 +25,7 @@ object BinaryInstaller {
             val busyboxTargetPath = Constants.BUSYBOX_BINARY_PATH
 
             // Step 2: Create directories
-            val mkdirResult = Shell.cmd("mkdir -p $INSTALL_PATH").exec()
+            val mkdirResult = Root.change("mkdir -p $INSTALL_PATH")
             if (!mkdirResult.isSuccess) {
                 return@withContext Result.failure(
                     Exception("Failed to create directory: ${mkdirResult.err.joinToString()}")
@@ -36,7 +36,7 @@ object BinaryInstaller {
             // Uses atomic move operation to avoid "text file busy" error when binary is running.
             // Strategy: Copy to temp file in same directory, then use mv (atomic on same filesystem).
             // This works even if the target binary is currently executing.
-            fun installBinary(assetName: String, targetPath: String, displayName: String): Result<Unit> {
+            suspend fun installBinary(assetName: String, targetPath: String, displayName: String): Result<Unit> {
                 val assetManager = context.assets
                 val inputStream = assetManager.open("binaries/$assetName")
 
@@ -90,7 +90,7 @@ object BinaryInstaller {
         if (pidResult.isSuccess && pidResult.out.isNotEmpty()) {
             val pid = pidResult.out[0].trim()
             if (pid.isNotEmpty()) {
-                Shell.cmd("kill -USR2 $pid 2>/dev/null").exec()
+                Root.change("kill -USR2 $pid 2>/dev/null")
             }
         }
     }

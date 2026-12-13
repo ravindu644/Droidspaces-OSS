@@ -2,7 +2,6 @@ package com.droidspaces.app.util
 
 import android.content.Context
 import android.net.Uri
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -86,7 +85,7 @@ object ContainerInstaller {
             // Step 3: Create container directory. This holds the config, .env and pidfile
             // and stays internal even when the rootfs lives on another volume.
             logger.i("Creating container directory: $containerPath")
-            val mkdirResult = Shell.cmd("mkdir -p ${quote(containerPath)} 2>&1").exec()
+            val mkdirResult = Root.change("mkdir -p ${quote(containerPath)} 2>&1")
             if (!mkdirResult.isSuccess) {
                 throw Exception("Failed to create container directory: ${mkdirResult.errorText()}")
             }
@@ -94,7 +93,7 @@ object ContainerInstaller {
 
             if (isExternal) {
                 logger.i("Creating storage directory: $rootfsParent")
-                val mkdirExt = Shell.cmd("mkdir -p ${quote(rootfsParent)} 2>&1").exec()
+                val mkdirExt = Root.change("mkdir -p ${quote(rootfsParent)} 2>&1")
                 if (!mkdirExt.isSuccess) {
                     throw Exception("Failed to create storage directory: ${mkdirExt.errorText()}")
                 }
@@ -130,13 +129,13 @@ object ContainerInstaller {
                 )
             } else {
                 // Create rootfs subdirectory
-                val mkdirRootfsResult = Shell.cmd("mkdir -p ${quote(rootfsPath)} 2>&1").exec()
+                val mkdirRootfsResult = Root.change("mkdir -p ${quote(rootfsPath)} 2>&1")
                 if (!mkdirRootfsResult.isSuccess) {
                     throw Exception("Failed to create rootfs directory: ${mkdirRootfsResult.errorText()}")
                 }
 
                 logger.i("Extracting tarball to $rootfsPath...")
-                val extractResult = Shell.cmd(extractCommand(archive, rootfsPath)).exec()
+                val extractResult = Root.change(extractCommand(archive, rootfsPath), BULK_TIMEOUT_MS)
                 if (!extractResult.isSuccess) {
                     val errorMsg = extractResult.err.joinToString("\n")
                     logger.e("Extraction failed: $errorMsg")
@@ -200,7 +199,7 @@ object ContainerInstaller {
             // Step 7: Verify installation
             logger.i("Verifying installation...")
             val test = if (config.useSparseImage) "-f" else "-d"
-            if (!Shell.cmd("test $test ${quote(rootfsPath)}").exec().isSuccess)
+            if (!Root.read("test $test ${quote(rootfsPath)}").isSuccess)
                 throw Exception("Container ${if (config.useSparseImage) "sparse image" else "rootfs directory"} not found after extraction")
 
             logger.i("Container installed successfully!")
@@ -246,12 +245,12 @@ object ContainerInstaller {
     }
 
     /** [name] from the assets copied into cacheDir and made executable; the caller deletes it. */
-    internal fun deployAsset(context: Context, name: String): File {
+    internal suspend fun deployAsset(context: Context, name: String): File {
         val file = File(context.cacheDir, name)
         context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
         // Fail closed: a script that could not be made executable is never run through a
         // fallback, the caller's error path is the place to say so.
-        if (!Shell.cmd("chmod 755 ${quote(file.absolutePath)}").exec().isSuccess) {
+        if (!Root.change("chmod 755 ${quote(file.absolutePath)}").isSuccess) {
             file.delete()
             error("Could not make $name executable")
         }
@@ -273,7 +272,8 @@ object ContainerInstaller {
             throw Exception("Could not verify rootfs: validator unavailable (${e.message})")
         }
         try {
-            val result = Shell.cmd("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)} ${quote(tarball)} 2>&1").exec()
+            // A read, however long: it lists the whole archive and changes nothing
+            val result = Root.read("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)} ${quote(tarball)} 2>&1", BULK_TIMEOUT_MS)
             if (!result.isSuccess) {
                 val reason = result.out.map { it.trim() }.firstOrNull { it.isNotEmpty() }
                     ?: "selected file does not look like a Linux rootfs"
@@ -295,7 +295,7 @@ object ContainerInstaller {
             return
         }
         try {
-            val result = Shell.cmd("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)} ${quote(rootfsPath)} 2>&1").exec()
+            val result = Root.change("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)} ${quote(rootfsPath)} 2>&1", BULK_TIMEOUT_MS)
             result.out.map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                 when {
                     line.startsWith("[POST-FIX-WARN]") -> logger.w(line)
@@ -313,7 +313,7 @@ object ContainerInstaller {
     private suspend fun cleanup(paths: List<String>, logger: ViewModelLogger) {
         paths.reversed().forEach { path ->
             try {
-                val result = Shell.cmd("rm -rf ${ContainerCommandBuilder.quote(path)} 2>&1").exec()
+                val result = Root.change("rm -rf ${ContainerCommandBuilder.quote(path)} 2>&1", BULK_TIMEOUT_MS)
                 if (result.isSuccess) {
                     logger.d("Cleaned up: $path")
                 } else {
