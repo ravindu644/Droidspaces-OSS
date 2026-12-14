@@ -37,12 +37,13 @@
  * Blocks direct host kernel takeover vectors (module loading, kexec).
  * Applied unconditionally to all kernels and all modes.
  */
-int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed) {
+int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
+                             int unprivileged) {
   /* noseccomp: skip everything, 32-bit binaries must work */
   if (privileged_mask & DS_PRIV_NOSEC)
     return 0;
 
-  static struct sock_filter filter[74];
+  static struct sock_filter filter[80];
   int curr = 0;
 
   /* 1. Validate Architecture */
@@ -233,6 +234,31 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed) {
       BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
 #endif
 
+  /*
+   * 11. Unprivileged mode: what a user namespace does not already refuse.
+   *
+   * There the kernel checks most of what is dangerous against the host's
+   * capabilities, which the container's root does not have. These three
+   * are left to sysctls instead: the host's kernel log with
+   * dmesg_restrict=0 (Android's default), unprivileged BPF, and
+   * perf_event_open under a lax perf_event_paranoid. systemd-nspawn and
+   * Docker refuse the same three without CAP_SYSLOG, CAP_BPF and
+   * CAP_PERFMON; mount, namespaces and keyrings stay, systemd and procd
+   * need them. A privileged container's root is the host's own and keeps
+   * them. 6 insns, inside filter[]'s 80.
+   */
+  if (unprivileged) {
+    static const int unpriv_denied[] = {__NR_syslog, __NR_bpf,
+                                        __NR_perf_event_open};
+    for (size_t i = 0; i < sizeof(unpriv_denied) / sizeof(*unpriv_denied);
+         i++) {
+      filter[curr++] = (struct sock_filter)BPF_JUMP(
+          BPF_JMP | BPF_JEQ | BPF_K, (unsigned)unpriv_denied[i], 0, 1);
+      filter[curr++] = (struct sock_filter)BPF_STMT(
+          BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+    }
+  }
+
   /* Allow everything else */
   filter[curr++] =
       (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
@@ -276,6 +302,7 @@ void ds_ksu_neutralize_root_escape(void) {
  * magic reboot() its ioctl needs. Capabilities are dropped after this. */
 void ds_seccomp_harden(const struct ds_config *cfg) {
   ds_ksu_neutralize_root_escape();
-  ds_seccomp_apply_minimal(cfg->privileged_mask, cfg->sandboxing_allowed);
+  ds_seccomp_apply_minimal(cfg->privileged_mask, cfg->sandboxing_allowed,
+                           cfg->unprivileged);
   ds_seccomp_keyring_shim(cfg->privileged_mask);
 }

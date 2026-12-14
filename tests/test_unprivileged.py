@@ -166,6 +166,13 @@ class Identity(UnprivTest):
         self.assertIn("Permission denied", p.stderr)
         self.assertIn("nodev", c.sh("grep ' / ' /proc/mounts"))
 
+    def test_the_host_kernel_log_is_out_of_reach(self):
+        # syslog(2) is refused by seccomp in this mode, whatever kernel.dmesg_restrict says: the host's
+        # log carries other processes' details. There is no /dev/kmsg node to read it through either.
+        p = self.c.run("dmesg", check=False)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Operation not permitted", p.stderr)
+
     def test_host_sysctls_are_out_of_reach_even_without_the_mask(self):
         # Writes back the value that is already there, so a hole in the confinement changes nothing.
         # The mask is lifted first: what has to refuse is the kernel, on ownership alone.
