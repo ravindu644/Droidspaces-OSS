@@ -10,7 +10,8 @@ import time
 import unittest
 from pathlib import Path
 
-from dstest import DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, require_daemon, running_names, strip_ansi
+from dstest import (DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, pty_session, require_daemon,
+                    running_names, strip_ansi)
 
 
 def setUpModule():
@@ -248,6 +249,19 @@ class Enter(DsTest):
         p = ds("-n", self.c.name, "enter")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("Interactive terminal is required", p.stdout + p.stderr)
+
+    def test_run_on_a_terminal_gets_a_pty_of_the_container(self):
+        # Never the caller's own terminal: a command holding that could type into the caller's shell.
+        text, code = pty_session(["-n", self.c.name, "run", "--", "tty; exit 7"], None)
+        self.assertRegex(text, r"/dev/pts/\d+")
+        self.assertEqual(code, 7)
+
+    def test_run_on_a_terminal_does_not_wait_for_a_background_job(self):
+        began = time.time()
+        text, code = pty_session(["-n", self.c.name, "run", "--", "sleep 30 & echo started"], None)
+        self.assertIn("started", text)
+        self.assertEqual(code, 0)
+        self.assertLess(time.time() - began, 15)
 
 
 class Foreground(DsTest):

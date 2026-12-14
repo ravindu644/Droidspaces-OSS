@@ -18,7 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dstest import WORKSPACE, Container, DsTest, base_rootfs, ds, require_daemon
+from dstest import WORKSPACE, Container, DsTest, base_rootfs, ds, pty_session, require_daemon
 
 IDMAP_BASE = 1024000000
 IDMAP_RANGE = 65536
@@ -118,6 +118,12 @@ class Identity(UnprivTest):
         self.assertEqual(self.c.sh("cat /proc/1/uid_map").split(), ["0", str(IDMAP_BASE), str(IDMAP_RANGE)])
         self.assertEqual(self.c.sh("cat /proc/1/gid_map").split(), ["0", str(IDMAP_BASE), str(IDMAP_RANGE)])
         self.assertEqual(host_uid(self.c.pid()), IDMAP_BASE)
+
+    def test_run_on_a_terminal_gets_a_pty_of_the_container(self):
+        # This root is not trusted with the caller's terminal, see the same test in test_lifecycle.
+        text, code = pty_session(["-n", self.c.name, "run", "--", "tty; exit 7"], None)
+        self.assertRegex(text, r"/dev/pts/\d+")
+        self.assertEqual(code, 7)
 
     def test_a_user_inside_is_the_base_plus_its_uid(self):
         self.assertEqual(self.c.sh("id -u", user="tester"), "1000")

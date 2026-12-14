@@ -109,6 +109,8 @@ droidspaces --name=NAME --stdin run CMD < FILE     # feed your input to the comm
 
 The command starts in `/`, with `/run/current-system/sw/bin` added to `PATH` for NixOS. A `--` right after `run` is dropped, the way `env` does. `run` exits with the command's own status, see [Exit codes](#exit-codes).
 
+The command never gets your terminal itself. When your input and output are both a terminal it gets a terminal of the container's own, and keys and output are passed between the two; a job the command leaves in the background is hung up when the command ends, as over ssh, unless it detached itself (`setsid`, `nohup`). In any other case, such as `run CMD | less`, a terminal on its input is replaced by `/dev/null`, its output is copied to yours through a pipe that closes when the command ends, and there is no `/dev/tty` for it to open. Pipes and files you redirect to are handed over as they are.
+
 ## show
 
 ```

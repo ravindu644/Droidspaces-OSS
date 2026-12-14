@@ -15,7 +15,7 @@ int console_monitor_loop(int console_sock, pid_t monitor_pid,
                          struct ds_config *cfg);
 
 /* proxy.c */
-int ds_terminal_proxy(int master_fd);
+int ds_terminal_proxy(int master_fd, int in_fd, int out_fd, int alive_fd);
 
 /* pty.c */
 int ds_openpty(const char *ptmx, int *master, int *slave, char *name);

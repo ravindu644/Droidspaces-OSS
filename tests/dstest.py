@@ -310,11 +310,12 @@ class Container:
 
 
 def pty_session(args, script, timeout=30, prompt=re.compile(r"[#$] $")):
-    """Run the CLI on a pseudo-terminal, type `script` once a prompt shows, and collect the output."""
+    """Run the CLI on a pseudo-terminal, type `script` once a prompt shows, and collect the output.
+    With `script` None nothing is typed and no prompt is waited for."""
     pid, fd = pty.fork()
     if pid == 0:  # pragma: no cover - child
         os.execvp(DS, [DS, *args])
-    out, sent = b"", False
+    out, sent = b"", script is None
     end = time.time() + timeout
     try:
         while time.time() < end:
