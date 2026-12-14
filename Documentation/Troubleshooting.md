@@ -147,6 +147,14 @@ ip -6 route add default via fe80::1 dev eth0
 
 If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or newer and was built without that controller's cgroup v1 code. It is still there on cgroup v2, and Droidspaces uses it from there.
 
+## `docker exec` or a healthcheck fails with "error executing setns process"
+
+**Symptom.** Inside a container, `docker exec` into one of Docker's containers fails with `OCI runtime exec failed: exec failed: unable to start container process: error executing setns process: exit status 1`, and a container with a healthcheck shows `unhealthy`. Other Docker containers in the same place work.
+
+**Cause.** The failing container's main process runs as a user other than root, such as `node`. To enter it, runc opens the namespace links under `/proc/<pid>/ns`, and root may only do that for another user's process with `CAP_SYS_PTRACE`. Droidspaces removes that capability from the container unless [Allow Sandboxing](Features.md#allow-sandboxing) is on. The Docker containers that run as root are not affected, which is why only some fail. It happens in privileged and unprivileged containers alike.
+
+**Fix.** Turn on **Allow Sandboxing** for the container and restart it.
+
 ## A bound folder shows `nobody` and refuses access in an unprivileged container
 
 **Symptom.** In an [unprivileged container](Features.md#unprivileged-container), a folder bound from the host lists its files as owned by `nobody`, and `ls` or writing there fails with `Permission denied`, even as root inside.
