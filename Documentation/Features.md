@@ -3,7 +3,7 @@ title: Container settings
 section: Guides
 order: 4
 desc: Every container setting in Droidspaces, in the order the app shows them: what each toggle or flag does, when to turn it on, and what it needs from the kernel.
-keywords: droidspaces, settings, features, network, mode, hardware, access, gpu, volatile, bind, mount, resource, limits, privileged, sandboxing, run, at, boot
+keywords: droidspaces, settings, features, network, mode, hardware, access, gpu, volatile, bind, mount, resource, limits, privileged, unprivileged, user, namespace, sandboxing, run, at, boot
 -->
 
 # Container settings
@@ -129,6 +129,23 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ## Security and boot
 
+### Unprivileged Container
+
+`--unprivileged`, key `unprivileged`. The container runs in a user namespace: root inside is an ordinary user on the device, and its users 0 to 65535 are the host's 1024000000 to 1024065535. Every other container is privileged: root inside is the device's root, held back by Droidspaces.
+
+This is not a switch, because it describes the rootfs: an unprivileged container's files have to be owned by that range. So the app asks where the rootfs is made, and converts it where it already exists.
+
+- At install, the wizard's **Container Type** step offers **Privileged** and **Unprivileged**. Privileged is selected.
+- Afterwards, **Unprivileged Container** at the top of Security & Boot in **Edit Container Configuration** shows **On** or **Off** and opens a page with one button, **Convert to unprivileged** or **Convert to privileged**. The conversion stops the container, moves the owner of every file in the rootfs, and shows its log. It usually takes a few seconds, and it can be converted back from the same page. When a file cannot be moved, the conversion puts the container back as it was and names the file in the log. A conversion that is cut off, or cannot be put back, leaves a container that will not start, and the page then offers the same conversion again to finish it.
+
+What you give up for it: files shared in from the device keep their owners, so most of them cannot be changed from inside. And five settings are turned off: **Hardware Access**, **Android Storage**, the **Host** network mode, **Force Cgroup V1** and **Privileged Mode**. The app greys them out, or leaves them out, for such a container. On the command line they go back to their default with a warning and are saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids.
+
+Needs `CONFIG_USER_NS` and a host with cgroup v2. Without them the app disables the choice and says which one is missing.
+
+The command line has no converter. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead.
+
+A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes.
+
 ### SELinux Permissive
 
 `--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts, and back to enforcing when the last running container that asked for it stops. A host that was already permissive before Droidspaces stays permissive.
@@ -196,8 +213,6 @@ Chosen once, when the container is installed.
 **Init systems.** Any init that can run as PID 1 works: systemd, OpenRC, runit, s6, SysVinit, OpenWrt's procd. The container's `/sbin/init` must exist, or you name another with Custom Init Binary. The app's container details recognise systemd, OpenRC, procd and runit and let you manage their services.
 
 **Hostname.** `--hostname=NAME`, key `hostname`. Defaults to the container name.
-
-**Unprivileged mode.** `--unprivileged`, key `unprivileged`. The container runs in a user namespace: its root is not the host's root, and its users 0 to 65535 are the host's 1024000000 to 1024065535. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead. It needs a host with cgroup v2. What a user namespace cannot have goes back to its default, with a warning, and is saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids. A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes. There is no toggle in the app and no tool that converts a rootfs yet.
 
 **Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up.
 

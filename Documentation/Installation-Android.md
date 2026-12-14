@@ -58,9 +58,10 @@ More distributions: see [Repository](Usage-Android-App.md#repository) in the app
 Both paths end in the same wizard.
 
 1. **Container Setup**: give the container a name. The hostname defaults to the name.
-2. **Configuration**: the defaults are right for a first container. NAT networking gives it internet with no setup. Every toggle on this page is explained in [container settings](Features.md), and you can change any of them later from the container's menu.
-3. **Storage**: leave **Use Sparse Image** on. The rootfs then lives in a single ext4 image file, which is more reliable on Android's storage than a directory. The size you pick is the maximum; the file only grows as the container uses space. **Choose a folder** puts the image on an SD card or USB drive instead of internal storage.
-4. **Installation Summary**: check it and tap **Install Container**.
+2. **Container Type**: leave **Privileged** selected for a first container. **Unprivileged** makes root inside an ordinary user on the phone, and turns a few settings off in exchange. [Container settings](Features.md#unprivileged-container) has the details, and a container can be converted later.
+3. **Configuration**: the defaults are right for a first container. NAT networking gives it internet with no setup. Every toggle on this page is explained in [container settings](Features.md), and you can change any of them later from the container's menu.
+4. **Storage**: leave **Use Sparse Image** on. The rootfs then lives in a single ext4 image file, which is more reliable on Android's storage than a directory. The size you pick is the maximum; the file only grows as the container uses space. **Choose a folder** puts the image on an SD card or USB drive instead of internal storage.
+5. **Installation Summary**: check it and tap **Install Container**.
 
 The app validates the archive, extracts it and applies a set of fixes that every container needs on Android, such as the network groups Android requires for socket access and a journald configuration that does not fill the phone with kernel logs. Installing takes one to a few minutes depending on the distribution.
 
