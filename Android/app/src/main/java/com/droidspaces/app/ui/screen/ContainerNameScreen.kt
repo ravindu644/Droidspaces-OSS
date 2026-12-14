@@ -102,7 +102,7 @@ fun ContainerNameScreen(
         bottomBar = {
             val isNextValid = containerName.isNotBlank() && nameError == null && hostnameError == null
             PrimaryActionBottomBar(
-                label = context.getString(R.string.next_configuration),
+                label = context.getString(R.string.next_container_type),
                 icon = Icons.AutoMirrored.Filled.ArrowForward,
                 onClick = {
                     clearFocus()

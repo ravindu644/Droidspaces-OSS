@@ -125,6 +125,7 @@ object ContainerInstaller {
                     imgPath = rootfsPath,
                     mountPoint = "${containerPath}/rootfs",
                     sizeGB = config.sparseImageSizeGB ?: 8,
+                    unprivileged = config.unprivileged,
                     logger = logger
                 )
             } else {
@@ -146,6 +147,7 @@ object ContainerInstaller {
 
                 // Apply post-extraction fixes
                 applyPostExtractionFixes(context, rootfsPath, logger)
+                shiftRootfs(rootfsPath, config.unprivileged, logger)
             }
 
             // Step 6: Write container config
@@ -308,6 +310,42 @@ object ContainerInstaller {
         } finally {
             script.delete()
         }
+    }
+
+    /**
+     * Puts a freshly extracted rootfs on the side its container type runs on. An
+     * unprivileged container needs every owner moved up into its id range, and it is
+     * done after the post-extract fixes on purpose: they run as this device's root, and
+     * what they create has to move with the rest. The config is written after this, so
+     * a run that dies here leaves nothing that could start.
+     *
+     * A privileged install runs it the other way, which finds nothing to move in an
+     * ordinary archive and brings one exported from an unprivileged container back
+     * down. Whether an archive is shifted is not something its config can be trusted
+     * to say, so the tree is asked. [rootfsPath] is the tree itself: the directory, or
+     * where the image is mounted.
+     */
+    internal suspend fun shiftRootfs(rootfsPath: String, unprivileged: Boolean, logger: ViewModelLogger) {
+        if (unprivileged) logger.i("[SHIFT] Moving every owner up by ${Constants.IDMAP_BASE} for an unprivileged container...")
+        val reverse = if (unprivileged) "" else "-r "
+        val result = Root.change(
+            "$BUSYBOX_PATH idshift $reverse${Constants.IDMAP_BASE} ${quote(rootfsPath)} 2>&1", BULK_TIMEOUT_MS
+        )
+        val lines = result.out.map { it.trim() }.filter { it.isNotEmpty() }
+        if (result.isSuccess) {
+            // A privileged install says nothing unless the archive really was shifted.
+            if (!unprivileged) {
+                if (lines.any { it.startsWith("0 moved") }) return
+                logger.i("[SHIFT] This archive came from an unprivileged container. Its owners were moved back down:")
+            }
+            lines.forEach { logger.i("[SHIFT] $it") }
+            return
+        }
+        lines.forEach { logger.w("[SHIFT] $it") }
+        // A backend from before idshift installs a privileged container as it always
+        // did. An unprivileged one cannot exist without the shift.
+        if (unprivileged) throw Exception("Failed to convert the rootfs. The lines above say why.")
+        logger.w("[SHIFT] Owners were not checked. Update the backend if this container does not start.")
     }
 
     private suspend fun cleanup(paths: List<String>, logger: ViewModelLogger) {

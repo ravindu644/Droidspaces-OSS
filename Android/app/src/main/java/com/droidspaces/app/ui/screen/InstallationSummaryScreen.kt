@@ -98,6 +98,11 @@ fun InstallationSummaryScreen(
                     SummaryItem(stringResource(R.string.tarball_label), tarballName, Icons.Default.Archive)
                     SummaryItem(stringResource(R.string.container_singular), config.name, DsIcons.Logo)
                     SummaryItem(stringResource(R.string.hostname), config.hostname, Icons.Default.Computer)
+                    SummaryItem(
+                        stringResource(R.string.ctype_title),
+                        stringResource(if (config.unprivileged) R.string.unprivileged_option else R.string.privileged_option),
+                        Icons.Default.Shield
+                    )
                     SummaryItem(stringResource(R.string.network_mode), stringResource(netModeLabel(config.netMode)), Icons.Default.Public)
                     if (config.netMode == "nat" && config.staticNatIp.isNotEmpty()) {
                         SummaryItem(stringResource(R.string.static_ip_address), config.staticNatIp, Icons.Default.NetworkCheck)

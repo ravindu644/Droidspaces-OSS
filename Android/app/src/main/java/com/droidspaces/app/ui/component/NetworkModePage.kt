@@ -123,7 +123,7 @@ fun NetworkModePage(
 ) {
     val context = LocalContext.current
     val caps by HostCapabilities.state.collectAsState()
-    val supported = caps?.supportedNetModes() ?: HostCapabilities.ALL_NET_MODES
+    val supported = HostCapabilities.netModes(caps, state.unprivileged)
     var draft by remember { mutableStateOf(state) }
     val set: (ContainerConfigState) -> Unit = { draft = it }
 

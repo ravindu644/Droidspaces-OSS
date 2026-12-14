@@ -172,6 +172,7 @@
     <string name="volatile_option">Volatile</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">Privileged</string>
+    <string name="unprivileged_option">Unprivileged</string>
     <string name="anland_option">Anland</string>
     <string name="termux_x11_option">Termux:X11</string>
     <string name="userns_option">Sandboxing</string>
@@ -287,6 +288,7 @@
     <string name="limit_cpu_requirement">CONFIG_CFS_BANDWIDTH, and no cgroup_disable=cpu on the kernel command line</string>
     <string name="limit_pids_requirement">CONFIG_CGROUP_PIDS, and no cgroup_disable=pids on the kernel command line</string>
     <string name="hardware_access_not_supported">Not available. This kernel has no devtmpfs (CONFIG_DEVTMPFS).</string>
+    <string name="not_available_unprivileged">Not available in an unprivileged container.</string>
     <string name="volatile_mode_not_supported">Not available. This kernel has no OverlayFS (CONFIG_OVERLAY_FS).</string>
     <string name="force_cgroupv1_not_supported">Not available. This kernel only has cgroup v1, so there is nothing to force.</string>
     <string name="disable_ipv6_forced">Held on. This kernel has no IPv6 NAT (CONFIG_IP6_NF_NAT), so NAT containers are IPv4 only.</string>
@@ -406,6 +408,51 @@
     <string name="hostname_hint">If empty, will use container name as hostname</string>
     <string name="container_name_exists">A container with this name already exists</string>
     <string name="next_configuration">Next: Configuration</string>
+    <string name="next_container_type">Next: Container Type</string>
+    <string name="ctype_title">Container Type</string>
+    <string name="ctype_intro">Choose how much of this device root inside \"%1$s\" can reach. You can convert the container later.</string>
+    <string name="ctype_priv_description">Root inside is this device\'s root, held back by Droidspaces.</string>
+    <string name="ctype_unpriv_description">Root inside is an ordinary user on this device.</string>
+    <string name="ctype_unpriv_needs_cgroup2">Not available. This kernel has no cgroup v2.</string>
+    <string name="ctype_gain">What you gain</string>
+    <string name="ctype_give_up">What you give up</string>
+    <string name="ctype_turned_off">What is turned off</string>
+    <string name="ctype_priv_gain_options">Every option is available</string>
+    <string name="ctype_priv_gain_options_summary">Hardware Access, Android Storage, Host network mode, Force Cgroup V1 and Privileged Mode.</string>
+    <string name="ctype_priv_gain_files">Shared files can be changed</string>
+    <string name="ctype_priv_gain_files_summary">Files shared in from this device can be changed from inside.</string>
+    <string name="ctype_priv_cost_root">Root inside is this device\'s root</string>
+    <string name="ctype_priv_cost_root_summary">Held back only by Droidspaces. Install only what you trust.</string>
+    <string name="ctype_unpriv_gain_root">Root inside is an ordinary user</string>
+    <string name="ctype_unpriv_gain_root_summary">It cannot act as this device\'s root.</string>
+    <string name="ctype_unpriv_cost_files">Shared files keep their owners</string>
+    <string name="ctype_unpriv_cost_files_summary">Most files shared in from this device cannot be changed from inside.</string>
+    <string name="ctype_host_network_mode">Host network mode</string>
+    <string name="unprivileged_container">Unprivileged Container</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="ctype_is_privileged">%1$s is a privileged container: root inside is this device\'s root, held back by Droidspaces.</string>
+    <string name="ctype_is_unprivileged">%1$s is an unprivileged container: root inside is an ordinary user on this device.</string>
+    <string name="ctype_priv_gain_options_again">Every option is available again</string>
+    <string name="ctype_priv_cost_root_summary_convert">Held back only by Droidspaces. Convert only a container you trust.</string>
+    <string name="ctype_what_happens">What happens</string>
+    <string name="ctype_happens_stopped">The container is stopped</string>
+    <string name="ctype_happens_stopped_summary">It stays stopped until you start it again.</string>
+    <string name="ctype_happens_shift">Its files get a new owner</string>
+    <string name="ctype_happens_shift_summary">Every file in the rootfs is shifted. This usually takes a few seconds.</string>
+    <string name="ctype_happens_unshift">Its files get their owner back</string>
+    <string name="ctype_happens_unshift_summary">Every file in the rootfs is shifted back. This usually takes a few seconds.</string>
+    <string name="ctype_happens_back">It can be converted back</string>
+    <string name="ctype_happens_back_summary">From this same page, at any time.</string>
+    <string name="ctype_save_first">Save or discard your changes first.</string>
+    <string name="ctype_unfinished_up">A conversion of %1$s to an unprivileged container did not finish, and it will not start until it does. Convert again to finish it.</string>
+    <string name="ctype_unfinished_down">A conversion of %1$s to a privileged container did not finish, and it will not start until it does. Convert again to finish it.</string>
+    <string name="convert_to_unprivileged">Convert to unprivileged</string>
+    <string name="convert_to_privileged">Convert to privileged</string>
+    <string name="converting_container">Converting %1$s</string>
+    <string name="conversion_complete">Conversion Complete</string>
+    <string name="conversion_failed">Conversion Failed</string>
+    <string name="conversion_logs">Conversion Logs</string>
 
     <!-- Container Config Screen -->
     <string name="configuration_title">Configuration</string>

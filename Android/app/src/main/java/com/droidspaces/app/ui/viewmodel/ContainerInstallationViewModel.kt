@@ -37,6 +37,12 @@ class ContainerInstallationViewModel : ViewModel() {
     var recommendationLoaded by mutableStateOf(false)
         private set
 
+    /**
+     * The form as it was when Unprivileged was picked. That type turns settings off,
+     * and a user who goes back and picks Privileged gets them back.
+     */
+    private var beforeUnprivileged: ContainerConfigState? = null
+
     var containerName: String by mutableStateOf("")
         private set
 
@@ -75,7 +81,7 @@ class ContainerInstallationViewModel : ViewModel() {
                     sparseImageSizeGB = recommended.sparseImageSizeGB ?: 8
                     // Applied whole, hardware access and privileged mode included. The
                     // RecommendedConfig page sends the user through the form to review it.
-                    configState = recommended.toConfigState().let { HostCapabilities.state.value?.coerce(it) ?: it }
+                    configState = HostCapabilities.coerce(HostCapabilities.state.value, recommended.toConfigState())
                     recommendationLoaded = true
                 }
             } catch (e: CancellationException) {
@@ -99,6 +105,29 @@ class ContainerInstallationViewModel : ViewModel() {
         this.storageDir = storageDir
     }
 
+    /** The type picked in the wizard. What the other type had and this one cannot goes with it. */
+    fun setUnprivileged(unprivileged: Boolean) {
+        if (unprivileged == configState.unprivileged) return
+        val next = if (unprivileged) {
+            beforeUnprivileged = configState
+            configState.copy(unprivileged = true)
+        } else {
+            val was = beforeUnprivileged
+            beforeUnprivileged = null
+            // Only what the form could not show while unprivileged, so nothing the
+            // user set in between is overwritten. Host networking became NAT.
+            if (was == null) configState.copy(unprivileged = false) else configState.copy(
+                unprivileged = false,
+                enableHwAccess = was.enableHwAccess,
+                enableAndroidStorage = was.enableAndroidStorage,
+                forceCgroupv1 = was.forceCgroupv1,
+                privileged = was.privileged,
+                netMode = if (was.netMode == "host" && configState.netMode == "nat") "host" else configState.netMode
+            )
+        }
+        configState = HostCapabilities.coerce(HostCapabilities.state.value, next)
+    }
+
     fun setConfig(config: ContainerConfigState) {
         this.configState = config
     }
@@ -118,7 +147,7 @@ class ContainerInstallationViewModel : ViewModel() {
             status = ContainerStatus.STOPPED, // Default status for new container
             useSparseImage = useSparseImage,
             sparseImageSizeGB = if (useSparseImage) sparseImageSizeGB else null,
-        ).withConfig(HostCapabilities.state.value?.coerce(configState) ?: configState)
+        ).withConfig(HostCapabilities.coerce(HostCapabilities.state.value, configState))
     }
 
     fun reset() {
@@ -126,6 +155,7 @@ class ContainerInstallationViewModel : ViewModel() {
         readingRecommendation = true
         recommendationNotice = null
         recommendationLoaded = false
+        beforeUnprivileged = null
         containerName = ""
         hostname = ""
         useSparseImage = true

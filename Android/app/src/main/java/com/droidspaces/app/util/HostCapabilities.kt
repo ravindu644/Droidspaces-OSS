@@ -2,6 +2,7 @@ package com.droidspaces.app.util
 
 import android.content.Context
 import android.util.Log
+import com.droidspaces.app.R
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,9 +45,18 @@ data class HostCapabilities(
      * Every correction collected into one copy: unsupported features off, IPv6
      * forced off in NAT without IPv6 NAT, an unsupported network mode back to host.
      * Limit values are left alone, the backend skips what it cannot apply.
+     *
+     * [unprivilegedRules] go first. Host networking is not an unprivileged
+     * container's to fall back to, so its fallback is NAT, or no network at all.
      */
-    fun coerce(s: ContainerConfigState): ContainerConfigState {
-        val mode = if (s.netMode in supportedNetModes()) s.netMode else "host"
+    fun coerce(config: ContainerConfigState): ContainerConfigState {
+        val s = unprivilegedRules(config)
+        val mode = when {
+            s.netMode in supportedNetModes() -> s.netMode
+            !s.unprivileged -> "host"
+            natSupported -> "nat"
+            else -> "none"
+        }
         val hwAccess = s.enableHwAccess && has("devtmpfs")
         // Anland needs the GPU nodes and takes the display path Termux:X11 would use.
         val anland = s.enableAnland && has("anland") && (hwAccess || s.enableGpuMode)
@@ -67,6 +77,49 @@ data class HostCapabilities(
     companion object {
         private const val TAG = "HostCapabilities"
         val ALL_NET_MODES = listOf("nat", "host", "none", "gateway", "macvlan")
+
+        /**
+         * The modes to offer. [caps] is null until the first probe, and nothing is held
+         * back for the kernel then. The host's network namespace is never an unprivileged
+         * container's to share: its root is not root there.
+         */
+        fun netModes(caps: HostCapabilities?, unprivileged: Boolean): List<String> =
+            (caps?.supportedNetModes() ?: ALL_NET_MODES).filter { it != "host" || !unprivileged }
+
+        /**
+         * Why this kernel cannot run an unprivileged container, as the string to show,
+         * or null when it can. The backend needs user namespaces and a cgroup v2 host.
+         */
+        fun unprivilegedBlocker(caps: HostCapabilities?): Int? = when {
+            caps == null -> null
+            !caps.has("user_ns") -> R.string.allow_userns_description_not_supported
+            !caps.has("cgroup2") -> R.string.ctype_unpriv_needs_cgroup2
+            else -> null
+        }
+
+        /**
+         * [coerce] for a caller that may have no probe yet. What an unprivileged
+         * container cannot have needs no answer from the kernel, so that part always runs.
+         */
+        fun coerce(caps: HostCapabilities?, s: ContainerConfigState): ContainerConfigState =
+            caps?.coerce(s) ?: unprivilegedRules(s)
+
+        /**
+         * What the backend takes from an unprivileged container at start, with a warning:
+         * host networking becomes NAT, and hardware access, cgroup v1, Android storage
+         * and the privileged flags are dropped (ds_unprivileged_fallbacks). Doing the
+         * same here keeps the form and the saved config saying what will boot.
+         * [ContainerConfigState.unprivileged] itself never changes here: it follows the
+         * rootfs, not the form.
+         */
+        private fun unprivilegedRules(s: ContainerConfigState): ContainerConfigState =
+            if (!s.unprivileged) s else s.copy(
+                netMode = if (s.netMode == "host") "nat" else s.netMode,
+                enableHwAccess = false,
+                enableAndroidStorage = false,
+                forceCgroupv1 = false,
+                privileged = ""
+            )
 
         private val _state = MutableStateFlow<HostCapabilities?>(null)
 

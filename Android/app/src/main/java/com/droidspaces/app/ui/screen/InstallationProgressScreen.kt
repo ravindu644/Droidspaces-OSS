@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -19,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.TerminalConsole
 import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.util.ContainerConverter
 import com.droidspaces.app.util.ContainerInstaller
+import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.ViewModelLogger
 import com.droidspaces.app.util.FilePickerUtils
 import kotlinx.coroutines.launch
@@ -32,13 +35,102 @@ enum class InstallationState {
     ERROR
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstallationProgressScreen(
     tarballUri: Uri,
     config: ContainerInfo,
     onSuccess: () -> Unit,
     onError: () -> Unit
+) {
+    val context = LocalContext.current
+    OperationProgressScreen(
+        runningTitle = context.getString(R.string.installing_container),
+        doneTitle = context.getString(R.string.installation_complete),
+        failedTitle = context.getString(R.string.installation_failed),
+        logsLabel = context.getString(R.string.installation_logs),
+        onSuccess = onSuccess,
+        onError = onError
+    ) { logger ->
+        logger.i("Starting container installation...")
+        logger.i("Container: ${config.name}")
+        logger.i("Hostname: ${config.hostname}")
+        val tarballName = FilePickerUtils.getFileName(context, tarballUri) ?: tarballUri.toString()
+        logger.i("Tarball: $tarballName")
+
+        val result = ContainerInstaller.installContainer(
+            context = context,
+            tarballUri = tarballUri,
+            config = config,
+            logger = logger
+        )
+        if (result.isSuccess) logger.i("Installation completed successfully!")
+        else logger.e("Installation failed: ${result.exceptionOrNull()?.message}")
+        result.isSuccess
+    }
+}
+
+/**
+ * The same screen for converting an installed container between types: the log of
+ * [ContainerConverter], then Done, or Close and Copy logs.
+ */
+@Composable
+fun ConversionProgressScreen(
+    containerName: String,
+    toUnprivileged: Boolean,
+    onFinished: () -> Unit,
+    onClose: () -> Unit
+) {
+    val context = LocalContext.current
+    // A conversion stops the container. One that is restored (process death, a
+    // recreated activity) must not run again on its own: the first run finishes
+    // whether its screen lives or not, and the container may be in use by now.
+    var started by rememberSaveable { mutableStateOf(false) }
+    val restored = remember { started }
+    if (restored) {
+        LaunchedEffect(Unit) { onClose() }
+        return
+    }
+    OperationProgressScreen(
+        runningTitle = context.getString(R.string.converting_container, containerName),
+        doneTitle = context.getString(R.string.conversion_complete),
+        failedTitle = context.getString(R.string.conversion_failed),
+        logsLabel = context.getString(R.string.conversion_logs),
+        onSuccess = onClose,
+        onError = onClose
+    ) { logger ->
+        started = true
+        // Read here, not handed in: the config on disk is what gets converted.
+        val container = try { ContainerManager.getContainerInfo(containerName) } catch (e: java.io.IOException) { null }
+        try {
+            if (container == null) {
+                logger.e("Could not read the configuration of $containerName")
+                false
+            } else {
+                ContainerConverter.convert(context, container, toUnprivileged, logger)
+            }
+        } finally {
+            // Before the button shows, so the list is current by the time Done is pressed.
+            // In finally: a screen recreated mid-run cancels this caller, not the conversion.
+            onFinished()
+        }
+    }
+}
+
+/**
+ * A job that takes the whole screen and shows its log as it runs: an install, a
+ * conversion. Back does nothing until [run] has returned, then it leaves like the
+ * button does. [run] answers whether it succeeded and writes its own closing line.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OperationProgressScreen(
+    runningTitle: String,
+    doneTitle: String,
+    failedTitle: String,
+    logsLabel: String,
+    onSuccess: () -> Unit,
+    onError: () -> Unit,
+    run: suspend (ViewModelLogger) -> Boolean
 ) {
     val context = LocalContext.current
 
@@ -58,34 +150,14 @@ fun InstallationProgressScreen(
             InstallationState.ERROR -> onError()
             InstallationState.SUCCESS -> onSuccess()
             InstallationState.INSTALLING -> {
-                // Blocked: Do nothing during installation
+                // Blocked: Do nothing while the job runs
             }
         }
     }
 
-    // Start installation
     LaunchedEffect(Unit) {
         if (logs.isEmpty()) {
-            logger.i("Starting container installation...")
-            logger.i("Container: ${config.name}")
-            logger.i("Hostname: ${config.hostname}")
-            val tarballName = FilePickerUtils.getFileName(context, tarballUri) ?: tarballUri.toString()
-            logger.i("Tarball: $tarballName")
-
-            val result = ContainerInstaller.installContainer(
-                context = context,
-                tarballUri = tarballUri,
-                config = config,
-                logger = logger
-            )
-
-            installationState = if (result.isSuccess) {
-                logger.i("Installation completed successfully!")
-                InstallationState.SUCCESS
-            } else {
-                logger.e("Installation failed: ${result.exceptionOrNull()?.message}")
-                InstallationState.ERROR
-            }
+            installationState = if (run(logger)) InstallationState.SUCCESS else InstallationState.ERROR
         }
     }
 
@@ -95,9 +167,9 @@ fun InstallationProgressScreen(
                 title = {
                     Text(
                         when (installationState) {
-                            InstallationState.INSTALLING -> context.getString(R.string.installing_container)
-                            InstallationState.SUCCESS -> context.getString(R.string.installation_complete)
-                            InstallationState.ERROR -> context.getString(R.string.installation_failed)
+                            InstallationState.INSTALLING -> runningTitle
+                            InstallationState.SUCCESS -> doneTitle
+                            InstallationState.ERROR -> failedTitle
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
@@ -149,7 +221,7 @@ fun InstallationProgressScreen(
                         onDismiss = onError,
                         onConfirm = {
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText(context.getString(R.string.installation_logs), logs.joinToString("\n") { AnsiColorParser.stripAnsi(it.second) }))
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText(logsLabel, logs.joinToString("\n") { AnsiColorParser.stripAnsi(it.second) }))
                             Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
                         }
                     )

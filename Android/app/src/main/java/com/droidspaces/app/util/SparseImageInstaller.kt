@@ -32,6 +32,7 @@ object SparseImageInstaller {
         imgPath: String,
         mountPoint: String,
         sizeGB: Int,
+        unprivileged: Boolean,
         logger: ViewModelLogger
     ) = withContext(Dispatchers.IO) {
         try {
@@ -102,6 +103,9 @@ object SparseImageInstaller {
 
                 // 6. Apply Post-Extraction Fixes
                 ContainerInstaller.applyPostExtractionFixes(context, mountPoint, logger)
+
+                // 6b. Owners, while the image is still mounted
+                ContainerInstaller.shiftRootfs(mountPoint, unprivileged, logger)
 
             } finally {
                 // 7. Unmount (Always attempt)

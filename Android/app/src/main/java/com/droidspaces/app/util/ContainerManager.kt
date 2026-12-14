@@ -42,6 +42,11 @@ data class ContainerInfo(
     val selinuxPermissive: Boolean = false,
     val allowSandboxing: Boolean = false,
     val volatileMode: Boolean = false,
+    /**
+     * Runs in a user namespace, on a rootfs whose owners are shifted into its id range.
+     * Not a switch: it says what is on disk, and only a conversion of the rootfs changes it.
+     */
+    val unprivileged: Boolean = false,
     val bindMounts: List<BindMount> = emptyList(),
     val dnsServers: String = "",
     val runAtBoot: Boolean = false,
@@ -97,6 +102,7 @@ data class ContainerInfo(
         appendLine("selinux_permissive=${if (selinuxPermissive) "1" else "0"}")
         appendLine("allow_sandboxing=${if (allowSandboxing) "1" else "0"}")
         appendLine("volatile_mode=${if (volatileMode) "1" else "0"}")
+        appendLine("unprivileged=${if (unprivileged) "1" else "0"}")
         if (bindMounts.isNotEmpty()) {
             appendLine("bind_mounts=${bindMounts.joinToString(",") { "${it.src}:${it.dest}${if (it.ro) ":ro" else ""}" }}")
         }
@@ -288,6 +294,26 @@ object ContainerManager {
     }
 
     /**
+     * Where [ContainerConverter] notes the direction of a conversion while it runs.
+     * Beside container.config, on the host's side: nothing in the container can write it.
+     */
+    fun conversionMarkerPath(name: String) = "${getContainerDirectory(name)}/.converting"
+
+    /**
+     * The conversion that began on this container and did not finish: true for the way
+     * to unprivileged, false for the way back, null when there is none. Such a container
+     * does not start, and only the same conversion run again gets it out of that.
+     */
+    suspend fun pendingConversion(name: String): Boolean? = withContext(Dispatchers.IO) {
+        val marker = Root.read("cat ${ContainerCommandBuilder.quote(conversionMarkerPath(name))} 2>/dev/null")
+        when (marker.out.firstOrNull()?.trim()) {
+            "up" -> true
+            "down" -> false
+            else -> null
+        }
+    }
+
+    /**
      * The rootfs path as recorded in the container's own config, which is the only
      * authoritative copy. A container installed to a custom location cannot be derived
      * from its name, and the backend rewrites this file on every start, so an in-memory
@@ -391,6 +417,7 @@ object ContainerManager {
                 selinuxPermissive = configMap["selinux_permissive"] == "1",
                 allowSandboxing = (configMap["allow_sandboxing"] ?: configMap["allow_userns"]) == "1",
                 volatileMode = configMap["volatile_mode"] == "1",
+                unprivileged = configMap["unprivileged"] == "1",
                 bindMounts = bindMounts,
                 dnsServers = configMap["dns_servers"] ?: "",
                 runAtBoot = configMap["run_at_boot"] == "1",

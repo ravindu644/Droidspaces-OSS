@@ -29,6 +29,8 @@ import com.droidspaces.app.ui.screen.AutoBootPriorityScreen
 import com.droidspaces.app.ui.screen.TerminalAppearanceScreen
 import com.droidspaces.app.ui.screen.WelcomeScreen
 import com.droidspaces.app.ui.screen.ContainerNameScreen
+import com.droidspaces.app.ui.screen.ContainerTypeScreen
+import com.droidspaces.app.ui.screen.ConversionProgressScreen
 import com.droidspaces.app.ui.screen.RecommendedConfigScreen
 import com.droidspaces.app.ui.screen.SparseImageConfigScreen
 import com.droidspaces.app.ui.screen.ContainerConfigScreen
@@ -80,6 +82,7 @@ sealed class Screen(val route: String) {
     data object ContainerName : Screen("container_name/{tarballUri}") {
         fun createRoute(tarballUri: String) = "container_name/${Uri.encode(tarballUri)}"
     }
+    data object ContainerType : Screen("container_type")
     data object SparseImageConfig : Screen("sparse_image_config")
     data object RecommendedConfig : Screen("recommended_config")
     data object ContainerConfig : Screen("container_config")
@@ -89,6 +92,10 @@ sealed class Screen(val route: String) {
     // Container editing screen
     data object EditContainer : Screen("edit_container/{containerName}") {
         fun createRoute(containerName: String) = "edit_container/${Uri.encode(containerName)}"
+    }
+    data object ConvertContainer : Screen("convert_container/{containerName}/{to}") {
+        fun createRoute(containerName: String, toUnprivileged: Boolean) =
+            "convert_container/${Uri.encode(containerName)}/${if (toUnprivileged) "unprivileged" else "privileged"}"
     }
 
     // Container management screens
@@ -225,7 +232,7 @@ fun DroidspacesNavigation(
 
     // Home grows in over a finished installer, backend or container, so landing there
     // reads as arriving somewhere rather than the installer being torn away.
-    val installers = setOf(Screen.Installation.route, Screen.InstallationProgress.route)
+    val installers = setOf(Screen.Installation.route, Screen.InstallationProgress.route, Screen.ConvertContainer.route)
     val homeEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         if (initialState.destination.route in installers) {
             scaleIn(initialScale = 0.9f, animationSpec = AnimationUtils.mediumSpec()) +
@@ -364,16 +371,30 @@ fun DroidspacesNavigation(
                     existingContainerNames = sharedContainerViewModel.containerList.map { it.name },
                     onNext = { name, hostname ->
                         viewModel.setName(name, hostname)
-                        navController.navigate(
-                            if (viewModel.recommendationLoaded) Screen.RecommendedConfig.route
-                            else Screen.ContainerConfig.route
-                        )
+                        navController.navigate(Screen.ContainerType.route)
                     },
                     onClose = {
                         navController.popBackStack()
                     }
                 )
             }
+        }
+
+        composable(Screen.ContainerType.route) { backStackEntry ->
+            val viewModel = wizardScopedViewModel(navController, backStackEntry)
+
+            ContainerTypeScreen(
+                containerName = viewModel.containerName,
+                initialUnprivileged = viewModel.configState.unprivileged,
+                onNext = { unprivileged ->
+                    viewModel.setUnprivileged(unprivileged)
+                    navController.navigate(
+                        if (viewModel.recommendationLoaded) Screen.RecommendedConfig.route
+                        else Screen.ContainerConfig.route
+                    )
+                },
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Screen.RecommendedConfig.route) {
@@ -507,12 +528,28 @@ fun DroidspacesNavigation(
                         containerViewModel = containerViewModel,
                         onBack = {
                             navController.popBackStack()
+                        },
+                        onConvert = { toUnprivileged ->
+                            navController.navigate(Screen.ConvertContainer.createRoute(containerName, toUnprivileged))
                         }
                     )
                 } ?: LaunchedEffect(Unit) {
                     navController.popBackStack()
                 }
             }
+        }
+
+        composable(Screen.ConvertContainer.route) { backStackEntry ->
+            val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
+            val toUnprivileged = backStackEntry.arguments?.getString("to") == "unprivileged"
+            ConversionProgressScreen(
+                containerName = containerName,
+                toUnprivileged = toUnprivileged,
+                // Whichever way it ended, the list is read again.
+                onFinished = { sharedContainerViewModel.fetchContainerList() },
+                // The Edit screen under this one shows the config as it was, so both go.
+                onClose = { navController.popBackStack(Screen.Home.route, false) }
+            )
         }
 
         composable(Screen.Settings.route) {
