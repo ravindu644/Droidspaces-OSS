@@ -36,6 +36,7 @@ int ds_cmd_for_each(void (*visit)(struct ds_config *booted, pid_t pid,
                     void *arg);
 
 /* exec.c */
+int ds_init_on_host_root(pid_t pid);
 int enter_namespace(pid_t pid, struct ds_config *cfg);
 int enter_rootfs(struct ds_config *cfg, const char *user);
 int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user);
@@ -98,5 +99,6 @@ int stop_rootfs(struct ds_config *cfg, int skip_unmount);
 int stop_rootfs_with_timeout(struct ds_config *cfg, int skip_unmount,
                              int timeout_seconds);
 int stop_all_rootfs(void);
+void ds_container_request_halt(pid_t pid, struct ds_config *cfg);
 
 #endif /* DS_CONTAINER_CONTAINER_H */

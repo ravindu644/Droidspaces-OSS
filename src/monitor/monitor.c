@@ -19,6 +19,14 @@ static void close_and_forget(int *fd) {
   *fd = -1;
 }
 
+/* 1 while the pid we hold still is our container's init. It is reaped by the
+ * intermediate, not by us, so the number can change hands before we notice. */
+static int init_is_ours(const struct ds_config *cfg) {
+  return cfg->container_pid > 0 &&
+         (!cfg->ns_inode ||
+          ds_get_pid_ns_inode(cfg->container_pid) == cfg->ns_inode);
+}
+
 /* ds_monitor_run - Supervisor process for a single container instance.
  *
  * Called immediately after fork() in start_rootfs_locked(). Never returns,
@@ -43,7 +51,8 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   /* Monitor Hardening
    * Ignore common termination signals to prevent Android's process manager
    * from ending the supervisor prematurely. Monitor must only die via
-   * SIGKILL or successful container exit. */
+   * SIGKILL or successful container exit. SIGTERM does not end us either,
+   * but the heartbeat loop reads it and shuts the container down. */
   signal(SIGTERM, SIG_IGN);
   signal(SIGINT, SIG_IGN);
   signal(SIGQUIT, SIG_IGN);
@@ -119,6 +128,10 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   long long asked_pids = cfg->pids_limit;
   char asked_cpus[DS_CPUSET_LEN];
   safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
+
+  /* Set by SIGTERM and never cleared: a host that is going down does not
+   * want this container back, whatever its init does with the request. */
+  int halt_wanted = 0;
 
 reboot_loop:;
   /* Close whatever is left of the previous cycle's pipes. The handshake
@@ -456,9 +469,16 @@ reboot_loop:;
     sigset_t mask;
     sigemptyset(&mask);
     sigaddset(&mask, SIGCHLD);
+    /* SIGTERM is all a host that is shutting down tells us: systemd sends it
+     * to our session or unit, and its last sweep to everything. A guest
+     * systemd takes a SIGTERM of its own as "re-exec", so without us nothing
+     * halts until the SIGKILL a minute or more later. Blocked, it is queued
+     * for the signalfd even though it is ignored. */
+    sigaddset(&mask, SIGTERM);
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
-    int gw_wired = 0, net_tick = 0;
+    int gw_wired = 0, net_tick = 0, halt_sent = 0;
+    time_t kill_at = 0;
     struct timespec last_tick = {0, 0};
 
     while (1) {
@@ -491,6 +511,25 @@ reboot_loop:;
       clock_gettime(CLOCK_MONOTONIC, &now);
       long since_ms = (now.tv_sec - last_tick.tv_sec) * 1000 +
                       (now.tv_nsec - last_tick.tv_nsec) / 1000000;
+      /* A halt goes through /proc/<pid>/root, which is the host's own root
+       * until init has pivoted (on a sysvinit host that would be the host's
+       * initctl). stop never meets that, start holds the lifecycle lock
+       * until init execs, but a SIGTERM can come this early. So wait for
+       * the root, then give the guest DS_STOP_TIMEOUT, as stop does. */
+      if (halt_wanted && !halt_sent && init_is_ours(cfg) &&
+          !ds_init_on_host_root(cfg->container_pid)) {
+        halt_sent = 1;
+        write_monitor_debug_log(cfg->container_name,
+                                "Got SIGTERM, shutting the container down");
+        ds_container_request_halt(cfg->container_pid, cfg);
+        kill_at = now.tv_sec + DS_STOP_TIMEOUT;
+      }
+      if (kill_at && now.tv_sec >= kill_at) {
+        kill_at = 0;
+        if (init_is_ours(cfg))
+          kill(cfg->container_pid, SIGKILL);
+      }
+
       if (since_ms >= 500) {
         last_tick = now;
         ds_virtualize_update(cfg);
@@ -542,7 +581,8 @@ reboot_loop:;
         if (sfd_slot >= 0 && (pfds[sfd_slot].revents & POLLIN)) {
           struct signalfd_siginfo si;
           while (read(sfd, &si, sizeof(si)) == (ssize_t)sizeof(si))
-            ; /* drain */
+            if (si.ssi_signo == SIGTERM)
+              halt_wanted = 1;
         }
         if (con_slot >= 0 &&
             (pfds[con_slot].revents & (POLLIN | POLLHUP | POLLERR)))
@@ -663,8 +703,10 @@ reboot_loop:;
     }
   }
 
-  /* Reboot detection (internal reboot) */
-  if (WIFEXITED(status) && WEXITSTATUS(status) == DS_REBOOT_EXIT) {
+  /* Reboot detection (internal reboot). Not once we were told to terminate:
+   * procd reboots on the SIGTERM a shutting down host sends everything. */
+  if (WIFEXITED(status) && WEXITSTATUS(status) == DS_REBOOT_EXIT &&
+      !halt_wanted) {
     if (cfg->foreground) {
       printf("\n" C_WHITE "Droidspaces v%s : Container " C_GREEN
              "%s" C_RESET C_WHITE " is now Rebooting...." C_RESET "\n",

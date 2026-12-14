@@ -9,6 +9,18 @@
 
 /* Namespace Entry (shared for enter and run) */
 
+/* 1 while a container init still has the host's root: until pivot_root, and
+ * until its unshare the host's mount namespace. /proc/<pid>/root is the host
+ * then, and so is anything done through it. The pidfile is written before
+ * that point. */
+int ds_init_on_host_root(pid_t pid) {
+  char path[64];
+  struct stat ours, its;
+  snprintf(path, sizeof(path), "/proc/%d/root", (int)pid);
+  return stat("/", &ours) == 0 && stat(path, &its) == 0 &&
+         ours.st_dev == its.st_dev && ours.st_ino == its.st_ino;
+}
+
 int enter_namespace(pid_t pid, struct ds_config *cfg) {
   /* Verify process is still alive before trying to enter namespaces */
   if (kill(pid, 0) < 0) {
@@ -20,13 +32,8 @@ int enter_namespace(pid_t pid, struct ds_config *cfg) {
   int ns_fds[6];
   char path[PATH_MAX];
 
-  /* Until pivot_root, init still has the host's root, and until its
-   * unshare the host's mount namespace: a command entered then would run
-   * on the host. The pidfile is written before that point. */
-  struct stat ours, its;
-  snprintf(path, sizeof(path), "/proc/%d/root", pid);
-  if (stat("/", &ours) == 0 && stat(path, &its) == 0 &&
-      ours.st_dev == its.st_dev && ours.st_ino == its.st_ino) {
+  /* A command entered now would run on the host */
+  if (ds_init_on_host_root(pid)) {
     ds_error("Container PID %d is still booting, try again.", pid);
     return -1;
   }
