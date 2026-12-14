@@ -91,6 +91,20 @@ sudo systemctl enable --now droidspaces
 
 The unit expects the binary at `/usr/bin/droidspaces`, which is where the `.deb` puts it. Edit `ExecStart` if yours is elsewhere. Log out and in again for the group to apply.
 
+Stopping or restarting the daemon leaves running containers alone.
+
+## Optional: stop containers at shutdown
+
+A container that is still running when the host shuts down or reboots keeps its rootfs and its bind mounts busy, and the shutdown waits on it. This second unit runs [`droidspaces stop --all`](Linux-CLI.md#stop) first, which shuts every container down at the same time:
+
+```bash
+sudo cp init/systemd-service/droidspaces-containers.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now droidspaces-containers
+```
+
+It does not need the daemon. `sudo systemctl stop droidspaces-containers` stops every container by hand; start the unit again afterwards, because systemd only runs it at shutdown while it is active.
+
 ---
 
 Previous: [Android installation](Installation-Android.md) | Next: [Android app guide](Usage-Android-App.md)

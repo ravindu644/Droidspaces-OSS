@@ -101,6 +101,14 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 
 **Fix.** Fix the kernel. Apply the upstream fix for the function in that stack, or use a kernel that already carries it.
 
+## A Linux host takes a minute or two to shut down
+
+**Symptom.** With a container running, shutdown or reboot waits on a stop job for `droidspaces.service` and counts to 45 or 90 seconds. It may then print `Failed unmounting` for the filesystem that holds a rootfs or a bind mount.
+
+**Cause.** Nothing stopped the containers. The daemon unit of older releases let systemd signal the container monitors along with the daemon and wait for them, and those monitors ignored the signal.
+
+**Fix.** Update Droidspaces, copy `droidspaces.service` again and add `droidspaces-containers.service`, as in [Linux installation](Installation-Linux.md#optional-stop-containers-at-shutdown).
+
 ## The sparse image does not shrink after deleting files
 
 **Symptom.** You removed gigabytes inside the container, but `rootfs.img` on the phone is as large as before.

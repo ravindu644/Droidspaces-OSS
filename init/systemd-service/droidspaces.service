@@ -1,5 +1,6 @@
-# sudo cp /path/to/compiled/droidspaces /usr/bin/droidspaces
-# sudo chmod +x /usr/bin/droidspaces
+# install, not cp: it puts a new file in place, so it also works for an update
+# while the daemon or a container is still running the old one
+# sudo install -m 755 /path/to/compiled/droidspaces /usr/bin/droidspaces
 # sudo groupadd droidspaces
 # sudo usermod -aG droidspaces $USER
 # sudo cp init/systemd-service/droidspaces.service /etc/systemd/system/
@@ -12,6 +13,11 @@ After=network.target
 
 [Service]
 ExecStart=/usr/bin/droidspaces daemon --foreground
+# Stopping or restarting the daemon signals the daemon alone. The default
+# would also signal each container's monitor, which the daemon forked, and
+# stop every container with it. droidspaces-containers.service is what stops
+# them, at shutdown.
+KillMode=process
 Restart=on-failure
 RestartSec=5
 
