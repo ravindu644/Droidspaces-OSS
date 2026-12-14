@@ -26,6 +26,22 @@ log()   { echo "[SHIFT] $1"; }
 error() { echo "[ERROR] $1"; }
 
 TEMP_MOUNT=""
+MOUNTED=""
+
+# The fallback mount (toybox's) leaves its loop device bound after the
+# unmount, without autoclear, and the next conversion then finds the image
+# "in use". None was attached when this run began, the check below makes
+# sure, so once this run has tried to mount the image any left is its own,
+# a fallback that attached its loop and then failed included.
+detach_loops() {
+    [ -n "$MOUNTED" ] || return 0
+    for backing in /sys/block/loop*/loop/backing_file; do
+        [ -r "$backing" ] && [ "$(cat "$backing")" = "$IMG" ] || continue
+        dev="/dev/block/$(basename "$(dirname "$(dirname "$backing")")")"
+        "$BUSYBOX" losetup -d "$dev" 2>/dev/null || losetup -d "$dev" 2>/dev/null \
+            || error "Could not detach $dev from $IMG"
+    done
+}
 
 cleanup() {
     [ -n "$TEMP_MOUNT" ] || return 0
@@ -33,6 +49,7 @@ cleanup() {
         "$BUSYBOX" umount "$TEMP_MOUNT" 2>/dev/null \
             || "$BUSYBOX" umount -l "$TEMP_MOUNT" 2>/dev/null || true
     fi
+    detach_loops
     rmdir "$TEMP_MOUNT" 2>/dev/null || true
 }
 
@@ -102,6 +119,7 @@ elif [ -f "$ROOTFS" ]; then
     # Same label and same order as the export: BusyBox attaches the loop device,
     # because toybox's losetup refuses a backing path over 63 characters.
     chcon u:object_r:vold_data_file:s0 "$IMG" 2>/dev/null || true
+    MOUNTED=1
     if ! "$BUSYBOX" mount -t ext4 -o loop "$IMG" "$TEMP_MOUNT" 2>/dev/null \
        && ! mount -t ext4 -o loop "$IMG" "$TEMP_MOUNT" 2>/dev/null; then
         error "Failed to mount $IMG"
@@ -133,6 +151,7 @@ if [ -n "$TEMP_MOUNT" ]; then
         error "Converted, but the image could not be unmounted from $TEMP_MOUNT"
         exit 1
     fi
+    detach_loops
 fi
 
 log "Done."

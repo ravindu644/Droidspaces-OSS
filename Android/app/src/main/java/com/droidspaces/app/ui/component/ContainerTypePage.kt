@@ -8,6 +8,10 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 
@@ -48,19 +52,28 @@ fun ContainerTypePage(
         }
     ) {
         Spacer(Modifier.height(8.dp))
+        // What it is, then in bold what converting does: the facts below are the
+        // other type's, and come with the conversion
         GroupIntro(
-            context.getString(
-                when (pendingTo) {
-                    true -> R.string.ctype_unfinished_up
-                    false -> R.string.ctype_unfinished_down
-                    null -> if (unprivileged) R.string.ctype_is_unprivileged else R.string.ctype_is_privileged
-                },
-                containerName
-            )
+            buildAnnotatedString {
+                append(
+                    context.getString(
+                        when (pendingTo) {
+                            true -> R.string.ctype_unfinished_up
+                            false -> R.string.ctype_unfinished_down
+                            null -> if (unprivileged) R.string.ctype_is_unprivileged else R.string.ctype_is_privileged
+                        },
+                        containerName
+                    )
+                )
+                append(' ')
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(s(if (toUnprivileged) R.string.ctype_converting_to_unprivileged else R.string.ctype_converting_to_privileged))
+                }
+            }
         )
         if (unsaved) GroupIntro(s(R.string.ctype_save_first))
 
-        // The type it would become
         ContainerTypeFacts(unprivileged = toUnprivileged, converting = true)
 
         GroupHeader(s(R.string.ctype_what_happens))

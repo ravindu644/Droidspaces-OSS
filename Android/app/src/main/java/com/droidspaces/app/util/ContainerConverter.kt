@@ -40,10 +40,11 @@ object ContainerConverter {
             // rootfs: try the stop then, which fails when there is nothing to stop.
             if (ContainerManager.checkContainerStatus(container.name)?.first != false) {
                 logger.i("Stopping the container...")
-                val stopped = ContainerOperationExecutor.executeCommand(
-                    ContainerCommandBuilder.buildStopCommand(container), "stop", logger, skipHeader = true
-                )
-                if (!stopped) {
+                // The stop's own output is the backend's, not this job's: only a failure shows it
+                val stopped = Root.change("${ContainerCommandBuilder.buildStopCommand(container)} 2>&1", LIFECYCLE_TIMEOUT_MS)
+                if (!stopped.isSuccess) {
+                    // The output when there is some, the exit code when there is none
+                    stopped.errorText().lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { logger.e(it) }
                     logger.e("The container could not be stopped. Nothing was changed.")
                     return@withContext false
                 }

@@ -445,6 +445,8 @@
     <string name="ctype_happens_back">It can be converted back</string>
     <string name="ctype_happens_back_summary">From this same page, at any time.</string>
     <string name="ctype_save_first">Save or discard your changes first.</string>
+    <string name="ctype_converting_to_privileged">Converting it to a privileged container changes this:</string>
+    <string name="ctype_converting_to_unprivileged">Converting it to an unprivileged container changes this:</string>
     <string name="ctype_unfinished_up">A conversion of %1$s to an unprivileged container did not finish, and it will not start until it does. Convert again to finish it.</string>
     <string name="ctype_unfinished_down">A conversion of %1$s to a privileged container did not finish, and it will not start until it does. Convert again to finish it.</string>
     <string name="convert_to_unprivileged">Convert to unprivileged</string>
