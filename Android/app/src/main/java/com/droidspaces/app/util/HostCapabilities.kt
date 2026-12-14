@@ -28,6 +28,12 @@ data class HostCapabilities(
     private val natSupported get() = has("net_ns") && has("veth")
 
     /**
+     * Bind mounts with :owner. Must be reported outright, not assumed like [has]: a backend
+     * too old to know the option reads :ro:owner as one unknown flag and drops the :ro.
+     */
+    val idmappedBinds get() = flags["idmapped_binds"] == true
+
+    /**
      * NAT needs a network namespace and veth, gateway additionally a bridge.
      * Macvlan must be reported outright: a backend too old to know the key
      * would read net_mode=macvlan as unknown and fall back to NAT.

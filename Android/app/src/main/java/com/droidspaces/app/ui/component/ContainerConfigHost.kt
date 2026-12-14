@@ -177,6 +177,7 @@ fun ContainerConfigHost(
                 ConfigPage.Unprivileged -> typePage?.invoke(close)
                 ConfigPage.Mounts -> BindMountsPage(
                     mounts = state.bindMounts,
+                    unprivileged = state.unprivileged,
                     onSave = { onStateChange(state.copy(bindMounts = it)); close() },
                     onClose = close
                 )
