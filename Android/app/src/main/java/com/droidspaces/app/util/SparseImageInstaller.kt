@@ -92,12 +92,9 @@ object SparseImageInstaller {
             try {
                 // 5. Extract Tarball
                 logger.i("[SPARSE] Extracting tarball to mount point...")
-                val extractCmd = ContainerInstaller.extractCommand(tarball, mountPoint)
-
-                // For extraction, we stream the output to the logger's debug level
-                val extractResult = root(extractCmd)
+                val extractResult = ContainerInstaller.extract(context, tarball, mountPoint)
                 if (!extractResult.isSuccess) {
-                    throw Exception("Tarball extraction failed: ${extractResult.err.joinToString("\n")}")
+                    throw Exception("Tarball extraction failed: ${extractResult.errorText()}")
                 }
                 logger.i("[SPARSE] Extraction completed successfully")
 
