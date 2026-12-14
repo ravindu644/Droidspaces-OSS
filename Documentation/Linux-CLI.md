@@ -176,19 +176,15 @@ droidspaces version    # the version, for example v7.2.0
 
 Each flag that configures the container is saved in its config file on `start`, so it only has to be given once. [Container settings](Features.md) explains what each one does and when to use it; this table is the syntax. Old spellings still work: `--termux-x11` for `--x11` and `--allow-userns` for `--allow-sandboxing`.
 
-**Rootfs and identity**
+**General**
 
 | Flag | Value | Config key |
 |------|-------|------------|
+| `-n`, `--name` | container name; a comma-separated list for `stop` | `name` |
 | `-r`, `--rootfs` | directory with the rootfs | `rootfs_path` |
 | `-i`, `--rootfs-img` | ext4 image file or block device | `rootfs_path` |
-| `-n`, `--name` | container name; a comma-separated list for `stop` | `name` |
 | `-h`, `--hostname` | hostname inside the container, defaults to the name | `hostname` |
 | `-C`, `--conf`, `--config` | config file to load | |
-| `--reset` | reset the config to defaults, keeping name and rootfs | |
-| `--init` | absolute path of the init binary, no spaces, default `/sbin/init` | `custom_init` |
-| `-E`, `--env` | file of `KEY=value` lines, read again on every start, `enter` and `run`; a path with a `.` or `..` component is refused | `env_file` |
-| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro]`, repeatable or comma-separated; a saved `SRC:DEST` given again takes the new `:ro` or its absence | `bind_mounts` |
 
 **Networking**
 
@@ -198,46 +194,60 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `--nat-ip` | fixed address in `172.28.0.0/16`, NAT only | `static_nat_ip` |
 | `--upstream` | interfaces to send NAT traffic through, comma-separated, wildcards allowed; turns off auto-detection | `upstream_interfaces` |
 | `--port` | `HOST[:CONTAINER][/tcp\|udp\|tcp6\|udp6]`, default `tcp`, ranges as `a-b:a-b`, repeatable or comma-separated, NAT only | `port_forwards` |
-| `-d`, `--dns` | resolvers, comma-separated | `dns_servers` |
-| `-I`, `--disable-ipv6` | | `disable_ipv6` |
 | `--gateway`, `--gateway-container` | the running container that acts as router, required for gateway mode | `gateway_container` |
-| `--gateway-net` | LAN segment name, default `lan` | `gateway_net` |
 | `--gateway-iface` | the LAN interface's name inside the gateway, default `eth1` | `gateway_lan_ifname` |
+| `--gateway-net` | LAN segment name, default `lan` | `gateway_net` |
 | `--gateway-bridge` | host bridge name, default `ds-<gateway-net>` | `gateway_bridge` |
 | `--macvlan-parent` | host NIC, required for macvlan mode | `macvlan_parent` |
 | `--macvlan-mode` | `bridge` (default), `private`, `vepa`, `passthru` | `macvlan_mode` |
+| `-I`, `--disable-ipv6` | | `disable_ipv6` |
+| `-d`, `--dns` | resolvers, comma-separated | `dns_servers` |
 
-**Hardware and integration**
+**Integration and hardware**
 
 | Flag | Value | Config key |
 |------|-------|------------|
+| `-S`, `--enable-android-storage` | Android only | `enable_android_storage` |
 | `-H`, `--hw-access` | | `enable_hw_access` |
 | `--allow-vts` | with `--hw-access`, leave the host's `tty1` to `tty6` visible | `allow_vts` |
 | `--gpu` | | `enable_gpu_mode` |
 | `-X`, `--x11` | | `enable_x11` |
-| `--tx11-flags` | Android only, extra arguments for Termux:X11 | `tx11_extra_flags` |
-| `--virgl` | Android only | `enable_virgl` |
-| `--virgl-flags` | Android only, extra arguments for the VirGL server | `virgl_extra_flags` |
-| `--pulse-audio` | Android only | `enable_pulseaudio` |
 | `--anland` | Android only, Wayland desktop through the Anland app | `enable_anland` |
-| `-S`, `--enable-android-storage` | Android only | `enable_android_storage` |
+| `--virgl` | Android only | `enable_virgl` |
+| `--pulse-audio` | Android only | `enable_pulseaudio` |
 
-**Resource limits, security and boot**
+**Resource limits**
 
 | Flag | Value | Config key |
 |------|-------|------------|
 | `--memory` | size with `K`, `M`, `G` or `T`, minimum `4M` | `memory_limit`, in bytes |
 | `--allow-swap` | | `allow_swap` |
+| `--pids-limit` | process count, 16 to 4194304 | `pids_limit` |
 | `--cpus` | cores, fractions allowed, minimum `0.01` | `cpu_quota` and `cpu_period`, in microseconds |
 | `--cpuset-cpus` | CPU numbers and ranges, such as `0-3,6`; empty removes the pin | `cpuset_cpus` |
-| `--pids-limit` | process count, 16 to 4194304 | `pids_limit` |
+
+**Security and boot**
+
+| Flag | Value | Config key |
+|------|-------|------------|
+| `--unprivileged` | | `unprivileged` |
 | `-P`, `--selinux-permissive` | | `selinux_permissive` |
 | `--allow-sandboxing` | | `allow_sandboxing` |
 | `-V`, `--volatile` | | `volatile_mode` |
-| `--unprivileged` | | `unprivileged` |
 | `--force-cgroupv1` | | `force_cgroupv1` |
 | `--privileged` | `nomask`, `nocaps`, `noseccomp`, `shared`, `full`, comma-separated | `privileged` |
+
+**Advanced options**
+
+| Flag | Value | Config key |
+|------|-------|------------|
+| `-E`, `--env` | file of `KEY=value` lines, read again on every start, `enter` and `run`; a path with a `.` or `..` component is refused | `env_file` |
+| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro]`, repeatable or comma-separated; a saved `SRC:DEST` given again takes the new `:ro` or its absence | `bind_mounts` |
+| `--init` | absolute path of the init binary, no spaces, default `/sbin/init` | `custom_init` |
+| `--tx11-flags` | Android only, extra arguments for Termux:X11 | `tx11_extra_flags` |
+| `--virgl-flags` | Android only, extra arguments for the VirGL server | `virgl_extra_flags` |
 | `-f`, `--foreground` | attach your terminal to the container's console; Ctrl+Alt+Q stops the container. A start without a terminal turns it off | `foreground` |
+| `--reset` | reset the config to defaults, keeping name and rootfs | |
 
 **Session flags**, not saved
 

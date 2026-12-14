@@ -110,14 +110,14 @@ void print_usage(void) {
   printf(
       C_BOLD
       "Options (Security & Boot):" C_RESET "\n"
-      "  -P, --selinux-permissive  Set host SELinux to permissive mode\n"
-      "      --allow-sandboxing    Allow user namespaces for unprivileged "
-      "Docker, Podman, bwrap\n"
-      "  -V, --volatile            Discard changes on exit (OverlayFS)\n"
       "      --unprivileged        Run in a user namespace: root inside is "
       "not\n"
       "                            the host's root. Needs a rootfs shifted "
       "for it\n"
+      "  -P, --selinux-permissive  Set host SELinux to permissive mode\n"
+      "      --allow-sandboxing    Allow user namespaces for unprivileged "
+      "Docker, Podman, bwrap\n"
+      "  -V, --volatile            Discard changes on exit (OverlayFS)\n"
       "      --force-cgroupv1      Force legacy cgroup v1 hierarchy\n"
       "      --privileged=TAGS     Relax security: nomask, nocaps, noseccomp, "
       "shared, full\n\n");

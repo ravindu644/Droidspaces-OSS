@@ -175,6 +175,13 @@ page:
   symptom to cause to fix.
 - A fact lives on one page. The others link to it.
 
+The container config form (`ContainerConfigForm.kt`) sets the order of the settings everywhere
+else: `droidspaces --help` (`src/cli/usage.c`), the flag table in `Linux-CLI.md` and the sections
+of `Features.md` list them in the form's groups and row order. The help and the table open with a
+General group (name, rootfs, hostname) the form does not have, and a flag with no row goes at the
+end of its group. A new setting goes into all four at the same place, and moving a row moves it
+in the other three.
+
 Every claim needs a source. Quote labels from `strings.xml`. Take behaviour from the screen code or
 the C source, flags from the option parser, and anything about another project from that
 project's tree at a commit hash. A sentence you cannot source does not go in.
