@@ -201,6 +201,15 @@ In an [unprivileged container](#unprivileged-container) the files of a bound fol
 - The source path is taken as given and may not contain a symlink, or whoever can change a directory above it could point it at another folder. With one, the folder is bound as usual, with a warning: give the real path, such as `/storage/emulated/0/...` rather than `/sdcard/...` (shared storage is FUSE and cannot be mapped anyway).
 - In a privileged container the option is ignored with a warning: its root is the host's own.
 
+Where `:owner` cannot be used (an older kernel, a folder of the host's root, or more than one user inside who needs it), give the users who need the folder access with POSIX ACLs on the host side instead. A user with uid N inside an unprivileged container is uid 1024000000 + N on the host: a `jellyfin` user with uid 104 is 1024000104, root inside is 1024000000. Granting that uid read and write, and adding default entries so that new files carry the grant, keeps the folder usable whichever way the container is converted, with owners and modes left as they are:
+
+```sh
+setfacl -R -m u:1024000104:rwX /data/jellyfin
+setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
+```
+
+The first line lets the container's `jellyfin` in now; the second makes every file and folder created later open to it both as the privileged container's uid 104 and as the unprivileged one's 1024000104. Inside, the files still show `nobody` as their owner, but the kernel checks the ACL against the real uid. The filesystem has to support ACLs (Android's `/data` is mounted with `acl`), and the commands have to run as the host's root: Android has no `setfacl`, so run them in a privileged container that has the folder bound, such as this one before converting it. Only the users named get in; the container's root and other users stay out unless they are added the same way.
+
 ### Custom Init Binary
 
 `--init=PATH`, key `custom_init`. The program to run as PID 1 instead of `/sbin/init`. For a distribution that keeps its init elsewhere, or to start a shell as PID 1 when debugging a rootfs that will not boot.

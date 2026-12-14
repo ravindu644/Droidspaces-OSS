@@ -147,6 +147,14 @@ ip -6 route add default via fe80::1 dev eth0
 
 If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or newer and was built without that controller's cgroup v1 code. It is still there on cgroup v2, and Droidspaces uses it from there.
 
+## A bound folder shows `nobody` and refuses access in an unprivileged container
+
+**Symptom.** In an [unprivileged container](Features.md#unprivileged-container), a folder bound from the host lists its files as owned by `nobody`, and `ls` or writing there fails with `Permission denied`, even as root inside.
+
+**Cause.** The files keep their owners on the host, which are outside the container's id range, so its users, root included, are "others" to them.
+
+**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Act as the folder's owner** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
+
 ## An unprivileged OpenWrt hands out no addresses
 
 **Symptom.** Clients on the OpenWrt container's LAN get no address and no DNS. `logread` inside repeats `jail: failed to build jail fs` and `Instance dnsmasq ... in a crash loop`.
