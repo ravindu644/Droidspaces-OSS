@@ -13,6 +13,18 @@
  * The handshake pipes live in cfg across boot cycles. Closing one without
  * resetting it leaves a stale number that the next cycle closes again, and by
  * then that number belongs to whatever was opened in between. */
+/* Set by SIGTERM and never cleared: a host that is going down does not want
+ * this container back, whatever its init does with the request. A handler and
+ * not SIG_IGN, so one that arrives outside the heartbeat loop, during a boot
+ * handshake or between two reboot cycles, is not lost: ignored and unblocked
+ * it was discarded, and a guest rebooting during a host shutdown came back
+ * up. */
+static volatile sig_atomic_t halt_wanted;
+static void on_sigterm(int sig) {
+  (void)sig;
+  halt_wanted = 1;
+}
+
 static void close_and_forget(int *fd) {
   if (*fd >= 0)
     close(*fd);
@@ -52,8 +64,8 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
    * Ignore common termination signals to prevent Android's process manager
    * from ending the supervisor prematurely. Monitor must only die via
    * SIGKILL or successful container exit. SIGTERM does not end us either,
-   * but the heartbeat loop reads it and shuts the container down. */
-  signal(SIGTERM, SIG_IGN);
+   * but it is remembered, and the heartbeat loop shuts the container down. */
+  signal(SIGTERM, on_sigterm);
   signal(SIGINT, SIG_IGN);
   signal(SIGQUIT, SIG_IGN);
   signal(SIGHUP, SIG_IGN);
@@ -131,10 +143,6 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   long long asked_pids = cfg->pids_limit;
   char asked_cpus[DS_CPUSET_LEN];
   safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
-
-  /* Set by SIGTERM and never cleared: a host that is going down does not
-   * want this container back, whatever its init does with the request. */
-  int halt_wanted = 0;
 
 reboot_loop:;
   /* Close whatever is left of the previous cycle's pipes. The handshake
@@ -553,8 +561,9 @@ reboot_loop:;
     /* SIGTERM is all a host that is shutting down tells us: systemd sends it
      * to our session or unit, and its last sweep to everything. A guest
      * systemd takes a SIGTERM of its own as "re-exec", so without us nothing
-     * halts until the SIGKILL a minute or more later. Blocked, it is queued
-     * for the signalfd even though it is ignored. */
+     * halts until the SIGKILL a minute or more later. Blocked here, it comes
+     * through the signalfd and wakes the poll; anywhere else on_sigterm()
+     * takes it. */
     sigaddset(&mask, SIGTERM);
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
