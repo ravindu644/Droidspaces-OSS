@@ -166,6 +166,43 @@ void ds_net_steer_rx(const char *sys, const char *ifname) {
   write_file(path, mask);
 }
 
+/* Every interface in the netns that the sysfs at `sys` was mounted from */
+void ds_net_steer_rx_all(const char *sys) {
+  char path[PATH_MAX];
+  snprintf(path, sizeof(path), "%s/class/net", sys);
+  DIR *nd = opendir(path);
+  if (!nd)
+    return;
+  struct dirent *de;
+  while ((de = readdir(nd)) != NULL)
+    if (de->d_name[0] != '.' && strcmp(de->d_name, "lo") != 0)
+      ds_net_steer_rx(sys, de->d_name);
+  closedir(nd);
+}
+
+/* The same for an unprivileged container, from out here: before 4.19
+ * rps_cpus belongs to real root in every netns, so the container's own root
+ * cannot write it. A sysfs mounted from inside a netns shows that netns's
+ * devices, and the child keeps the mount to itself. */
+void ds_net_steer_rx_in(pid_t init_pid) {
+  char path[64];
+  snprintf(path, sizeof(path), "/proc/%d/ns/net", (int)init_pid);
+  int fd = open_container_netns(path);
+  if (fd < 0)
+    return;
+  pid_t pid = fork();
+  if (pid == 0) {
+    if (setns(fd, CLONE_NEWNET) == 0 && unshare(CLONE_NEWNS) == 0 &&
+        mount(NULL, "/", NULL, MS_REC | MS_SLAVE, NULL) == 0 &&
+        mount("sysfs", "/sys", "sysfs", 0, NULL) == 0)
+      ds_net_steer_rx_all("/sys");
+    _exit(0);
+  }
+  close(fd);
+  if (pid > 0)
+    waitpid(pid, NULL, 0);
+}
+
 /* Every host-side veth: TX checksum off (Samsung/MTK kernel workaround), and
  * RPS so a container's flows leave it in order. */
 void ds_net_prepare_host_veth(const char *ifname) {

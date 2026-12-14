@@ -383,6 +383,7 @@ class Volatile(DsTest):
         c.run("touch", "/mark-two")
         c.stop()
         self.assertFalse((c.rootfs / "mark-two").exists())
+        self.assertFalse((WORKSPACE / "Volatile" / c.name).exists(), "stop left the overlay's directory behind")
 
     def test_changes_persist_without_volatile(self):
         c = self.container("persist")

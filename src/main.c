@@ -491,6 +491,7 @@ int main(int argc, char **argv) {
       ret = 1;
       goto cleanup;
     }
+    ds_unprivileged_fallbacks(&cfg);
     if (check_requirements_hw(cfg.hw_access) < 0) {
       ret = 1;
       goto cleanup;
@@ -515,6 +516,7 @@ int main(int argc, char **argv) {
       ret = 1;
       goto cleanup;
     }
+    ds_unprivileged_fallbacks(&cfg);
     if (check_requirements_hw(cfg.hw_access) < 0) {
       ret = 1;
       goto cleanup;

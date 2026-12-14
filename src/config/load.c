@@ -163,6 +163,8 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
       cfg->allow_swap = parse_bool(val);
     } else if (strcmp(key, "volatile_mode") == 0) {
       cfg->volatile_mode = parse_bool(val);
+    } else if (strcmp(key, "unprivileged") == 0) {
+      cfg->unprivileged = parse_bool(val);
     } else if (strcmp(key, "force_cgroupv1") == 0) {
       cfg->force_cgroupv1 = parse_bool(val);
     } else if (strcmp(key, "block_nested_ns") == 0) {

@@ -78,7 +78,10 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
    * monitor never enters the container's cgroups. */
   int ns_flags = CLONE_NEWUTS | CLONE_NEWIPC;
 
-  if (unshare(ns_flags) < 0)
+  /* Not in unprivileged mode: a namespace belongs to the user namespace that
+   * made it, and these two made here would be the host's, so the guest could
+   * not even set its hostname. The intermediate takes them with the rest. */
+  if (!cfg->unprivileged && unshare(ns_flags) < 0)
     ds_die("unshare failed: %s", strerror(errno));
 
   int stdio_redirected = 0;
@@ -186,6 +189,17 @@ reboot_loop:;
    * internal reboot and a start after a crash all get the same clean slate. */
   ds_cgroup_setup(cfg);
 
+  /* Unprivileged mode: the intermediate tells us once its user namespace
+   * exists, we write the id maps from out here, it carries on as root in
+   * there. Only a process with CAP_SETUID in the parent namespace may write
+   * them, which the intermediate no longer is by then. */
+  int userns_ready[2] = {-1, -1}, userns_mapped[2] = {-1, -1};
+  if (cfg->unprivileged && (pipe2(userns_ready, O_CLOEXEC) < 0 ||
+                            pipe2(userns_mapped, O_CLOEXEC) < 0)) {
+    ds_error("Failed to create the id map pipes: %s", strerror(errno));
+    _exit(EXIT_FAILURE);
+  }
+
   pid_t mid_pid = fork();
   if (mid_pid < 0)
     _exit(EXIT_FAILURE);
@@ -200,15 +214,49 @@ reboot_loop:;
      * would isolate nothing. */
     ds_cgroup_join(cfg->container_name);
 
+    /* Everything that needs the host's root happens now, in a mount namespace
+     * of our own. After the unshare below we are nobody out here. */
+    if (cfg->unprivileged && boot_host_stage(cfg) < 0)
+      _exit(EXIT_FAILURE);
+
     int clone_flags = CLONE_NEWPID;
     if (cfg->net_mode != DS_NET_HOST)
       clone_flags |= CLONE_NEWNET;
     if (access("/proc/self/ns/cgroup", F_OK) == 0)
       clone_flags |= CLONE_NEWCGROUP;
+    /* One call: the kernel makes the user namespace first, so it owns every
+     * other namespace made with it. */
+    if (cfg->unprivileged)
+      clone_flags |= CLONE_NEWUSER | CLONE_NEWUTS | CLONE_NEWIPC;
 
     if (unshare(clone_flags) < 0) {
       ds_error("unshare(PID|NET|CGROUP) failed: %s", strerror(errno));
       _exit(EXIT_FAILURE);
+    }
+
+    if (cfg->unprivileged) {
+      char c = 'R';
+      close(userns_ready[0]);
+      close(userns_mapped[1]);
+      if (write(userns_ready[1], &c, 1) != 1 ||
+          read(userns_mapped[0], &c, 1) != 1 || c != 'M') {
+        ds_error("[USERNS] The monitor did not write our id maps.");
+        _exit(EXIT_FAILURE);
+      }
+      close(userns_ready[1]);
+      close(userns_mapped[0]);
+
+      /* The host's supplementary groups map to nothing in here */
+      if (setgroups(0, NULL) < 0 || setresgid(0, 0, 0) < 0 ||
+          setresuid(0, 0, 0) < 0) {
+        ds_error("[USERNS] Becoming root in the user namespace failed: %s",
+                 strerror(errno));
+        _exit(EXIT_FAILURE);
+      }
+      /* The id switch cleared dumpable, and /proc/<pid> of a task that is
+       * not dumpable belongs to the host's root, nobody in here. init binds
+       * its console through /proc/self/fd. LXC sets it back the same way. */
+      prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
     }
 
     pid_t init_pid = fork();
@@ -300,6 +348,27 @@ reboot_loop:;
     sync_pipe[1] = -1;
   }
 
+  if (cfg->unprivileged) {
+    char c = 0, map[64], path[64];
+    close(userns_ready[1]);
+    close(userns_mapped[0]);
+    int ok = read(userns_ready[0], &c, 1) == 1;
+    snprintf(map, sizeof(map), "0 %u %u\n", DS_IDMAP_BASE, DS_IDMAP_RANGE);
+    for (int i = 0; ok && i < 2; i++) {
+      snprintf(path, sizeof(path), "/proc/%d/%s", (int)mid_pid,
+               i ? "gid_map" : "uid_map");
+      if (write_file(path, map) < 0) {
+        ds_error("[USERNS] %s: %s", path, strerror(errno));
+        ok = 0;
+      }
+    }
+    c = ok ? 'M' : 'F';
+    if (write(userns_mapped[1], &c, 1) != 1)
+      ds_warn("[USERNS] The intermediate is gone: %s", strerror(errno));
+    close(userns_ready[0]);
+    close(userns_mapped[1]);
+  }
+
   /* Monitor: NAT networking handshake
    *
    * Sequence (all non-blocking after pipes are ready):
@@ -336,6 +405,14 @@ reboot_loop:;
       ds_log("[NET] Monitor: received init_pid=%d, waiting for READY...",
              (int)netns_pid);
       cfg->container_pid = netns_pid;
+
+      /* The intermediate rewrites the pidfile on a reboot cycle, but in
+       * unprivileged mode it can no longer write out here. */
+      if (cfg->unprivileged && cfg->reboot_cycle) {
+        char pid_str[32];
+        snprintf(pid_str, sizeof(pid_str), "%d", (int)netns_pid);
+        write_file_atomic(cfg->pidfile, pid_str);
+      }
 
       /* Close the ends we don't need */
       close_and_forget(&cfg->net_ready_pipe[1]); /* monitor reads */
@@ -384,6 +461,10 @@ reboot_loop:;
        * so the gateway execs its init with every client cable already present.
        */
       ds_net_rewire_gateway_clients(cfg->container_name, netns_pid);
+
+      if (cfg->unprivileged &&
+          (cfg->net_mode == DS_NET_NAT || cfg->net_mode == DS_NET_GATEWAY))
+        ds_net_steer_rx_in(netns_pid);
 
       /* Send handshake to init */
       struct ds_net_handshake hs;

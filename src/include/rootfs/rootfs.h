@@ -25,6 +25,7 @@ int is_mountpoint(const char *path);
 
 /* volatile.c */
 int setup_volatile_overlay(struct ds_config *cfg);
+void ds_volatile_dir(struct ds_config *cfg);
 int cleanup_volatile_overlay(struct ds_config *cfg);
 int check_volatile_mode(struct ds_config *cfg);
 

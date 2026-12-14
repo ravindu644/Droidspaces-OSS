@@ -197,6 +197,8 @@ Chosen once, when the container is installed.
 
 **Hostname.** `--hostname=NAME`, key `hostname`. Defaults to the container name.
 
+**Unprivileged mode.** `--unprivileged`, key `unprivileged`. The container runs in a user namespace: its root is not the host's root, and its users 0 to 65535 are the host's 1024000000 to 1024065535. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead. It needs a host with cgroup v2. What a user namespace cannot have goes back to its default, with a warning, and is saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids. A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes. There is no toggle in the app and no tool that converts a rootfs yet.
+
 **Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up.
 
 ---

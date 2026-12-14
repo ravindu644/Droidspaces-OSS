@@ -9,6 +9,11 @@
 #define DS_BOOT_BOOT_H
 
 /* init.c */
+/* Where boot_host_stage() leaves what only the host's root can reach, as the
+ * container sees it. init binds each entry to its place. */
+#define DS_PARK_DIR "/dev/.droidspaces"
+
+int boot_host_stage(struct ds_config *cfg);
 int internal_boot(struct ds_config *cfg);
 
 /* env.c */

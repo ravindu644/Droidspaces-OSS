@@ -1,0 +1,325 @@
+"""Unprivileged containers: --unprivileged boots a rootfs in a user namespace, where root inside is an
+ordinary uid outside (ids 0..65535 inside are IDMAP_BASE.. outside).
+
+The runtime only starts a rootfs whose files are already owned by that range and shifts nothing itself,
+and these tests run without sudo. So the shifting is done by a normal privileged test container, whose
+root is the host's root: it binds the unprivileged work directory and chowns inside it. The same helper
+deletes those trees afterwards, which nobody else out here may.
+
+The work directory is under /var/tmp, not the usual cache: the container's root is a stranger on the
+host and has to be able to walk to its rootfs, and a home directory is often 0700. It is made with
+mkdtemp, because a root helper chowns and deletes in it and /var/tmp is everybody's: a name anyone
+could guess could be put there first and aimed somewhere else.
+"""
+
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from dstest import WORKSPACE, Container, DsTest, base_rootfs, ds, require_daemon
+
+IDMAP_BASE = 1024000000
+IDMAP_RANGE = 65536
+WORK = None
+helper = None
+
+
+def setUpModule():
+    global WORK, helper
+    require_daemon()
+    if "--unprivileged" not in ds("--help").stdout:
+        raise unittest.SkipTest("the installed droidspaces has no --unprivileged")
+    WORK = Path(tempfile.mkdtemp(prefix="droidspaces-tests-", dir="/var/tmp"))
+    WORK.chmod(0o755)
+    helper = Container("unpriv-helper")
+    try:
+        helper.prepare().start("-B", f"{WORK}:/work")
+    except BaseException:
+        # unittest does not call tearDownModule when setUpModule raises.
+        helper.cleanup()
+        shutil.rmtree(WORK, ignore_errors=True)
+        raise
+
+
+def tearDownModule():
+    if helper is None:
+        return
+    # Whatever a failed test left behind is owned by the mapped range, so it goes from in here.
+    helper.sh("rm -rf /work/* /work/.[!.]* 2>/dev/null; true", check=False)
+    helper.cleanup()
+    shutil.rmtree(WORK, ignore_errors=True)
+
+
+class Unpriv(Container):
+    """A test container whose rootfs is shifted into the mapped range."""
+
+    def __init__(self, tag):
+        super().__init__(tag)
+        self.work = WORK / self.name
+        self.rootfs = self.work / "rootfs"
+
+    def prepare(self, shifted=True):
+        self._wipe()
+        self.work.mkdir(parents=True)
+        self.work.chmod(0o755)  # whatever the umask: the container's root has to walk through here
+        subprocess.run(["cp", "-a", "--reflink=auto", str(base_rootfs()), str(self.rootfs)], check=True)
+        if shifted:
+            self.shift()
+        return self
+
+    def shift(self):
+        # The base rootfs was unpacked without root, so every file in it belongs to whoever ran the
+        # tests. Inside the container that has to read as root, and tester's home as tester.
+        inside = f"/work/{self.name}/rootfs"
+        helper.sh(f"chown -R -h {IDMAP_BASE}:{IDMAP_BASE} {inside} && "
+                  f"chown -R -h {IDMAP_BASE + 1000}:{IDMAP_BASE + 1000} {inside}/home/tester")
+
+    def _wipe(self):
+        # The helper deletes what only root may. No moving aside as the base class does: its
+        # .stale directory is in the cache, which can be another filesystem than /var/tmp.
+        if helper is not None and self.work.exists():
+            helper.sh(f"rm -rf /work/{self.name}", check=False)
+        shutil.rmtree(self.work, ignore_errors=True)
+
+
+class UnprivTest(DsTest):
+    def container(self, tag, *flags, start=True, shifted=True, **kw):
+        c = Unpriv(tag).prepare(shifted=shifted)
+        self.addCleanup(c.cleanup)
+        if start:
+            c.start("--unprivileged", *flags, **kw)
+        return c
+
+    @classmethod
+    def shared_container(cls, tag, *flags, **kw):
+        c = Unpriv(tag).prepare()
+        cls.addClassCleanup(c.cleanup)
+        c.start("--unprivileged", *flags, **kw)
+        return c
+
+
+def host_uid(pid):
+    with open(f"/proc/{pid}/status") as f:
+        for line in f:
+            if line.startswith("Uid:"):
+                return int(line.split()[1])
+    return None
+
+
+class Identity(UnprivTest):
+    @classmethod
+    def setUpClass(cls):
+        cls.c = cls.shared_container("unpriv")
+
+    def test_root_inside_is_a_stranger_outside(self):
+        self.assertEqual(self.c.sh("id -u"), "0")
+        self.assertEqual(self.c.sh("cat /proc/1/uid_map").split(), ["0", str(IDMAP_BASE), str(IDMAP_RANGE)])
+        self.assertEqual(self.c.sh("cat /proc/1/gid_map").split(), ["0", str(IDMAP_BASE), str(IDMAP_RANGE)])
+        self.assertEqual(host_uid(self.c.pid()), IDMAP_BASE)
+
+    def test_a_user_inside_is_the_base_plus_its_uid(self):
+        self.assertEqual(self.c.sh("id -u", user="tester"), "1000")
+        self.c.sh("touch /home/tester/made-inside", user="tester")
+        self.assertEqual((self.c.rootfs / "home/tester/made-inside").stat().st_uid, IDMAP_BASE + 1000)
+
+    def test_info_reports_it(self):
+        self.assertEqual(self.c.info()["unprivileged"], 1)
+
+    def test_enter(self):
+        text, code = self.c.enter("echo MARK-$(id -u)-$(id -un)")
+        self.assertIn("MARK-0-root", text)
+        self.assertEqual(code, 0)
+        text, _ = self.c.enter("echo MARK-$(id -u)", user="tester")
+        self.assertIn("MARK-1000", text)
+
+    def test_the_hostname_is_ours_to_set(self):
+        # Only true when the UTS namespace was born inside the user namespace.
+        self.assertEqual(self.c.sh("hostname renamed && hostname"), "renamed")
+        self.c.sh(f"hostname {self.c.name}")
+
+    def test_our_own_mounts_work(self):
+        self.assertEqual(self.c.sh("mount -t tmpfs none /mnt && echo ok && umount /mnt"), "ok")
+
+    def test_device_nodes_cannot_be_made(self):
+        p = self.c.run("mknod", "/tmp/sda", "b", "8", "0", check=False)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Operation not permitted", p.stderr)
+
+    def test_a_device_node_in_the_rootfs_cannot_be_opened(self):
+        # One the guest could not make, brought in the way a tarball or a privileged past does.
+        # 1:3 is /dev/null: harmless if it ever opens, and a regular file would take the write too.
+        c = self.container("unpriv-node", start=False)
+        node = f"/work/{c.name}/rootfs/root/planted"
+        helper.sh(f"mknod {node} c 1 3 && chown {IDMAP_BASE}:{IDMAP_BASE} {node} && chmod 600 {node}")
+        c.start("--unprivileged")
+        p = c.run("sh", "-c", "echo x > /root/planted", check=False)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Permission denied", p.stderr)
+        self.assertIn("nodev", c.sh("grep ' / ' /proc/mounts"))
+
+    def test_host_sysctls_are_out_of_reach_even_without_the_mask(self):
+        # Writes back the value that is already there, so a hole in the confinement changes nothing.
+        # The mask is lifted first: what has to refuse is the kernel, on ownership alone.
+        p = self.c.run("sh", "-c", "v=$(cat /proc/sys/kernel/panic) && mount -o remount,bind,rw /proc/sys && "
+                       "echo $v > /proc/sys/kernel/panic", check=False)
+        self.c.sh("mount -o remount,bind,ro /proc/sys", check=False)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Permission denied", p.stderr)
+
+    def test_ping_range_covers_the_mapped_gids(self):
+        self.assertEqual(self.c.sh("cat /proc/sys/net/ipv4/ping_group_range").split(), ["0", str(IDMAP_RANGE - 1)])
+
+
+class Lifecycle(UnprivTest):
+    def test_stop_and_start_again(self):
+        c = self.container("unpriv-life")
+        first = c.pid()
+        c.stop(expect=0)
+        self.assertIsNone(c.pid())
+        c.start("--unprivileged")
+        self.assertNotEqual(c.pid(), first)
+        self.assertEqual(c.sh("id -u"), "0")
+
+    def test_restart(self):
+        c = self.container("unpriv-restart")
+        first = c.pid()
+        c.restart()
+        self.assertNotEqual(c.pid(), first)
+        self.assertEqual(host_uid(c.pid()), IDMAP_BASE)
+
+    def test_volatile(self):
+        c = self.container("unpriv-vol", "--volatile")
+        self.assertEqual(c.fstype("/"), "overlay")
+        # In / and not in /root, which is 0700 and now the mapped root's: we could not look in there.
+        c.sh("echo gone > /volatile-marker")
+        self.assertEqual(c.sh("cat /volatile-marker"), "gone")
+        c.stop(expect=0)
+        self.assertTrue((c.rootfs / "etc").exists())
+        self.assertFalse((c.rootfs / "volatile-marker").exists())
+        self.assertFalse((WORKSPACE / "Volatile" / c.name).exists())
+
+
+class Binds(UnprivTest):
+    def share(self, c):
+        share = c.work / "share"
+        share.mkdir()
+        share.chmod(0o777)
+        (share / "file").write_text("hello\n")
+        return share
+
+    def test_a_read_only_bind_is_locked(self):
+        c = self.container("unpriv-bind", start=False)
+        share = self.share(c)
+        c.start("--unprivileged", "-B", f"{share}:/mnt/ro:ro", "-B", f"{share}:/mnt/rw")
+        self.assertEqual(c.sh("cat /mnt/ro/file"), "hello")
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/ro/x", check=False).stderr)
+        # A bind the guest's own root had made from nothing could be flipped back. This one is its copy
+        # of what the host parked read-only (sorted by destination, so /mnt/ro is the first), and the
+        # flag came along locked.
+        self.assertNotEqual(c.run("mount", "-o", "remount,bind,rw", "/mnt/ro", check=False).returncode, 0)
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/ro/x", check=False).stderr)
+        park = "/dev/.droidspaces/bind0"
+        self.assertNotEqual(c.run("mount", "-o", "remount,bind,rw", park, check=False).returncode, 0)
+        self.assertIn("Read-only file system", c.run("touch", f"{park}/x", check=False).stderr)
+        self.assertEqual(c.sh("touch /mnt/rw/from-inside && echo ok"), "ok")
+        self.assertEqual((share / "from-inside").stat().st_uid, IDMAP_BASE)
+        # Only root in there walks the parking place: a bind behind a closed directory stays closed.
+        self.assertNotEqual(c.run("ls", park, user="tester", check=False).returncode, 0)
+
+    def test_its_mounts_are_its_own_to_take_down(self):
+        # What the host mounted for it arrives locked, and an init fails to unmount that at every
+        # shutdown. So the container's root makes them itself: /tmp, /run, and its copy of each bind.
+        c = self.container("unpriv-own", start=False)
+        share = self.share(c)
+        c.start("--unprivileged", "-B", f"{share}:/mnt/ro:ro")
+        for mnt in ("/mnt/ro", "/tmp"):
+            self.assertEqual(c.run("umount", "-l", mnt, check=False).returncode, 0, mnt)
+
+    def test_a_file_bound_over_resolv_conf_stays(self):
+        # The guest's network files are written after the binds, so the runtime finds this one mounted
+        # and leaves it. Written first, its own resolv.conf is a symlink, and a bind onto one is refused.
+        c = self.container("unpriv-resolv", start=False)
+        share = self.share(c)
+        (share / "resolv").write_text("nameserver 192.0.2.53\n")
+        c.start("--unprivileged", "-B", f"{share}/resolv:/etc/resolv.conf")
+        self.assertEqual(c.sh("cat /etc/resolv.conf"), "nameserver 192.0.2.53")
+
+    def test_a_destination_behind_a_planted_symlink_stays_inside(self):
+        c = self.container("unpriv-link")
+        share = self.share(c)
+        victim = c.work / "victim"
+        victim.mkdir()
+        # The guest aims the next boot's bind at a directory outside its rootfs. The same path has to
+        # exist inside too, or the link dangles in there and the bind is only skipped.
+        c.sh(f"mkdir -p {victim} && ln -s {victim} /mnt/link")
+        c.stop(expect=0)
+        c.start("--unprivileged", "-B", f"{share}/file:/mnt/link/bound")
+        self.assertEqual(list(victim.iterdir()), [])
+        self.assertEqual(c.sh(f"cat {victim}/bound"), "hello")
+
+    def test_the_host_root_is_not_a_source(self):
+        c = self.container("unpriv-root", "-B", "/:/mnt/host")
+        self.assertEqual(c.sh("ls /mnt/host 2>/dev/null | wc -l"), "0")
+
+
+class Refusals(UnprivTest):
+    def test_a_rootfs_that_is_not_shifted(self):
+        c = self.container("unpriv-plain", start=False, shifted=False)
+        p = c.start("--unprivileged", expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("not shifted", p.stdout + p.stderr)
+        self.assertIsNone(c.pid())
+
+    def test_a_shifted_rootfs_without_the_option(self):
+        c = self.container("unpriv-noflag", start=False)
+        p = c.start(expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("shifted for unprivileged mode", p.stdout + p.stderr)
+        self.assertIsNone(c.pid())
+
+    def test_a_shifted_rootfs_whose_root_gave_its_top_away(self):
+        # chown 5:7 / inside is the guest's to do, and must not be a way around the refusal
+        c = self.container("unpriv-top", start=False)
+        for owner in (f"{IDMAP_BASE + 5}:{IDMAP_BASE + 7}", f"0:{IDMAP_BASE + 7}"):
+            helper.sh(f"chown {owner} /work/{c.name}/rootfs")
+            p = c.start(expect=None)
+            self.assertNotEqual(p.returncode, 0, owner)
+            self.assertIn("shifted for unprivileged mode", p.stdout + p.stderr)
+            self.assertIsNone(c.pid())
+
+    def test_a_rootfs_its_root_cannot_walk_to(self):
+        c = self.container("unpriv-closed", start=False)
+        c.work.chmod(0o700)
+        self.addCleanup(c.work.chmod, 0o755)
+        p = c.start("--unprivileged", expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn(f"cannot enter {c.work}", p.stdout + p.stderr)
+        self.assertIsNone(c.pid())
+
+
+class Fallbacks(UnprivTest):
+    def test_what_a_user_namespace_cannot_have_goes_back_to_the_default(self):
+        c = self.container("unpriv-fallback", start=False)
+        p = c.start("--unprivileged", "--net=host", "--hw-access", "--force-cgroupv1", "--privileged=noseccomp")
+        out = p.stdout + p.stderr
+        for what in ("Host networking", "Hardware access", "Cgroup v1", "--privileged"):
+            self.assertIn(f"{what} is not available in unprivileged mode", out)
+        info = c.info()
+        self.assertEqual(info["networking_mode"], "NAT")
+        self.assertEqual(info["hw_access"], "none")
+        self.assertEqual(info["force_cgroup_v1"], 0)
+        self.assertNotIn("privileged_mode", info)
+        # A network namespace of its own, not the host's
+        self.assertIn("eth0", c.sh("ls /sys/class/net"))
+        self.assertEqual(c.sh("grep Seccomp: /proc/1/status").split()[1], "2")
+        # And saved that way: the next start has nothing left to correct
+        c.stop(expect=0)
+        p = c.start(reset=False)
+        self.assertNotIn("not available in unprivileged mode", p.stdout + p.stderr)
+        self.assertEqual(c.info()["networking_mode"], "NAT")
+
+
+if __name__ == "__main__":
+    unittest.main()

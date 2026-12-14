@@ -232,6 +232,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `-P`, `--selinux-permissive` | | `selinux_permissive` |
 | `--allow-sandboxing` | | `allow_sandboxing` |
 | `-V`, `--volatile` | | `volatile_mode` |
+| `--unprivileged` | | `unprivileged` |
 | `--force-cgroupv1` | | `force_cgroupv1` |
 | `--privileged` | `nomask`, `nocaps`, `noseccomp`, `shared`, `full`, comma-separated | `privileged` |
 | `-f`, `--foreground` | attach your terminal to the container's console; Ctrl+Alt+Q stops the container. A start without a terminal turns it off | `foreground` |
@@ -282,7 +283,7 @@ Every JSON output is one flat object on one line, with strings and integers only
 - `networking_mode` (`NAT`, `host`, `none`, `gateway` or `macvlan`), then by mode: `nat_ip` and `upstream_interfaces`; `gateway_container`, `gateway_net`, `gateway_bridge` and `gateway_iface`; or `macvlan_parent` and `macvlan_mode`.
 - `disable_ipv6`, `hw_access` (`full`, `GPU` or `none`), and on Android `android_storage`, `tx11_flags`, `virgl`, `virgl_flags`, `pulseaudio` and `anland`.
 - `selinux` (`Permissive` or `Enforcing`) on a host with SELinux.
-- `volatile_mode`, `force_cgroup_v1`, `memory_limit` (bytes), `cpu_quota`, `cpu_period`, `cpuset_cpus` (the CPUs a pinned container runs on, empty when it is not pinned), `pids_limit`, `sandboxing_allowed`, `vts_allowed`, `foreground_mode`, `dns_servers`, `port_forwards`, `privileged_mode` (when set), `bind_mount_count`, `env_var_count`.
+- `volatile_mode`, `unprivileged`, `force_cgroup_v1`, `memory_limit` (bytes), `cpu_quota`, `cpu_period`, `cpuset_cpus` (the CPUs a pinned container runs on, empty when it is not pinned), `pids_limit`, `sandboxing_allowed`, `vts_allowed`, `foreground_mode`, `dns_servers`, `port_forwards`, `privileged_mode` (when set), `bind_mount_count`, `env_var_count`.
 
 Keys that do not apply are left out, and the limits are read from the container's cgroup, not from its config.
 

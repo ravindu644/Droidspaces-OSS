@@ -180,6 +180,8 @@ int setup_veth_host_side(struct ds_config *cfg, pid_t child_pid);
 /* netns.c */
 void ds_net_prepare_host_veth(const char *ifname);
 void ds_net_steer_rx(const char *sys, const char *ifname);
+void ds_net_steer_rx_all(const char *sys);
+void ds_net_steer_rx_in(pid_t init_pid);
 
 /* nl/addr.c */
 int ds_nl_add_addr4(ds_nl_ctx_t *ctx, const char *ifname, uint32_t ip_be,

@@ -52,6 +52,17 @@ struct ds_tty_info {
  * may not fit, ranges always will */
 #define DS_CPUSET_LEN 128
 
+/* Unprivileged mode maps container ids 0..65535 onto this host range. The app
+ * shifts the rootfs into it, the runtime only starts an already shifted one.
+ * Android uids are user * 100000 + appid, so this sits where no real user is
+ * (user 10240). It is a multiple of 100000 on purpose: Android's packet
+ * filter takes uid % 100000 below 10000 for a system uid that Doze and
+ * battery saver never cut off, so container uid N must look like app id N,
+ * the way uid 0 of a normal container does. And a multiple of 65536, as
+ * systemd asks of a container's range. */
+#define DS_IDMAP_BASE 1024000000u
+#define DS_IDMAP_RANGE 65536u
+
 struct ds_port_forward {
   uint16_t host_port;          /* port on the Android/Linux host  */
   uint16_t host_port_end;      /* end of range (0 if single) */
@@ -108,6 +119,7 @@ struct ds_config {
   int pulseaudio;          /* --pulse-audio (Android only) */
   int anland;              /* --anland: embed anland display daemon (Android) */
   int volatile_mode;       /* --volatile */
+  int unprivileged;        /* --unprivileged: run in a user namespace */
   int disable_ipv6;        /* --disable-ipv6 */
   int android_storage;     /* --enable-android-storage */
   int selinux_permissive;  /* --selinux-permissive */

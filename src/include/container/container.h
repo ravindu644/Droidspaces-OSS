@@ -93,6 +93,7 @@ int restart_rootfs(struct ds_config *cfg, int argc, char **argv);
 
 /* start.c */
 int start_rootfs(struct ds_config *cfg);
+void ds_unprivileged_fallbacks(struct ds_config *cfg);
 
 /* stop.c */
 int stop_rootfs(struct ds_config *cfg, int skip_unmount);

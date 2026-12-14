@@ -56,6 +56,24 @@ void ds_cgroup_setup(struct ds_config *cfg) {
     sanitize_container_name(cfg->container_name, safe_name, sizeof(safe_name));
     snprintf(dir, sizeof(dir), "/sys/fs/cgroup/droidspaces/%s", safe_name);
     mkdir_fresh(dir);
+
+    /* Delegation to an unprivileged container, as LXC's cgfsng_chown does it:
+     * its root owns the directory and the files the kernel lists as safe to
+     * hand over. The limit files stay ours, so it cannot lift its own limits.
+     * A kernel without the list (before 4.15) gets the two that always exist.
+     */
+    if (cfg->unprivileged) {
+      char list[256] = "cgroup.procs\ncgroup.subtree_control\n", file[PATH_MAX];
+      read_file("/sys/kernel/cgroup/delegate", list, sizeof(list));
+      if (chown(dir, DS_IDMAP_BASE, DS_IDMAP_BASE) < 0)
+        ds_warn("[CGROUP] chown %s: %s", dir, strerror(errno));
+      for (char *sv = NULL, *f = strtok_r(list, "\n", &sv); f;
+           f = strtok_r(NULL, "\n", &sv)) {
+        snprintf(file, sizeof(file), "%s/%s", dir, f);
+        if (chown(file, DS_IDMAP_BASE, DS_IDMAP_BASE) < 0 && errno != ENOENT)
+          ds_warn("[CGROUP] chown %s: %s", file, strerror(errno));
+      }
+    }
   }
 
   ds_cgroup_apply_limits(cfg);

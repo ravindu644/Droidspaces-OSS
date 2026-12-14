@@ -43,6 +43,7 @@ static void ds_config_serialize_known(FILE *f, struct ds_config *cfg) {
   fprintf(f, "allow_vts=%d\n", cfg->allow_vts);
   fprintf(f, "allow_swap=%d\n", cfg->allow_swap);
   fprintf(f, "volatile_mode=%d\n", cfg->volatile_mode);
+  fprintf(f, "unprivileged=%d\n", cfg->unprivileged);
   fprintf(f, "force_cgroupv1=%d\n", cfg->force_cgroupv1);
   if (cfg->memory_limit > 0)
     fprintf(f, "memory_limit=%lld\n", cfg->memory_limit);

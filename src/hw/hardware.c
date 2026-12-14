@@ -106,6 +106,13 @@ int setup_hardware_access(struct ds_config *cfg) {
   if (cfg->hw_access || cfg->gpu_mode)
     setup_gpu_groups();
 
+  /* On Android an unprivileged container gets its sockets from where
+   * boot_host_stage() parked them (ds_setup_parked_sockets): from in here
+   * Termux's side is out of reach. A Linux desktop's X0 is world-searchable
+   * and is bridged below as always. */
+  if (cfg->unprivileged && is_android())
+    return 0;
+
   /* 2. Bridge the host X11 socket when --x11 is set */
   ds_setup_x11_socket(cfg);
 
@@ -119,4 +126,29 @@ int setup_hardware_access(struct ds_config *cfg) {
   ds_setup_anland_socket(cfg);
 
   return 0;
+}
+
+/* The sockets boot_host_stage() parked, each bound to where the guest looks
+ * for it. Made by the container's own root, so they are its mounts to take
+ * down again at shutdown. */
+void ds_setup_parked_sockets(struct ds_config *cfg) {
+  if (!is_android())
+    return;
+  const struct {
+    int on;
+    const char *park, *dst, *label;
+  } socks[] = {
+      {cfg->x11, DS_PARK_DIR "/x11", DS_X11_CONTAINER_DIR "/" TX11_DISPLAY_SOCK,
+       "X11"},
+      {cfg->virgl, DS_PARK_DIR "/virgl", DS_VIRGL_SOCKET, "VirGL"},
+      {cfg->pulseaudio, DS_PARK_DIR "/pulse", DS_PULSE_SOCKET, "PulseAudio"},
+      {cfg->anland, DS_PARK_DIR "/anland", "/run/display.sock", "Anland"},
+  };
+  if (cfg->x11 && mkdir(DS_X11_CONTAINER_DIR, 01777) == 0)
+    chmod(DS_X11_CONTAINER_DIR, 01777);
+  for (size_t i = 0; i < sizeof(socks) / sizeof(socks[0]); i++)
+    if (socks[i].on && access(socks[i].park, F_OK) == 0 &&
+        ds_bind_mount_socket(socks[i].park, socks[i].dst, 0, socks[i].label) ==
+            0)
+      ds_log("[%s] socket bind-mounted into container", socks[i].label);
 }

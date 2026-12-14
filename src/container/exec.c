@@ -32,6 +32,32 @@ int enter_namespace(pid_t pid, struct ds_config *cfg) {
   int ns_fds[6];
   char path[PATH_MAX];
 
+  /* An unprivileged container has a user namespace of its own, and that one
+   * goes first: its other namespaces belong to it, and we must not walk into
+   * its mount namespace still holding the host's root. A normal container
+   * shares ours, and setns() to your own user namespace is EINVAL. Opened
+   * here with the rest, entered below. Any doubt fails closed. */
+  int user_fd = -1;
+  struct stat ours, its;
+  snprintf(path, sizeof(path), "/proc/%d/ns/user", pid);
+  if (stat(path, &its) == 0) {
+    if (stat("/proc/self/ns/user", &ours) < 0) {
+      ds_error("Cannot read our own user namespace: %s", strerror(errno));
+      return -1;
+    }
+    if (ours.st_dev != its.st_dev || ours.st_ino != its.st_ino) {
+      user_fd = open(path, O_RDONLY | O_CLOEXEC);
+      if (user_fd < 0) {
+        ds_error("Failed to open user namespace at %s: %s", path,
+                 strerror(errno));
+        return -1;
+      }
+    }
+  } else if (errno != ENOENT) {
+    ds_error("Cannot read user namespace at %s: %s", path, strerror(errno));
+    return -1;
+  }
+
   /* A command entered now would run on the host */
   if (ds_init_on_host_root(pid)) {
     ds_error("Container PID %d is still booting, try again.", pid);
@@ -49,6 +75,8 @@ int enter_namespace(pid_t pid, struct ds_config *cfg) {
         /* Cleanup previous fds */
         for (int j = 0; j < i; j++)
           close(ns_fds[j]);
+        if (user_fd >= 0)
+          close(user_fd);
         return -1;
       }
       if (errno != ENOENT && i != 5) {
@@ -59,6 +87,18 @@ int enter_namespace(pid_t pid, struct ds_config *cfg) {
   }
 
   /* 2. Enter namespaces */
+  if (user_fd >= 0) {
+    int r = setns(user_fd, CLONE_NEWUSER);
+    close(user_fd);
+    if (r < 0) {
+      ds_error("setns(user) failed: %s", strerror(errno));
+      for (int j = 0; j < 6; j++)
+        if (ns_fds[j] >= 0)
+          close(ns_fds[j]);
+      return -1;
+    }
+  }
+
   for (int i = 0; i < 6; i++) {
     if (ns_fds[i] < 0)
       continue;
@@ -83,6 +123,18 @@ int enter_namespace(pid_t pid, struct ds_config *cfg) {
       }
     }
     close(ns_fds[i]);
+  }
+
+  /* Joining the user namespace gave us its capabilities but no id in it.
+   * Become its root, and stay dumpable so /proc/self keeps working. */
+  if (user_fd >= 0) {
+    if (setgroups(0, NULL) < 0 || setresgid(0, 0, 0) < 0 ||
+        setresuid(0, 0, 0) < 0) {
+      ds_error("Becoming root in the user namespace failed: %s",
+               strerror(errno));
+      return -1;
+    }
+    prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
   }
 
   return 0;

@@ -114,6 +114,10 @@ void print_usage(void) {
       "      --allow-sandboxing    Allow user namespaces for unprivileged "
       "Docker, Podman, bwrap\n"
       "  -V, --volatile            Discard changes on exit (OverlayFS)\n"
+      "      --unprivileged        Run in a user namespace: root inside is "
+      "not\n"
+      "                            the host's root. Needs a rootfs shifted "
+      "for it\n"
       "      --force-cgroupv1      Force legacy cgroup v1 hierarchy\n"
       "      --privileged=TAGS     Relax security: nomask, nocaps, noseccomp, "
       "shared, full\n\n");

@@ -191,6 +191,14 @@ uid_t proc_uid(pid_t pid) {
   return (uid_t)uid;
 }
 
+/* 1 if pid runs as a container's root as the host sees it: the host's own
+ * root, or the mapped root of an unprivileged container. Every "is this one of
+ * our inits or monitors" test asks here, so the two modes cannot drift. */
+int proc_is_container_root(pid_t pid) {
+  uid_t uid = proc_uid(pid);
+  return uid == 0 || uid == DS_IDMAP_BASE;
+}
+
 /* Field 22: when the process started, in clock ticks since boot, or 0. */
 unsigned long long proc_starttime(pid_t pid) {
   char buf[1024];

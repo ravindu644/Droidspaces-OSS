@@ -21,7 +21,7 @@ static pid_t init_on_mount(const char *mpath, const pid_t *pids, size_t count) {
     struct stat st;
     snprintf(path, sizeof(path), "/proc/%d/root", (int)pids[i]);
     if (stat(path, &st) == 0 && st.st_dev == m.st_dev &&
-        is_container_init(pids[i]) && proc_uid(pids[i]) == 0)
+        is_container_init(pids[i]) && proc_is_container_root(pids[i]))
       return pids[i];
   }
   return 0;
