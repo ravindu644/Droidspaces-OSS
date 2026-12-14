@@ -264,6 +264,15 @@ pid_t ds_spawn_daemon(ds_child_fn child_fn, void *user_data,
     dup2(pipefd[1], STDOUT_FILENO);
     dup2(pipefd[1], STDERR_FILENO);
     close(pipefd[1]);
+    /* And not the caller's stdin: a helper outlives the command that started
+     * it, and over adb or ssh the session cannot end while anything still
+     * holds its input, so a direct `start --x11` never came back. */
+    int devnull = open("/dev/null", O_RDONLY);
+    if (devnull >= 0) {
+      dup2(devnull, STDIN_FILENO);
+      if (devnull != STDIN_FILENO)
+        close(devnull);
+    }
     /* The daemon already runs from "/", but a direct start would hand the
      * helper the caller's directory. ART dies at startup when that is gone or
      * out of the Termux uid's reach, and it would keep the mount busy. */
