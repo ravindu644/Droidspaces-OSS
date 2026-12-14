@@ -140,6 +140,8 @@ This is not a switch, because it describes the rootfs: an unprivileged container
 
 What you give up for it: files shared in from the device keep their owners, so most of them cannot be changed from inside. And five settings are turned off: **Hardware Access**, **Android Storage**, the **Host** network mode, **Force Cgroup V1** and **Privileged Mode**. The app greys them out, or leaves them out, for such a container. On the command line they go back to their default with a warning and are saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids.
 
+Inside, the kernel refuses what needs the host's root. Three more calls are refused because the kernel leaves them to settings Android keeps loose: reading the host's kernel log (`dmesg`), BPF and `perf_event_open`, as systemd-nspawn and Docker do. The rootfs is mounted `nodev`, because a device node in it would be the container root's to open, and the app also removes device nodes when it moves a rootfs into the range, at install and at conversion; overlay whiteouts stay. The container cannot make new ones.
+
 Needs `CONFIG_USER_NS` and a host with cgroup v2. Without them the app disables the choice and says which one is missing.
 
 The command line has no converter. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead.
@@ -188,7 +190,16 @@ Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container w
 
 ### Bind Mounts
 
-`--bind=SRC:DEST[:ro]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot.
+`--bind=SRC:DEST[:ro][:owner[=UID]]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot. An option it does not know is refused.
+
+In an [unprivileged container](#unprivileged-container) the files of a bound folder keep their owners on the host, and those are not the container's, so inside they all show as `nobody` and its root can only do what "others" may. **Act as the folder's owner** in the app, `:owner` on the command line, changes that for one owner: the owner of the folder on the host becomes the container's root (`:owner=1000` makes it user 1000 instead), and what that user writes there belongs to the folder's owner on the host. Everyone else still shows as `nobody`. It is systemd-nspawn's `rootidmap`.
+
+- A folder that belongs to the host's root is not mapped: the container's root would write as the host's root. It is bound as usual, with a warning.
+- It needs Linux 5.12 or newer and a filesystem that allows idmapped mounts: ext4 and vfat do from 5.12, f2fs (Android's `/data`) only from a later release, though Android's 5.15 kernels carry it. `droidspaces check` asks the kernel and reports `idmapped_binds`. Where it cannot be done the folder is bound as usual, with a warning.
+- The bind is always `nosuid` and `nodev`, and a mount inside the folder does not show up. A setuid bit set from inside stays on the file, though, and on a Linux host whose filesystem is not mounted `nosuid` another local user could run that file as the folder's owner. Android's `/data` is `nosuid`.
+- The owner's uid is used for the group too, as systemd does: new files get that group, and a file whose group is another one shows as `nogroup`.
+- The source path is taken as given and may not contain a symlink, or whoever can change a directory above it could point it at another folder. With one, the folder is bound as usual, with a warning: give the real path, such as `/storage/emulated/0/...` rather than `/sdcard/...` (shared storage is FUSE and cannot be mapped anyway).
+- In a privileged container the option is ignored with a warning: its root is the host's own.
 
 ### Custom Init Binary
 

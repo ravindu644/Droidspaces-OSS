@@ -242,7 +242,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | Flag | Value | Config key |
 |------|-------|------------|
 | `-E`, `--env` | file of `KEY=value` lines, read again on every start, `enter` and `run`; a path with a `.` or `..` component is refused | `env_file` |
-| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro]`, repeatable or comma-separated; a saved `SRC:DEST` given again takes the new `:ro` or its absence | `bind_mounts` |
+| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro][:owner[=UID]]`, repeatable or comma-separated; a saved `SRC:DEST` given again takes the new options or their absence; `:owner` [maps the folder's owner](Features.md#bind-mounts) in an unprivileged container | `bind_mounts` |
 | `--init` | absolute path of the init binary, no spaces, default `/sbin/init` | `custom_init` |
 | `--tx11-flags` | Android only, extra arguments for Termux:X11 | `tx11_extra_flags` |
 | `--virgl-flags` | Android only, extra arguments for the VirGL server | `virgl_extra_flags` |

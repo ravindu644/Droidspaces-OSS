@@ -147,6 +147,14 @@ ip -6 route add default via fe80::1 dev eth0
 
 If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or newer and was built without that controller's cgroup v1 code. It is still there on cgroup v2, and Droidspaces uses it from there.
 
+## An unprivileged OpenWrt hands out no addresses
+
+**Symptom.** Clients on the OpenWrt container's LAN get no address and no DNS. `logread` inside repeats `jail: failed to build jail fs` and `Instance dnsmasq ... in a crash loop`.
+
+**Cause.** procd starts dnsmasq and odhcpd in its `ujail` sandbox, which builds the sandbox's `/dev` with `mknod`. An [unprivileged container](Features.md#unprivileged-container) cannot make device nodes, so every jailed service fails. procd runs a service unjailed when `/sbin/ujail` is missing.
+
+**Fix.** An OpenWrt container installed by the app has a boot script, `/etc/init.d/droidspaces-ujail`, that sets `ujail` aside when `mknod` is refused and puts it back when it works, so it follows a conversion either way. For an OpenWrt container installed before that script existed, run inside it `mv /sbin/ujail /sbin/ujail.droidspaces-off` and restart it; move it back before converting the container to privileged.
+
 ## Getting help
 
 1. Run `droidspaces check` and note anything marked missing.
