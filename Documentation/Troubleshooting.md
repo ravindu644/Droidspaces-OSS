@@ -59,6 +59,18 @@ dumpsys connectivity | sed 's/}}/\n/g' | grep 'InterfaceName: wlan0' | grep -o '
 
 Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, when on cellular.
 
+## No IPv6 default route on a kernel older than 5.3
+
+**Symptom.** The container has an IPv6 address, but `ip -6 route` shows no default route and nothing reaches the IPv6 internet. `networkctl status eth0` stays at "configuring", and the journal of `systemd-networkd` has `eth0: Could not set NDisc route: Operation not supported`. IPv4 works.
+
+**Cause.** From version 257 on, systemd-networkd installs the gateway it learns from a router advertisement through a kernel nexthop object (systemd commit `0f8afaf94dd2`). Nexthop objects came with Linux 5.3 (kernel commit `ab84be7e54fc`), so an older kernel refuses the request. A container whose systemd is older than 257, or that does not use systemd-networkd, is not affected.
+
+**Fix.** There is none yet, and IPv4 carries everything in the meantime. In NAT mode, where the router is always `fe80::1`, the route can be added by hand inside the container until its next restart:
+
+```sh
+ip -6 route add default via fe80::1 dev eth0
+```
+
 ## Wi-Fi or mobile data drops on the phone when a container starts
 
 **Symptom.** The phone's own connection stops working when a host mode container starts or stops, and sometimes only a reboot brings it back.
