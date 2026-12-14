@@ -639,6 +639,36 @@ if $TEST -f "$ROOTFS_PATH/etc/init.d/boot" && $GREP -q -- '-t debugfs debugfs' "
     $SED -i '/-t debugfs debugfs/d' "$ROOTFS_PATH/etc/init.d/boot"
 fi
 
+# procd's ujail builds each jail's /dev with mknod, which a user namespace
+# refuses, so in an unprivileged container every jailed service (dnsmasq,
+# odhcpd...) crash-loops and the router hands out no addresses. procd runs a
+# service unjailed when /sbin/ujail is missing. Decided at every boot by
+# trying mknod itself, so a conversion either way is followed.
+if $TEST -x "$ROOTFS_PATH/sbin/ujail" && $TEST -f "$ROOTFS_PATH/etc/rc.common"; then
+    log "OpenWrt detected, running services unjailed in unprivileged mode..."
+    $CAT > "$ROOTFS_PATH/etc/init.d/droidspaces-ujail" << 'EOF'
+#!/bin/sh /etc/rc.common
+# Droidspaces: ujail builds each jail's /dev with mknod, which an unprivileged
+# container (a user namespace) refuses, and procd runs services unjailed when
+# /sbin/ujail is missing. Without it those services also lose procd's seccomp
+# profiles; the container's own namespace and seccomp still hold them.
+START=11
+
+boot() {
+	if mknod /tmp/.ds-ujail-probe c 1 3 2>/dev/null; then
+		rm -f /tmp/.ds-ujail-probe
+		[ -e /sbin/ujail.droidspaces-off ] && mv /sbin/ujail.droidspaces-off /sbin/ujail
+	else
+		[ -e /sbin/ujail ] && mv /sbin/ujail /sbin/ujail.droidspaces-off
+	fi
+	return 0
+}
+EOF
+    $CHMOD 755 "$ROOTFS_PATH/etc/init.d/droidspaces-ujail"
+    $MKDIR -p "$ROOTFS_PATH/etc/rc.d"
+    $LN -sf ../init.d/droidspaces-ujail "$ROOTFS_PATH/etc/rc.d/S11droidspaces-ujail"
+fi
+
 # --- 7. Miscellaneous Fixes ---
 
 # Configure logrotate
