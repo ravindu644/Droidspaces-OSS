@@ -97,5 +97,6 @@ int start_rootfs(struct ds_config *cfg);
 int stop_rootfs(struct ds_config *cfg, int skip_unmount);
 int stop_rootfs_with_timeout(struct ds_config *cfg, int skip_unmount,
                              int timeout_seconds);
+int stop_all_rootfs(void);
 
 #endif /* DS_CONTAINER_CONTAINER_H */

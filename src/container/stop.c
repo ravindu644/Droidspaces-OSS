@@ -268,3 +268,65 @@ int stop_rootfs_with_timeout(struct ds_config *cfg, int skip_unmount,
 int stop_rootfs(struct ds_config *cfg, int skip_unmount) {
   return stop_rootfs_with_timeout(cfg, skip_unmount, DS_STOP_TIMEOUT);
 }
+
+/* stop --all: every running container at once, which is what a host that is
+ * shutting down has time for. A stop blocks on its own polls and logs through
+ * a global, so each one gets a process. 0 when all of them stopped or nothing
+ * was running, 1 otherwise. */
+int stop_all_rootfs(void) {
+  DIR *d = opendir(get_pids_dir());
+  struct ds_config c;
+  pid_t pid;
+  int running = 0, failed = 0;
+
+  while (d && next_running(d, &c, &pid)) {
+    pid_t child = fork();
+    if (child == 0) {
+      /* We may stop waiting before this stop is done, and whoever reads our
+       * output closes it then. The teardown must not die of that. */
+      signal(SIGPIPE, SIG_IGN);
+      /* The scan gave us a name and a pidfile. A container whose monitor
+       * does not answer is torn down by its host config, as stop -n does. */
+      ds_config_peek(c.container_name, &c);
+      safe_strncpy(ds_log_container_name, c.container_name,
+                   sizeof(ds_log_container_name));
+      _exit(stop_rootfs(&c, 0) != 0);
+    }
+    if (child < 0) {
+      ds_error("Cannot stop '%s': fork: %s", c.container_name, strerror(errno));
+      failed = 1;
+    } else {
+      running++;
+    }
+  }
+  if (d)
+    closedir(d);
+  if (!running && !failed)
+    ds_log("No containers are running.");
+
+  /* The shutdown hooks run this, and Android's init waits on an `on shutdown`
+   * exec for as long as it takes. So this gives up on its own, past what one
+   * stop can take: the graceful wait, 5 s for SIGKILL to land, 5 s for the
+   * monitor's helpers and room for the teardown. A stop still going by then
+   * finishes without us. */
+  const int poll_ms = 20;
+  for (int waited_ms = 0; running > 0;) {
+    int st;
+    pid_t r = waitpid(-1, &st, WNOHANG);
+    if (r > 0) {
+      running--;
+      if (!WIFEXITED(st) || WEXITSTATUS(st))
+        failed = 1;
+    } else if (r < 0 && errno != EINTR) {
+      break;
+    } else if (waited_ms >= DS_STOP_ALL_TIMEOUT * 1000) {
+      ds_error("%d container(s) still stopping after %d seconds, not waiting.",
+               running, DS_STOP_ALL_TIMEOUT);
+      return 1;
+    } else {
+      usleep(poll_ms * 1000);
+      waited_ms += poll_ms;
+    }
+  }
+  return failed;
+}

@@ -44,12 +44,15 @@ void print_usage(void) {
          "  daemon                    Run daemon mode (use --foreground for "
          "foreground execution)\n\n");
 
-  printf(C_BOLD "Options (General):" C_RESET "\n"
-                "  -n, --name=NAME           Container name (mandatory)\n"
-                "  -r, --rootfs=PATH         Path to rootfs directory\n"
-                "  -i, --rootfs-img=PATH     Path to rootfs image (.img)\n"
-                "  -h, --hostname=NAME       Set container hostname\n"
-                "  -C, --conf=PATH           Load configuration from file\n\n");
+  printf(C_BOLD
+         "Options (General):" C_RESET "\n"
+         "  -n, --name=NAME           Container name (mandatory)\n"
+         "  -r, --rootfs=PATH         Path to rootfs directory\n"
+         "  -i, --rootfs-img=PATH     Path to rootfs image (.img)\n"
+         "  -h, --hostname=NAME       Set container hostname\n"
+         "  -C, --conf=PATH           Load configuration from file\n"
+         "      --all                 With stop: every running container, "
+         "at once\n\n");
 
   printf(
       C_BOLD

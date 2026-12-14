@@ -90,6 +90,7 @@
 #define DS_STOP_TIMEOUT 15       /* seconds */
 #define DS_RETRY_DELAY_US 200000 /* 200ms */
 #define DS_REBOOT_EXIT 249       /* exit code: in-container reboot */
+#define DS_STOP_ALL_TIMEOUT (DS_STOP_TIMEOUT + 20)
 
 /* Workspace paths */
 #define DS_WORKSPACE_ANDROID "/data/local/Droidspaces"

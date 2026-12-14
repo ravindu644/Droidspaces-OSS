@@ -170,6 +170,7 @@ const struct option long_options[] = {
     {"init", required_argument, 0, 269},
     {"help", no_argument, 0, 286},
     {"version", no_argument, 0, 287},
+    {"all", no_argument, 0, 288},
     {0, 0, 0, 0}};
 
 /* Levenshtein distance, enough to catch a typo in a command or flag name.

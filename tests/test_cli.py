@@ -83,6 +83,12 @@ class Cli(DsTest):
             self.assertEqual(p.returncode, 2, args)
             self.assertIn(msg, p.stderr, args)
 
+    def test_all_goes_with_stop_only(self):
+        for args in (["--all", "start"], ["--all", "show"], ["--name=x", "--all", "stop"], ["--all"]):
+            p = ds(*args)
+            self.assertEqual(p.returncode, 2, args)
+        self.assertIn("--all goes with 'stop' alone", ds("--all", "restart").stderr)
+
     def test_no_command_and_help_need_no_root(self):
         # Without the daemon, a user who is not root hit the root gate before these
         env = dict(os.environ, DS_NO_PROXY="1")

@@ -10,7 +10,7 @@ import time
 import unittest
 from pathlib import Path
 
-from dstest import DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, require_daemon, strip_ansi
+from dstest import DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, require_daemon, running_names, strip_ansi
 
 
 def setUpModule():
@@ -83,6 +83,18 @@ class Lifecycle(DsTest):
         ds("-n", f"{a.name},{b.name}", "stop", check=True)
         self.assertIsNone(a.pid())
         self.assertIsNone(b.pid())
+
+    def test_stop_all_stops_every_running_container(self):
+        # It would take the user's own containers down with ours
+        if foreign_running():
+            self.skipTest(f"other containers running: {foreign_running()}")
+        a, b = self.container("all-a"), self.container("all-b")
+        ds("stop", "--all", check=True)
+        self.assertIsNone(a.pid())
+        self.assertIsNone(b.pid())
+        self.assertEqual(running_names(), [])
+        # Nothing left to stop is not a failure: the shutdown hook runs this every time
+        ds("stop", "--all", check=True)
 
     def test_name_can_be_left_out_with_one_container_running(self):
         if foreign_running():

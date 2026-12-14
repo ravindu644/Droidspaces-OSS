@@ -69,9 +69,12 @@ Takes every flag in [Flags](#flags) and saves the ones that configure the contai
 ```
 droidspaces --name=NAME stop          # one container
 droidspaces --name=a,b,c stop         # several, one after another
+droidspaces stop --all                # every running container, at the same time
 ```
 
 Asks the container's init to shut down the way its init system expects, waits up to 15 seconds, then kills it.
+
+`--all` takes no name. It exits `0` when every container stopped or none was running, and `1` if one failed or was still stopping after 35 seconds. It is what the [shutdown unit](Installation-Linux.md#optional-stop-containers-at-shutdown) runs.
 
 ## restart
 
@@ -340,7 +343,7 @@ sudo droidspaces --json show
 | Code | Meaning |
 |------|---------|
 | `0` | Success. `check` always exits `0`: read `requirements_met` instead. |
-| `1` | A bad flag value such as `--net=foo`, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list, a daemon that refused you. |
+| `1` | A bad flag value such as `--net=foo`, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
 | `2` | A mistyped command line: an unknown, ambiguous or incomplete option, or a missing or unknown command. The error names the closest real spelling when there is one. |
 | `255` | `start`, `stop` or `restart` failed, or `info`, `enter` or `run` found the container not running. |
 
