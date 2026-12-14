@@ -156,21 +156,62 @@ void ds_privileged_names(int mask, char *buf, size_t size, const char *sep) {
                               priv_bits[i].name);
 }
 
+/* A uid inside the container: digits only, below the size of the map */
+static int parse_container_uid(const char *s, unsigned *out) {
+  if (!isdigit((unsigned char)*s))
+    return 0;
+  char *end;
+  errno = 0;
+  unsigned long v = strtoul(s, &end, 10);
+  if (errno || *end != '\0' || v >= DS_IDMAP_RANGE)
+    return 0;
+  *out = (unsigned)v;
+  return 1;
+}
+
 int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
                        size_t err_size) {
   char *dest = strchr(spec, ':');
   if (!dest) {
     snprintf(err, err_size,
-             "Invalid bind mount format: %s (expected SRC:DEST[:ro])", spec);
+             "Invalid bind mount format: %s (expected "
+             "SRC:DEST[:ro][:owner[=UID]])",
+             spec);
     return -1;
   }
   *dest++ = '\0';
   char *flag = strchr(dest, ':');
   if (flag)
     *flag++ = '\0';
-  int ro = flag && strcmp(trim_whitespace(flag), "ro") == 0;
   const char *src = trim_whitespace(spec);
   dest = trim_whitespace(dest);
+
+  /* An option this build does not know is refused, not ignored: a bind that
+   * silently lost its :ro would be writable. */
+  int ro = 0, map_owner = 0;
+  unsigned owner_uid = 0;
+  while (flag) {
+    char *next = strchr(flag, ':');
+    if (next)
+      *next++ = '\0';
+    const char *f = trim_whitespace(flag);
+    if (strcmp(f, "ro") == 0) {
+      ro = 1;
+    } else if (strcmp(f, "owner") == 0) {
+      map_owner = 1;
+      owner_uid = 0;
+    } else if (strncmp(f, "owner=", 6) == 0 &&
+               parse_container_uid(f + 6, &owner_uid)) {
+      map_owner = 1;
+    } else {
+      snprintf(err, err_size,
+               "Unknown bind mount option '%s' for %s (expected ro, owner or "
+               "owner=UID with UID below %u)",
+               f, src, DS_IDMAP_RANGE);
+      return -1;
+    }
+    flag = next;
+  }
 
   /* A source must already be absolute: the CLI's arrive that way from
    * ds_resolve_argv_paths, and a config file is read by a root daemon whose
@@ -187,7 +228,7 @@ int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
              dest);
     return -1;
   }
-  if (ds_config_add_bind(cfg, src, dest, ro) < 0) {
+  if (ds_config_add_bind(cfg, src, dest, ro, map_owner, owner_uid) < 0) {
     snprintf(err, err_size, "Cannot add bind mount %s:%s", src, dest);
     return -1;
   }
@@ -195,20 +236,22 @@ int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
 }
 
 int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
-                       int ro) {
+                       int ro, int map_owner, unsigned owner_uid) {
   if (!src || !dest || src[0] == '\0' || dest[0] == '\0')
     return 0;
   /* Defensive: callers must pre-validate; this is a last-resort assert */
   if (!validate_bind_destination(dest))
     return -1;
 
-  /* A pair already there keeps its slot but takes the later flag: CLI flags
+  /* A pair already there keeps its slot but takes the later flags: CLI flags
    * land on top of the saved config, so -B a:b makes a saved a:b:ro
    * writable instead of being dropped */
   for (int i = 0; i < cfg->bind_count; i++) {
     if (strcmp(cfg->binds[i].src, src) == 0 &&
         strcmp(cfg->binds[i].dest, dest) == 0) {
       cfg->binds[i].ro = ro;
+      cfg->binds[i].map_owner = map_owner;
+      cfg->binds[i].owner_uid = owner_uid;
       return 0;
     }
   }
@@ -249,6 +292,8 @@ int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
   safe_strncpy(cfg->binds[cfg->bind_count].dest, dest,
                sizeof(cfg->binds[cfg->bind_count].dest));
   cfg->binds[cfg->bind_count].ro = ro;
+  cfg->binds[cfg->bind_count].map_owner = map_owner;
+  cfg->binds[cfg->bind_count].owner_uid = owner_uid;
   cfg->bind_count++;
   return 1;
 }

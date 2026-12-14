@@ -25,7 +25,15 @@ int setup_custom_binds(struct ds_config *cfg, const char *rootfs) {
       if (access(park, F_OK) != 0)
         continue;
       src = park;
-    } else if (realpath(src, real_src) && strcmp(real_src, "/") == 0) {
+    } else if (cfg->binds[i].map_owner) {
+      /* The owner is mapped into a user namespace; here root is the host's
+       * own and there is none, so the bind is the usual one. */
+      ds_warn("Bind %s: owner mapping needs an unprivileged container, bound "
+              "as usual",
+              cfg->binds[i].src);
+    }
+    if (!cfg->unprivileged && realpath(src, real_src) &&
+        strcmp(real_src, "/") == 0) {
       /* Handing the container the whole host filesystem defeats isolation.
        * realpath() so "//", "/.." and "/x/.." cannot dodge the check. */
       ds_error("Security Violation: Bind source / (host root) is not allowed, "

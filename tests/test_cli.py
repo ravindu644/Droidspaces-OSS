@@ -40,7 +40,7 @@ class Cli(DsTest):
         self.assertEqual(d["kernel_version"], 1)
         self.assertIn("requirements_met", d)
         self.assertIn(tree_version(), d["version"])
-        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs", "cpu_pinning"):
+        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs", "cpu_pinning", "idmapped_binds"):
             self.assertIn(d[probe], (0, 1), probe)
         # The probe asks for a real filter; every kernel this suite runs on has seccomp filters
         self.assertEqual(d["seccomp"], 1)

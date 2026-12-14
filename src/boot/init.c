@@ -98,6 +98,19 @@ static void host_stage_binds(struct ds_config *cfg) {
       continue;
     }
     snprintf(park, sizeof(park), DS_PARK_DIR "/bind%d", i);
+    /* Read-only, nosuid and nodev come with the idmapped clone itself. One
+     * that cannot be made is today's bind, never something more. */
+    if (cfg->binds[i].map_owner) {
+      if (bind_mount_owner_mapped(cfg->binds[i].src, park + 1,
+                                  cfg->binds[i].owner_uid,
+                                  cfg->binds[i].ro) == 0)
+        continue;
+      ds_warn("Cannot map the owner of %s (%s): it is bound as usual, its "
+              "files show as nobody inside",
+              cfg->binds[i].src,
+              errno == ELOOP ? "a symlink in its path, give the real one"
+                             : strerror(errno));
+    }
     if (bind_mount(cfg->binds[i].src, park + 1) < 0) {
       ds_warn("Failed to bind mount %s: %s (skipping)", cfg->binds[i].src,
               strerror(errno));

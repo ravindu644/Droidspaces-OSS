@@ -24,6 +24,12 @@ struct ds_bind_mount {
   char src[PATH_MAX];
   char dest[PATH_MAX];
   int ro; /* 1 = remount read-only after bind */
+  /* :owner[=UID], unprivileged only: the source's owner on the host is
+   * container uid owner_uid in an idmapped mount (systemd-nspawn's
+   * rootidmap), every other host id stays nobody. A flag of its own so a
+   * zeroed entry maps nothing. */
+  int map_owner;
+  unsigned owner_uid;
 };
 
 struct ds_env_var {
@@ -267,7 +273,7 @@ int ds_parse_port_forward(char *spec, struct ds_config *cfg, char *err,
                           size_t err_size);
 void ds_privileged_names(int mask, char *buf, size_t size, const char *sep);
 int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
-                       int ro);
+                       int ro, int map_owner, unsigned owner_uid);
 void free_config_binds(struct ds_config *cfg);
 int parse_privileged(const char *value, struct ds_config *cfg);
 

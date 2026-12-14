@@ -12,6 +12,7 @@ mkdtemp, because a root helper chowns and deletes in it and /var/tmp is everybod
 could guess could be put there first and aimed somewhere else.
 """
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -268,6 +269,111 @@ class Binds(UnprivTest):
     def test_the_host_root_is_not_a_source(self):
         c = self.container("unpriv-root", "-B", "/:/mnt/host")
         self.assertEqual(c.sh("ls /mnt/host 2>/dev/null | wc -l"), "0")
+
+
+class OwnerBinds(UnprivTest):
+    """-B SRC:DEST:owner[=UID]: an idmapped bind where only the folder's owner on the host is mapped, to
+    the container's root (or to UID), and every other host id stays nobody (systemd-nspawn's rootidmap).
+    The share is ours, so ours is the owner: what the container writes there is ours on the host."""
+
+    def start_owner(self, c, *binds):
+        flags = ["--unprivileged"]
+        for b in binds:
+            flags += ["-B", b]
+        p = c.start(*flags)
+        if "Cannot map the owner" in c.log() and "host's root" not in c.log():
+            self.skipTest("this kernel or filesystem cannot make idmapped mounts")
+        return p
+
+    def share(self, c):
+        share = c.work / "share"
+        share.mkdir()
+        share.chmod(0o777)
+        (share / "file").write_text("hello\n")
+        return share
+
+    def test_the_folder_owner_is_root_inside(self):
+        c = self.container("unpriv-owner", start=False)
+        share = self.share(c)
+        # One more file, of a host user that is in no map at all
+        helper.sh(f"touch /work/{c.name}/share/stranger && chown 4242:4242 /work/{c.name}/share/stranger")
+        self.start_owner(c, f"{share}:/mnt/own:owner", f"{share}:/mnt/plain")
+        self.assertEqual(c.sh("stat -c %u /mnt/own/file"), "0")
+        self.assertEqual(c.sh("stat -c %u /mnt/own/stranger"), "65534")
+        self.assertEqual(c.sh("stat -c %u /mnt/plain/file"), "65534")
+        c.sh("echo x > /mnt/own/by-root")
+        self.assertEqual((share / "by-root").stat().st_uid, os.getuid())
+        opts = c.sh("grep ' /mnt/own ' /proc/mounts").split()[3].split(",")
+        self.assertIn("nosuid", opts)
+        self.assertIn("nodev", opts)
+        self.assertIn(f"{share}:/mnt/own:owner", c.saved_config()["bind_mounts"])
+
+    def test_the_folder_owner_can_be_a_user_inside(self):
+        c = self.container("unpriv-owner-uid", start=False)
+        share = self.share(c)
+        self.start_owner(c, f"{share}:/mnt/own:ro:owner=1000")
+        self.assertEqual(c.sh("stat -c %u /mnt/own/file"), "1000")
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/own/x", user="tester", check=False).stderr)
+        self.assertIn(f"{share}:/mnt/own:ro:owner=1000", c.saved_config()["bind_mounts"])
+
+    def test_a_user_inside_writes_as_the_folder_owner_and_root_cannot(self):
+        c = self.container("unpriv-owner-w", start=False)
+        share = self.share(c)
+        self.start_owner(c, f"{share}:/mnt/own:owner=1000")
+        c.run("sh", "-c", "echo x > /mnt/own/by-tester", user="tester")
+        self.assertEqual((share / "by-tester").stat().st_uid, os.getuid())
+        # Root inside is not the owner here, and has no id on this mount to write with
+        self.assertNotEqual(c.run("touch", "/mnt/own/by-root", check=False).returncode, 0)
+        self.assertFalse((share / "by-root").exists())
+
+    def test_its_flags_are_locked_inside(self):
+        c = self.container("unpriv-owner-lock", start=False)
+        share = self.share(c)
+        self.start_owner(c, f"{share}:/mnt/own:ro:owner")
+        for opts in ("remount,bind,rw", "remount,bind,suid", "remount,bind,dev"):
+            c.run("mount", "-o", opts, "/mnt/own", check=False)
+        mounted = c.sh("grep ' /mnt/own ' /proc/mounts").split()[3].split(",")
+        for flag in ("ro", "nosuid", "nodev"):
+            self.assertIn(flag, mounted)
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/own/x", check=False).stderr)
+
+    def test_a_symlink_in_the_source_path_is_not_followed(self):
+        # Whoever can write a directory above the source could aim it at another folder, and the
+        # container's root would then write as that folder's owner. So a link anywhere in the path
+        # means no mapping, only the usual bind.
+        c = self.container("unpriv-owner-link", start=False)
+        share = self.share(c)
+        (c.work / "via").symlink_to(c.work)
+        c.start("--unprivileged", "-B", f"{c.work}/via/share:/mnt/own:owner")
+        self.assertIn("a symlink in its path", c.log())
+        self.assertEqual(c.sh("stat -c %u /mnt/own/file"), "65534")
+
+    def test_a_folder_of_the_host_root_is_not_mapped(self):
+        c = self.container("unpriv-owner-root", start=False)
+        helper.sh(f"mkdir /work/{c.name}/rootdir && echo hi > /work/{c.name}/rootdir/f && chmod 755 /work/{c.name}/rootdir")
+        c.start("--unprivileged", "-B", f"{c.work}/rootdir:/mnt/own:owner")
+        self.assertIn("belongs to the host's root", c.log())
+        self.assertEqual(c.sh("stat -c %u /mnt/own/f"), "65534")
+        self.assertNotEqual(c.run("touch", "/mnt/own/x", check=False).returncode, 0)
+
+    def test_a_privileged_container_ignores_it(self):
+        # Its root is the host's own: there is no user namespace to map an owner into
+        c = Container("owner-priv").prepare()
+        self.addCleanup(c.cleanup)
+        share = c.work / "share"
+        share.mkdir()
+        (share / "file").write_text("hello\n")
+        c.start("-B", f"{share}:/mnt/own:owner")
+        self.assertIn("owner mapping needs an unprivileged container", c.log())
+        self.assertEqual(c.sh("cat /mnt/own/file"), "hello")
+
+    def test_unknown_options_are_refused(self):
+        c = self.container("unpriv-owner-bad", start=False)
+        share = self.share(c)
+        for opt in ("rw", "owner=65536", "owner=12a", "owner="):
+            p = c.start("--unprivileged", "-B", f"{share}:/mnt/x:{opt}", expect=None)
+            self.assertNotEqual(p.returncode, 0, opt)
+            self.assertIn("Unknown bind mount option", p.stdout + p.stderr, opt)
 
 
 class Refusals(UnprivTest):
