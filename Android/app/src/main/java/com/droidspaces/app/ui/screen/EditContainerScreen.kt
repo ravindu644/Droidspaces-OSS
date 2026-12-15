@@ -103,7 +103,7 @@ fun EditContainerScreen(
 
     val hasChanges by remember { derivedStateOf { state != savedState || hostname != savedHostname } }
 
-    // A conversion that began and did not finish, for the Unprivileged Container page.
+    // A conversion that began and did not finish, for the Container Type page.
     var pendingConversion by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(container.name) { pendingConversion = ContainerManager.pendingConversion(container.name) }
 

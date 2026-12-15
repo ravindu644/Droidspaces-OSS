@@ -137,7 +137,7 @@ object ContainerConverter {
                     logger.e("${container.name} is as it was and starts as before. Fix what is named above, then convert again.")
                 } else {
                     logger.e("The container stays stopped and will not start like this.")
-                    logger.e("Open Unprivileged Container again and convert once more to finish it.")
+                    logger.e("Open Container Type again and convert once more to finish it.")
                 }
                 return@withContext false
             }
@@ -151,7 +151,7 @@ object ContainerConverter {
                 val written = ContainerManager.updateContainerConfig(context, container.name, container.withConfig(state))
                 if (written.isFailure) {
                     logger.e("The rootfs is converted, but container.config could not be written: ${written.exceptionOrNull()?.message}")
-                    logger.e("Open Unprivileged Container again and convert once more to finish it.")
+                    logger.e("Open Container Type again and convert once more to finish it.")
                     return@withContext false
                 }
             }

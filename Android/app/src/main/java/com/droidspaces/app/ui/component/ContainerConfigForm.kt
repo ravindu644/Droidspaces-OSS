@@ -425,16 +425,10 @@ fun ContainerConfigForm(
     GroupHeader(context.getString(R.string.cat_security))
     SettingsGroup {
         if (showTypeRow) {
-            // A kernel that cannot run one only blocks the way in. An unprivileged
-            // container must always be able to come back.
-            val blocker = if (state.unprivileged) null else HostCapabilities.unprivilegedBlocker(caps)
             NavRow(
                 icon = Icons.Default.Shield,
-                title = context.getString(R.string.unprivileged_container),
-                value = if (blocker != null) null
-                    else context.getString(if (state.unprivileged) R.string.state_on else R.string.state_off),
-                summary = blocker?.let { context.getString(it) },
-                enabled = blocker == null,
+                title = context.getString(R.string.ctype_title),
+                value = context.getString(if (state.unprivileged) R.string.unprivileged_option else R.string.privileged_option),
                 onClick = { onOpenPage(ConfigPage.Unprivileged) }
             )
             GroupDivider()

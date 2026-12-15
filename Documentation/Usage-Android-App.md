@@ -40,7 +40,7 @@ Every installed container, with the buttons to run it. A card shows the name, **
 
 The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 
-- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. One row is only here: **Unprivileged Container**, under Security & Boot, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
+- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. One row is only here: **Container Type**, under Security & Boot, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
 - **Migrate to a sparse image**: converts a directory container to an ext4 image file.
 - **Resize the sparse image**: changes the ceiling of an image container. It replaces Migrate on image containers.
 - **Export container as tarball**: packs the rootfs and its settings into a `.tar.gz` you can install on another phone. A container with environment variables gets a dialog first: leave **Include environment variables** off for archives you share, since they often hold secrets.

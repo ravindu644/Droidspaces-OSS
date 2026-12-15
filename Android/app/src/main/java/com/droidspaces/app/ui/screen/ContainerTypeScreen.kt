@@ -2,7 +2,6 @@ package com.droidspaces.app.ui.screen
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.runtime.Composable
@@ -16,12 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.ConfigPageScaffold
+import com.droidspaces.app.ui.component.ContainerTypeChoice
 import com.droidspaces.app.ui.component.ContainerTypeFacts
 import com.droidspaces.app.ui.component.GroupIntro
 import com.droidspaces.app.ui.component.PrimaryActionBottomBar
-import com.droidspaces.app.ui.component.SettingsGroup
-import com.droidspaces.app.ui.component.RadioRow
-import com.droidspaces.app.ui.component.GroupDivider
 import com.droidspaces.app.util.HostCapabilities
 
 /**
@@ -55,25 +52,8 @@ fun ContainerTypeScreen(
         }
     ) {
         Spacer(Modifier.height(8.dp))
-        GroupIntro(context.getString(R.string.ctype_intro, containerName))
-
-        SettingsGroup(Modifier.selectableGroup()) {
-            RadioRow(
-                title = context.getString(R.string.privileged_option),
-                description = context.getString(R.string.ctype_priv_description),
-                selected = !unprivileged,
-                onClick = { picked = false }
-            )
-            GroupDivider()
-            RadioRow(
-                title = context.getString(R.string.unprivileged_option),
-                description = context.getString(blocker ?: R.string.ctype_unpriv_description),
-                selected = unprivileged,
-                enabled = blocker == null,
-                onClick = { picked = true }
-            )
-        }
-
+        GroupIntro("${context.getString(R.string.ctype_intro, containerName)} ${context.getString(R.string.ctype_intro_later)}")
+        ContainerTypeChoice(unprivileged = unprivileged, onPick = { picked = it }, blocker = blocker)
         ContainerTypeFacts(unprivileged)
     }
 }

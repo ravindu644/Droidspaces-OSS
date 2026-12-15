@@ -592,7 +592,7 @@ of the container wizard included:
 GroupHeader("Networking")          titleSmall Bold primary, inset to the text inside the group
 GroupIntro("...")                  optional, bodyMedium onSurfaceVariant @ 0.7f
 SettingsGroup {                    one surface per section, radius 24, border outlineVariant @ 0.35f
-  SwitchItem / NavRow / RadioRow / EntryRow / GroupField
+  SwitchItem / NavRow / RadioRow / EntryRow / FactRow / GroupField
   GroupDivider()                   between rows, inset 16
 }
 AddEntryButton("Add ...")          under a list, outside the group, 12dp below it
