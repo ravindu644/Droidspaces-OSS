@@ -90,7 +90,8 @@ static int setup_gpu_groups(void) {
 /*
  * setup_hardware_access()
  *
- * Top-level entry point called from boot/init.c AFTER pivot_root.
+ * Top-level entry point called from boot/init.c AFTER pivot_root, for an
+ * unprivileged container after .old_root is unmounted too.
  * Orchestrates GPU group creation and X11 socket mounting.
  *
  * All operations are non-fatal: failures produce warnings but don't
@@ -106,11 +107,9 @@ int setup_hardware_access(struct ds_config *cfg) {
   if (cfg->hw_access || cfg->gpu_mode)
     setup_gpu_groups();
 
-  /* On Android an unprivileged container gets its sockets from where
-   * boot_host_stage() parked them (ds_setup_parked_sockets): from in here
-   * Termux's side is out of reach. A Linux desktop's X0 is world-searchable
-   * and is bridged below as always. */
-  if (cfg->unprivileged && is_android())
+  /* An unprivileged container gets its sockets from where boot_host_stage()
+   * parked them (ds_setup_parked_sockets): the host's tree is gone by now. */
+  if (cfg->unprivileged)
     return 0;
 
   /* 2. Bridge the host X11 socket when --x11 is set */
@@ -132,13 +131,13 @@ int setup_hardware_access(struct ds_config *cfg) {
  * for it. Made by the container's own root, so they are its mounts to take
  * down again at shutdown. */
 void ds_setup_parked_sockets(struct ds_config *cfg) {
-  if (!is_android())
-    return;
   const struct {
     int on;
     const char *park, *dst, *label;
   } socks[] = {
-      {cfg->x11, DS_PARK_DIR "/x11", DS_X11_CONTAINER_DIR "/" TX11_DISPLAY_SOCK,
+      {cfg->x11, DS_PARK_DIR "/x11",
+       is_android() ? DS_X11_CONTAINER_DIR "/" TX11_DISPLAY_SOCK
+                    : DS_X11_CONTAINER_DIR "/X0",
        "X11"},
       {cfg->virgl, DS_PARK_DIR "/virgl", DS_VIRGL_SOCKET, "VirGL"},
       {cfg->pulseaudio, DS_PARK_DIR "/pulse", DS_PULSE_SOCKET, "PulseAudio"},

@@ -494,6 +494,47 @@ class Refusals(UnprivTest):
         self.assertIsNone(c.pid())
 
 
+class Symlinks(UnprivTest):
+    """The rootfs is the guest's to prepare, and while it boots the host's files are at /.old_root."""
+
+    def refused(self, c, name, *flags):
+        p = c.start(*flags, expect=None)
+        self.assertIsNone(c.pid(), name)
+        self.assertNotEqual(p.returncode, 0, name)
+        self.assertIn(f"/{name} in the rootfs is not a directory", p.stdout + p.stderr + c.log())
+
+    def test_a_mountpoint_that_is_one_stops_the_boot(self):
+        c = self.container("unpriv-links", start=False)
+        root = f"/work/{c.name}/rootfs"
+        helper.sh(f"mkdir {root}/elsewhere && chown {IDMAP_BASE}:{IDMAP_BASE} {root}/elsewhere")
+        for name in ("run", "tmp", "proc", "sys", ".old_root"):
+            helper.sh(f"rm -rf {root}/{name} && ln -s elsewhere {root}/{name}")
+            self.refused(c, name, "--unprivileged")
+            helper.sh(f"rm {root}/{name} && mkdir {root}/{name} && chown {IDMAP_BASE}:{IDMAP_BASE} {root}/{name}")
+        c.start("--unprivileged")
+        self.assertIsNotNone(c.pid())
+
+    def test_old_root_in_a_privileged_container(self):
+        c = Container("links").prepare()
+        self.addCleanup(c.cleanup)
+        (c.rootfs / ".old_root").symlink_to("mnt")
+        self.refused(c, ".old_root")
+
+    def test_etc_group_does_not_pick_up_a_file_of_the_host(self):
+        c = self.container("unpriv-group", start=False)
+        (c.work / "outside").write_text("outside:x:4242:\n")
+        helper.sh(f"ln -sf /.old_root{c.work}/outside /work/{c.name}/rootfs/etc/group")
+        c.start("--unprivileged", "--gpu")
+        self.assertNotIn("outside", c.sh("cat /etc/group 2>/dev/null; true"))
+        self.assertEqual(c.sh("ls -d /.old_root 2>/dev/null; true"), "")
+
+    def test_the_x11_socket_still_gets_in(self):
+        if not os.path.exists("/tmp/.X11-unix/X0"):
+            self.skipTest("host has no X11 socket at /tmp/.X11-unix/X0")
+        c = self.container("unpriv-x11", "-X")
+        self.assertEqual(c.sh("[ -S /tmp/.X11-unix/X0 ] && stat -c %a /tmp/.X11-unix"), "1777")
+
+
 class Fallbacks(UnprivTest):
     def test_what_a_user_namespace_cannot_have_goes_back_to_the_default(self):
         c = self.container("unpriv-fallback", start=False)

@@ -47,21 +47,30 @@ static void host_stage_socket(const char *src, const char *name,
                               const char *label) {
   char park[64];
   snprintf(park, sizeof(park), DS_PARK_DIR "/%s", name);
-  if (access(src, F_OK) != 0) {
+  /* By descriptor, and a socket or nothing: /tmp/.X11-unix on a Linux host is
+   * everybody's to write in, and a link there must not pick what we bind. */
+  struct stat st;
+  int fd = open(src, O_PATH | O_NOFOLLOW | O_CLOEXEC);
+  if (fd < 0 || fstat(fd, &st) < 0 || !S_ISSOCK(st.st_mode)) {
     ds_warn("[%s] socket not found at %s - skipping socket bridge", label, src);
+    if (fd >= 0)
+      close(fd);
     return;
   }
+  char by_fd[64];
+  snprintf(by_fd, sizeof(by_fd), "/proc/self/fd/%d", fd);
   /* A placeholder with nothing on it would be bound in as if it were one */
-  if (ds_bind_mount_socket(src, park + 1, DS_IDMAP_BASE, label) < 0)
+  if (ds_bind_mount_socket(by_fd, park + 1, DS_IDMAP_BASE, label) < 0)
     unlink(park + 1);
+  close(fd);
 }
 
-/* The rootfs is the guest's to prepare between boots, and we are still the
- * host's root here. A mountpoint that is a symlink would put the mount, and
- * every path we then resolve through it, wherever the guest pointed it. So
- * /dev, the one place we mount on, must be a real directory. The guest is not
+/* The rootfs is the guest's to prepare between boots. A mountpoint that is a
+ * symlink would put the mount, and every path we then resolve through it,
+ * wherever the guest pointed it: into the host's tree, as long as that is in
+ * reach. So what we mount on must be a real directory. The guest is not
  * running yet, so nothing can swap it after this look. */
-static int host_stage_dir(const char *name, mode_t mode) {
+static int boot_dir(const char *name, mode_t mode) {
   struct stat st;
   if (mkdir(name, mode) < 0 && errno != EEXIST) {
     ds_error("Failed to create %s in the rootfs: %s", name, strerror(errno));
@@ -214,7 +223,7 @@ int boot_host_stage(struct ds_config *cfg) {
     return -1;
   }
 
-  if (host_stage_dir("dev", 0755) < 0)
+  if (boot_dir("dev", 0755) < 0)
     return -1;
 
   if (setup_dev(".", 0, cfg->gpu_mode, cfg->allow_vts, cfg->unprivileged) < 0) {
@@ -247,6 +256,8 @@ int boot_host_stage(struct ds_config *cfg) {
       host_stage_socket(TX11_PULSE_SOCKET, "pulse", "PulseAudio");
     if (cfg->anland && cfg->anland_sock[0])
       host_stage_socket(cfg->anland_sock, "anland", "Anland");
+  } else if (cfg->x11) {
+    host_stage_socket(DS_X11_CONTAINER_DIR "/X0", "x11", "X11");
   }
 
   host_stage_binds(cfg);
@@ -412,15 +423,18 @@ int internal_boot(struct ds_config *cfg) {
   unlink(".droidspaces-uuid");
 
   /* 7. pivot_root parks the old root in .old_root, so that one must exist;
-   * the rest are mountpoints a rootfs normally ships anyway. */
-  if (mkdir(".old_root", 0755) < 0 && errno != EEXIST) {
-    ds_error("Failed to create .old_root: %s", strerror(errno));
+   * the rest are mountpoints a rootfs normally ships anyway. Were .old_root a
+   * link, the host's tree would land behind it and step 21 not find it. */
+  if (boot_dir(".old_root", 0755) < 0)
     goto boot_fail;
-  }
   const char *dirs[] = {"proc", "sys", "run", "tmp"};
   for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++)
-    if (mkdir(dirs[i], 0755) < 0 && errno != EEXIST)
+    if (cfg->unprivileged) {
+      if (boot_dir(dirs[i], 0755) < 0)
+        goto boot_fail;
+    } else if (mkdir(dirs[i], 0755) < 0 && errno != EEXIST) {
       ds_error("Failed to create '%s': %s", dirs[i], strerror(errno));
+    }
 
   /* 8. Setup /dev (device nodes, devtmpfs) */
   if (!cfg->unprivileged && setup_dev(".", cfg->hw_access, cfg->gpu_mode,
@@ -659,8 +673,11 @@ int internal_boot(struct ds_config *cfg) {
   if (!cfg->unprivileged)
     fix_networking_rootfs(cfg);
 
-  /* 20. Setup GPU groups and X11 socket (AFTER pivot_root) */
-  setup_hardware_access(cfg);
+  /* 20. Setup GPU groups and X11 socket (AFTER pivot_root). It opens files of
+   * the rootfs, and a symlink there must not lead into .old_root: step 21b
+   * for an unprivileged container. */
+  if (!cfg->unprivileged)
+    setup_hardware_access(cfg);
 
   if (!cfg->reboot_cycle)
     ds_log("Booting '%s' (init: %s)...", cfg->container_name,
@@ -691,10 +708,12 @@ int internal_boot(struct ds_config *cfg) {
   /* 21. Cleanup .old_root (skip when MS_MOVE fallback was used - there is no
    * old root mountpoint to detach in that path). */
   if (!used_ms_move) {
-    if (umount2("/.old_root", MNT_DETACH) < 0)
-      ds_warn("Failed to unmount .old_root: %s", strerror(errno));
-    else
-      rmdir("/.old_root");
+    if (umount2("/.old_root", MNT_DETACH) < 0) {
+      /* Never start a guest with the host's files still in reach */
+      ds_error("Failed to unmount .old_root: %s", strerror(errno));
+      goto boot_fail;
+    }
+    rmdir("/.old_root");
   } else {
     rmdir("/.old_root");
   }
@@ -704,6 +723,7 @@ int internal_boot(struct ds_config *cfg) {
    * the host's tree gone from our namespace: every path is resolved inside
    * the container, with the authority of its own root. */
   if (cfg->unprivileged) {
+    setup_hardware_access(cfg);
     setup_custom_binds(cfg, "");
     fix_networking_rootfs(cfg);
     ds_setup_parked_sockets(cfg);
