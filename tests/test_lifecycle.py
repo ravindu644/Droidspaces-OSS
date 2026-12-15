@@ -457,8 +457,18 @@ class Image(DsTest):
         self.assertIn(f" /mnt/Droidspaces/{c.name} ", mounts)
         self.assertTrue(c.sh("cat /etc/passwd"))
         self.assertEqual(c.saved_config()["rootfs_path"], str(img))
+
+        # A second container on the same image would write over the first one's filesystem
+        other = self.container("img2", start=False)
+        p = other.start("-i", str(img), rootfs=False, expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn(f"is already mounted at /mnt/Droidspaces/{c.name}.", p.stdout + p.stderr)
+        self.assertIsNone(other.pid())
+        self.assertIsNotNone(c.pid())
+
         c.stop()
         self.assertNotIn(f" /mnt/Droidspaces/{c.name} ", Path("/proc/self/mountinfo").read_text())
+        other.start("-i", str(img), rootfs=False)
 
 
 class Records(DsTest):
