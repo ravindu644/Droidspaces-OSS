@@ -428,6 +428,7 @@ fun DroidspacesNavigation(
                 initialUseSparseImage = viewModel.useSparseImage,
                 initialSizeGB = viewModel.sparseImageSizeGB,
                 initialStorageDir = viewModel.storageDir,
+                unprivileged = viewModel.configState.unprivileged,
                 onNext = { useSparseImage, sizeGB, storageDir ->
                     viewModel.setSparseImageConfig(useSparseImage, sizeGB, storageDir)
                     navController.navigate(Screen.InstallationSummary.route)

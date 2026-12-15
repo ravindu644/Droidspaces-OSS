@@ -226,7 +226,7 @@ Chosen once, when the container is installed.
 
 **Directory**: the rootfs is a plain directory, `--rootfs=PATH` on the CLI. Simpler to look into from the host. On Android, use it only if the image path is not possible.
 
-**Storage location**: internal storage by default, or any folder you pick, including an SD card or USB drive. A location that cannot hold a directory rootfs forces the sparse image.
+**Storage location**: internal storage by default, or any folder you pick, including an SD card or USB drive. A location that cannot hold a directory rootfs forces the sparse image. For an [unprivileged container](#unprivileged-container) that includes any folder its root cannot enter, such as everything under `/data/media`, and converting a directory container kept in one is refused until it is migrated to a sparse image.
 
 ## Things with no toggle
 

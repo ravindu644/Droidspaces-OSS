@@ -64,8 +64,11 @@ object StorageChecker {
      * options, and the longest-prefix match is what makes it correct for a subdirectory:
      * matching the path itself only works when the path is a mount point, which silently
      * reports every nested directory as neither noexec nor read-only.
+     *
+     * [unprivileged] also asks whether that container's root could walk to a rootfs
+     * directory there. An image is mounted under the workspace, so it does not matter to one.
      */
-    suspend fun probe(path: String): StorageTarget = withContext(Dispatchers.IO) {
+    suspend fun probe(path: String, unprivileged: Boolean = false): StorageTarget = withContext(Dispatchers.IO) {
         val target = path.trim().trimEnd('/').ifEmpty { "/" }
 
         // Resolve symlinks and read the mount table in one root round-trip. The marker
@@ -97,7 +100,39 @@ object StorageChecker {
         val free = getFreeSpaceGB(probePath)
 
         val (support, reason) = classify(fsType, options)
+        if (support == StorageSupport.FULL && unprivileged) {
+            closedFolder(probePath)?.let {
+                return@withContext StorageTarget(
+                    target, fsType, StorageSupport.IMAGE_ONLY,
+                    "The root of an unprivileged container is an ordinary user on this device and " +
+                        "cannot enter $it, so a rootfs directory cannot live here. A sparse image " +
+                        "works, because it is mounted elsewhere.",
+                    free
+                )
+            }
+        }
         StorageTarget(target, fsType, support, reason, free)
+    }
+
+    /**
+     * The topmost folder on the way to [path] that an unprivileged container's root cannot
+     * enter, or null when the way is clear. The backend refuses to start a container past
+     * one (mapped_root_can_reach), so this is asked before a rootfs is put there.
+     *
+     * That uid owns nothing outside its rootfs, so what "others" may do is the answer.
+     * ponytail: mode bits only, so a folder opened to that uid with an ACL still counts as
+     * closed. Ask as the uid, like the backend, if anyone sets one up.
+     */
+    suspend fun closedFolder(path: String): String? {
+        val quoted = ContainerCommandBuilder.quote(path)
+        val result = Root.read(
+            "p=\$(readlink -f $quoted); [ -n \"\$p\" ] || p=$quoted; closed=; while :; do " +
+                "if [ -e \"\$p\" ]; then case \"\$(stat -c %a \"\$p\")\" in *[1357]) ;; *) closed=\$p ;; esac; fi; " +
+                "case \"\$p\" in /|.) break ;; esac; p=\$(dirname \"\$p\"); done; echo \"closed:\$closed\""
+        )
+        // No answer is not a clear way.
+        val line = result.out.firstOrNull { it.startsWith("closed:") } ?: return path
+        return line.removePrefix("closed:").ifEmpty { null }
     }
 
     // What the filesystem is beats how it happens to be mounted. sysfs is usually mounted

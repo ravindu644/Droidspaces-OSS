@@ -36,6 +36,29 @@ object ContainerConverter {
         try {
             logger.i("Converting ${container.name} to ${if (toUnprivileged) "an unprivileged" else "a privileged"} container...")
 
+            // container.config is the only record of where the rootfs is.
+            val rootfsPath = ContainerManager.readRootfsPath(container.name)
+            if (rootfsPath == null) {
+                logger.e("Could not read rootfs_path from ${container.name}'s container.config")
+                return@withContext false
+            }
+
+            val quote = ContainerCommandBuilder::quote
+
+            // Asked before the stop, so a container that cannot be converted keeps running.
+            // Of the rootfs itself: use_sparse_image is the app's key, and an image started
+            // from the command line has none. Volatile mode would get past the folder, but
+            // only until it is turned off, so it does not count.
+            if (toUnprivileged && Root.read("[ -d ${quote(rootfsPath)} ]").isSuccess) {
+                StorageChecker.closedFolder(rootfsPath.substringBeforeLast('/'))?.let {
+                    // Short lines: the log does not wrap.
+                    logger.e("Its root could not enter $it")
+                    logger.e("once it is an ordinary user. Nothing was changed.")
+                    logger.e("Migrate it to a sparse image, then convert.")
+                    return@withContext false
+                }
+            }
+
             // No answer is not "stopped", and what follows rewrites every owner in the
             // rootfs: try the stop then, which fails when there is nothing to stop.
             if (ContainerManager.checkContainerStatus(container.name)?.first != false) {
@@ -51,14 +74,6 @@ object ContainerConverter {
                 // `stop` returns when init has exited, the monitor unmounts the rootfs after that.
                 delay(1000)
             }
-
-            // container.config is the only record of where the rootfs is.
-            val rootfsPath = ContainerManager.readRootfsPath(container.name)
-            if (rootfsPath == null) {
-                logger.e("Could not read rootfs_path from ${container.name}'s container.config")
-                return@withContext false
-            }
-            val quote = ContainerCommandBuilder::quote
 
             // Everything that can refuse comes before the first write, so a refusal
             // really changes nothing: the script on disk, and its own checks. It will

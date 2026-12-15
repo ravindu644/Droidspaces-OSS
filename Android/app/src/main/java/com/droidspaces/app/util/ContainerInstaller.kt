@@ -48,7 +48,7 @@ object ContainerInstaller {
             // Step 1: Re-check the destination. The wizard already refused an unusable
             // one, but that decision can be stale by now and this is the only gate a
             // non-wizard caller passes through, so it fails closed.
-            val target = StorageChecker.probe(rootfsParent)
+            val target = StorageChecker.probe(rootfsParent, config.unprivileged)
             when {
                 target.support == StorageSupport.UNUSABLE -> {
                     val why = target.reason ?: "'${target.fsType}' cannot hold a container."
