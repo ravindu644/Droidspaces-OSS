@@ -131,7 +131,8 @@ object ContainerConverter {
                     // The rootfs is back on its first side, so a failure from here on is
                     // finished by converting that way.
                     Root.change("echo ${if (toUnprivileged) "down" else "up"} > $marker").isSuccess &&
-                    (toUnprivileged || ContainerManager.updateContainerConfig(context, container.name, container).isSuccess)
+                    // Said outright: on a rerun the first one had already cleared it in the file.
+                    (toUnprivileged || ContainerManager.updateContainerConfig(context, container.name, container.copy(unprivileged = true)).isSuccess)
                 if (back) {
                     Root.change("rm -f $marker")
                     logger.e("${container.name} is as it was and starts as before. Fix what is named above, then convert again.")
