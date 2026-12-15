@@ -230,6 +230,16 @@ class Lifecycle(UnprivTest):
         self.assertNotEqual(c.pid(), first)
         self.assertEqual(host_uid(c.pid()), IDMAP_BASE)
 
+    def test_cgroups_it_left_behind_do_not_stop_the_next_start(self):
+        # As deep as it likes, and with a leading dot
+        c = self.container("unpriv-cgtree")
+        c.sh("cd /sys/fs/cgroup && mkdir .hidden && i=0 && "
+             "while [ $i -lt 1000 ]; do mkdir d && cd d || exit 1; i=$((i + 1)); done")
+        c.stop(expect=0)
+        self.assertFalse(Path(f"/sys/fs/cgroup/droidspaces/{c.name}").exists())
+        c.start("--unprivileged")
+        self.assertIsNotNone(c.pid())
+
     def test_volatile(self):
         c = self.container("unpriv-vol", "--volatile")
         self.assertEqual(c.fstype("/"), "overlay")
