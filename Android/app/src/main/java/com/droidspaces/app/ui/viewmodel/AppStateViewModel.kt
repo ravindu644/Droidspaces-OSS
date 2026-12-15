@@ -167,23 +167,12 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
         val context = getApplication<Application>()
 
-        val backendStatus = withContext(Dispatchers.IO) {
-            DroidspacesChecker.checkBackendStatus()
-        }
-
         val whichBackendMode = withContext(Dispatchers.IO) {
             SystemInfoManager.getBackendMode(context)
         }
         val wasDaemon = whichBackendMode == "DAEMON"
 
-        val isAtomicUpdate = backendStatus == DroidspacesBackendStatus.UpdateAvailable
-
-        // Capture symlink state before any module directory removal
-        val wasSymlinkEnabled = withContext(Dispatchers.IO) {
-            SymlinkInstaller.isSymlinkEnabled()
-        }
-
-        // Check if SELinux policy exists BEFORE we start nuking things
+        // Before the new module brings its own
         val sepolicyExists = withContext(Dispatchers.IO) {
             Shell.cmd("test -f ${Constants.MAGISK_MODULE_PATH}/sepolicy.rule").exec().isSuccess
         }
@@ -191,19 +180,14 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
             installRebootRecommended = true
         }
 
-        if (!isAtomicUpdate) {
-            // Clean Slate: Remove the old module, but NEVER the bin directory.
-            Root.change("rm -rf '/data/adb/modules/droidspaces' 2>&1")
-        }
-
-        // Step 2: Install binaries (atomic mv to canonical path)
+        // Step 1: Install binaries (atomic mv to canonical path)
         val binaryResult = BinaryInstaller.install(context)
         binaryResult.fold(
             onSuccess = {
                 if (wasDaemon) {
                     BinaryInstaller.signalDaemon()
                 }
-                // Step 3: Install module
+                // Step 2: Install module, which keeps the symlink setting
                 isInstallingModule = true
                 val moduleResult = ModuleInstaller.install(context)
                 moduleResult.fold(
@@ -213,11 +197,6 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                         }
                         if (!daemonFileExists) {
                             PreferencesManager.getInstance(context).setDaemonModeEnabled(true)
-                        }
-                        if (wasSymlinkEnabled) {
-                            withContext(Dispatchers.IO) {
-                                SymlinkInstaller.enable()
-                            }
                         }
                         // Ask the fresh backend what this kernel can do, so the
                         // success screen can say so before the user moves on.
