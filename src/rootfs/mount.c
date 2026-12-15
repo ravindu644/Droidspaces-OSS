@@ -115,6 +115,155 @@ int bind_mount(const char *src, const char *tgt) {
   return res;
 }
 
+/* A mount as /proc/self/mountinfo has it */
+struct tree_mount {
+  int id, parent;
+  unsigned long flags;
+  char *at;
+};
+
+static int is_below(const char *path, const char *top) {
+  size_t n = strlen(top);
+  return strncmp(path, top, n) == 0 && (path[n] == '\0' || path[n] == '/');
+}
+
+/* Every mount there is, in *list. Returns how many, -1 on error. */
+static int read_mounts(struct tree_mount **list) {
+  static const struct {
+    const char *name;
+    unsigned long flag;
+  } keep[] = {{"nosuid", MS_NOSUID},
+              {"nodev", MS_NODEV},
+              {"noexec", MS_NOEXEC},
+              {"noatime", MS_NOATIME},
+              {"nodiratime", MS_NODIRATIME},
+              {"nosymfollow", 256 /* MS_NOSYMFOLLOW, 5.10 */}};
+  FILE *f = fopen("/proc/self/mountinfo", "re");
+  if (!f)
+    return -1;
+  char *line = NULL, *save;
+  size_t cap = 0;
+  int n = 0, err = 0;
+  *list = NULL;
+  errno = 0;
+  while (getline(&line, &cap, f) > 0) {
+    /* id parent major:minor root mount_point options */
+    char *field[6] = {0};
+    char *tok = strtok_r(line, " ", &save);
+    for (int i = 0; tok && i < 6; i++, tok = strtok_r(NULL, " ", &save))
+      field[i] = tok;
+    if (!field[5])
+      continue;
+    /* A space, tab, newline or backslash in the path is there as \ooo */
+    char *w = field[4];
+    for (char *p = field[4]; *p; w++) {
+      if (p[0] == '\\' && p[1] && p[2] && p[3]) {
+        *w = (char)((p[1] - '0') << 6 | (p[2] - '0') << 3 | (p[3] - '0'));
+        p += 4;
+      } else {
+        *w = *p++;
+      }
+    }
+    *w = '\0';
+    struct tree_mount *more = realloc(*list, (size_t)(n + 1) * sizeof(*more));
+    if (!more) {
+      err = ENOMEM;
+      break;
+    }
+    *list = more;
+    struct tree_mount *m = &more[n];
+    *m = (struct tree_mount){
+        .id = atoi(field[0]), .parent = atoi(field[1]), .at = strdup(field[4])};
+    if (!m->at) {
+      err = ENOMEM;
+      break;
+    }
+    n++;
+    for (char *o = strtok_r(field[5], ",", &save); o;
+         o = strtok_r(NULL, ",", &save))
+      for (size_t i = 0; i < sizeof(keep) / sizeof(keep[0]); i++)
+        if (strcmp(o, keep[i].name) == 0)
+          m->flags |= keep[i].flag;
+    errno = 0;
+  }
+  if (!err && !feof(f))
+    err = errno ? errno : EIO;
+  free(line);
+  fclose(f);
+  if (err) {
+    while (n > 0)
+      free((*list)[--n].at);
+    free(*list);
+    errno = err;
+    return -1;
+  }
+  return n;
+}
+
+/* The mount a path leads to: down from /, and at every step onto the last one
+ * mounted there. -1 when the table has no /. */
+static int mount_at(const struct tree_mount *l, int n, const char *path) {
+  int cur = -1;
+  for (int i = 0; cur < 0 && i < n; i++) {
+    int has_parent = 0;
+    for (int j = 0; !has_parent && j < n; j++)
+      has_parent = j != i && l[j].id == l[i].parent;
+    if (!has_parent && strcmp(l[i].at, "/") == 0)
+      cur = i;
+  }
+  for (size_t len = 1; cur >= 0; len++) {
+    /* path up to here is whole components */
+    if (len == 1 || path[len] == '/' || path[len] == '\0')
+      for (int i = 0; i < n; i++)
+        if (i != cur && l[i].parent == l[cur].id &&
+            strncmp(l[i].at, path, len) == 0 && l[i].at[len] == '\0') {
+          cur = i;
+          i = -1; /* another may sit on top of this one */
+        }
+    if (path[len] == '\0' || path[1] == '\0')
+      break;
+  }
+  return cur;
+}
+
+/* Makes a bind read-only with every mount that came along below it, and keeps
+ * the other flags they have. On failure some may still be writable: the
+ * caller takes the bind away. */
+int bind_make_readonly(const char *path) {
+  struct mount_attr attr = {.attr_set = MOUNT_ATTR_RDONLY};
+  if (syscall(__NR_mount_setattr, AT_FDCWD, path,
+              AT_RECURSIVE | AT_SYMLINK_NOFOLLOW, &attr, sizeof(attr)) == 0)
+    return 0;
+
+  /* Before 5.12 one by one */
+  char root[PATH_MAX];
+  struct tree_mount *l;
+  int n, r = 0, done = 0;
+  if (!realpath(path, root) || (n = read_mounts(&l)) < 0)
+    return -1;
+  for (int i = 0; r == 0 && i < n; i++) {
+    /* One with another mount over it has no path that leads to it: what was
+     * mounted here before the bind, or an automount's trigger under its
+     * disk. Nobody writes through it while it is covered. */
+    if (!is_below(l[i].at, root) || mount_at(l, n, l[i].at) != i)
+      continue;
+    /* The remount sets all the flags, so the ones it has go in again */
+    r = mount(NULL, l[i].at, NULL,
+              MS_REMOUNT | MS_BIND | MS_RDONLY | l[i].flags, NULL);
+    done++;
+  }
+  if (r == 0 && done == 0) {
+    errno = EINVAL; /* not even the bind itself was there */
+    r = -1;
+  }
+  int e = errno;
+  for (int i = 0; i < n; i++)
+    free(l[i].at);
+  free(l);
+  errno = e;
+  return r;
+}
+
 /* A user namespace whose only use is to carry an idmapped mount's map, the
  * same line for uids and gids: nothing ever runs in it. A child makes it and
  * waits while its maps are written and a descriptor to it is taken, the way

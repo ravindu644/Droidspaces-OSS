@@ -22,7 +22,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dstest import WORKSPACE, Container, DsTest, base_rootfs, ds, pty_session, require_daemon
+from dstest import (WORKSPACE, Container, DsTest, base_rootfs, ds, pty_session, require_daemon,
+                    wrong_readonly_mounts)
 
 IDMAP_BASE = 1024000000
 IDMAP_RANGE = 65536
@@ -317,6 +318,9 @@ class Binds(UnprivTest):
         self.assertEqual((share / "from-inside").stat().st_uid, IDMAP_BASE)
         # Only root in there walks the parking place: a bind behind a closed directory stays closed.
         self.assertNotEqual(c.run("ls", park, user="tester", check=False).returncode, 0)
+
+    def test_read_only_covers_the_mounts_below(self):
+        self.assertEqual(wrong_readonly_mounts(self.container("unpriv-ro-sub", "-B", "/run:/mnt/run:ro")), [])
 
     def test_its_mounts_are_its_own_to_take_down(self):
         # What the host mounted for it arrives locked, and an init fails to unmount that at every

@@ -309,6 +309,19 @@ class Container:
             self.work.rename(stale / f"{self.dirname}-{int(time.time())}")
 
 
+def wrong_readonly_mounts(c):
+    """What is wrong with a `/run:/mnt/run:ro` bind: a mount in it that is writable, or lost a flag it has outside."""
+    def table(text, top):
+        rows = (line.split() for line in text.splitlines())
+        return {r[4][len(top):]: set(r[5].split(",")) for r in rows if r[4] == top or r[4].startswith(top + "/")}
+    outside = table(Path("/proc/self/mountinfo").read_text(), "/run")
+    inside = table(c.mountinfo(), "/mnt/run")
+    if len(outside) < 2 or len(inside) < 2:
+        raise unittest.SkipTest("host has nothing mounted below /run")
+    return [(path, flags) for path, flags in inside.items()
+            if "ro" not in flags or (outside.get(path, set()) & {"nosuid", "nodev", "noexec"}) - flags]
+
+
 def pty_session(args, script, timeout=30, prompt=re.compile(r"[#$] $")):
     """Run the CLI on a pseudo-terminal, type `script` once a prompt shows, and collect the output.
     With `script` None nothing is typed and no prompt is waited for."""

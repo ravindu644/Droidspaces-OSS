@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from dstest import (DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, pty_session, require_daemon,
-                    running_names, strip_ansi)
+                    running_names, strip_ansi, wrong_readonly_mounts)
 
 
 def setUpModule():
@@ -414,6 +414,9 @@ class Binds(DsTest):
         self.assertTrue((c.work / "share/x").exists())
         self.assertEqual(c.info()["bind_mount_count"], 3)
         self.assertIn(f"{c.work}/share:/mnt/ro:ro", c.saved_config()["bind_mounts"])
+
+    def test_read_only_covers_the_mounts_below(self):
+        self.assertEqual(wrong_readonly_mounts(self.container("ro-sub", "-B", "/run:/mnt/run:ro")), [])
 
     def test_bind_flag_overrides_the_saved_one(self):
         # The saved config loads first and -B lands on top, so a saved pair passed again takes the new flag

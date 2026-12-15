@@ -21,6 +21,7 @@ int ds_img_mount_point(const char *name, char *buf, size_t size);
 int domount(const char *src, const char *tgt, const char *fstype,
             unsigned long flags, const char *data);
 int bind_mount(const char *src, const char *tgt);
+int bind_make_readonly(const char *path);
 int bind_mount_owner_mapped(const char *src, const char *tgt,
                             unsigned inside_uid, int ro);
 int ds_kernel_has_idmapped_binds(void);

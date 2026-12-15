@@ -82,7 +82,7 @@ int setup_custom_binds(struct ds_config *cfg, const char *rootfs) {
     if (cfg->binds[i].ro && !cfg->unprivileged) {
       /* Asked for read-only and cannot be made so: taken away again, never
        * left writable. */
-      if (mount(NULL, tgt, NULL, MS_REMOUNT | MS_BIND | MS_RDONLY, NULL) < 0) {
+      if (bind_make_readonly(tgt) < 0) {
         ds_warn("Failed to remount %s read-only: %s (bind removed)", tgt,
                 strerror(errno));
         umount2(tgt, MNT_DETACH);

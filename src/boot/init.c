@@ -123,9 +123,7 @@ static void host_stage_binds(struct ds_config *cfg) {
     if (bind_mount(cfg->binds[i].src, park + 1) < 0) {
       ds_warn("Failed to bind mount %s: %s (skipping)", cfg->binds[i].src,
               strerror(errno));
-    } else if (cfg->binds[i].ro &&
-               mount(NULL, park + 1, NULL, MS_REMOUNT | MS_BIND | MS_RDONLY,
-                     NULL) < 0) {
+    } else if (cfg->binds[i].ro && bind_make_readonly(park + 1) < 0) {
       ds_warn("Failed to make %s read-only: %s (bind removed)",
               cfg->binds[i].src, strerror(errno));
       umount2(park + 1, MNT_DETACH);
