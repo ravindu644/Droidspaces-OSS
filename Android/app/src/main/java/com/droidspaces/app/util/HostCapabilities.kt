@@ -115,6 +115,9 @@ data class HostCapabilities(
          * host networking becomes NAT, and hardware access, cgroup v1, Android storage
          * and the privileged flags are dropped (ds_unprivileged_fallbacks). Doing the
          * same here keeps the form and the saved config saying what will boot.
+         *
+         * Anland works in both types but needs the GPU nodes. When Hardware Access was what
+         * brought them, GPU Access takes over, or [coerce] would turn Anland off too.
          * [ContainerConfigState.unprivileged] itself never changes here: it follows the
          * rootfs, not the form.
          */
@@ -122,6 +125,7 @@ data class HostCapabilities(
             if (!s.unprivileged) s else s.copy(
                 netMode = if (s.netMode == "host") "nat" else s.netMode,
                 enableHwAccess = false,
+                enableGpuMode = s.enableGpuMode || (s.enableHwAccess && s.enableAnland),
                 enableAndroidStorage = false,
                 forceCgroupv1 = false,
                 privileged = ""

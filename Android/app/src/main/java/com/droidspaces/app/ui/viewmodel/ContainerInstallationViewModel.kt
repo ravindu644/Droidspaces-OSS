@@ -37,12 +37,6 @@ class ContainerInstallationViewModel : ViewModel() {
     var recommendationLoaded by mutableStateOf(false)
         private set
 
-    /**
-     * The form as it was when Unprivileged was picked. That type turns settings off,
-     * and a user who goes back and picks Privileged gets them back.
-     */
-    private var beforeUnprivileged: ContainerConfigState? = null
-
     var containerName: String by mutableStateOf("")
         private set
 
@@ -105,27 +99,12 @@ class ContainerInstallationViewModel : ViewModel() {
         this.storageDir = storageDir
     }
 
-    /** The type picked in the wizard. What the other type had and this one cannot goes with it. */
+    /**
+     * The type picked in the wizard. What an unprivileged container cannot have goes off
+     * with it, and stays off if the user comes back and picks Privileged.
+     */
     fun setUnprivileged(unprivileged: Boolean) {
-        if (unprivileged == configState.unprivileged) return
-        val next = if (unprivileged) {
-            beforeUnprivileged = configState
-            configState.copy(unprivileged = true)
-        } else {
-            val was = beforeUnprivileged
-            beforeUnprivileged = null
-            // Only what the form could not show while unprivileged, so nothing the
-            // user set in between is overwritten. Host networking became NAT.
-            if (was == null) configState.copy(unprivileged = false) else configState.copy(
-                unprivileged = false,
-                enableHwAccess = was.enableHwAccess,
-                enableAndroidStorage = was.enableAndroidStorage,
-                forceCgroupv1 = was.forceCgroupv1,
-                privileged = was.privileged,
-                netMode = if (was.netMode == "host" && configState.netMode == "nat") "host" else configState.netMode
-            )
-        }
-        configState = HostCapabilities.coerce(HostCapabilities.state.value, next)
+        configState = HostCapabilities.coerce(HostCapabilities.state.value, configState.copy(unprivileged = unprivileged))
     }
 
     fun setConfig(config: ContainerConfigState) {
@@ -155,7 +134,6 @@ class ContainerInstallationViewModel : ViewModel() {
         readingRecommendation = true
         recommendationNotice = null
         recommendationLoaded = false
-        beforeUnprivileged = null
         containerName = ""
         hostname = ""
         useSparseImage = true
