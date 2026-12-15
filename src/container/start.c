@@ -127,6 +127,16 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
         ds_img_mount_point(cfg->container_name, existing_mount,
                            sizeof(existing_mount)) == 0 &&
         is_mountpoint(existing_mount)) {
+      /* A version before these flags may have mounted it, see
+       * mount_rootfs_img() */
+      if (cfg->unprivileged && mount(NULL, existing_mount, NULL,
+                                     MS_REMOUNT | MS_BIND | MS_NOSUID |
+                                         MS_NODEV | MS_NOATIME | MS_NODIRATIME,
+                                     NULL) < 0) {
+        ds_error("Failed to make %s nosuid,nodev: %s", existing_mount,
+                 strerror(errno));
+        return -1;
+      }
       safe_strncpy(cfg->rootfs_path, existing_mount, sizeof(cfg->rootfs_path));
       cfg->is_img_mount = 1;
       safe_strncpy(cfg->img_mount_point, cfg->rootfs_path,
@@ -222,7 +232,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   /* 2. Mount rootfs image if provided (using the resolved name) */
   if (cfg->rootfs_img_path[0] && !reuse_mount) {
     if (mount_rootfs_img(cfg->rootfs_img_path, cfg->rootfs_path,
-                         sizeof(cfg->rootfs_path), cfg->container_name) < 0) {
+                         sizeof(cfg->rootfs_path), cfg->container_name,
+                         cfg->unprivileged) < 0) {
       goto cleanup;
     }
     cfg->is_img_mount = 1;

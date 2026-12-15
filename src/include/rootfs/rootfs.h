@@ -13,7 +13,7 @@ int setup_custom_binds(struct ds_config *cfg, const char *rootfs);
 
 /* image.c */
 int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
-                     const char *name);
+                     const char *name, int unprivileged);
 int unmount_rootfs_img(const char *mount_point, int silent);
 int ds_img_mount_point(const char *name, char *buf, size_t size);
 

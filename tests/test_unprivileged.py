@@ -242,6 +242,45 @@ class Lifecycle(UnprivTest):
         self.assertFalse((WORKSPACE / "Volatile" / c.name).exists())
 
 
+class Image(UnprivTest):
+    def image(self, c):
+        """The rootfs as an ext4 image, owned by the mapped root: mkfs runs where our own uid reads as that one."""
+        img = c.work / "root.img"
+        subprocess.run(["truncate", "-s", "96M", str(img)], check=True)
+        subprocess.run(["unshare", f"--map-user={IDMAP_BASE}", f"--map-group={IDMAP_BASE}",
+                        "mkfs.ext4", "-q", "-F", "-E", f"root_owner={IDMAP_BASE}:{IDMAP_BASE}",
+                        "-d", str(c.rootfs), str(img)], check=True)
+        return str(img)
+
+    def check(self, tag, *flags):
+        if shutil.which("mkfs.ext4") is None:
+            self.skipTest("mkfs.ext4 not installed")
+        c = self.container(tag, start=False, shifted=False)
+        c.start("--unprivileged", "-i", self.image(c), *flags, rootfs=False)
+        # Inside, setuid still works: a user reads a file that is root's alone. Not with BusyBox, it
+        # gives the privilege up by itself.
+        setup = ("cp /usr/bin/scanelf /suid-scanelf && chmod 4755 /suid-scanelf && "
+                 "cp /bin/busybox /root-only && chmod 600 /root-only")
+        for again in (False, True):
+            if again:
+                c.restart()  # keeps the image mounted
+            # The host's side of the image gives nobody there a setuid program or a device
+            host = [line.split()[5].split(",") for line in Path("/proc/self/mountinfo").read_text().splitlines()
+                    if line.split()[4] == f"/mnt/Droidspaces/{c.name}"]
+            self.assertEqual(len(host), 1)
+            self.assertIn("nosuid", host[0])
+            self.assertIn("nodev", host[0])
+            c.sh(setup)
+            self.assertIn("/root-only", c.run("/suid-scanelf", "-BF", "%F", "/root-only", user="tester").stdout)
+            self.assertNotIn("/root-only", c.run("scanelf", "-BF", "%F", "/root-only", user="tester", check=False).stdout)
+
+    def test_setuid_works_inside_and_not_on_the_host(self):
+        self.check("unpriv-img")
+
+    def test_the_same_for_a_volatile_one(self):
+        self.check("unpriv-img-vol", "--volatile")
+
+
 class Binds(UnprivTest):
     def share(self, c):
         share = c.work / "share"

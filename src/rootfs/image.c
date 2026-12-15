@@ -374,7 +374,7 @@ static int refuse_mounted_image(const char *img_path) {
 }
 
 int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
-                     const char *name) {
+                     const char *name, int unprivileged) {
   if (find_available_mountpoint(name, mount_point, mp_size) < 0) {
     ds_error("Failed to find available mount point for %s", name);
     return -1;
@@ -416,6 +416,11 @@ int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
    * pivot_root requires a writable mount to create .old_root, so no MS_RDONLY.
    */
   unsigned long mnt_flags = MS_NOATIME | MS_NODIRATIME;
+  /* The host's users can reach this mount, so nothing in an untrusted image may
+   * give them a setuid program or a device. The container has a bind of it,
+   * and boot_host_stage() clears nosuid on that one, or sudo would fail. */
+  if (unprivileged)
+    mnt_flags |= MS_NOSUID | MS_NODEV;
   const char *mnt_data = NULL;
 
   /* Loop sector size for direct I/O. It must not exceed the filesystem's
@@ -460,7 +465,8 @@ int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
 
     if (ret == 0) {
       /* Android FIX: Some kernels enforce nosuid/nodev on all loop mounts
-       * if the backing file is on /data. Explicitly remount to clear them. */
+       * if the backing file is on /data. Explicitly remount to clear them,
+       * except where mnt_flags asks for them. */
       if (is_android())
         mount(NULL, mount_point, NULL, MS_REMOUNT | mnt_flags, mnt_data);
       return 0;
