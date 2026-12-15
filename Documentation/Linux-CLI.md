@@ -232,7 +232,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 
 | Flag | Value | Config key |
 |------|-------|------------|
-| `--unprivileged` | | `unprivileged` |
+| `--unprivileged` | run in a user namespace; needs a rootfs [made for it](Installation-Linux.md#optional-an-unprivileged-container) | `unprivileged` |
 | `-P`, `--selinux-permissive` | | `selinux_permissive` |
 | `--allow-sandboxing` | | `allow_sandboxing` |
 | `-V`, `--volatile` | | `volatile_mode` |

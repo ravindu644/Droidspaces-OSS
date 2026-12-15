@@ -163,6 +163,14 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Give a container user access** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
 
+## An unprivileged container has no network on a 4.x kernel
+
+**Symptom.** An [unprivileged container](Features.md#unprivileged-container) boots but `eth0` has no IPv4 address. The journal inside says `eth0: Failed to start IPv6 Router Discovery: Operation not permitted`, then `eth0: Failed`, and `iptables` refuses to run even as root. The same container works as a privileged one.
+
+**Cause.** The phone's kernel only lets the device's own root open raw network sockets, and root in this container is not that root.
+
+**Fix.** Patch the kernel, as [the kernel guide](Kernel-Configuration.md#unprivileged-containers-on-4x-kernels) explains, or convert the container to privileged.
+
 ## An unprivileged OpenWrt hands out no addresses
 
 **Symptom.** Clients on the OpenWrt container's LAN get no address and no DNS. `logread` inside repeats `jail: failed to build jail fs` and `Instance dnsmasq ... in a crash loop`.

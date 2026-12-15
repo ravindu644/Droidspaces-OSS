@@ -81,7 +81,7 @@ Edit the target container's configuration in Droidspaces.
 
 ### Required settings
 
-1. Turn on **GPU Access**. **Hardware Access** also satisfies this requirement, but GPU Access is sufficient.
+1. Turn on **GPU Access**. **Hardware Access** also satisfies this requirement, but GPU Access is sufficient, and it is the one an [unprivileged container](Features.md#unprivileged-container) can use.
 2. Turn off **Configure Termux:X11**. A container uses one display path, so **Anland Display** stays greyed out while Termux:X11 is on.
 3. Turn on **Anland Display**.
 

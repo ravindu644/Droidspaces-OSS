@@ -3,7 +3,7 @@ title: Linux installation
 section: Basics
 order: 2
 desc: Install Droidspaces on a Linux desktop or server: install the binary, get a rootfs, put it in an ext4 image, and boot the first container.
-keywords: install, droidspaces, linux, container, runtime, rootfs, tarball, deb, ext4, image, namespaces
+keywords: install, droidspaces, linux, container, runtime, rootfs, tarball, deb, ext4, image, namespaces, unprivileged
 -->
 
 # Linux installation
@@ -76,6 +76,30 @@ sudo droidspaces --name=ubuntu stop
 ```
 
 The flags you pass to the first `start` are saved in the container's config file, so later starts only need `--name`. `droidspaces show` lists what is running.
+
+## Optional: an unprivileged container
+
+In the container above, root inside is the host's root. In an [unprivileged container](Features.md#unprivileged-container) it is an ordinary user on the host, so use one for anything you do not fully trust. Its files have to belong to the range of host users the container runs as, and extracting the rootfs inside a user namespace with that range does it.
+
+Two things to check first:
+
+- `unshare --version` says 2.39 or newer.
+- Other users can enter the folder you work in. The container's root is one of them, and many home directories are closed to it. `/srv` is fine.
+
+```bash
+sudo mkdir -p /srv/ubuntu/rootfs
+cd /srv/ubuntu
+sudo chown 1024000000:1024000000 rootfs
+sudo unshare --user --map-users 0:1024000000:65536 --map-groups 0:1024000000:65536 \
+    --setgroups allow -S 0 -G 0 \
+    tar -xJpf - --numeric-owner -C rootfs < /path/to/rootfs.tar.xz
+
+sudo droidspaces --name=ubuntu --rootfs=/srv/ubuntu/rootfs --unprivileged start
+```
+
+For an image, give its root directory to the same user with `mkfs.ext4 -E root_owner=1024000000:1024000000`, mount it in that folder, run the same `unshare` command with the mount point after `-C`, unmount it, and start it with `--rootfs-img`.
+
+To check it, `sudo droidspaces --name=ubuntu run cat /proc/1/uid_map` prints `0 1024000000 65536`.
 
 ## Optional: run the daemon
 

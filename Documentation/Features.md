@@ -131,7 +131,7 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ### Unprivileged Container
 
-`--unprivileged`, key `unprivileged`. The container runs in a user namespace: root inside is an ordinary user on the device, and its users 0 to 65535 are the host's 1024000000 to 1024065535. Every other container is privileged: root inside is the device's root, held back by Droidspaces.
+`--unprivileged`, key `unprivileged`. The container runs in a user namespace: root inside is an ordinary user on the device, and its users 0 to 65535 are the host's 1024000000 to 1024065535. Every other container is privileged: root inside is the device's root, held back by Droidspaces. Use an unprivileged one for anything you do not fully trust. The [security policy](../SECURITY.md) says what each type promises.
 
 This is not a switch, because it describes the rootfs: an unprivileged container's files have to be owned by that range. So the app asks where the rootfs is made, and converts it where it already exists.
 
@@ -142,9 +142,9 @@ What you give up for it: files shared in from the device keep their owners, so m
 
 Inside, the kernel refuses what needs the host's root. Three more calls are refused because the kernel leaves them to settings Android keeps loose: reading the host's kernel log (`dmesg`), BPF and `perf_event_open`, as systemd-nspawn and Docker do. The rootfs is mounted `nodev`, because a device node in it would be the container root's to open, and the app also removes device nodes when it moves a rootfs into the range, at install and at conversion; overlay whiteouts stay. The container cannot make new ones.
 
-Needs `CONFIG_USER_NS` and a host with cgroup v2. Without them the app disables the choice and says which one is missing.
+Needs `CONFIG_USER_NS` and a host with cgroup v2. Without them the app disables the choice and says which one is missing. Many Android 4.x kernels also need [a small patch](Kernel-Configuration.md#unprivileged-containers-on-4x-kernels) before such a container has a network.
 
-The command line has no converter. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead.
+The command line has no converter; the [Linux installation guide](Installation-Linux.md#optional-an-unprivileged-container) shows how to extract a rootfs for this mode. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead.
 
 A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes.
 

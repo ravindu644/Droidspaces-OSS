@@ -121,6 +121,8 @@ docker run --rm hello-world
 
 This is the setup on the maintainer's phone: Ubuntu 24.04 in a sparse image, gateway mode, Docker 29 with `overlay2` and `userns-remap`, on a 5.15 kernel.
 
+**In an [unprivileged container](Features.md#unprivileged-container)** Docker installs and runs the same way, and root in a Docker container is then not the device's root either. Two things depend on the kernel. `overlay2` needs one that lets a user namespace mount OverlayFS, which mainline does from 5.11; on an older one Docker falls back to the slower `vfs`, which copies every layer in full. And many Android 4.x kernels need [a patch](Kernel-Configuration.md#unprivileged-containers-on-4x-kernels) before Docker can set up its network. `docker info` names the storage driver in use.
+
 If the Docker daemon will not start, run `dockerd` by hand in a terminal. Its output names the missing kernel option or the network step that failed.
 
 **On kernels older than 5.x** two things can still bite. Docker's device management uses BPF attach types those kernels lack, which shows up as `Invalid argument`; put `"exec-opts": ["native.cgroupdriver=cgroupfs"]` and `"storage-driver": "vfs"` in `daemon.json`. And if NAT mode is impossible and the container must run in host mode, turn Docker's own networking off as a last resort. Docker containers then need `--network host` to reach the internet:

@@ -13,6 +13,8 @@ On Android, Droidspaces starts the Termux:X11 display server, the VirGL server a
 > [!IMPORTANT]
 > Droidspaces does not ship Termux:X11, VirGL or PulseAudio. They are Termux packages. Droidspaces starts and stops them and bridges their sockets into the container.
 
+The display, GPU and sound toggles on this page work in privileged and [unprivileged](Features.md#unprivileged-container) containers alike. Only **Hardware Access** does not, so an unprivileged container uses **GPU Access** for the GPU.
+
 ## One-time setup on Android
 
 1. Install the [Termux](https://github.com/termux/termux-app) and [Termux:X11](https://github.com/termux/termux-x11) apps. Get both from the same source, F-Droid or GitHub, so they are signed by the same key.
@@ -105,7 +107,7 @@ For another desktop, copy both files under new names, replace `startxfce4` in th
 
 On a Linux host, GPU acceleration needs no bridge: the container uses the host's GPU through Mesa like any other program.
 
-1. Start the container with `--hw-access`, or `--gpu` for the GPU nodes alone.
+1. Start the container with `--hw-access`, or `--gpu` for the GPU nodes alone. An unprivileged container takes only `--gpu`.
 2. Allow the container to reach your X server: `xhost +local:` on the host.
 3. Add `--x11`, which mounts the host's X socket `/tmp/.X11-unix/X0`, and set `DISPLAY=:0` in the container's environment file (`--env`).
 

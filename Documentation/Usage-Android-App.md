@@ -78,7 +78,7 @@ Picks a `.tar.xz` or `.tar.gz` rootfs archive from the phone's storage. A contai
   <img src="resources/gallery/21-wizard-summary.png" width="30%">
 </p>
 
-Name and hostname, then the container type, then the configuration form, then storage, then a summary. The [installation guide](Installation-Android.md#the-setup-wizard) walks through it, and [container settings](Features.md) explains every toggle.
+Name and hostname, then the container type ([privileged or unprivileged](Features.md#unprivileged-container)), then the configuration form, then storage, then a summary. The [installation guide](Installation-Android.md#the-setup-wizard) walks through it, and [container settings](Features.md) explains every toggle.
 
 ## Panel
 
