@@ -270,6 +270,27 @@ class Enter(DsTest):
         self.assertEqual(code, 0)
         self.assertLess(time.time() - began, 15)
 
+    def test_run_returns_while_a_background_job_keeps_printing(self):
+        text, code = pty_session(["-n", self.c.name, "run", "--", "yes & sleep 1; exit 7"], None)
+        self.assertIn("y", text)
+        self.assertEqual(code, 7)
+
+        # With stdin a pipe the output comes through one too, and no hangup ends the job
+        master, slave = pty.openpty()
+        p = subprocess.Popen([DS, "-n", self.c.name, "run", "yes & sleep 1; exit 7"], stdin=subprocess.DEVNULL, stdout=slave, stderr=slave)
+        os.close(slave)
+        end = time.time() + 15
+        try:
+            while p.poll() is None and time.time() < end:
+                if select.select([master], [], [], 0.2)[0]:
+                    os.read(master, 65536)
+        except OSError:
+            pass  # EIO: everyone on the other side has closed it
+        finally:
+            os.close(master)
+        self.addCleanup(p.kill)
+        self.assertEqual(p.wait(timeout=5), 7)
+
 
 class Foreground(DsTest):
     def test_foreground_start_stays_attached_until_stop(self):

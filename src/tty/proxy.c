@@ -96,8 +96,11 @@ int ds_terminal_proxy(int master_fd, int in_fd, int out_fd, int alive_fd) {
         if (fl >= 0)
           (void)fcntl(master_fd, F_SETFL, fl | O_NONBLOCK);
         ssize_t n;
-        while ((n = read(master_fd, buf, sizeof(buf))) > 0)
-          write_all(out_fd, buf, (size_t)n);
+        for (size_t got = 0; got < DS_DRAIN_MAX; got += (size_t)n) {
+          n = read(master_fd, buf, sizeof(buf));
+          if (n <= 0 || write_all(out_fd, buf, (size_t)n) < 0)
+            break;
+        }
         running = 0;
         break;
       } else if (fd == in_fd) {

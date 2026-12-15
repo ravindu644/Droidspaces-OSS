@@ -15,6 +15,10 @@ int console_monitor_loop(int console_sock, pid_t monitor_pid,
                          struct ds_config *cfg);
 
 /* proxy.c */
+/* How much to read of what a finished command left behind. It is as much as a
+ * pipe can be grown to without privilege, so all the command's own output fits.
+ * Without a limit a job it left in the background can print forever. */
+#define DS_DRAIN_MAX (1024 * 1024)
 int ds_terminal_proxy(int master_fd, int in_fd, int out_fd, int alive_fd);
 
 /* pty.c */

@@ -21,8 +21,9 @@ static void drain_fd(int fd, int conn, uint8_t type) {
   char buf[DS_IOBUF];
   int fl = fcntl(fd, F_GETFL);
   fcntl(fd, F_SETFL, fl | O_NONBLOCK);
-  for (;;) {
-    ssize_t n = read(fd, buf, sizeof(buf));
+  ssize_t n;
+  for (size_t got = 0; got < DS_DRAIN_MAX; got += (size_t)n) {
+    n = read(fd, buf, sizeof(buf));
     if (n <= 0)
       break;
     ds_send_frame(conn, type, buf, (uint32_t)n);
@@ -423,46 +424,25 @@ void handle_session(int conn, ds_req_t *r) {
         }
         /* Also service any pending output from master in this iteration. */
         if (is_pty && (events[i].events & EPOLLIN)) {
-          for (;;) {
-            ssize_t n = read(master, buf, sizeof(buf));
-            if (n > 0) {
-              if (ds_send_frame(conn, MSG_OUT, buf, (uint32_t)n) < 0) {
-                end_child(child, SIGHUP);
-                goto session_end;
-              }
-            } else {
-              if (errno == EINTR)
-                continue;
-              break;
-            }
+          ssize_t n = read(master, buf, sizeof(buf));
+          if (n > 0 && ds_send_frame(conn, MSG_OUT, buf, (uint32_t)n) < 0) {
+            end_child(child, SIGHUP);
+            goto session_end;
           }
         }
       } else {
-        /* this is a read fd from the child */
+        /* this is a read fd from the child. One read per wakeup: a job the
+         * command left printing would keep us in a loop here, and we would
+         * never see the command exit or the client go. */
         if (events[i].events & (EPOLLIN | EPOLLHUP)) {
-          int drained = 0;
-          for (;;) {
-            ssize_t n = read(fd, buf, sizeof(buf));
-            if (n > 0) {
-              uint8_t t = (fd == err[0]) ? MSG_ERR : MSG_OUT;
-              if (ds_send_frame(conn, t, buf, (uint32_t)n) < 0) {
-                end_child(child, is_pty ? SIGHUP : SIGTERM);
-                goto session_end;
-              }
-            } else if (n == 0) {
-              drained = 1;
-              break;
-            } else {
-              if (errno == EINTR)
-                continue;
-              if (errno == EAGAIN)
-                break;
-              drained = 1;
-              break;
+          ssize_t n = read(fd, buf, sizeof(buf));
+          if (n > 0) {
+            uint8_t t = (fd == err[0]) ? MSG_ERR : MSG_OUT;
+            if (ds_send_frame(conn, t, buf, (uint32_t)n) < 0) {
+              end_child(child, is_pty ? SIGHUP : SIGTERM);
+              goto session_end;
             }
-          }
-
-          if (drained) {
+          } else if (n == 0 || (errno != EINTR && errno != EAGAIN)) {
             epoll_ctl(epfd, EPOLL_CTL_DEL, fd, NULL);
             close(fd);
             if (fd == master)
