@@ -70,7 +70,8 @@ int ds_stage_dev_node(const char *staging, const char *dev_dir, const char *rel,
 
 /* /dev setup */
 
-int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts) {
+int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts,
+              int unprivileged) {
   char dev_path[PATH_MAX];
   snprintf(dev_path, sizeof(dev_path), "%s/dev", rootfs);
 
@@ -114,7 +115,7 @@ int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts) {
 
       /* Android's devtmpfs lacks the nodes ueventd hand-made in its own
        * tmpfs /dev (kgsl-3d0, mali0, dri/renderD128). Fill them in. */
-      mirror_gpu_nodes(dev_path, staging);
+      mirror_gpu_nodes(dev_path, staging, unprivileged);
       umount2(staging, MNT_DETACH);
       return r;
     } else {
@@ -133,7 +134,7 @@ int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts) {
      * acceleration without exposing the host devtmpfs. */
     if (gpu_mode) {
       ds_log("[GPU] --gpu mode: mirroring host GPU nodes into isolated tmpfs");
-      mirror_gpu_nodes(dev_path, NULL);
+      mirror_gpu_nodes(dev_path, NULL, unprivileged);
     }
   }
 

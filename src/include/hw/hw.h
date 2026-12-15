@@ -9,7 +9,8 @@
 #define DS_HW_HW_H
 
 /* gpu.c */
-void mirror_gpu_nodes(const char *dev_path, const char *staging);
+void mirror_gpu_nodes(const char *dev_path, const char *staging,
+                      int unprivileged);
 
 /* hardware.c */
 int setup_hardware_access(struct ds_config *cfg);

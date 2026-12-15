@@ -93,9 +93,11 @@ The six host virtual terminals, `tty1` to `tty6`, stay hidden even with hardware
 
 ### GPU Access
 
-`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU render nodes are mirrored into it, so programs can use the GPU and nothing else on the host is exposed. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware Access turns this on as well.
+`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU nodes are mirrored into it, so programs can use the GPU without seeing the rest of the host's devices. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware Access turns this on as well.
 
 Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualcomm Adreno (`kgsl`), ARM Mali, NVIDIA, PowerVR and the DMA heaps these drivers need.
+
+On Android, a privileged container also gets `binder`, `hwbinder`, `vndbinder` and `ashmem`. They are not GPU nodes: the first three reach Android's own services and `ashmem` is its old shared memory. Only libhybris needs them, to load the phone's own GPU driver. An [unprivileged container](#unprivileged-container) never gets them, so that setup needs a privileged one. Mesa drivers such as Turnip do not use them.
 
 ### Configure Termux:X11
 

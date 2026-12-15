@@ -39,14 +39,9 @@ static const struct {
 
 /* Static paths: individual nodes that don't fit a directory scan */
 static const char *gpu_static_devices[] = {
-    /* Android IPC (Critical for Android containers/hosts) */
-    "/dev/binder",
-    "/dev/vndbinder",
-    "/dev/hwbinder",
-
-    /* Legacy Android Memory Allocators */
+    /* Android's buffer allocator before dma_heap: Turnip and PanVK fall back
+     * to it on those kernels. */
     "/dev/ion",
-    "/dev/ashmem",
 
     /* ARM Mali / Adreno aliases */
     "/dev/mali",
@@ -81,6 +76,14 @@ static const char *gpu_static_devices[] = {
     /* Async Sync */
     "/dev/sw_sync",
 
+    NULL, /* sentinel */
+};
+
+/* Not GPU nodes: binder reaches Android's own services, ashmem is its old
+ * shared memory. Only libhybris needs them, to load the vendor's driver. Mesa
+ * opens none, so an unprivileged container never gets them. */
+static const char *android_ipc_devices[] = {
+    "/dev/binder", "/dev/vndbinder", "/dev/hwbinder", "/dev/ashmem",
     NULL, /* sentinel */
 };
 
@@ -293,15 +296,20 @@ static void do_mirror_gpu_dir(const char *host_dir, const char *prefix,
  *
  * Public entry point called from setup_dev() once /dev is mounted.  staging
  * is the tmpfs to create nodes in when /dev is the devtmpfs singleton, or
- * NULL when /dev is our own tmpfs.
+ * NULL when /dev is our own tmpfs.  unprivileged leaves out
+ * android_ipc_devices.
  *
  * Must be called BEFORE pivot_root while the host /dev is still accessible.
  */
-void mirror_gpu_nodes(const char *dev_path, const char *staging) {
+void mirror_gpu_nodes(const char *dev_path, const char *staging,
+                      int unprivileged) {
   for (int i = 0; gpu_scan_dirs[i].dir != NULL; i++)
     do_mirror_gpu_dir(gpu_scan_dirs[i].dir, gpu_scan_dirs[i].prefix, dev_path,
                       staging);
 
   for (int i = 0; gpu_static_devices[i] != NULL; i++)
     mirror_gpu_node(gpu_static_devices[i], dev_path, staging);
+
+  for (int i = 0; !unprivileged && android_ipc_devices[i] != NULL; i++)
+    mirror_gpu_node(android_ipc_devices[i], dev_path, staging);
 }

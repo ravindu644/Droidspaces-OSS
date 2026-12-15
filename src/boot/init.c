@@ -217,7 +217,7 @@ int boot_host_stage(struct ds_config *cfg) {
   if (host_stage_dir("dev", 0755) < 0)
     return -1;
 
-  if (setup_dev(".", 0, cfg->gpu_mode, cfg->allow_vts) < 0) {
+  if (setup_dev(".", 0, cfg->gpu_mode, cfg->allow_vts, cfg->unprivileged) < 0) {
     ds_error("Failed to setup /dev.");
     return -1;
   }
@@ -423,8 +423,8 @@ int internal_boot(struct ds_config *cfg) {
       ds_error("Failed to create '%s': %s", dirs[i], strerror(errno));
 
   /* 8. Setup /dev (device nodes, devtmpfs) */
-  if (!cfg->unprivileged &&
-      setup_dev(".", cfg->hw_access, cfg->gpu_mode, cfg->allow_vts) < 0) {
+  if (!cfg->unprivileged && setup_dev(".", cfg->hw_access, cfg->gpu_mode,
+                                      cfg->allow_vts, cfg->unprivileged) < 0) {
     ds_error("Failed to setup /dev.");
     goto boot_fail;
   }
