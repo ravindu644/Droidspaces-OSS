@@ -117,11 +117,13 @@ elif [ -f "$ROOTFS" ]; then
     mkdir -p "$TEMP_MOUNT" || { error "Failed to create a mount point beside the image."; exit 1; }
 
     # Same label and same order as the export: BusyBox attaches the loop device,
-    # because toybox's losetup refuses a backing path over 63 characters.
+    # because toybox's losetup refuses a backing path over 63 characters. nosuid,
+    # nodev because it is a guest's tree, and while it is mounted here the host's
+    # users could run a setuid file in it.
     chcon u:object_r:vold_data_file:s0 "$IMG" 2>/dev/null || true
     MOUNTED=1
-    if ! "$BUSYBOX" mount -t ext4 -o loop "$IMG" "$TEMP_MOUNT" 2>/dev/null \
-       && ! mount -t ext4 -o loop "$IMG" "$TEMP_MOUNT" 2>/dev/null; then
+    if ! "$BUSYBOX" mount -t ext4 -o loop,nosuid,nodev "$IMG" "$TEMP_MOUNT" 2>/dev/null \
+       && ! mount -t ext4 -o loop,nosuid,nodev "$IMG" "$TEMP_MOUNT" 2>/dev/null; then
         error "Failed to mount $IMG"
         exit 1
     fi

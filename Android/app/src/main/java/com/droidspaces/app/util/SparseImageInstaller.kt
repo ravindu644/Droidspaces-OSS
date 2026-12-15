@@ -83,7 +83,7 @@ object SparseImageInstaller {
 
             // 4. Mount Image (Minimal options for Max compatibility)
             logger.i("[SPARSE] Mounting sparse image (Minimal loop,rw)...")
-            val mountOptions = "loop,rw,nodelalloc,noatime,nodiratime,init_itable=0"
+            val mountOptions = "loop,rw,nosuid,nodev,nodelalloc,noatime,nodiratime,init_itable=0"
             val mountCmd = "${Constants.BUSYBOX_BINARY_PATH} mount -t ext4 -o $mountOptions ${quote(imgPath)} ${quote(mountPoint)} || " +
                           "mount -t ext4 -o $mountOptions ${quote(imgPath)} ${quote(mountPoint)}"
 
