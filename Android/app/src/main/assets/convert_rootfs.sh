@@ -102,10 +102,16 @@ elif [ -f "$ROOTFS" ]; then
         "$BUSYBOX" umount "$stale" 2>/dev/null || true
         rmdir "$stale" 2>/dev/null || true
     done
-    # A second mount of an image that is already attached corrupts it.
+    # A second mount of an image that is already attached corrupts it. An
+    # export, a migration or an install that fell back to toybox's mount left
+    # its loop device bound, though, with nothing on it. Detaching tells the
+    # two apart: the kernel lets go of an idle one at once, and one that is in
+    # use stays until its last user is gone.
     for backing in /sys/block/loop*/loop/backing_file; do
-        [ -r "$backing" ] || continue
-        if [ "$(cat "$backing")" = "$IMG" ]; then
+        [ -r "$backing" ] && [ "$(cat "$backing")" = "$IMG" ] || continue
+        dev="/dev/block/$(basename "$(dirname "$(dirname "$backing")")")"
+        "$BUSYBOX" losetup -d "$dev" 2>/dev/null || losetup -d "$dev" 2>/dev/null || true
+        if [ "$(cat "$backing" 2>/dev/null)" = "$IMG" ]; then
             error "$IMG is in use. Stop the container first."
             exit 1
         fi
