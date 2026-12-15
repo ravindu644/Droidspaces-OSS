@@ -167,6 +167,24 @@ static int wait_for_su(pid_t pid) {
  * 126 when it is there but cannot be run. Read errno before logging. */
 static int exec_exit_code(void) { return errno == ENOENT ? 127 : 126; }
 
+/* A session of the container, in the container's cgroup. One that cannot join
+ * would run outside its limits, so where there are any, or the container is
+ * not to be trusted, there is no session. Elsewhere it starts all the same,
+ * as it always did on the odd kernel that refuses. */
+static void join_cgroup_or_exit(const struct ds_config *cfg) {
+  ds_log_silent = 1;
+  int r = ds_cgroup_attach(cfg->container_name);
+  int e = errno;
+  ds_log_silent = 0;
+  if (r == 0 || !(cfg->unprivileged || cfg->memory_limit || cfg->cpu_quota ||
+                  cfg->cpuset_cpus[0] || cfg->pids_limit))
+    return;
+  ds_error("Could not join the container's cgroup, its limits would not "
+           "hold: %s",
+           strerror(e));
+  _exit(EXIT_FAILURE);
+}
+
 int enter_rootfs(struct ds_config *cfg, const char *user) {
   pid_t pid = 0;
   if (!is_container_running(cfg, &pid) || pid <= 0) {
@@ -202,9 +220,7 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
     close(sv[0]);
 
     /* cgroup attach before entering namespaces */
-    ds_log_silent = 1;
-    ds_cgroup_attach(cfg->container_name);
-    ds_log_silent = 0;
+    join_cgroup_or_exit(cfg);
     ds_virtualize_join(pid);
     android_native_personality();
 
@@ -453,9 +469,7 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
     /* Mirror enter_rootfs: attach to the container's cgroup subtree before
      * crossing into its namespaces, so the command is accounted to the
      * container instead of leaking to the host's cgroup root. */
-    ds_log_silent = 1;
-    ds_cgroup_attach(cfg->container_name);
-    ds_log_silent = 0;
+    join_cgroup_or_exit(cfg);
     ds_virtualize_join(pid);
     android_native_personality();
 

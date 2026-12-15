@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -230,6 +231,16 @@ class Lifecycle(UnprivTest):
         c.restart()
         self.assertNotEqual(c.pid(), first)
         self.assertEqual(host_uid(c.pid()), IDMAP_BASE)
+
+    def test_a_session_stays_in_the_cgroup_when_its_leaf_refuses(self):
+        c = self.container("unpriv-leaf", "--pids-limit=200")
+        self.assertEqual(c.sh("grep ^0:: /proc/self/cgroup"), "0::/ds-enter")
+        # One threaded cgroup beside it, and the leaf takes no process any more
+        c.sh("(echo 0 > /sys/fs/cgroup/cgroup.procs; sleep 1; mkdir /sys/fs/cgroup/t; "
+             "echo threaded > /sys/fs/cgroup/t/cgroup.type) > /dev/null 2>&1 &")
+        time.sleep(2)
+        self.assertEqual(c.sh("cat /sys/fs/cgroup/ds-enter/cgroup.type; grep ^0:: /proc/self/cgroup"),
+                         "domain invalid\n0::/")
 
     def test_cgroups_it_left_behind_do_not_stop_the_next_start(self):
         # As deep as it likes, and with a leading dot

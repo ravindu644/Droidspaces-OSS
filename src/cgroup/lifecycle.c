@@ -91,12 +91,25 @@ static int cgroup_join(const char *container_name, const char *leaf) {
   if (access(path, F_OK) != 0)
     return 0;
 
-  if (leaf) {
-    strncat(path, leaf, sizeof(path) - strlen(path) - 1);
-    mkdir(path, 0755);
-  }
-  strncat(path, "/cgroup.procs", sizeof(path) - strlen(path) - 1);
   snprintf(pid_s, sizeof(pid_s), "%d", (int)getpid());
+  size_t base = strlen(path);
+  /* The container can make our leaf refuse a process: controllers turned on
+   * for cgroups of its own below it, then the next one takes it, as in LXC's
+   * cgroup_attach_leaf(). Or a threaded cgroup beside it, which spoils every
+   * leaf, and then its root takes it. The limits are on that one. */
+  for (int i = 0; leaf && i < 32; i++) {
+    int n = i == 0
+                ? snprintf(path + base, sizeof(path) - base, "%s", leaf)
+                : snprintf(path + base, sizeof(path) - base, "%s-%d", leaf, i);
+    if (mkdir(path, 0755) < 0 && errno != EEXIST)
+      break;
+    snprintf(path + base + n, sizeof(path) - base - (size_t)n, "/cgroup.procs");
+    if (write_file(path, pid_s) == 0)
+      return 0;
+    if (errno != EBUSY)
+      break;
+  }
+  snprintf(path + base, sizeof(path) - base, "/cgroup.procs");
   return write_file(path, pid_s);
 }
 
@@ -119,9 +132,7 @@ void ds_cgroup_join(const char *container_name) {
  *
  * On cgroup2, systemd enables controllers on the container root, which then
  * cannot hold processes, so every session shares one leaf beside init.scope
- * (LXC's ".lxc"). It goes away with the container's tree at stop.
- * ponytail: no ds-enter-N retry on EBUSY like LXC has, that only hits if the
- * container makes child cgroups inside our leaf. */
+ * (LXC's ".lxc"). It goes away with the container's tree at stop. */
 int ds_cgroup_attach(const char *container_name) {
   return cgroup_join(container_name, "/ds-enter");
 }
