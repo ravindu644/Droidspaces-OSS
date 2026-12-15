@@ -170,6 +170,15 @@ fun ContainerTerminalScreen(
         activeTabId = id
     }
 
+    // A dialog is its own window. Opened over the terminal's keyboard it sizes itself above
+    // the IME, takes focus, the IME drops, and it jumps on screen. Put the keyboard away
+    // first and open the dialog once the inset has settled at zero.
+    suspend fun awaitKeyboardHidden() {
+        if (ime.getBottom(density) == 0) return
+        hideKeyboard()
+        withTimeoutOrNull(1000) { snapshotFlow { ime.getBottom(density) }.first { it == 0 } }
+    }
+
     // Users change from inside the container (adduser in another tab), so ask every time
     // instead of trusting the cache. A picker with root as its only row is skipped.
     // The fetch belongs to the screen, not the effect, so an effect restart neither cancels
@@ -183,13 +192,7 @@ fun ContainerTerminalScreen(
                 addTab("root")
                 return@launch
             }
-            // The picker is its own window. Opened over the terminal's keyboard it sizes itself
-            // above the IME, takes focus, the IME drops, and it jumps to full size on screen.
-            // Put the keyboard away first and open it once the inset has settled at zero.
-            if (ime.getBottom(density) > 0) {
-                hideKeyboard()
-                withTimeoutOrNull(1000) { snapshotFlow { ime.getBottom(density) }.first { it == 0 } }
-            }
+            awaitKeyboardHidden()
             showUserPicker = true
         }
     }
@@ -220,6 +223,14 @@ fun ContainerTerminalScreen(
         tabs.remove(tab)
         if (tabs.isEmpty()) onNavigateBack()
         else activeTabId = tabs.getOrElse(idx.coerceAtMost(tabs.lastIndex)) { tabs.last() }.id
+    }
+
+    fun confirmCloseTab(tab: TerminalTab) {
+        scope.launch {
+            awaitKeyboardHidden()
+            // The shell can exit, and take its tab along, while the keyboard is on its way down
+            if (tab in tabs) tabPendingClose = tab
+        }
     }
 
     val exitScreen = {
@@ -340,7 +351,7 @@ fun ContainerTerminalScreen(
                                         IconButton(
                                             // Only the X asks for confirmation; a shell that already
                                             // exited closes through onSessionFinished unasked
-                                            onClick = { if (confirmTabClose) tabPendingClose = tab else closeTab(tab) },
+                                            onClick = { if (confirmTabClose) confirmCloseTab(tab) else closeTab(tab) },
                                             modifier = Modifier.size(16.dp)
                                         ) {
                                             Icon(
