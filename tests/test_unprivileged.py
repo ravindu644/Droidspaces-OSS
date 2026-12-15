@@ -149,6 +149,22 @@ class Identity(UnprivTest):
         text, _ = self.c.enter("echo MARK-$(id -u)", user="tester")
         self.assertIn("MARK-1000", text)
 
+    def test_a_getty_gets_the_console(self):
+        # It has to become the console's controlling process. Taking that from another session needs
+        # root on the host, so nobody may hold it before.
+        c = self.container("unpriv-getty", start=False, shifted=False)
+        with open(c.rootfs / "etc/inittab", "a") as f:
+            f.write("console::respawn:/sbin/getty 38400 console\n")
+        c.shift()
+        c.start("--unprivileged")
+        tty = c.sh("""
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+                p=$(pgrep -f '[g]etty 38400 console') && tty=$(cut -d' ' -f7 /proc/$p/stat) && [ "$tty" != 0 ] && break
+                sleep 0.5
+            done
+            echo "$tty" """)
+        self.assertNotIn(tty, ("", "0"))
+
     def test_the_hostname_is_ours_to_set(self):
         # Only true when the UTS namespace was born inside the user namespace.
         self.assertEqual(self.c.sh("hostname renamed && hostname"), "renamed")

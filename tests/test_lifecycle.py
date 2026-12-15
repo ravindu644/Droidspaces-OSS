@@ -334,6 +334,17 @@ class Init(DsTest):
         self.assertEqual(c.sh("cat /run/init-mark"), "INIT-MARK")
         self.assertEqual(c.saved_config()["custom_init"], "/test-init")
 
+    def test_only_a_custom_init_owns_the_console(self):
+        # Field 7 is the controlling terminal. The normal init leaves the console to a getty, a
+        # custom one may be a shell that needs it for Ctrl+C.
+        c = self.container("init-tty")
+        self.assertEqual(c.sh("cut -d' ' -f7 /proc/1/stat"), "0")
+        c.stop(expect=0)
+        (c.rootfs / "test-init").write_text("#!/bin/sh\nexec sleep 1000\n")
+        (c.rootfs / "test-init").chmod(0o755)
+        c.start("--init=/test-init")
+        self.assertNotEqual(c.sh("cut -d' ' -f7 /proc/1/stat"), "0")
+
     def test_init_starts_with_default_signals(self):
         c = self.container("init-signals", start=False)
         (c.rootfs / "test-init").write_text("#!/bin/sh\ngrep Sig /proc/self/status > /run/init-signals\nexec /sbin/init\n")

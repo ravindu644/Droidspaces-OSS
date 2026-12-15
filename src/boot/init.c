@@ -735,15 +735,21 @@ int internal_boot(struct ds_config *cfg) {
   ds_apply_capability_hardening(cfg->hw_access, cfg->privileged_mask,
                                 cfg->sandboxing_allowed);
 
-  /* 24. Redirect standard I/O to /dev/console */
-  int console_fd =
-      console_slave >= 0 ? console_slave : open("/dev/console", O_RDWR);
+  /* 24. Redirect standard I/O to /dev/console. As in LXC, init leads a session
+   * but does not own the console: a getty has to take it, and from another
+   * session only root of the initial user namespace may, so an unprivileged
+   * container had no login prompt. */
+  setsid();
+  int console_fd = console_slave >= 0 ? console_slave
+                                      : open("/dev/console", O_RDWR | O_NOCTTY);
   if (console_fd >= 0) {
     if (ds_terminal_set_stdfds(console_fd) < 0) {
       ds_warn("Failed to redirect stdio to /dev/console");
       close(console_fd);
     } else {
-      ds_terminal_make_controlling(console_fd);
+      /* A custom init can be a plain shell, which needs it for Ctrl+C */
+      if (cfg->custom_init[0])
+        ds_terminal_make_controlling(console_fd);
 
       /* Set a sane default window size on the console PTY if none was set.
        * The parent's console_monitor_loop will overwrite this with the
