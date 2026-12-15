@@ -232,7 +232,7 @@ static void sigusr2_handler(int sig) {
   g_updated = 1;
 }
 
-/* Without SA_RESTART, which signal() sets: the signal has to end accept4(). */
+/* Without SA_RESTART, which signal() sets: the signal has to end the wait. */
 static void catch_sigusr2(void) {
   struct sigaction sa = {.sa_handler = sigusr2_handler};
   sigaction(SIGUSR2, &sa, NULL);
@@ -477,6 +477,18 @@ int ds_daemon_run(int foreground, char **argv) {
       reexec_due = 0;
       reexec_daemon(argv);
     }
+
+    /* The signal may only come in while we wait. Right after the look at
+     * g_updated above it would go unseen until the next client, and that one
+     * got the old code. Blocked no longer than this: sessions inherit it. */
+    sigset_t usr2, was;
+    sigemptyset(&usr2);
+    sigaddset(&usr2, SIGUSR2);
+    sigprocmask(SIG_BLOCK, &usr2, &was);
+    int ready = g_updated ? 0 : ppoll(&waiting, 1, NULL, &was);
+    sigprocmask(SIG_SETMASK, &was, NULL);
+    if (ready <= 0)
+      continue;
 
     int conn = accept4(srv, NULL, NULL, SOCK_CLOEXEC);
     if (conn < 0) {
