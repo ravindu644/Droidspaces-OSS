@@ -252,6 +252,14 @@ class Enter(DsTest):
         self.assertEqual(code, 0)
         self.assertEqual(self.c.sh("kill -STOP $$; echo resumed", user="tester"), "resumed")
 
+    def test_enter_does_not_wait_for_a_background_job(self):
+        # One that a hangup does not end keeps the terminal open after the shell is gone
+        began = time.time()
+        text, code = self.c.enter("(trap '' HUP; exec sleep 25) & echo MARK-$((40 + 2))")
+        self.assertIn("MARK-42", text)
+        self.assertEqual(code, 0)
+        self.assertLess(time.time() - began, 15)
+
     def test_enter_needs_a_tty(self):
         p = ds("-n", self.c.name, "enter")
         self.assertNotEqual(p.returncode, 0)

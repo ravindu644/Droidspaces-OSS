@@ -258,7 +258,8 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
     if (ds_terminal_set_stdfds(tty.slave) < 0)
       _exit(EXIT_FAILURE);
 
-    close(sv[1]);
+    /* sv[1] stays open in us alone, as in run_in_rootfs(): its end of file
+     * tells the relay that the shell is gone. The shell's exec closes it. */
 
     /* Must fork again to actually be in the new PID namespace */
     pid_t shell_pid = fork();
@@ -327,10 +328,10 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
 
   /* Receive native PTY master from child */
   int master_fd = ds_recv_fd(sv[0]);
-  close(sv[0]);
 
   if (master_fd < 0) {
     ds_error("Failed to receive PTY master from child");
+    close(sv[0]);
     waitpid(child, NULL, 0);
     return -1;
   }
@@ -339,7 +340,8 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
   struct termios old_tios;
   int has_tty = (ds_setup_tios(STDIN_FILENO, &old_tios) == 0);
 
-  ds_terminal_proxy(master_fd, STDIN_FILENO, STDOUT_FILENO, -1);
+  ds_terminal_proxy(master_fd, STDIN_FILENO, STDOUT_FILENO, sv[0]);
+  close(sv[0]);
 
   if (has_tty) {
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &old_tios);
