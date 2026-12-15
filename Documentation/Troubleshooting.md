@@ -161,7 +161,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Cause.** The files keep their owners on the host, which are outside the container's id range, so its users, root included, are "others" to them.
 
-**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Act as the folder's owner** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
+**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Give a container user access** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
 
 ## An unprivileged OpenWrt hands out no addresses
 

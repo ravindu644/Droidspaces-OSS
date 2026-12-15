@@ -818,11 +818,11 @@
     <string name="path_in_container">Path in the container</string>
     <string name="path_in_container_hint">A folder inside the container, like /mnt/music. Not / itself, and no , or :</string>
     <string name="read_only_description">The container can read but not change these files</string>
-    <string name="bind_map_owner">Act as the folder\'s owner</string>
-    <string name="bind_map_owner_description">Inside, the folder\'s owner on the phone is the user below. Everyone else shows as nobody.</string>
+    <string name="bind_map_owner">Give a container user access</string>
+    <string name="bind_map_owner_description">Lets one user inside the container edit the files as if they owned this folder on the phone.</string>
     <string name="bind_map_owner_not_supported">Needs Linux 5.12 or newer, on a filesystem that allows it</string>
-    <string name="bind_owner_inside">User inside</string>
-    <string name="bind_owner_inside_hint">0 is root. Any user ID from 0 to 65535.</string>
+    <string name="bind_owner_inside">Container user ID</string>
+    <string name="bind_owner_inside_hint">Who gets access. 0 is root, 1000 is usually the first normal user.</string>
     <string name="bind_owner_badge">Owner</string>
     <string name="mount_from">from %1$s</string>
     <string name="discard_edits_title">Discard edits?</string>
