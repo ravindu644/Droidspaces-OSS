@@ -99,6 +99,8 @@ Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualc
 
 On Android, a privileged container also gets `binder`, `hwbinder`, `vndbinder` and `ashmem`. They are not GPU nodes: the first three reach Android's own services and `ashmem` is its old shared memory. Only libhybris needs them, to load the phone's own GPU driver. An [unprivileged container](#unprivileged-container) never gets them, so that setup needs a privileged one. Mesa drivers such as Turnip do not use them.
 
+Hardware video codecs (`/dev/video*`) come along too. On a Linux host a privileged container gets every `/dev/video*` node, webcams and capture cards included; an unprivileged one gets only the codecs.
+
 ### Configure Termux:X11
 
 `--x11`, key `enable_x11`. Android: starts the Termux:X11 server when the container starts, mounts its socket into the container, and sets `DISPLAY` for every login shell. Needs the Termux and Termux:X11 apps and the one-time setup in the [display guide](Graphics-and-Audio.md). Linux: mounts the host's X11 socket so GUI programs in the container open on your desktop.

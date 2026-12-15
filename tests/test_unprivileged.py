@@ -12,9 +12,12 @@ mkdtemp, because a root helper chowns and deletes in it and /var/tmp is everybod
 could guess could be put there first and aimed somewhere else.
 """
 
+import fcntl
+import glob
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -462,6 +465,23 @@ class Fallbacks(UnprivTest):
         p = c.start(reset=False)
         self.assertNotIn("not available in unprivileged mode", p.stdout + p.stderr)
         self.assertEqual(c.info()["networking_mode"], "NAT")
+
+    def test_gpu_access_does_not_bring_the_cameras(self):
+        # `sudo modprobe -a vivid vim2m` gives a host a fake camera and a fake codec
+        cameras, codecs = [], []
+        for node in glob.glob("/dev/video*"):
+            cap = bytearray(104)  # struct v4l2_capability, device_caps at 88
+            with open(node, "rb", buffering=0) as f:
+                fcntl.ioctl(f, 0x80685600, cap)  # VIDIOC_QUERYCAP
+            caps = int.from_bytes(cap[88:92], sys.byteorder)
+            (codecs if caps & 0xC000 else cameras).append(node)  # V4L2_CAP_VIDEO_M2M, _MPLANE
+        if not cameras:
+            self.skipTest("host has no camera at /dev/video*")
+        inside = self.container("unpriv-gpu", "--gpu").sh("ls /dev/video* 2>/dev/null; true").split()
+        for node in cameras:
+            self.assertNotIn(node, inside)
+        for node in codecs:
+            self.assertIn(node, inside)
 
 
 if __name__ == "__main__":
