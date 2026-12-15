@@ -140,6 +140,9 @@ struct ds_config {
   /* A privileged= value with an unknown tag: the mask stays empty and this is
    * written back as it was until a valid --privileged replaces it. */
   char privileged_bad[256];
+  /* What is wrong with a bind_mounts= entry that has an option we do not know.
+   * The start is refused, see start_rootfs_locked(). */
+  char bind_bad[256];
   int json_output;          /* --json: JSON output (show, info, check) */
   char prog_name[PATH_MAX]; /* argv[0], for the "enter" hint after start */
 
@@ -266,7 +269,9 @@ const char *ds_macvlan_mode_name(uint32_t mode);
 
 /* One SRC:DEST[:ro] or HOST[:CONTAINER][/proto] spec into cfg, cut up in
  * place. 0 stored, 1 skipped as a duplicate or overlap (port forwards only,
- * already warned about), -1 with the reason in err. */
+ * already warned about), -1 with the reason in err, DS_BIND_BAD_OPTION the same
+ * for a bind with an option we do not know. */
+#define DS_BIND_BAD_OPTION (-2)
 int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
                        size_t err_size);
 int ds_parse_port_forward(char *spec, struct ds_config *cfg, char *err,

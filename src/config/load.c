@@ -46,9 +46,13 @@ static void parse_bind_mounts(const char *value, struct ds_config *cfg) {
   safe_strncpy(copy, value, sizeof(copy));
   char *saveptr;
   for (char *tok = strtok_r(copy, ",", &saveptr); tok;
-       tok = strtok_r(NULL, ",", &saveptr))
-    if (ds_parse_bind_spec(tok, cfg, err, sizeof(err)) < 0)
+       tok = strtok_r(NULL, ",", &saveptr)) {
+    int r = ds_parse_bind_spec(tok, cfg, err, sizeof(err));
+    if (r == DS_BIND_BAD_OPTION)
+      safe_strncpy(cfg->bind_bad, err, sizeof(cfg->bind_bad));
+    else if (r < 0)
       ds_warn("config: %s - skipping", err);
+  }
 }
 
 /* A key parsed here must also be written by ds_config_serialize_known() in

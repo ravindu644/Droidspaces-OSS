@@ -428,6 +428,41 @@ class Binds(DsTest):
         c.run("touch", "/mnt/s/x")
         self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
 
+    def test_unknown_option_in_the_config_refuses_the_start(self):
+        # As on the command line. Started without the folder, the container would write into an empty one,
+        # and the next save would drop the line.
+        c = self.container("bind-badopt", start=False)
+        (c.work / "share").mkdir()
+        c.start("-B", f"{c.work}/share:/mnt/s")
+        c.stop(expect=0)
+        conf = c.work / "container.config"
+        new = conf.with_name("new.config")
+        new.write_text(conf.read_text().replace("share:/mnt/s", "share:/mnt/s:z"))
+        new.replace(conf)
+        p = c.start(reset=False, expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Unknown bind mount option 'z'", p.stdout + p.stderr)
+        self.assertIsNone(c.pid())
+        self.assertIn("share:/mnt/s:z", conf.read_text())
+        # A new set of options is the way out, as ever
+        c.start()
+
+    def test_a_restart_into_a_bad_config_leaves_it_running(self):
+        c = Container("bind-badrestart").prepare()
+        self.addCleanup(c.cleanup)
+        (c.work / "share").mkdir()
+        conf = c.work / "x.conf"
+        good = f"name={c.name}\nrootfs_path={c.rootfs}\nbind_mounts={c.work}/share:/mnt/s\n"
+        conf.write_text(good)
+        ds("-C", str(conf), "start", check=True)
+        pid = c.pid()
+        bad = conf.with_name("bad.conf")
+        bad.write_text(good.replace(":/mnt/s", ":/mnt/s:z"))
+        p = ds("-C", str(bad), "restart")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Unknown bind mount option 'z'", p.stdout + p.stderr)
+        self.assertEqual(c.pid(), pid)
+
     def test_rw_is_the_default_spelled_out(self):
         c = self.container("bind-rw", start=False)
         (c.work / "share").mkdir()

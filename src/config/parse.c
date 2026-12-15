@@ -210,7 +210,7 @@ int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
                "Unknown bind mount option '%s' for %s (expected ro, rw, owner "
                "or owner=UID with UID below %u)",
                f, src, DS_IDMAP_RANGE);
-      return -1;
+      return DS_BIND_BAD_OPTION;
     }
     flag = next;
   }

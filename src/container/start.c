@@ -112,6 +112,14 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   cfg->console_sock[0] = cfg->console_sock[1] = -1;
   cfg->console_fwd[0] = cfg->console_fwd[1] = -1;
 
+  /* Skipping the bind would start the container on an empty folder, and the
+   * next save would drop it from the file. */
+  if (cfg->bind_bad[0]) {
+    ds_error("%s", cfg->bind_bad);
+    ds_error("Fix bind_mounts in the container's config, then start it again.");
+    return -1;
+  }
+
   /* Here and not with the other network checks in main.c: a restart reloads
    * its config after those ran, and this is the one both paths go through. */
   if (cfg->net_mode == DS_NET_MACVLAN && ds_net_macvlan_check(cfg) < 0)

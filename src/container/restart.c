@@ -19,6 +19,27 @@ static int restart_rootfs_locked(struct ds_config *cfg, int *lock_fd, int argc,
     ds_error("Container '%s' is not running or invalid.", cfg->container_name);
     return -1;
   }
+  /* Said before the stop: the start would refuse this config, and the
+   * container would stay down for it. cfg is the booted one unless --conf
+   * named a file, the restart takes the host's. */
+  char host_path[PATH_MAX], bad[sizeof(cfg->bind_bad)] = "";
+  if (cfg->config_file_specified) {
+    safe_strncpy(bad, cfg->bind_bad, sizeof(bad));
+  } else if (ds_config_host_path(cfg->container_name, host_path,
+                                 sizeof(host_path)) == 0) {
+    struct ds_config next;
+    ds_config_init(&next);
+    if (ds_config_peek_path(host_path, &next) == 0)
+      safe_strncpy(bad, next.bind_bad, sizeof(bad));
+    ds_config_free(&next);
+  }
+  if (bad[0]) {
+    ds_error("%s", bad);
+    ds_error("Fix bind_mounts in the container's config, then restart it. It "
+             "keeps running.");
+    return -1;
+  }
+
   ds_log("Restarting container %s...", cfg->container_name);
   if (stop_rootfs_locked(cfg, 1, DS_STOP_TIMEOUT) < 0) {
     return -1;
