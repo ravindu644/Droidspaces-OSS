@@ -175,7 +175,6 @@
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="logs_title">日志：%1$s</string>
     <string name="systemd">Systemd</string>
-    <string name="image_size">镜像大小</string>
     <string name="requirements_check_title">检查要求</string>
     <string name="resize_dialog_message">正在为“%1$s”调整稀疏镜像容量。扩容操作比缩容更安全，请务必提前备份数据。</string>
     <string name="minimum_size_4gb">最小容量为 4 GB</string>
@@ -190,7 +189,6 @@
     <string name="environment_variables_configured">已配置 %1$d 个变量</string>
     <string name="dismiss">关闭</string>
     <string name="tarball_label">打包压缩</string>
-    <string name="review_configuration">复查配置</string>
     <string name="hostname_placeholder">留空以使用默认值</string>
     <string name="error_ip_collision">此 IP 已分配给“%1$s”</string>
     <string name="abnormal_legend">异常</string>
@@ -199,7 +197,6 @@
     <string name="masked_legend">已屏蔽</string>
     <string name="add_bind_mount">添加绑定挂载点</string>
     <string name="kernel">内核</string>
-    <string name="container_information">容器信息</string>
     <string name="rootfs_config_loading">正在读取推荐配置…</string>
     <string name="rootfs_config_loaded_title">已自动填写配置</string>
     <string name="rootfs_config_loaded">此归档自带容器配置，包括硬件访问和特权模式在内的所有设置均已应用。来自他人的根文件系统可能请求超出你预期的权限。安装前请仔细检查下一页。</string>

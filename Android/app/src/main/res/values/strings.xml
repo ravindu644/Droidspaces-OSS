@@ -177,7 +177,6 @@
     <string name="termux_x11_option">Termux:X11</string>
     <string name="userns_option">Sandboxing</string>
     <string name="installation_setup_summary">Installation Summary</string>
-    <string name="review_configuration">Review Configuration</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Installation Path</string>
@@ -396,7 +395,6 @@
 
     <!-- Container Name Screen -->
     <string name="container_setup">Container Setup</string>
-    <string name="container_information">Container Information</string>
     <string name="rootfs_config_loading">Reading recommended settings…</string>
     <string name="rootfs_config_loaded_title">Settings were filled in for you</string>
     <string name="rootfs_config_loaded">This archive came with its own container settings and every one of them is already applied, hardware access and privileged mode included. A rootfs from someone else can ask for more access than you meant to give. Read the next page carefully before you install.</string>
@@ -624,7 +622,6 @@
     <string name="sparse_images_description">A sparse image creates a dedicated ext4 filesystem image file that is mounted as a loop device, providing better isolation and compatibility.</string>
     <string name="use_sparse_image">Use Sparse Image</string>
     <string name="use_sparse_image_description">Create container in a sparse image file</string>
-    <string name="image_size">Image Size</string>
     <string name="size_required">Size is required</string>
     <string name="invalid_number">Invalid number</string>
     <string name="minimum_size_4gb">Minimum size is 4 GB</string>

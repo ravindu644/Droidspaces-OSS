@@ -121,7 +121,6 @@
     <string name="failed_to_update_config">Falha ao atualizar a configuração</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Configuração do Container</string>
-    <string name="container_information">Informações do Container</string>
     <string name="container_name_label">Nome do Container *</string>
     <string name="container_name_placeholder" translatable="false">meu-container</string>
     <string name="hostname_placeholder">Deixe vazio para padrão</string>
@@ -207,7 +206,6 @@
     <string name="sparse_images_description">Uma imagem esparsa cria um arquivo de imagem do sistema de arquivos ext4 dedicado que é montado como um dispositivo loop, fornecendo melhor isolamento e compatibilidade.</string>
     <string name="use_sparse_image">Usar Imagem Esparsa</string>
     <string name="use_sparse_image_description">Criar container em um arquivo de imagem esparsa</string>
-    <string name="image_size">Tamanho da Imagem</string>
     <string name="size_required">O tamanho é obrigatório</string>
     <string name="invalid_number">Número inválido</string>
     <string name="minimum_size_4gb">O tamanho mínimo é 4 GB</string>
@@ -298,7 +296,6 @@
     <string name="volatile_option">Volátil</string>
     <string name="privileged_option">Privilegiado</string>
     <string name="installation_setup_summary">Resumo de Instalação</string>
-    <string name="review_configuration">Rever Configuração</string>
     <string name="directory_label">Diretório</string>
     <string name="installation_path_label">Caminho para instalação</string>
     <string name="no_options_enabled">Sem opções adicionais habilitadas</string>

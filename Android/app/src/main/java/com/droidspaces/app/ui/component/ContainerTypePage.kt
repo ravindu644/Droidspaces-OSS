@@ -46,8 +46,7 @@ fun ContainerTypePage(
                 label = s(if (toUnprivileged) R.string.convert_to_unprivileged else R.string.convert_to_privileged),
                 icon = Icons.Default.SwapHoriz,
                 onClick = { onConvert(toUnprivileged) },
-                enabled = !unsaved,
-                horizontalPadding = screenGutter()
+                enabled = !unsaved
             )
         }
     ) {

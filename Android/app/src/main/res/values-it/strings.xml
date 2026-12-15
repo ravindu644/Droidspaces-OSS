@@ -102,7 +102,6 @@
     <string name="hw_option">HW</string>
     <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Riepilogo installazione</string>
-    <string name="review_configuration">Rivedi configurazione</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Percorso di installazione</string>
@@ -185,7 +184,6 @@
     <string name="not_configured">Non configurato</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Configurazione Contenitore</string>
-    <string name="container_information">Informazioni Contenitore</string>
     <string name="container_name_label">Nome Contenitore *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">Lascia vuoto per il valore predefinito</string>
@@ -271,7 +269,6 @@
     <string name="sparse_images_description">Una sparse image crea un file immagine ext4 dedicato che viene montato come dispositivo loop, garantendo maggiore isolamento e compatibilità.</string>
     <string name="use_sparse_image">Usa Sparse Image</string>
     <string name="use_sparse_image_description">Crea il contenitore in un file sparse image</string>
-    <string name="image_size">Dimensione immagine</string>
     <string name="size_required">La dimensione è obbligatoria</string>
     <string name="invalid_number">Numero non valido</string>
     <string name="minimum_size_4gb">La dimensione minima è 4 GB</string>

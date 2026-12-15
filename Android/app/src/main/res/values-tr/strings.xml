@@ -92,7 +92,6 @@
     <string name="hw_option">Donanım Erişimi</string>
     <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Kurulum Özeti</string>
-    <string name="review_configuration">Yapılandırmayı Gözden Geçir</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Dizin</string>
     <string name="installation_path_label">Kurulum Yolu</string>
@@ -171,7 +170,6 @@
     <string name="environment_variables_configured">%1$d adet değişken yapılandırıldı</string>
     <string name="not_configured">Yapılandırılmamış</string>
     <string name="container_setup">Konteyner Kurulumu</string>
-    <string name="container_information">Konteyner Bilgileri</string>
     <string name="container_name_label">Konteyner Adı *</string>
     <string name="container_name_placeholder" translatable="false">benim-konteynerim</string>
     <string name="hostname_placeholder">Varsayılan için boş bırakın</string>
@@ -245,7 +243,6 @@
     <string name="sparse_images_description">Bir sparse image, döngü aygıtı olarak bağlanan özel bir ext4 dosya sistemi görüntü dosyası oluşturur; bu da daha iyi bir yalıtım ve uyumluluk sağlar.</string>
     <string name="use_sparse_image">Sparse Image Kullan</string>
     <string name="use_sparse_image_description">Sparse image içinde bir konteyner oluştur</string>
-    <string name="image_size">Görüntü Boyutu</string>
     <string name="size_required">Boyutun girilmesi zorunludur</string>
     <string name="invalid_number">Geçersiz sayı</string>
     <string name="minimum_size_4gb">En az 4 GB</string>

@@ -110,7 +110,6 @@
     <string name="save_changes">I-save so Saray Anguman</string>
     <string name="failed_to_update_config">Ag a-update so configuration</string>
     <string name="container_setup">Container Setup</string>
-    <string name="container_information">Impormasyon na Container</string>
     <string name="container_name_label">Ngaran na Container *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">Ikaingal ya anggapoy karga parad default</string>
@@ -184,7 +183,6 @@
     <string name="sparse_images_description">Say sparse image et manggawa na dedikadon ext4 filesystem image file ya naka-mount bilang loop device, ya mangiiter na mas maong ya isolation tan compatibility.</string>
     <string name="use_sparse_image">Mangusar na Sparse Image</string>
     <string name="use_sparse_image_description">Manggawa na container ed sakey ya sparse image file</string>
-    <string name="image_size">Kabaleg na Image</string>
     <string name="size_required">Kaukolan so kabaleg</string>
     <string name="invalid_number">Ag-uston numero</string>
     <string name="minimum_size_4gb">Say minimum ya kabaleg et 4 GB</string>

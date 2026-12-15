@@ -121,7 +121,6 @@
     <string name="failed_to_update_config">Échec de la mise à jour de la configuration</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Configuration du conteneur</string>
-    <string name="container_information">Informations du conteneur</string>
     <string name="container_name_label">Nom du conteneur *</string>
     <string name="container_name_placeholder" translatable="false">mon-conteneur</string>
     <string name="hostname_placeholder">Laisser vide pour la valeur par défaut</string>
@@ -207,7 +206,6 @@
     <string name="sparse_images_description">Une image sparse crée un fichier image de système de fichiers ext4 dédié qui est monté comme un périphérique loop, offrant une meilleure isolation et compatibilité.</string>
     <string name="use_sparse_image">Utiliser une image sparse</string>
     <string name="use_sparse_image_description">Créer le conteneur dans un fichier image sparse</string>
-    <string name="image_size">Taille de l\'image</string>
     <string name="size_required">La taille est requise</string>
     <string name="invalid_number">Nombre invalide</string>
     <string name="minimum_size_4gb">La taille minimale est de 4 GB</string>

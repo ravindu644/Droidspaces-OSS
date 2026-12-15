@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.ContainerConfigHost
 import com.droidspaces.app.ui.component.PrimaryActionBottomBar
-import com.droidspaces.app.ui.component.screenGutter
 import com.droidspaces.app.util.ResourceLimits
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
@@ -64,8 +63,7 @@ fun ContainerConfigScreen(
                 label = context.getString(R.string.next_storage),
                 icon = Icons.AutoMirrored.Filled.ArrowForward,
                 onClick = { onNext(state) },
-                enabled = canProceed,
-                horizontalPadding = screenGutter()
+                enabled = canProceed
             )
         },
         state = state,

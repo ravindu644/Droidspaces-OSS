@@ -110,7 +110,6 @@
     <string name="save_changes">I-save dagiti Panagbalbaliw</string>
     <string name="failed_to_update_config">Napaay nga i-update ti configuration</string>
     <string name="container_setup">Panag-setup ti Container</string>
-    <string name="container_information">Impormasyon ti Container</string>
     <string name="container_name_label">Nagan ti Container *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">Ibati nga awan karga para iti default</string>
@@ -184,7 +183,6 @@
     <string name="sparse_images_description">Ang sparse image ket agpartuat ti dedikado nga ext4 filesystem image file a naka-mount kas loop device, a mangted ti nasaysayaat nga isolation ken compatibility.</string>
     <string name="use_sparse_image">Agusar ti Sparse Image</string>
     <string name="use_sparse_image_description">Agpartuat ti container iti maysa a sparse image file</string>
-    <string name="image_size">Kadakkel ti Image</string>
     <string name="size_required">Masapul ti kadakkel</string>
     <string name="invalid_number">Saan a usto a numero</string>
     <string name="minimum_size_4gb">Ti minimum a kadakkel ket 4 GB</string>

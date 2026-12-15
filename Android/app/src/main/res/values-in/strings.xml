@@ -91,7 +91,6 @@
     <string name="hw_option">HW</string>
     <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Ringkasan Instalasi</string>
-    <string name="review_configuration">Tinjau Konfigurasi</string>
     <string name="tarball_label">Bola tar</string>
     <string name="directory_label">Direktori</string>
     <string name="installation_path_label">Jalur Instalasi</string>
@@ -166,7 +165,6 @@
     <string name="environment_variables_configured">%1$d variabel telah di konfigurasi</string>
     <string name="not_configured">tidak di konfigurasi</string>
     <string name="container_setup">Pengaturan Kontainer</string>
-    <string name="container_information">Informasi Kontainer</string>
     <string name="container_name_label">Nama Kontainer *</string>
     <string name="hostname_placeholder">Biarkan kosong untuk default</string>
     <string name="hostname_hint">Jika kosong, nama kontainer akan digunakan sebagai nama host</string>
@@ -232,7 +230,6 @@
     <string name="sparse_images_description">Sparse images menghasilkan filesystem ext4 khusus yang dipasang sebagai perangkat loop, sehingga memberikan isolasi dan kompatibilitas yang lebih baik.</string>
     <string name="use_sparse_image">Gunakan Sparse Images</string>
     <string name="use_sparse_image_description">Buat kontainer di file sparse images</string>
-    <string name="image_size">Ukuran Image</string>
     <string name="size_required">Ukuran di perlukan</string>
     <string name="invalid_number">Nomor tidak valid</string>
     <string name="minimum_size_4gb">Ukuran minimun adalah 4 GB</string>

@@ -291,8 +291,7 @@ fun DraftPageScaffold(
                     label = label,
                     icon = Icons.Default.Check,
                     onClick = { clearFocus(); onSave() },
-                    enabled = dirty && canSave,
-                    horizontalPadding = screenGutter()
+                    enabled = dirty && canSave
                 )
             }
         },
