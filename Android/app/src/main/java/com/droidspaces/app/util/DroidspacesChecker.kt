@@ -61,16 +61,23 @@ object DroidspacesChecker {
      * installs both, and a release can change BusyBox alone (the installer's jail runs its
      * ash). A missing file gives a hash that differs, which is the right answer too.
      *
+     * The boot module goes in after them, so its files count as well, or an update that
+     * got no further than the binaries would pass for a complete one. Not module.prop: the
+     * module writes its state into the description there.
+     *
      * Performance: ~50-200ms (reads the files and calculates hashes)
      */
     suspend fun checkUpdateAvailable(context: Context): Boolean = withContext(Dispatchers.IO) {
-        val installed = Shell.cmd("cat $DROIDSPACES_BINARY_PATH $BUSYBOX_BINARY_PATH | md5sum | cut -d' ' -f1").exec()
+        val module = context.assets.list("boot-module").orEmpty().filter { it != "module.prop" }.sorted()
+        val paths = listOf(DROIDSPACES_BINARY_PATH, BUSYBOX_BINARY_PATH) + module.map { "$MAGISK_MODULE_PATH/$it" }
+        val installed = Shell.cmd("cat ${paths.joinToString(" ")} 2>/dev/null | md5sum | cut -d' ' -f1").exec()
         if (!installed.isSuccess || installed.out.isEmpty()) return@withContext false
         val arch = DeviceArch.suffix(context)
         val assetHash = try {
             val md5 = MessageDigest.getInstance("MD5")
-            for (name in listOf("droidspaces", "busybox")) {
-                context.assets.open("binaries/$name-$arch").use { md5.update(it.readBytes()) }
+            val assets = listOf("binaries/droidspaces-$arch", "binaries/busybox-$arch") + module.map { "boot-module/$it" }
+            for (name in assets) {
+                context.assets.open(name).use { md5.update(it.readBytes()) }
             }
             md5.digest().joinToString("") { "%02x".format(it) }
         } catch (e: Exception) {

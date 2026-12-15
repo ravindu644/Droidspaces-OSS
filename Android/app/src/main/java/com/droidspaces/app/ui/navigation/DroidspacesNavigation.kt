@@ -2,6 +2,7 @@ package com.droidspaces.app.ui.navigation
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -167,6 +169,18 @@ fun DroidspacesNavigation(
     val sharedContainerViewModel: ContainerViewModel = viewModel()
     val sharedAppStateViewModel: AppStateViewModel = viewModel()
 
+    // The installer and the converter run on this APK's backend. Until it is in place they
+    // go through the backend installer, which goes on to where the user was heading.
+    var routeAfterBackend by rememberSaveable { mutableStateOf<String?>(null) }
+    fun navigateWithBackend(route: String, builder: NavOptionsBuilder.() -> Unit = {}) {
+        if (sharedAppStateViewModel.needsBackendUpdate) {
+            routeAfterBackend = route
+            navController.navigate(Screen.Installation.route, builder)
+        } else {
+            navController.navigate(route, builder)
+        }
+    }
+
     // Determine initial destination immediately (synchronous read)
     val initialDestination = remember(prefsManager) {
         if (prefsManager.isSetupCompleted) Screen.Home.route else Screen.Welcome.route
@@ -192,7 +206,7 @@ fun DroidspacesNavigation(
         if (prefsManager.isSetupCompleted) {
             when {
                 // Tap on a "download complete" notification, carries the tarball's URI
-                shortcut.startsWith("install:") -> navController.navigate(
+                shortcut.startsWith("install:") -> navigateWithBackend(
                     Screen.ContainerName.createRoute(shortcut.removePrefix("install:"))
                 ) {
                     popUpTo(Screen.Home.route) { inclusive = false }
@@ -304,6 +318,9 @@ fun DroidspacesNavigation(
                             popUpTo(Screen.Home.route) { inclusive = true }
                         }
                     }
+                    // After a failure Home says what is wrong
+                    routeAfterBackend?.let { if (!sharedAppStateViewModel.needsBackendUpdate) navController.navigate(it) }
+                    routeAfterBackend = null
                 }
             )
         }
@@ -335,7 +352,7 @@ fun DroidspacesNavigation(
                     navController.navigate(Screen.Installation.route)
                 },
                 onNavigateToContainerInstallation = { uri ->
-                    navController.navigate(Screen.ContainerName.createRoute(uri.toString()))
+                    navigateWithBackend(Screen.ContainerName.createRoute(uri.toString()))
                 },
                 onNavigateToEditContainer = { containerName ->
                     navController.navigate(Screen.EditContainer.createRoute(containerName))
@@ -531,7 +548,7 @@ fun DroidspacesNavigation(
                             navController.popBackStack()
                         },
                         onConvert = { toUnprivileged ->
-                            navController.navigate(Screen.ConvertContainer.createRoute(containerName, toUnprivileged))
+                            navigateWithBackend(Screen.ConvertContainer.createRoute(containerName, toUnprivileged))
                         }
                     )
                 } ?: LaunchedEffect(Unit) {

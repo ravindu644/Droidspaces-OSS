@@ -23,9 +23,13 @@ import com.droidspaces.app.util.SystemInfoManager
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.droidspaces.app.util.HostCapabilities
+
+/** The backend update the app starts by itself after an app update. */
+enum class BackendUpdate { None, Running, Done, Failed }
 
 /**
  * Application-wide state ViewModel that persists across navigation.
@@ -85,6 +89,20 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     var installRebootRecommended by mutableStateOf(false)
         private set
 
+    var backendUpdate by mutableStateOf(BackendUpdate.None)
+        private set
+
+    // Changes with every install of the app, also one of the same version
+    private val apkId = application.packageManager.getPackageInfo(application.packageName, 0).lastUpdateTime.toString()
+
+    /**
+     * This APK's backend has not been in place yet. The installer and the converter run on
+     * its BusyBox, so they wait for it. Once it has been, a backend that differs is one
+     * somebody put there by hand, and it is left alone.
+     */
+    val needsBackendUpdate: Boolean
+        get() = backendUpdate == BackendUpdate.Running || prefsManager.backendApk != apkId
+
     fun checkBackendStatus(force: Boolean = false) {
         if (hasCompletedInitialCheck && !force) return
 
@@ -115,6 +133,14 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 if (finalStatus != previousStatus) {
                     backendStatus = finalStatus
                 }
+                if (finalStatus == DroidspacesBackendStatus.Available) {
+                    prefsManager.backendApk = apkId
+                    if (backendUpdate == BackendUpdate.Failed) backendUpdate = BackendUpdate.None
+                } else if (finalStatus == DroidspacesBackendStatus.UpdateAvailable && needsBackendUpdate &&
+                    backendUpdate == BackendUpdate.None && !isInstalling && prefsManager.isSetupCompleted
+                ) {
+                    updateBackend()
+                }
 
                 hasCompletedInitialCheck = true
 
@@ -128,6 +154,20 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 hasCompletedInitialCheck = true
             } finally {
                 isRefreshing = false
+            }
+        }
+    }
+
+    /** Tried once per start of the app: after a failure the card asks for a tap. */
+    private fun updateBackend() {
+        backendUpdate = BackendUpdate.Running
+        viewModelScope.launch {
+            performInstallation()
+            backendUpdate = if (isInstallSuccess) BackendUpdate.Done else BackendUpdate.Failed
+            // The card says so for a moment. A reboot it asks for stays on it.
+            if (isInstallSuccess && !installRebootRecommended) {
+                delay(4000)
+                backendUpdate = BackendUpdate.None
             }
         }
     }
@@ -202,6 +242,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                         // success screen can say so before the user moves on.
                         HostCapabilities.refresh(context)
                         isInstallSuccess = true
+                        prefsManager.backendApk = apkId
                         isInstalling = false
                         isInstallingModule = false
                         resetForPostInstallation()

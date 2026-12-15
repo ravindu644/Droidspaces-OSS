@@ -62,6 +62,11 @@
     <string name="easter_egg_warning">The backend is fine, no need to spam it 🙂</string>
     <string name="easter_egg_reward">You asked for it 🎵</string>
     <string name="update_available_message">Backend update available, click here to update</string>
+    <string name="backend_updating">Backend: Updating</string>
+    <string name="backend_updating_message">Updating to %1$s. Containers keep running.</string>
+    <string name="backend_updated_message">Backend updated to %1$s</string>
+    <string name="backend_update_failed">Backend: Update failed</string>
+    <string name="backend_update_failed_message">Automatic update failed. Tap to try again.</string>
     <string name="backend_attention_required">Backend: Action required</string>
     <string name="tap_to_fix_system">Tap to fix system configuration</string>
 
