@@ -160,7 +160,7 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
   ev.data.fd = sock;
   epoll_ctl(epfd, EPOLL_CTL_ADD, sock, &ev);
 
-  int exit_code = 0;
+  int exit_code = EXIT_PENDING;
   char buf[DS_IOBUF];
 
   for (;;) {
@@ -271,6 +271,7 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
          * stop relaying and let the socket branch collect it. */
         stop = ds_send_frame(sock, MSG_OUT, buf, (uint32_t)n) < 0;
       } else if (raw_tty_active) {
+        exit_code = 0;
         done = 1;
       } else {
         /* EOF: tell the daemon, then keep going for output and the exit code.
@@ -299,6 +300,11 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
   }
   close(epfd);
   close(sock);
+  if (exit_code == EXIT_PENDING) {
+    /* The command may have run or not, so this must not pass for success */
+    fprintf(stderr, "client: the daemon went away before it answered\n");
+    return 1;
+  }
   return exit_code;
 
 send_err:

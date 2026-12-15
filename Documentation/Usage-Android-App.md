@@ -18,7 +18,7 @@ The app has three tabs along the bottom, **Home**, **Containers** and **Panel**,
 
 The state of the backend and the device at a glance. Pull down to refresh.
 
-- **Status card**: **Backend: Installed** with the backend version and a **DAEMON** or **DIRECT** pill for how the backend runs. **Backend: Update available** appears after an app update: tap the card to install the new backend, and running containers keep running. **Backend: Action required** means the backend or its boot module is missing: tap the card to install it.
+- **Status card**: **Backend: Installed** with the backend version and a **DAEMON** or **DIRECT** pill for how the backend runs. **Backend: Update available** appears after an app update: tap the card to install the new backend. The daemon switches to it without a reboot, and running containers keep running. **Backend: Action required** means the backend or its boot module is missing: tap the card to install it.
 - **Containers** and **Running**: how many containers are installed and how many run. Tap one to open that tab.
 - **Kernel**, **SELinux Status**, **Android Version**, **Architecture** and **Supported ABIs**: the device's details.
 - **New to Droidspaces?**: opens the installation guide.

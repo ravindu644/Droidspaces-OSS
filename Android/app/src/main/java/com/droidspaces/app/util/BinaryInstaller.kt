@@ -82,8 +82,8 @@ object BinaryInstaller {
     }
 
     /**
-     * After a live binary swap, send SIGUSR2 to the running daemon
-     * so it acknowledges the update (used for logging).
+     * After a live binary swap, send SIGUSR2 to the running daemon, which then
+     * replaces itself with the new binary. Containers and open sessions stay.
      */
     suspend fun signalDaemon(): Unit = withContext(Dispatchers.IO) {
         val pidResult = Shell.cmd("cat ${Constants.DAEMON_PID_FILE} 2>/dev/null").exec()

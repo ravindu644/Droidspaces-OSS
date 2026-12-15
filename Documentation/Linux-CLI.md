@@ -159,6 +159,8 @@ droidspaces daemon --foreground    # stay attached, for a service manager
 
 Needs root, and refuses to start when a daemon already answers. The systemd unit and the Android init service in `init/` both run `droidspaces daemon --foreground`.
 
+On `SIGUSR2` the daemon replaces itself with the binary on disk, if that one runs. Containers and open sessions keep running. The app sends it after a backend update, because a daemon started from a Magisk or APatch root shell would inherit that shell's system call filter. On Linux, `systemctl restart droidspaces` does the same job.
+
 ## mode
 
 ```
