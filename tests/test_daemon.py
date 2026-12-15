@@ -29,7 +29,7 @@ class Update(unittest.TestCase):
         p = subprocess.run(
             ["unshare", "-Urmn", "sh", "-c", PRELUDE + script + "\nkill $P", os.path.realpath(shutil.which(DS))],
             cwd=work, capture_output=True, text=True, timeout=60)
-        if p.returncode == 99 or "unshare failed" in p.stderr:
+        if p.returncode == 99 or p.stderr.startswith("unshare:"):
             self.skipTest(f"no user namespace to run a daemon in: {p.stderr.strip()}")
         return p.stdout + p.stderr
 
