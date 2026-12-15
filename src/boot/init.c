@@ -747,7 +747,8 @@ int internal_boot(struct ds_config *cfg) {
 
   /* 23c. Seccomp, then capabilities. Last, so every setup step above that
    * needs privileges (chown, chmod, mknod) is already done. */
-  ds_seccomp_harden(cfg);
+  if (ds_seccomp_harden(cfg) < 0)
+    goto boot_fail;
   ds_seccomp_mount_api_shim(cfg);
 
   ds_apply_capability_hardening(cfg->hw_access, cfg->privileged_mask,

@@ -94,12 +94,14 @@ data class HostCapabilities(
 
         /**
          * Why this kernel cannot run an unprivileged container, as the string to show,
-         * or null when it can. The backend needs user namespaces and a cgroup v2 host.
+         * or null when it can. The backend needs user namespaces, a cgroup v2 host
+         * and seccomp filters.
          */
         fun unprivilegedBlocker(caps: HostCapabilities?): Int? = when {
             caps == null -> null
             !caps.has("user_ns") -> R.string.allow_userns_description_not_supported
             !caps.has("cgroup2") -> R.string.ctype_unpriv_needs_cgroup2
+            !caps.has("seccomp") -> R.string.ctype_unpriv_needs_seccomp
             else -> null
         }
 

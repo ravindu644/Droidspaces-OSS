@@ -418,6 +418,7 @@
     <string name="ctype_priv_description">Root inside is this device\'s root, held back by Droidspaces.</string>
     <string name="ctype_unpriv_description">Root inside is an ordinary user on this device.</string>
     <string name="ctype_unpriv_needs_cgroup2">Not available. This kernel has no cgroup v2.</string>
+    <string name="ctype_unpriv_needs_seccomp">Not available. This kernel has no system call filters (CONFIG_SECCOMP_FILTER).</string>
     <string name="ctype_gain">What you gain</string>
     <string name="ctype_give_up">What you give up</string>
     <string name="ctype_turned_off">What is turned off</string>

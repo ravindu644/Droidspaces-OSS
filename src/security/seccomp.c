@@ -299,10 +299,20 @@ void ds_ksu_neutralize_root_escape(void) {
 /* The seccomp half of the hardening every process that enters a container
  * gets: init at boot, and each enter and run, which arrive by setns and
  * inherit nothing from init. KSU goes first, because the filter denies the
- * magic reboot() its ioctl needs. Capabilities are dropped after this. */
-void ds_seccomp_harden(const struct ds_config *cfg) {
+ * magic reboot() its ioctl needs. Capabilities are dropped after this.
+ *
+ * -1 when an unprivileged container would go without the filter: the caller
+ * stops there. A privileged one goes on with the warning, as a kernel built
+ * without seccomp filters has always run it. */
+int ds_seccomp_harden(const struct ds_config *cfg) {
   ds_ksu_neutralize_root_escape();
-  ds_seccomp_apply_minimal(cfg->privileged_mask, cfg->sandboxing_allowed,
-                           cfg->unprivileged);
+  int r = ds_seccomp_apply_minimal(cfg->privileged_mask,
+                                   cfg->sandboxing_allowed, cfg->unprivileged);
+  if (r < 0 && cfg->unprivileged) {
+    ds_error("Unprivileged mode needs a kernel with seccomp filters "
+             "(CONFIG_SECCOMP_FILTER).");
+    return -1;
+  }
   ds_seccomp_keyring_shim(cfg->privileged_mask);
+  return 0;
 }
