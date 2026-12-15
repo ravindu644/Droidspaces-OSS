@@ -146,7 +146,8 @@ void print_usage(void) {
       "the\n"
       "                            daemon (default is /dev/null)\n"
       "      --reset               Reset config to defaults (keeps "
-      "name/rootfs)\n"
+      "name/rootfs\n"
+      "                            and --unprivileged)\n"
       "      --json                JSON output (show, info, check)\n"
       "      --help                Show this help message\n"
       "      --version             Show version information\n\n");

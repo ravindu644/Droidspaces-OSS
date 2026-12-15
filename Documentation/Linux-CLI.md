@@ -247,7 +247,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `--tx11-flags` | Android only, extra arguments for Termux:X11 | `tx11_extra_flags` |
 | `--virgl-flags` | Android only, extra arguments for the VirGL server | `virgl_extra_flags` |
 | `-f`, `--foreground` | attach your terminal to the container's console; Ctrl+Alt+Q stops the container. A start without a terminal turns it off | `foreground` |
-| `--reset` | reset the config to defaults, keeping name and rootfs | |
+| `--reset` | reset the config to defaults, keeping name, rootfs and `--unprivileged` | |
 
 **Session flags**, not saved
 

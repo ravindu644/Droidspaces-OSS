@@ -12,7 +12,7 @@ Each setting below is one toggle in the app's container configuration, and one f
 
 ## How settings are stored
 
-Every container has a `container.config` file of `key=value` lines. The app writes it from the configuration form. On the CLI, the flags you pass to the first `start` are saved into it, so later starts only need `--name`. Flags passed to a later `start` or `restart` update the file; `--reset` returns it to defaults while keeping the name and rootfs.
+Every container has a `container.config` file of `key=value` lines. The app writes it from the configuration form. On the CLI, the flags you pass to the first `start` are saved into it, so later starts only need `--name`. Flags passed to a later `start` or `restart` update the file; `--reset` returns it to defaults while keeping the name, the rootfs and whether the container is unprivileged.
 
 A change takes effect the next time the container starts. In the app, the container's menu has **Edit Container Configuration**.
 

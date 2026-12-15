@@ -134,6 +134,14 @@ class Identity(UnprivTest):
     def test_info_reports_it(self):
         self.assertEqual(self.c.info()["unprivileged"], 1)
 
+    def test_reset_keeps_it(self):
+        # The rootfs is still shifted after a reset, so a config that forgot would never start again.
+        c = self.container("unpriv-reset", "--dns=9.9.9.9")
+        c.stop()
+        c.start(rootfs=False, reset=True)
+        self.assertEqual(c.info()["unprivileged"], 1)
+        self.assertNotIn("9.9.9.9", c.sh("cat /etc/resolv.conf"))
+
     def test_enter(self):
         text, code = self.c.enter("echo MARK-$(id -u)-$(id -un)")
         self.assertIn("MARK-0-root", text)
