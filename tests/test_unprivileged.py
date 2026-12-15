@@ -385,7 +385,7 @@ class OwnerBinds(UnprivTest):
     def test_unknown_options_are_refused(self):
         c = self.container("unpriv-owner-bad", start=False)
         share = self.share(c)
-        for opt in ("rw", "owner=65536", "owner=12a", "owner="):
+        for opt in ("rox", "owner=65536", "owner=12a", "owner="):
             p = c.start("--unprivileged", "-B", f"{share}:/mnt/x:{opt}", expect=None)
             self.assertNotEqual(p.returncode, 0, opt)
             self.assertIn("Unknown bind mount option", p.stdout + p.stderr, opt)

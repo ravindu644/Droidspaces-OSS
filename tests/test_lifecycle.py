@@ -406,6 +406,16 @@ class Binds(DsTest):
         c.run("touch", "/mnt/s/x")
         self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
 
+    def test_rw_is_the_default_spelled_out(self):
+        c = self.container("bind-rw", start=False)
+        (c.work / "share").mkdir()
+        c.start("-B", f"{c.work}/share:/mnt/s:rw")
+        c.run("touch", "/mnt/s/x")
+        self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
+        c.stop(expect=0)
+        c.start("-B", f"{c.work}/share:/mnt/s:ro:rw")
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/s/y", check=False).stderr)
+
     def test_missing_source_warns_but_starts(self):
         c = self.container("bind-missing", start=False)
         p = c.start("-B", f"{c.work}/nope:/mnt/nope")

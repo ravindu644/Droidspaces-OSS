@@ -197,6 +197,8 @@ int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
     const char *f = trim_whitespace(flag);
     if (strcmp(f, "ro") == 0) {
       ro = 1;
+    } else if (strcmp(f, "rw") == 0) {
+      /* Docker's name for the default. It does not undo an ro. */
     } else if (strcmp(f, "owner") == 0) {
       map_owner = 1;
       owner_uid = 0;
@@ -205,8 +207,8 @@ int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
       map_owner = 1;
     } else {
       snprintf(err, err_size,
-               "Unknown bind mount option '%s' for %s (expected ro, owner or "
-               "owner=UID with UID below %u)",
+               "Unknown bind mount option '%s' for %s (expected ro, rw, owner "
+               "or owner=UID with UID below %u)",
                f, src, DS_IDMAP_RANGE);
       return -1;
     }

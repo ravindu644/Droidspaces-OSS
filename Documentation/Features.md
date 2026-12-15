@@ -190,7 +190,7 @@ Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container w
 
 ### Bind Mounts
 
-`--bind=SRC:DEST[:ro][:owner[=UID]]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot. An option it does not know is refused.
+`--bind=SRC:DEST[:ro][:owner[=UID]]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro` (`:rw`, the default, is accepted too). Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot. An option it does not know is refused.
 
 In an [unprivileged container](#unprivileged-container) the files of a bound folder keep their owners on the host, and those are not the container's, so inside they all show as `nobody` and its root can only do what "others" may. **Give a container user access** in the app, `:owner` on the command line, changes that for one owner: the owner of the folder on the host becomes the container's root (`:owner=1000` makes it user 1000 instead), and what that user writes there belongs to the folder's owner on the host. Everyone else still shows as `nobody`. It is systemd-nspawn's `rootidmap`.
 
