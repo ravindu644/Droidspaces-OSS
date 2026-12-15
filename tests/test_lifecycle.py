@@ -245,6 +245,13 @@ class Enter(DsTest):
         text, _ = self.c.enter("grep Sig /proc/self/status")
         self.assertEqual(sig_masks(text), DEFAULT_SIGNALS)
 
+    def test_a_stopped_shell_is_resumed(self):
+        """su stops itself along with its shell; left like that it holds up a shutdown for 90 seconds."""
+        text, code = self.c.enter("kill -STOP $$; echo MARK-$((40 + 2))")
+        self.assertIn("MARK-42", text)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.c.sh("kill -STOP $$; echo resumed", user="tester"), "resumed")
+
     def test_enter_needs_a_tty(self):
         p = ds("-n", self.c.name, "enter")
         self.assertNotEqual(p.returncode, 0)

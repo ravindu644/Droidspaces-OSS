@@ -152,6 +152,17 @@ static int exit_status(int st) {
   return EXIT_FAILURE;
 }
 
+/* Wait for su and return what it reports. su stops itself when its child is
+ * stopped and counts on its parent to resume it. systemd freezes every process
+ * at shutdown, and a su left stopped there holds the shutdown up for the 90
+ * seconds until it is killed. */
+static int wait_for_su(pid_t pid) {
+  int st;
+  while (waitpid(pid, &st, WUNTRACED) == pid && WIFSTOPPED(st))
+    kill(pid, SIGCONT);
+  return exit_status(st);
+}
+
 /* What a shell reports after a failed exec: 127 when the binary is missing,
  * 126 when it is there but cannot be run. Read errno before logging. */
 static int exec_exit_code(void) { return errno == ENOENT ? 127 : 126; }
@@ -309,9 +320,7 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
     }
     /* Keep tty.slave open until the shell exits: it holds the pts alive
      * across login's vhangup()/reopen window. */
-    int st;
-    waitpid(shell_pid, &st, 0);
-    _exit(exit_status(st));
+    _exit(wait_for_su(shell_pid));
   }
 
   close(sv[1]);
@@ -586,6 +595,8 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
       _exit(code);
     }
 
+    if (as_user != NULL)
+      _exit(wait_for_su(cmd_pid));
     int status;
     waitpid(cmd_pid, &status, 0);
     _exit(exit_status(status));
