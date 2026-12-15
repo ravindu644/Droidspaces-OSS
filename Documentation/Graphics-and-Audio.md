@@ -70,6 +70,8 @@ A user other than root needs to be in the `droidspaces-gpu` group to open the GP
 
 Turn on **Configure PulseAudio** and start the container. Droidspaces starts a PulseAudio server in Termux, where Android's audio system allows it to play, sets Android's AAudio output as its default, mounts its socket into the container at `/tmp/.pulse-socket` and sets `PULSE_SERVER`. Anything that uses PulseAudio or PipeWire's PulseAudio compatibility plays through the phone. `paplay file.wav` is a quick test, and `pactl info` shows the connection.
 
+Containers can play sound and set the volume, but not load PulseAudio modules: `pactl load-module` is refused, because a module runs in Termux, outside the container. If you need one, add its `load-module` line to `$PREFIX/etc/pulse/default.pa` in Termux. It is loaded the next time the server starts.
+
 Whether sound works at all depends on the phone: the Android version, the vendor's audio HAL and the Termux PulseAudio build. On Samsung One UI 6.1 and newer, Droidspaces preloads a library the audio module needs; nothing to do on your side.
 
 ## A desktop that starts at boot
