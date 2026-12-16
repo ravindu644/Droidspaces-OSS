@@ -59,7 +59,7 @@ import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.GatewayErrors
 import com.droidspaces.app.util.MacvlanErrors
 
-enum class ConfigPage { Root, Network, Env, Privileged, Mounts, Cores }
+enum class ConfigPage { Root, Network, Env, Privileged, Mounts, Cores, Unprivileged }
 
 /**
  * The container config screen and the pages it opens, shared by the create
@@ -86,6 +86,9 @@ fun ContainerConfigHost(
     collisionContainer: ContainerInfo?,
     unsaved: Boolean = false,
     leadingContent: @Composable ColumnScope.() -> Unit = {},
+    // The page that converts the container between types, handed its own way out.
+    // Only an installed container has one: the wizard picks the type on a step of its own.
+    typePage: (@Composable (onClose: () -> Unit) -> Unit)? = null,
 ) {
     val clearFocus = rememberClearFocus()
     var page by rememberSaveable { mutableStateOf(ConfigPage.Root) }
@@ -139,6 +142,7 @@ fun ContainerConfigHost(
                             state = state,
                             onStateChange = onStateChange,
                             onOpenPage = open,
+                            showTypeRow = typePage != null,
                             gatewayErrors = gatewayErrors,
                             macvlanErrors = macvlanErrors,
                             collisionContainer = collisionContainer
@@ -170,8 +174,10 @@ fun ContainerConfigHost(
                     onSave = { onStateChange(state.copy(cpusetCpus = it)); close() },
                     onClose = close
                 )
+                ConfigPage.Unprivileged -> typePage?.invoke(close)
                 ConfigPage.Mounts -> BindMountsPage(
                     mounts = state.bindMounts,
+                    unprivileged = state.unprivileged,
                     onSave = { onStateChange(state.copy(bindMounts = it)); close() },
                     onClose = close
                 )
@@ -285,8 +291,7 @@ fun DraftPageScaffold(
                     label = label,
                     icon = Icons.Default.Check,
                     onClick = { clearFocus(); onSave() },
-                    enabled = dirty && canSave,
-                    horizontalPadding = screenGutter()
+                    enabled = dirty && canSave
                 )
             }
         },

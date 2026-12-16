@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -123,7 +124,7 @@ fun NetworkModePage(
 ) {
     val context = LocalContext.current
     val caps by HostCapabilities.state.collectAsState()
-    val supported = caps?.supportedNetModes() ?: HostCapabilities.ALL_NET_MODES
+    val supported = HostCapabilities.netModes(caps, state.unprivileged)
     var draft by remember { mutableStateOf(state) }
     val set: (ContainerConfigState) -> Unit = { draft = it }
 
@@ -520,11 +521,12 @@ private fun MacvlanSettings(
 
 /** One option of a radio list inside a [SettingsGroup]; the whole row is the target. */
 @Composable
-fun RadioRow(title: String, description: String?, selected: Boolean, onClick: () -> Unit) {
+fun RadioRow(title: String, description: String?, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.5f)
             .heightIn(min = if (description != null) 72.dp else 56.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

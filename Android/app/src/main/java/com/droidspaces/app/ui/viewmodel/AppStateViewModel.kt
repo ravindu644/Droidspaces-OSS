@@ -23,9 +23,13 @@ import com.droidspaces.app.util.SystemInfoManager
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.droidspaces.app.util.HostCapabilities
+
+/** The backend update the app starts by itself after an app update. */
+enum class BackendUpdate { None, Running, Done, Failed }
 
 /**
  * Application-wide state ViewModel that persists across navigation.
@@ -85,6 +89,20 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     var installRebootRecommended by mutableStateOf(false)
         private set
 
+    var backendUpdate by mutableStateOf(BackendUpdate.None)
+        private set
+
+    // Changes with every install of the app, also one of the same version
+    private val apkId = application.packageManager.getPackageInfo(application.packageName, 0).lastUpdateTime.toString()
+
+    /**
+     * This APK's backend has not been in place yet. The installer and the converter run on
+     * its BusyBox, so they wait for it. Once it has been, a backend that differs is one
+     * somebody put there by hand, and it is left alone.
+     */
+    val needsBackendUpdate: Boolean
+        get() = backendUpdate == BackendUpdate.Running || prefsManager.backendApk != apkId
+
     fun checkBackendStatus(force: Boolean = false) {
         if (hasCompletedInitialCheck && !force) return
 
@@ -115,6 +133,14 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 if (finalStatus != previousStatus) {
                     backendStatus = finalStatus
                 }
+                if (finalStatus == DroidspacesBackendStatus.Available) {
+                    prefsManager.backendApk = apkId
+                    if (backendUpdate == BackendUpdate.Failed) backendUpdate = BackendUpdate.None
+                } else if (finalStatus == DroidspacesBackendStatus.UpdateAvailable && needsBackendUpdate &&
+                    backendUpdate == BackendUpdate.None && !isInstalling && prefsManager.isSetupCompleted
+                ) {
+                    updateBackend()
+                }
 
                 hasCompletedInitialCheck = true
 
@@ -128,6 +154,20 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 hasCompletedInitialCheck = true
             } finally {
                 isRefreshing = false
+            }
+        }
+    }
+
+    /** Tried once per start of the app: after a failure the card asks for a tap. */
+    private fun updateBackend() {
+        backendUpdate = BackendUpdate.Running
+        viewModelScope.launch {
+            performInstallation()
+            backendUpdate = if (isInstallSuccess) BackendUpdate.Done else BackendUpdate.Failed
+            // The card says so for a moment. A reboot it asks for stays on it.
+            if (isInstallSuccess && !installRebootRecommended) {
+                delay(4000)
+                backendUpdate = BackendUpdate.None
             }
         }
     }
@@ -167,23 +207,12 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
         val context = getApplication<Application>()
 
-        val backendStatus = withContext(Dispatchers.IO) {
-            DroidspacesChecker.checkBackendStatus()
-        }
-
         val whichBackendMode = withContext(Dispatchers.IO) {
             SystemInfoManager.getBackendMode(context)
         }
         val wasDaemon = whichBackendMode == "DAEMON"
 
-        val isAtomicUpdate = backendStatus == DroidspacesBackendStatus.UpdateAvailable
-
-        // Capture symlink state before any module directory removal
-        val wasSymlinkEnabled = withContext(Dispatchers.IO) {
-            SymlinkInstaller.isSymlinkEnabled()
-        }
-
-        // Check if SELinux policy exists BEFORE we start nuking things
+        // Before the new module brings its own
         val sepolicyExists = withContext(Dispatchers.IO) {
             Shell.cmd("test -f ${Constants.MAGISK_MODULE_PATH}/sepolicy.rule").exec().isSuccess
         }
@@ -191,19 +220,14 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
             installRebootRecommended = true
         }
 
-        if (!isAtomicUpdate) {
-            // Clean Slate: Remove the old module, but NEVER the bin directory.
-            Root.change("rm -rf '/data/adb/modules/droidspaces' 2>&1")
-        }
-
-        // Step 2: Install binaries (atomic mv to canonical path)
+        // Step 1: Install binaries (atomic mv to canonical path)
         val binaryResult = BinaryInstaller.install(context)
         binaryResult.fold(
             onSuccess = {
                 if (wasDaemon) {
                     BinaryInstaller.signalDaemon()
                 }
-                // Step 3: Install module
+                // Step 2: Install module, which keeps the symlink setting
                 isInstallingModule = true
                 val moduleResult = ModuleInstaller.install(context)
                 moduleResult.fold(
@@ -214,15 +238,11 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                         if (!daemonFileExists) {
                             PreferencesManager.getInstance(context).setDaemonModeEnabled(true)
                         }
-                        if (wasSymlinkEnabled) {
-                            withContext(Dispatchers.IO) {
-                                SymlinkInstaller.enable()
-                            }
-                        }
                         // Ask the fresh backend what this kernel can do, so the
                         // success screen can say so before the user moves on.
                         HostCapabilities.refresh(context)
                         isInstallSuccess = true
+                        prefsManager.backendApk = apkId
                         isInstalling = false
                         isInstallingModule = false
                         resetForPostInstallation()

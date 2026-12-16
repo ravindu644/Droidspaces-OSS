@@ -110,7 +110,6 @@
     <string name="save_changes">I-save ang mga Kausaban</string>
     <string name="failed_to_update_config">Napakyas sa pag-update sa configuration</string>
     <string name="container_setup">Container Setup</string>
-    <string name="container_information">Impormasyon sa Container</string>
     <string name="container_name_label">Ngalan sa Container *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">Biyai nga walay sulod para sa default</string>
@@ -184,7 +183,6 @@
     <string name="sparse_images_description">Ang sparse image naghimo og dedikado nga ext4 filesystem image file nga naka-mount isip loop device, nga naghatag og mas maayo nga isolation ug compatibility.</string>
     <string name="use_sparse_image">Gamita ang Sparse Image</string>
     <string name="use_sparse_image_description">Paghimo og container sa usa ka sparse image file</string>
-    <string name="image_size">Gidak-on sa Image</string>
     <string name="size_required">Gikinahanglan ang gidak-on</string>
     <string name="invalid_number">Dili balido nga numero</string>
     <string name="minimum_size_4gb">Ang minimum nga gidak-on kay 4 GB</string>

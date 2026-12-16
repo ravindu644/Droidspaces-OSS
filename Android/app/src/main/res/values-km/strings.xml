@@ -119,7 +119,6 @@
     <string name="cgroup_v1_option">Cgroup ជំនាន់ទី១ (V1)</string>
     <string name="privileged_option">មានសិទ្ធិពេញលេញ</string>
     <string name="installation_setup_summary">សេចក្តីសង្ខេបនៃការដំឡើង</string>
-    <string name="review_configuration">ពិនិត្យមើលការកំណត់រចនាសម្ព័ន្ធ</string>
     <string name="tarball_label">ឯកសារ Tarball</string>
     <string name="directory_label">បញ្ជី</string>
     <string name="installation_path_label">ផ្លូវដំឡើង</string>
@@ -209,7 +208,6 @@
     <string name="custom_init_warning">កុំផ្លាស់ប្តូរវា លុះត្រាតែអ្នកដឹងច្បាស់ពីអ្វីដែលអ្នកកំពុងធ្វើ។ ការកំណត់ប្រព័ន្ធគោលពីរ init មិនត្រឹមត្រូវនឹងរារាំងកុងតឺន័រពីការចាប់ផ្ដើម។</string>
     <string name="custom_init_option">Init ផ្ទាល់ខ្លួន</string>
     <string name="container_setup">ការដំឡើងកុងតឺន័រ</string>
-    <string name="container_information">ព័ត៌មានកុងតឺន័រ</string>
     <string name="container_name_label">ឈ្មោះកុងតឺន័រ *</string>
     <string name="hostname_placeholder">ទុក​ឲ្យ​ទទេ​សម្រាប់​លំនាំដើម</string>
     <string name="hostname_hint">ប្រសិនបើទទេ នឹងប្រើឈ្មោះកុងតឺន័រជាឈ្មោះម៉ាស៊ីន</string>
@@ -300,7 +298,6 @@
     <string name="sparse_images_description">Sparse image បង្កើតឯកសាររូបភាពប្រព័ន្ធឯកសារ (Filesystem image file) ប្រភេទ ext4 ដាច់ដោយឡែកមួយ ដែលត្រូវបានភ្ជាប់ (Mounted) ជាឧបករណ៍រង្វិលជុំ (Loop device) ដើម្បីផ្តល់នូវភាពដាច់ដោយឡែក (Isolation) និងភាពស៊ីគ្នា (Compatibility) កាន់តែប្រសើរជាងមុន។</string>
     <string name="use_sparse_image">ប្រើប្រាស់ Sparse Image</string>
     <string name="use_sparse_image_description">បង្កើតកុងតឺន័រក្នុងឯកសារ Sparse Image</string>
-    <string name="image_size">ទំហំ Image</string>
     <string name="size_required">តម្រូវឱ្យបញ្ចូលទំហំ</string>
     <string name="invalid_number">បញ្ចូលលេខមិនត្រឹមត្រូវ</string>
     <string name="minimum_size_4gb">ទំហំអប្បបរមាគឺ 4 ជីកាបៃ</string>

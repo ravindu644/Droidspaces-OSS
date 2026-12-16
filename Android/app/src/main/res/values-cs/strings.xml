@@ -123,7 +123,6 @@
     <string name="privileged_option">Privilegovaný režim</string>
     <string name="userns_option">Sandboxing</string>
     <string name="installation_setup_summary">Souhrn instalace</string>
-    <string name="review_configuration">Zkontrolovat konfiguraci</string>
     <string name="tarball_label">Archiv tar</string>
     <string name="directory_label">Adresář</string>
     <string name="installation_path_label">Cesta instalace</string>
@@ -255,7 +254,6 @@
     <string name="custom_init_warning">Toto nastavení neměňte, pokud přesně nevíte, co děláte. Nesprávný binární soubor init zabrání spuštění kontejneru.</string>
     <string name="custom_init_option">Vlastní init</string>
     <string name="container_setup">Nastavení kontejneru</string>
-    <string name="container_information">Informace o kontejneru</string>
     <string name="container_name_label">Název kontejneru *</string>
     <string name="hostname_placeholder">Pro výchozí hodnotu ponechte prázdné</string>
     <string name="hostname_hint">Ponecháte-li pole prázdné, jako název hostitele se použije název kontejneru</string>
@@ -352,7 +350,6 @@
     <string name="sparse_images_description">Řídký obraz vytvoří vyhrazený soubor s obrazem souborového systému ext4, který se připojí jako smyčkové zařízení, a zajistí tak lepší izolaci a kompatibilitu.</string>
     <string name="use_sparse_image">Použít řídký obraz</string>
     <string name="use_sparse_image_description">Vytvoří kontejner v souboru s řídkým obrazem</string>
-    <string name="image_size">Velikost obrazu</string>
     <string name="size_required">Je vyžadována velikost</string>
     <string name="invalid_number">Neplatné číslo</string>
     <string name="minimum_size_4gb">Minimální velikost je 4 GB</string>

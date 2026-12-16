@@ -59,6 +59,18 @@ dumpsys connectivity | sed 's/}}/\n/g' | grep 'InterfaceName: wlan0' | grep -o '
 
 Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, when on cellular.
 
+## No IPv6 default route on a kernel older than 5.3
+
+**Symptom.** The container has an IPv6 address, but `ip -6 route` shows no default route and nothing reaches the IPv6 internet. `networkctl status eth0` stays at "configuring", and the journal of `systemd-networkd` has `eth0: Could not set NDisc route: Operation not supported`. IPv4 works.
+
+**Cause.** From version 257 on, systemd-networkd installs the gateway it learns from a router advertisement through a kernel nexthop object (systemd commit `0f8afaf94dd2`). Nexthop objects came with Linux 5.3 (kernel commit `ab84be7e54fc`), so an older kernel refuses the request. A container whose systemd is older than 257, or that does not use systemd-networkd, is not affected.
+
+**Fix.** There is none yet, and IPv4 carries everything in the meantime. In NAT mode, where the router is always `fe80::1`, the route can be added by hand inside the container until its next restart:
+
+```sh
+ip -6 route add default via fe80::1 dev eth0
+```
+
 ## Wi-Fi or mobile data drops on the phone when a container starts
 
 **Symptom.** The phone's own connection stops working when a host mode container starts or stops, and sometimes only a reboot brings it back.
@@ -101,6 +113,14 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 
 **Fix.** Fix the kernel. Apply the upstream fix for the function in that stack, or use a kernel that already carries it.
 
+## A Linux host takes a minute or two to shut down
+
+**Symptom.** With a container running, shutdown or reboot waits on a stop job for `droidspaces.service` and counts to 45 or 90 seconds. It may then print `Failed unmounting` for the filesystem that holds a rootfs or a bind mount.
+
+**Cause.** Nothing stopped the containers. The daemon unit of older releases let systemd signal the container monitors along with the daemon and wait for them, and those monitors ignored the signal.
+
+**Fix.** Update Droidspaces, copy `droidspaces.service` again and add `droidspaces-containers.service`, as in [Linux installation](Installation-Linux.md#optional-stop-containers-at-shutdown).
+
 ## The sparse image does not shrink after deleting files
 
 **Symptom.** You removed gigabytes inside the container, but `rootfs.img` on the phone is as large as before.
@@ -126,6 +146,38 @@ Swap `wlan0` for the mobile data interface, usually `rmnet_data0` or similar, wh
 **Fix.** Remove the argument. It lives in `CONFIG_CMDLINE` in the kernel config, in the boot image header, or in the bootloader. The container starts either way; only the limit is skipped.
 
 If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or newer and was built without that controller's cgroup v1 code. It is still there on cgroup v2, and Droidspaces uses it from there.
+
+## `docker exec` or a healthcheck fails with "error executing setns process"
+
+**Symptom.** Inside a container, `docker exec` into one of Docker's containers fails with `OCI runtime exec failed: exec failed: unable to start container process: error executing setns process: exit status 1`, and a container with a healthcheck shows `unhealthy`. Other Docker containers in the same place work.
+
+**Cause.** The failing container's main process runs as a user other than root, such as `node`. To enter it, runc opens the namespace links under `/proc/<pid>/ns`, and root may only do that for another user's process with `CAP_SYS_PTRACE`. Droidspaces removes that capability from the container unless [Allow Sandboxing](Features.md#allow-sandboxing) is on. The Docker containers that run as root are not affected, which is why only some fail. It happens in privileged and unprivileged containers alike.
+
+**Fix.** Turn on **Allow Sandboxing** for the container and restart it.
+
+## A bound folder shows `nobody` and refuses access in an unprivileged container
+
+**Symptom.** In an [unprivileged container](Features.md#unprivileged-container), a folder bound from the host lists its files as owned by `nobody`, and `ls` or writing there fails with `Permission denied`, even as root inside.
+
+**Cause.** The files keep their owners on the host, which are outside the container's id range, so its users, root included, are "others" to them.
+
+**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Give a container user access** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
+
+## An unprivileged container has no network on a 4.x kernel
+
+**Symptom.** An [unprivileged container](Features.md#unprivileged-container) boots but `eth0` has no IPv4 address. The journal inside says `eth0: Failed to start IPv6 Router Discovery: Operation not permitted`, then `eth0: Failed`, and `iptables` refuses to run even as root. The same container works as a privileged one.
+
+**Cause.** The phone's kernel only lets the device's own root open raw network sockets, and root in this container is not that root.
+
+**Fix.** Patch the kernel, as [the kernel guide](Kernel-Configuration.md#unprivileged-containers-on-4x-kernels) explains, or convert the container to privileged.
+
+## An unprivileged OpenWrt hands out no addresses
+
+**Symptom.** Clients on the OpenWrt container's LAN get no address and no DNS. `logread` inside repeats `jail: failed to build jail fs` and `Instance dnsmasq ... in a crash loop`.
+
+**Cause.** procd starts dnsmasq and odhcpd in its `ujail` sandbox, which builds the sandbox's `/dev` with `mknod`. An [unprivileged container](Features.md#unprivileged-container) cannot make device nodes, so every jailed service fails. procd runs a service unjailed when `/sbin/ujail` is missing.
+
+**Fix.** An OpenWrt container installed by the app has a boot script, `/etc/init.d/droidspaces-ujail`, that sets `ujail` aside when `mknod` is refused and puts it back when it works, so it follows a conversion either way. For an OpenWrt container installed before that script existed, run inside it `mv /sbin/ujail /sbin/ujail.droidspaces-off` and restart it; move it back before converting the container to privileged.
 
 ## Getting help
 

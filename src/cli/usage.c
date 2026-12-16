@@ -44,12 +44,15 @@ void print_usage(void) {
          "  daemon                    Run daemon mode (use --foreground for "
          "foreground execution)\n\n");
 
-  printf(C_BOLD "Options (General):" C_RESET "\n"
-                "  -n, --name=NAME           Container name (mandatory)\n"
-                "  -r, --rootfs=PATH         Path to rootfs directory\n"
-                "  -i, --rootfs-img=PATH     Path to rootfs image (.img)\n"
-                "  -h, --hostname=NAME       Set container hostname\n"
-                "  -C, --conf=PATH           Load configuration from file\n\n");
+  printf(C_BOLD
+         "Options (General):" C_RESET "\n"
+         "  -n, --name=NAME           Container name (mandatory)\n"
+         "  -r, --rootfs=PATH         Path to rootfs directory\n"
+         "  -i, --rootfs-img=PATH     Path to rootfs image (.img)\n"
+         "  -h, --hostname=NAME       Set container hostname\n"
+         "  -C, --conf=PATH           Load configuration from file\n"
+         "      --all                 With stop: every running container, "
+         "at once\n\n");
 
   printf(
       C_BOLD
@@ -107,6 +110,10 @@ void print_usage(void) {
   printf(
       C_BOLD
       "Options (Security & Boot):" C_RESET "\n"
+      "      --unprivileged        Run in a user namespace: root inside is "
+      "not\n"
+      "                            the host's root. Needs a rootfs shifted "
+      "for it\n"
       "  -P, --selinux-permissive  Set host SELinux to permissive mode\n"
       "      --allow-sandboxing    Allow user namespaces for unprivileged "
       "Docker, Podman, bwrap\n"
@@ -119,9 +126,13 @@ void print_usage(void) {
       C_BOLD
       "Options (Advanced):" C_RESET "\n"
       "  -E, --env=PATH            Load environment variables from file\n"
-      "  -B, --bind=SRC:DEST[:ro]  Bind mount host directory into container\n"
+      "  -B, --bind=SRC:DEST[:OPT] Bind mount host directory into container\n"
       "                            Supports multiple flags or "
       "comma-separation\n"
+      "                            :ro read-only; :owner[=UID] in "
+      "unprivileged mode,\n"
+      "                            the folder's owner is root (or UID) "
+      "inside\n"
       "                            e.g. -B /data:/data -B /tmp:/tmp\n"
       "                            e.g. -B /data:/data,/tmp:/tmp\n"
       "      --init=PATH           Custom init binary (default: /sbin/init)\n"
@@ -135,7 +146,8 @@ void print_usage(void) {
       "the\n"
       "                            daemon (default is /dev/null)\n"
       "      --reset               Reset config to defaults (keeps "
-      "name/rootfs)\n"
+      "name/rootfs\n"
+      "                            and --unprivileged)\n"
       "      --json                JSON output (show, info, check)\n"
       "      --help                Show this help message\n"
       "      --version             Show version information\n\n");

@@ -89,7 +89,6 @@
     <string name="hw_option">ハードウェア</string>
     <string name="x11_option">X11</string>
     <string name="installation_setup_summary">インストールの概要</string>
-    <string name="review_configuration">構成を確認</string>
     <string name="tarball_label">Tar書庫</string>
     <string name="directory_label">ディレクトリ</string>
     <string name="installation_path_label">インストール先のパス</string>
@@ -166,7 +165,6 @@
     <string name="clear_logs">記録を一掃する</string>
     <string name="copy_logs">記録をコピー</string>
     <string name="error_container_name_empty">コンテナは無名ではいけません</string>
-    <string name="container_information">コンテナ情報</string>
     <string name="failed_to_action">「%2$s」を「%1$s」できませんでした</string>
     <string name="error_unknown">エラー: %1$s</string>
     <string name="no_enabled_services">有効なサービス無し</string>
@@ -254,7 +252,6 @@
     <string name="sparse_images_description">スパース・イメージは、ループ・デバイスとしてマウントされる専用のext4ファイルシステム・イメージファイルを作成する事で、より良い隔離と互換性を提供します。</string>
     <string name="use_sparse_image">スパース・イメージを使う</string>
     <string name="use_sparse_image_description">コンテナをスパース・イメージのファイル内に作成する</string>
-    <string name="image_size">イメージの容量</string>
     <string name="logs_title">記録: %1$s</string>
     <string name="migrate_to_sparse_image">スパース・イメージに移行する</string>
     <string name="resize_sparse_image">スパース・イメージの容量を変更する</string>

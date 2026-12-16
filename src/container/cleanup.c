@@ -44,6 +44,7 @@ void cleanup_container_resources(struct ds_config *cfg, pid_t pid,
    * This MUST happen before unmounting the lower rootfs image.
    * When force_cleanup, use detach+force unmount to avoid hangs. */
   if (cfg->volatile_mode) {
+    ds_volatile_dir(cfg);
     if (force_cleanup) {
       /* Force path: skip sync, just detach everything */
       char merged[PATH_MAX + 32];

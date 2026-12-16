@@ -40,7 +40,7 @@ class Cli(DsTest):
         self.assertEqual(d["kernel_version"], 1)
         self.assertIn("requirements_met", d)
         self.assertIn(tree_version(), d["version"])
-        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs", "cpu_pinning"):
+        for probe in ("pid_ns", "mnt_ns", "net_ns", "cgroup2", "veth", "bridge", "seccomp", "overlayfs", "cpu_pinning", "idmapped_binds"):
             self.assertIn(d[probe], (0, 1), probe)
         # The probe asks for a real filter; every kernel this suite runs on has seccomp filters
         self.assertEqual(d["seccomp"], 1)
@@ -82,6 +82,12 @@ class Cli(DsTest):
             p = ds(*args)
             self.assertEqual(p.returncode, 2, args)
             self.assertIn(msg, p.stderr, args)
+
+    def test_all_goes_with_stop_only(self):
+        for args in (["--all", "start"], ["--all", "show"], ["--name=x", "--all", "stop"], ["--all"]):
+            p = ds(*args)
+            self.assertEqual(p.returncode, 2, args)
+        self.assertIn("--all goes with 'stop' alone", ds("--all", "restart").stderr)
 
     def test_no_command_and_help_need_no_root(self):
         # Without the daemon, a user who is not root hit the root gate before these

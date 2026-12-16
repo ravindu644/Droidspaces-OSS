@@ -11,7 +11,7 @@
 
 /* Write one limit where its controller lives and return 1 if it is in place.
  * A NULL file means this cgroup version needs no write for this knob. On v1
- * the cgroup is ours to create; the intermediate joins it afterwards. */
+ * the cgroup is ours to create; init joins it afterwards. */
 static int apply_limit(struct ds_config *cfg, const char *ctrl,
                        const char *v2_file, const char *v2_val,
                        const char *v1_file, const char *v1_val,

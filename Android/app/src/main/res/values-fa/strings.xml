@@ -154,7 +154,6 @@
     <string name="privileged_option">دارای دسترسی ویژه</string>
     <string name="userns_option">سندباکسینگ</string>
     <string name="installation_setup_summary">خلاصه عملیات نصب</string>
-    <string name="review_configuration">بررسی پیکربندی</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">پوشه</string>
     <string name="installation_path_label">مسیر نصب</string>

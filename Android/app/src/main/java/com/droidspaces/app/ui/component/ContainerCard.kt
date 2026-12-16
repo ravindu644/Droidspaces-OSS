@@ -187,6 +187,7 @@ fun ContainerCard(
             // Options Row, depends only on stable container fields, so build once per container.
             val options = remember(container) {
                 buildList {
+                    if (container.unprivileged) add(context.getString(R.string.unprivileged_option))
                     if (container.disableIPv6) add(context.getString(R.string.ipv6_option))
                     if (container.enableAndroidStorage) add(context.getString(R.string.storage_option))
                     if (container.enableHwAccess) add(context.getString(R.string.hw_option))

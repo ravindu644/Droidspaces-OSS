@@ -83,7 +83,7 @@ static pid_t init_on_rootfs(const struct ds_config *cfg) {
     snprintf(path, sizeof(path), "/proc/%d/root", (int)pids[i]);
     if (stat(path, &st) == 0 && st.st_dev == want.st_dev &&
         st.st_ino == want.st_ino && is_container_init(pids[i]) &&
-        proc_uid(pids[i]) == 0 && !pid_tracked(pids[i], cfg->pidfile))
+        proc_is_container_root(pids[i]) && !pid_tracked(pids[i], cfg->pidfile))
       found = pids[i];
   }
   free(pids);
@@ -384,7 +384,7 @@ int read_and_validate_pid(const char *pidfile, pid_t *pid_out) {
  * ours. The intermediate between a monitor and its init inherits the name. */
 int is_ds_monitor(pid_t p) {
   char path[64], comm[32] = "";
-  if (p <= 1 || !ds_peer_in_pidns(p) || proc_uid(p) != 0)
+  if (p <= 1 || !ds_peer_in_pidns(p) || !proc_is_container_root(p))
     return 0;
   snprintf(path, sizeof(path), "/proc/%d/comm", (int)p);
   return read_file(path, comm, sizeof(comm)) >= 0 &&
@@ -403,7 +403,7 @@ int is_valid_container_pid(pid_t pid) {
    * orphan nothing tells apart from another runtime's, and like LXC with
    * lxc-start gone we lose track of it; scan still finds it by its image
    * mount. */
-  return is_container_init(pid) && proc_uid(pid) == 0 &&
+  return is_container_init(pid) && proc_is_container_root(pid) &&
          is_ds_monitor(proc_ppid(pid));
 }
 

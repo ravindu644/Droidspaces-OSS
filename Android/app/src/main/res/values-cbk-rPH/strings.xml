@@ -110,7 +110,6 @@
     <string name="save_changes">Save el Maga Cambio</string>
     <string name="failed_to_update_config">Fallo el update del configuracion</string>
     <string name="container_setup">Container Setup</string>
-    <string name="container_information">Informacion del Container</string>
     <string name="container_name_label">Nombre del Container *</string>
     <string name="container_name_placeholder" translatable="false">mi-container</string>
     <string name="hostname_placeholder">Deja vacio para default</string>
@@ -184,7 +183,6 @@
     <string name="sparse_images_description">Un sparse image ta crea un dedicado ext4 filesystem image file que montao como loop device, ta dale mas bueno aislamiento y compatibilidad.</string>
     <string name="use_sparse_image">Usa Sparse Image</string>
     <string name="use_sparse_image_description">Crea container na un sparse image file</string>
-    <string name="image_size">Tamaño del Image</string>
     <string name="size_required">Necesita el tamaño</string>
     <string name="invalid_number">Numero invalido</string>
     <string name="minimum_size_4gb">El minimo tamaño 4 GB</string>

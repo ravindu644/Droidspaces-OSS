@@ -43,6 +43,7 @@ static void ds_config_serialize_known(FILE *f, struct ds_config *cfg) {
   fprintf(f, "allow_vts=%d\n", cfg->allow_vts);
   fprintf(f, "allow_swap=%d\n", cfg->allow_swap);
   fprintf(f, "volatile_mode=%d\n", cfg->volatile_mode);
+  fprintf(f, "unprivileged=%d\n", cfg->unprivileged);
   fprintf(f, "force_cgroupv1=%d\n", cfg->force_cgroupv1);
   if (cfg->memory_limit > 0)
     fprintf(f, "memory_limit=%lld\n", cfg->memory_limit);
@@ -125,10 +126,16 @@ static void ds_config_serialize_known(FILE *f, struct ds_config *cfg) {
 
   if (cfg->bind_count > 0) {
     fprintf(f, "bind_mounts=");
-    for (int i = 0; i < cfg->bind_count; i++)
-      fprintf(f, "%s:%s%s%s", cfg->binds[i].src, cfg->binds[i].dest,
-              cfg->binds[i].ro ? ":ro" : "",
+    for (int i = 0; i < cfg->bind_count; i++) {
+      char owner[24] = "";
+      if (cfg->binds[i].map_owner && cfg->binds[i].owner_uid)
+        snprintf(owner, sizeof(owner), ":owner=%u", cfg->binds[i].owner_uid);
+      else if (cfg->binds[i].map_owner)
+        safe_strncpy(owner, ":owner", sizeof(owner));
+      fprintf(f, "%s:%s%s%s%s", cfg->binds[i].src, cfg->binds[i].dest,
+              cfg->binds[i].ro ? ":ro" : "", owner,
               (i < cfg->bind_count - 1) ? "," : "");
+    }
     fprintf(f, "\n");
   }
 }

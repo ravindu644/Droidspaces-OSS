@@ -4,6 +4,14 @@
 # Applies generic fixes after rootfs tarball extraction
 # This script runs after extraction but before unmounting
 #
+# Usage: rootfs_jail.sh <rootfs> ash -c "$(cat post_extract_fixes.sh)" fixes / <machine-id>
+#
+# It runs inside rootfs_jail.sh, as our own BusyBox chrooted into the new
+# rootfs, so ROOTFS_PATH is "/" and every path below stays inside the tree.
+# That is also why it never runs a program of the rootfs: the archive is
+# anyone's, and this is the device's root. What a distro tool would do here
+# is written as the file edit that tool makes.
+#
 # Every fix here mirrors one applied at build time by the Dockerfiles in
 # Droidspaces-rootfs-builder, so a user-supplied tarball ends up with the same
 # Android compatibility as a first-party one. Each fix is guarded by what is
@@ -13,16 +21,9 @@ set -e
 
 # Parameters
 ROOTFS_PATH="$1"
-BUSYBOX_PATH="${BUSYBOX_PATH:-/data/local/Droidspaces/bin/busybox}"
-
-# Check if BusyBox exists
-if [ ! -x "$BUSYBOX_PATH" ]; then
-    echo "[POST-FIX-ERROR] BusyBox not found or not executable at $BUSYBOX_PATH" >&2
-    exit 1
-fi
-
-# Use BusyBox applets for maximum compatibility
-BB="$BUSYBOX_PATH"
+# Every command goes through it: PATH leads nowhere in the jail, so a bare
+# command name fails instead of finding one of the rootfs.
+BB="${BUSYBOX_PATH:?runs inside rootfs_jail.sh}"
 ECHO="$BB echo"
 MKDIR="$BB mkdir"
 CAT="$BB cat"
@@ -33,7 +34,6 @@ PRINTF="$BB printf"
 RM="$BB rm"
 TEST="$BB test"
 CHMOD="$BB chmod"
-CHROOT="$BB chroot"
 TOUCH="$BB touch"
 CP="$BB cp"
 
@@ -53,15 +53,12 @@ if $TEST ! -d "$ROOTFS_PATH"; then
     exit 1
 fi
 
-# Helper to execute a command inside the chroot environment
-run_in_chroot() {
-    local command="$*"
-    local common_exports="export PATH='/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec:/opt/bin'; export TMPDIR='/tmp';"
-
-    # We use busybox chroot to run commands inside the rootfs
-    # Note: This assumes /bin/sh exists in the rootfs
-    $CHROOT "$ROOTFS_PATH" /bin/sh -c "$common_exports $command"
-}
+# From outside: there is no /proc in here.
+MACHINE_ID=$($ECHO "$2" | $BB tr -d '-')
+if ! $ECHO "$MACHINE_ID" | $GREP -qxE '[0-9a-f]{32}'; then
+    warn "Usage: $0 <rootfs_path> <machine-id>"
+    exit 1
+fi
 
 # OpenRC runlevel wiring without rc-update: rc-update needs /run/openrc, which
 # does not exist in an unbooted rootfs, so link the scripts by hand like the
@@ -81,14 +78,13 @@ log "Starting post-extraction fixes for: $ROOTFS_PATH"
 if $TEST -d "$ROOTFS_PATH/nix"; then
     log "NixOS detected, skipping all post-extraction fixes (Nix manages its own state)"
     # Mark as applied anyway to prevent re-running
-    $TOUCH "$ROOTFS_PATH/etc/droidspaces" 2>/dev/null || true
+    $TOUCH "$ROOTFS_PATH/etc/droidspaces" || true
     exit 0
 fi
 
 # Pre-commit machine-id to prevent first-boot deadlock in Fedora 44
 log "Generating machine-id..."
-$CAT /proc/sys/kernel/random/uuid | $BB tr -d '-' | $BB tr -d '\n' > "$ROOTFS_PATH/etc/machine-id"
-$ECHO "" >> "$ROOTFS_PATH/etc/machine-id"
+$ECHO "$MACHINE_ID" > "$ROOTFS_PATH/etc/machine-id"
 $CHMOD 444 "$ROOTFS_PATH/etc/machine-id"
 
 # Check if fixes were already applied
@@ -105,24 +101,31 @@ $GREP -q '^aid_inet:' "$ROOTFS_PATH/etc/group"    || $ECHO 'aid_inet:x:3003:'   
 $GREP -q '^aid_net_raw:' "$ROOTFS_PATH/etc/group" || $ECHO 'aid_net_raw:x:3004:' >> "$ROOTFS_PATH/etc/group"
 $GREP -q '^aid_net_admin:' "$ROOTFS_PATH/etc/group" || $ECHO 'aid_net_admin:x:3005:' >> "$ROOTFS_PATH/etc/group"
 
-# Root gets required permissions for networking, input, and display
+# Root gets required permissions for networking, input, and display. This is
+# what usermod -a -G writes: root in the member list of each group, in
+# /etc/group and in /etc/gshadow where it has the group. A group the rootfs
+# does not have is left out.
 log "Granting root permissions for Android hardware access..."
-if $TEST -x "$ROOTFS_PATH/usr/sbin/usermod" || $TEST -x "$ROOTFS_PATH/usr/bin/usermod" || $TEST -x "$ROOTFS_PATH/sbin/usermod"; then
-    run_in_chroot "usermod -a -G aid_inet,aid_net_raw,input,video,tty root 2>/dev/null || true"
-else
-    # BusyBox rootfs (OpenWrt, bare Alpine) have no usermod: put root in the
-    # member list directly, the way the OpenWrt Dockerfile writes it.
-    for grp in aid_inet aid_net_raw; do
-        $GREP -qE "^$grp:[^:]*:[^:]*:.*\broot\b" "$ROOTFS_PATH/etc/group" || \
-            $SED -i "s/^\($grp:[^:]*:[^:]*:\)\(.*\)$/\1\2,root/; s/:,root$/:root/" "$ROOTFS_PATH/etc/group"
+for file in group gshadow; do
+    $TEST -f "$ROOTFS_PATH/etc/$file" || continue
+    for grp in aid_inet aid_net_raw input video tty; do
+        $GREP -qE "^$grp:[^:]*:[^:]*:.*\broot\b" "$ROOTFS_PATH/etc/$file" || \
+            $SED -i "s/^\($grp:[^:]*:[^:]*:\)\(.*\)$/\1\2,root/; s/^\($grp:[^:]*:[^:]*:\),root$/\1root/" "$ROOTFS_PATH/etc/$file"
     done
-fi
+done
 
 # The package manager's sandbox user needs aid_inet as primary group so it can
 # open sockets on Android: _apt on Debian family, _tdnf on Azure Linux.
+# What usermod -g writes: the group's id in the user's passwd line. The id is
+# read back, because a rootfs that already had aid_inet kept its own.
 log "Fixing package manager user group for internet access..."
-run_in_chroot "grep -q '^_apt:' /etc/passwd && usermod -g aid_inet _apt 2>/dev/null || true"
-run_in_chroot "grep -q '^_tdnf:' /etc/passwd && usermod -g aid_inet _tdnf 2>/dev/null || true"
+INET_GID=$($BB awk -F: '$1 == "aid_inet" { print $3; exit }' "$ROOTFS_PATH/etc/group")
+# The archive wrote it, and it goes into a sed command.
+if $ECHO "$INET_GID" | $GREP -qxE '[0-9]+'; then
+    for user in _apt _tdnf; do
+        $SED -i "s/^\($user:[^:]*:[^:]*:\)[^:]*:/\1$INET_GID:/" "$ROOTFS_PATH/etc/passwd"
+    done
+fi
 
 # Future users created with adduser automatically get network access
 if $TEST -f "$ROOTFS_PATH/etc/adduser.conf"; then
@@ -137,8 +140,29 @@ fi
 # family registers alternatives, everyone else gets a plain symlink.
 log "Switching xtables frontends to the legacy backend..."
 for tool in iptables ip6tables arptables ebtables; do
-    if $TEST -f "$ROOTFS_PATH/var/lib/dpkg/alternatives/$tool" && $TEST -x "$ROOTFS_PATH/usr/sbin/$tool-legacy"; then
-        run_in_chroot "update-alternatives --set $tool /usr/sbin/$tool-legacy 2>/dev/null" || true
+    ALT="$ROOTFS_PATH/var/lib/dpkg/alternatives/$tool"
+    LEGACY="/usr/sbin/$tool-legacy"
+    if $TEST -f "$ALT" && $TEST -d "$ROOTFS_PATH/etc/alternatives" &&
+        $TEST -x "$ROOTFS_PATH$LEGACY" && $GREP -qx "$LEGACY" "$ALT"; then
+        # What update-alternatives --set writes. Its record: the mode, the
+        # master link, a name and a link per slave, a blank line, then per
+        # choice its path, its priority and one target per slave in that
+        # order. The choice and each slave point at the legacy ones, a slave
+        # the choice has no target for loses its link, and the mode becomes
+        # manual so an upgrade does not switch back.
+        $LN -sf "$LEGACY" "$ROOTFS_PATH/etc/alternatives/$tool"
+        $BB awk -v choice="$LEGACY" '
+            NR <= 2 { next }
+            !choices { if ($0 == "") choices = 1; else { slave[++n] = $0; getline }; next }
+            $0 == choice { getline; for (i = 1; i <= n; i++) { getline; print slave[i], $0 }; exit }
+        ' "$ALT" | while read -r name target; do
+            if $TEST -n "$target"; then
+                $LN -sf "$target" "$ROOTFS_PATH/etc/alternatives/$name"
+            else
+                $RM -f "$ROOTFS_PATH/etc/alternatives/$name"
+            fi
+        done
+        $SED -i '1s/.*/manual/' "$ALT"
         continue
     fi
     for dir in usr/sbin usr/bin sbin; do
@@ -338,7 +362,7 @@ EOF
 
     # 08. Mount binfmt_misc at boot so qemu-user-static handlers register.
     # Only worth installing when a qemu-*-static binary is present.
-    if $BB ls "$ROOTFS_PATH"/usr/bin/qemu-*-static >/dev/null 2>&1; then
+    if $BB find "$ROOTFS_PATH/usr/bin/" -maxdepth 1 -name 'qemu-*-static' | $GREP -q .; then
         log "Installing qemu binfmt registration unit..."
         $MKDIR -p "$ROOTFS_PATH/usr/local/bin"
         $CAT > "$ROOTFS_PATH/usr/local/bin/qemu-binfmt-register.sh" << 'EOF'
@@ -615,6 +639,36 @@ if $TEST -f "$ROOTFS_PATH/etc/init.d/boot" && $GREP -q -- '-t debugfs debugfs' "
     $SED -i '/-t debugfs debugfs/d' "$ROOTFS_PATH/etc/init.d/boot"
 fi
 
+# procd's ujail builds each jail's /dev with mknod, which a user namespace
+# refuses, so in an unprivileged container every jailed service (dnsmasq,
+# odhcpd...) crash-loops and the router hands out no addresses. procd runs a
+# service unjailed when /sbin/ujail is missing. Decided at every boot by
+# trying mknod itself, so a conversion either way is followed.
+if $TEST -x "$ROOTFS_PATH/sbin/ujail" && $TEST -f "$ROOTFS_PATH/etc/rc.common"; then
+    log "OpenWrt detected, running services unjailed in unprivileged mode..."
+    $CAT > "$ROOTFS_PATH/etc/init.d/droidspaces-ujail" << 'EOF'
+#!/bin/sh /etc/rc.common
+# Droidspaces: ujail builds each jail's /dev with mknod, which an unprivileged
+# container (a user namespace) refuses, and procd runs services unjailed when
+# /sbin/ujail is missing. Without it those services also lose procd's seccomp
+# profiles; the container's own namespace and seccomp still hold them.
+START=11
+
+boot() {
+	if mknod /tmp/.ds-ujail-probe c 1 3 2>/dev/null; then
+		rm -f /tmp/.ds-ujail-probe
+		[ -e /sbin/ujail.droidspaces-off ] && mv /sbin/ujail.droidspaces-off /sbin/ujail
+	else
+		[ -e /sbin/ujail ] && mv /sbin/ujail /sbin/ujail.droidspaces-off
+	fi
+	return 0
+}
+EOF
+    $CHMOD 755 "$ROOTFS_PATH/etc/init.d/droidspaces-ujail"
+    $MKDIR -p "$ROOTFS_PATH/etc/rc.d"
+    $LN -sf ../init.d/droidspaces-ujail "$ROOTFS_PATH/etc/rc.d/S11droidspaces-ujail"
+fi
+
 # --- 7. Miscellaneous Fixes ---
 
 # Configure logrotate
@@ -627,6 +681,6 @@ if $TEST -f "$ROOTFS_PATH/etc/logrotate.conf"; then
 fi
 
 # Mark fixes as completed
-$ECHO "Post-extraction fixes applied on $(date)" > "$ROOTFS_PATH/etc/droidspaces"
+$ECHO "Post-extraction fixes applied on $($BB date)" > "$ROOTFS_PATH/etc/droidspaces"
 
 log "Post-extraction fixes completed successfully"

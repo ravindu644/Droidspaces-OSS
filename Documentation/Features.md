@@ -3,7 +3,7 @@ title: Container settings
 section: Guides
 order: 4
 desc: Every container setting in Droidspaces, in the order the app shows them: what each toggle or flag does, when to turn it on, and what it needs from the kernel.
-keywords: droidspaces, settings, features, network, mode, hardware, access, gpu, volatile, bind, mount, resource, limits, privileged, sandboxing, run, at, boot
+keywords: droidspaces, settings, features, network, mode, hardware, access, gpu, volatile, bind, mount, resource, limits, privileged, unprivileged, user, namespace, sandboxing, run, at, boot
 -->
 
 # Container settings
@@ -12,7 +12,7 @@ Each setting below is one toggle in the app's container configuration, and one f
 
 ## How settings are stored
 
-Every container has a `container.config` file of `key=value` lines. The app writes it from the configuration form. On the CLI, the flags you pass to the first `start` are saved into it, so later starts only need `--name`. Flags passed to a later `start` or `restart` update the file; `--reset` returns it to defaults while keeping the name and rootfs.
+Every container has a `container.config` file of `key=value` lines. The app writes it from the configuration form. On the CLI, the flags you pass to the first `start` are saved into it, so later starts only need `--name`. Flags passed to a later `start` or `restart` update the file; `--reset` returns it to defaults while keeping the name, the rootfs and whether the container is unprivileged.
 
 A change takes effect the next time the container starts. In the app, the container's menu has **Edit Container Configuration**.
 
@@ -93,9 +93,13 @@ The six host virtual terminals, `tty1` to `tty6`, stay hidden even with hardware
 
 ### GPU Access
 
-`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU render nodes are mirrored into it, so programs can use the GPU and nothing else on the host is exposed. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware Access turns this on as well.
+`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU nodes are mirrored into it, so programs can use the GPU without seeing the rest of the host's devices. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware Access turns this on as well.
 
 Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualcomm Adreno (`kgsl`), ARM Mali, NVIDIA, PowerVR and the DMA heaps these drivers need.
+
+On Android, a privileged container also gets `binder`, `hwbinder`, `vndbinder` and `ashmem`. They are not GPU nodes: the first three reach Android's own services and `ashmem` is its old shared memory. Only libhybris needs them, to load the phone's own GPU driver. An [unprivileged container](#unprivileged-container) never gets them, so that setup needs a privileged one. Mesa drivers such as Turnip do not use them.
+
+Hardware video codecs (`/dev/video*`) come along too. On a Linux host a privileged container gets every `/dev/video*` node, webcams and capture cards included; an unprivileged one gets only the codecs.
 
 ### Configure Termux:X11
 
@@ -119,9 +123,9 @@ Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualc
 
 - **Limit memory**: `--memory=512M` or `--memory=2G`, at least `4M`. The container cannot grow past it into the device's swap, so at the limit its own OOM killer ends a process inside it instead of the phone slowing down as zram fills. Everything inside the container, `free` and fastfetch included, reports usage against this limit and no swap.
 - **Allow swap**: `--allow-swap`, key `allow_swap`. Lets a memory-limited container use the device's swap past its limit, as it could before the cap, and shows it the device's swap. `droidspaces info` and `show --json` say whether a running container may swap.
+- **Limit processes**: the most processes and threads the container may have at once, minimum 16. A systemd distribution needs a few hundred.
 - **Limit CPU**: `--cpus=1.5` gives the container one and a half cores' worth of time, spread over all cores.
 - **Pin to cores**: `--cpuset-cpus=0-3` runs the container only on cores 0 to 3, a list like `0-3,6` works too. Limit CPU sets how much time it gets, this sets where it runs, and the two combine. Inside, nproc, htop, fastfetch and `/proc/cpuinfo` see only the pinned cores, numbered from 0, with their real clock speeds. With Limit CPU as well they see as many of the pinned cores as the limit rounds up to. `--cpuset-cpus=` with nothing after it removes the pin.
-- **Limit processes**: the most processes and threads the container may have at once, minimum 16. A systemd distribution needs a few hundred.
 
 Each limit needs its cgroup controller in the kernel: `CONFIG_MEMCG`, `CONFIG_CFS_BANDWIDTH`, `CONFIG_CPUSETS` and `CONFIG_CGROUP_PIDS`. The app greys out a limit the kernel cannot enforce and names the missing option; the CLI skips it at start with a warning. Stock Android kernels often lack the CPU and process ones. Android uses cpusets itself, so pinning works on every phone. A pin that names a core the device does not have, or on Android one that is offline at the time, is skipped the same way. On Android a pinned core that goes offline while the container runs is dropped from its pin until the next start, and if every pinned core goes offline the container runs on any core until then. `droidspaces info` prints the limits in force and current usage.
 
@@ -129,13 +133,32 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ## Security and boot
 
+### Unprivileged Container
+
+`--unprivileged`, key `unprivileged`. The container runs in a user namespace: root inside is an ordinary user on the device, and its users 0 to 65535 are the host's 1024000000 to 1024065535. Every other container is privileged: root inside is the device's root, held back by Droidspaces. Use an unprivileged one for anything you do not fully trust. The [security policy](../SECURITY.md) says what each type promises.
+
+This is not a switch, because it describes the rootfs: an unprivileged container's files have to be owned by that range. So the app asks where the rootfs is made, and converts it where it already exists.
+
+- At install, the wizard's **Container Type** step offers **Privileged** and **Unprivileged**. Privileged is selected.
+- Afterwards, **Container Type** at the top of Security & Boot in **Edit Container Configuration** shows which one it is and opens the same choice. Picking the other type turns on the button, **Convert to unprivileged** or **Convert to privileged**. The conversion stops the container, moves the owner of every file in the rootfs, and shows its log. It usually takes a few seconds, and it can be converted back from the same page. When a file cannot be moved, the conversion puts the container back as it was and names the file in the log. A conversion that is cut off, or cannot be put back, leaves a container that will not start, and the page then offers the same conversion again to finish it.
+
+What you give up for it: files shared in from the device keep their owners, so most of them cannot be changed from inside until you give a container user access, with [the bind's owner option or ACLs](#bind-mounts). And five settings are turned off: **Hardware Access**, **Android Storage**, the **Host** network mode, **Force Cgroup V1** and **Privileged Mode**. The app greys them out, or leaves them out, for such a container. On the command line they go back to their default with a warning and are saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids.
+
+Inside, the kernel refuses what needs the host's root. Three more calls are refused because the kernel leaves them to settings Android keeps loose: reading the host's kernel log (`dmesg`), BPF and `perf_event_open`, as systemd-nspawn and Docker do. The rootfs is mounted `nodev`, because a device node in it would be the container root's to open, and the app also removes device nodes when it moves a rootfs into the range, at install and at conversion; overlay whiteouts stay. The container cannot make new ones.
+
+Needs `CONFIG_USER_NS`, `CONFIG_SECCOMP_FILTER` and a host with cgroup v2. Without them the app disables the choice and says which one is missing. Many Android 4.x kernels also need [a small patch](Kernel-Configuration.md#unprivileged-containers-on-4x-kernels) before such a container has a network.
+
+The command line has no converter; the [Linux installation guide](Installation-Linux.md#optional-an-unprivileged-container) shows how to extract a rootfs for this mode. It starts only a rootfs whose files are already owned by that range, and refuses one that is not; a rootfs that is owned by that range is in turn refused without the option. Every directory above the rootfs must be searchable by others (`chmod o+x`), because that root has to walk to it; start names the first one that is not. With `--volatile` the same goes for the workspace directory instead.
+
+A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes.
+
 ### SELinux Permissive
 
 `--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts, and back to enforcing when the last running container that asked for it stops. A host that was already permissive before Droidspaces stays permissive.
 
 ### Allow Sandboxing
 
-`--allow-sandboxing`, key `allow_sandboxing`. Off by default. Turn it on when something inside the container builds its own sandbox: rootless Docker or Podman, Flatpak, bwrap, Firefox, Chromium. They all create a user namespace and mount their own `/proc` inside it, and a stock container blocks both. With the toggle on, user namespaces are allowed and the container gets the pristine `/proc` and read-only `/sys` instances the kernel requires for that, under `/run/droidspaces/`.
+`--allow-sandboxing`, key `allow_sandboxing`. Off by default. Turn it on when something inside the container builds its own sandbox: rootless Docker or Podman, Flatpak, bwrap, Firefox, Chromium. They all create a user namespace and mount their own `/proc` inside it, and a stock container blocks both. It is also what lets Docker `exec` into, and run healthchecks in, a container whose process runs as a user other than root: root needs `CAP_SYS_PTRACE` to enter another user's process, and the container keeps it only with this toggle on. With the toggle on, user namespaces are allowed and the container gets the pristine `/proc` and read-only `/sys` instances the kernel requires for that, under `/run/droidspaces/`.
 
 The cost is that root in the container can reach the host's live sysctl tree through that pristine `/proc`, so this is a statement of trust in the container's root user. Needs `CONFIG_USER_NS`, reported by `droidspaces check` as **Sandboxing (user namespaces)**. [Docker inside a container](Cool-things-you-can-do.md#docker-inside-a-container) has the Docker setup.
 
@@ -171,7 +194,25 @@ Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container w
 
 ### Bind Mounts
 
-`--bind=SRC:DEST[:ro]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro`. Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot.
+`--bind=SRC:DEST[:ro][:owner[=UID]]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro` (`:rw`, the default, is accepted too). Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot. An option it does not know is refused.
+
+In an [unprivileged container](#unprivileged-container) the files of a bound folder keep their owners on the host, and those are not the container's, so inside they all show as `nobody` and its root can only do what "others" may. **Give a container user access** in the app, `:owner` on the command line, changes that for one owner: the owner of the folder on the host becomes the container's root (`:owner=1000` makes it user 1000 instead), and what that user writes there belongs to the folder's owner on the host. Everyone else still shows as `nobody`. It is systemd-nspawn's `rootidmap`.
+
+- A folder that belongs to the host's root is not mapped: the container's root would write as the host's root. It is bound as usual, with a warning.
+- It needs Linux 5.12 or newer and a filesystem that allows idmapped mounts: ext4 and vfat do from 5.12, f2fs (Android's `/data`) only from a later release, though Android's 5.15 kernels carry it. `droidspaces check` asks the kernel and reports `idmapped_binds`. Where it cannot be done the folder is bound as usual, with a warning.
+- The bind is always `nosuid` and `nodev`, and a mount inside the folder does not show up. A setuid bit set from inside stays on the file, though, and on a Linux host whose filesystem is not mounted `nosuid` another local user could run that file as the folder's owner. That goes for Android's `/data` too: it is `nosuid` only until Droidspaces starts a container whose rootfs is a directory, because `sudo` and `su` would not work in it otherwise.
+- The owner's uid is used for the group too, as systemd does: new files get that group, and a file whose group is another one shows as `nogroup`.
+- The source path is taken as given and may not contain a symlink, or whoever can change a directory above it could point it at another folder. With one, the folder is bound as usual, with a warning: give the real path, such as `/storage/emulated/0/...` rather than `/sdcard/...` (shared storage is FUSE and cannot be mapped anyway).
+- In a privileged container the option is ignored with a warning: its root is the host's own.
+
+Where `:owner` cannot be used (an older kernel, a folder of the host's root, or more than one user inside who needs it), give the users who need the folder access with POSIX ACLs on the host side instead. A user with uid N inside an unprivileged container is uid 1024000000 + N on the host: a `jellyfin` user with uid 104 is 1024000104, root inside is 1024000000. Granting that uid read and write, and adding default entries so that new files carry the grant, keeps the folder usable whichever way the container is converted, with owners and modes left as they are:
+
+```sh
+setfacl -R -m u:1024000104:rwX /data/jellyfin
+setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
+```
+
+The first line lets the container's `jellyfin` in now; the second makes every file and folder created later open to it both as the privileged container's uid 104 and as the unprivileged one's 1024000104. Inside, the files still show `nobody` as their owner, but the kernel checks the ACL against the real uid. The filesystem has to support ACLs (Android's `/data` is mounted with `acl`), and the commands have to run as the host's root: Android has no `setfacl`, so run them in a privileged container that has the folder bound, such as this one before converting it. Only the users named get in; the container's root and other users stay out unless they are added the same way.
 
 ### Custom Init Binary
 
@@ -189,7 +230,7 @@ Chosen once, when the container is installed.
 
 **Directory**: the rootfs is a plain directory, `--rootfs=PATH` on the CLI. Simpler to look into from the host. On Android, use it only if the image path is not possible.
 
-**Storage location**: internal storage by default, or any folder you pick, including an SD card or USB drive. A location that cannot hold a directory rootfs forces the sparse image.
+**Storage location**: internal storage by default, or any folder you pick, including an SD card or USB drive. A location that cannot hold a directory rootfs forces the sparse image. For an [unprivileged container](#unprivileged-container) that includes any folder its root cannot enter, such as everything under `/data/media`, and converting a directory container kept in one is refused until it is migrated to a sparse image.
 
 ## Things with no toggle
 

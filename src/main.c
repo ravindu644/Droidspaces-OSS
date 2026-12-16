@@ -222,6 +222,7 @@ int main(int argc, char **argv) {
   char temp_r[PATH_MAX] = {0}, temp_i[PATH_MAX] = {0};
   char run_user[256] = {0};
   int run_stdin = 0;
+  int stop_all = 0;
   int opt;
 
   /* 1. Discovery Pass: Capture identity and command without permuting argv.
@@ -259,6 +260,8 @@ int main(int argc, char **argv) {
       safe_strncpy(run_user, optarg, sizeof(run_user));
     } else if (opt == 280) {
       run_stdin = 1;
+    } else if (opt == 288) {
+      stop_all = 1;
     } else if (opt == 286) {
       /* Help needs neither root nor the daemon, so it must not reach either */
       print_usage();
@@ -295,6 +298,13 @@ int main(int argc, char **argv) {
    * "root required" for a command that does not exist */
   if (ds_check_command(discovered_cmd ? discovered_cmd : argv[optind],
                        cfg.prog_name) < 0) {
+    ret = DS_EXIT_USAGE;
+    goto cleanup;
+  }
+  /* --all stands in for the name, and only stop knows what to do with it */
+  if (stop_all && (!discovered_cmd || strcmp(discovered_cmd, "stop") != 0 ||
+                   raw_names[0])) {
+    ds_error("--all goes with 'stop' alone, without --name.");
     ret = DS_EXIT_USAGE;
     goto cleanup;
   }
@@ -376,7 +386,7 @@ int main(int argc, char **argv) {
 
   /* For stateful commands, we absolutely need a container name.
    * If we don't have one by now, try to guess the active container. */
-  if (is_stateful && cfg.container_name[0] == '\0') {
+  if (is_stateful && !stop_all && cfg.container_name[0] == '\0') {
     if (auto_resolve_container_name(&cfg) < 0) {
       ret = 1;
       goto cleanup;
@@ -481,6 +491,7 @@ int main(int argc, char **argv) {
       ret = 1;
       goto cleanup;
     }
+    ds_unprivileged_fallbacks(&cfg);
     if (check_requirements_hw(cfg.hw_access) < 0) {
       ret = 1;
       goto cleanup;
@@ -493,7 +504,9 @@ int main(int argc, char **argv) {
   }
 
   if (strcmp(cmd, "stop") == 0) {
-    ret = multi ? ds_multi_stop(raw_names) : stop_rootfs(&cfg, 0);
+    ret = stop_all ? stop_all_rootfs()
+          : multi  ? ds_multi_stop(raw_names)
+                   : stop_rootfs(&cfg, 0);
     goto cleanup;
   }
 
@@ -503,6 +516,7 @@ int main(int argc, char **argv) {
       ret = 1;
       goto cleanup;
     }
+    ds_unprivileged_fallbacks(&cfg);
     if (check_requirements_hw(cfg.hw_access) < 0) {
       ret = 1;
       goto cleanup;

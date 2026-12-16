@@ -48,12 +48,12 @@ fun SaveActionBottomBar(
         when {
             isSaved -> {
                 val fg = MaterialTheme.colorScheme.onPrimaryContainer
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(20.dp), tint = fg)
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
                 Text(savedLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
             }
             isSaving -> {
                 val fg = MaterialTheme.colorScheme.onPrimary
-                LoadingIndicator(modifier = Modifier.size(20.dp), color = fg)
+                LoadingIndicator(modifier = Modifier.size(18.dp), color = fg)
                 Text(savingLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
             }
             else -> {
@@ -62,7 +62,7 @@ fun SaveActionBottomBar(
                 } else {
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                 }
-                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(20.dp), tint = fg)
+                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
                 Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
             }
         }

@@ -27,7 +27,8 @@ int ds_peer_in_pidns(pid_t peer_pid);
 int ds_peer_authorized(int fd, const char *group_name);
 
 /* seccomp.c */
-int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed);
+int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
+                             int unprivileged);
 
 /* KernelSU container-escape hardening: ask KSU to mark the current thread
  * (TIF_KSU_DISABLE_ESCAPE_WITH_ROOT via KSU_IOCTL_DISABLE_ESCAPE_TO_ROOT)
@@ -39,7 +40,7 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed);
 void ds_ksu_neutralize_root_escape(void);
 
 /* KSU, then the minimal filter, then the keyring shim, in that order. */
-void ds_seccomp_harden(const struct ds_config *cfg);
+int ds_seccomp_harden(const struct ds_config *cfg);
 
 /* seccomp_shims.c */
 int ds_seccomp_keyring_shim(int privileged_mask);

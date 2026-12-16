@@ -37,6 +37,67 @@ static int wait_for_boot(int fd, pid_t pid) {
   return self.st_dev != init.st_dev || self.st_ino != init.st_ino;
 }
 
+/* 1 if the mapped root of an unprivileged container can walk to path. Out
+ * here it is an ordinary uid, so a directory only its owner may enter (a home
+ * at 0700) stops it, and init would die on its first step with a bare
+ * "Permission denied". Asked the way LXC asks (print_top_failing_dir): as that
+ * uid, one component at a time. The child only reports the first directory
+ * that refuses; the message is ours to print, it cannot write our log. */
+static int mapped_root_can_reach(const char *path) {
+  char blocked[PATH_MAX] = "";
+  int report[2];
+  if (pipe2(report, O_CLOEXEC) < 0) {
+    ds_error("pipe failed: %s", strerror(errno));
+    return 0;
+  }
+
+  pid_t pid = fork();
+  if (pid == 0) {
+    char walk[PATH_MAX];
+    close(report[0]);
+    if (setgroups(0, NULL) < 0 ||
+        setresgid(DS_IDMAP_BASE, DS_IDMAP_BASE, DS_IDMAP_BASE) < 0 ||
+        setresuid(DS_IDMAP_BASE, DS_IDMAP_BASE, DS_IDMAP_BASE) < 0)
+      _exit(2);
+    safe_strncpy(walk, path, sizeof(walk));
+    for (char *p = walk + 1;; p++) {
+      if (*p != '/' && *p != '\0')
+        continue;
+      char saved = *p;
+      *p = '\0';
+      if (access(walk, X_OK) < 0) {
+        if (write(report[1], walk, strlen(walk)) < 0)
+          _exit(2);
+        _exit(1);
+      }
+      if (saved == '\0')
+        _exit(0);
+      *p = saved;
+    }
+  }
+
+  close(report[1]);
+  int status = 0;
+  if (pid > 0 && read(report[0], blocked, sizeof(blocked) - 1) < 0)
+    blocked[0] = '\0';
+  close(report[0]);
+  while (pid > 0 && waitpid(pid, &status, 0) < 0 && errno == EINTR)
+    ;
+
+  if (pid > 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0)
+    return 1;
+  if (blocked[0])
+    ds_error("Unprivileged mode: the container's root (host uid %u) cannot "
+             "enter %s. Give others search permission on it (chmod o+x), or "
+             "move the rootfs.",
+             DS_IDMAP_BASE, blocked);
+  else
+    ds_error("Unprivileged mode: could not check the path to the rootfs as "
+             "host uid %u. Is that id usable here?",
+             DS_IDMAP_BASE);
+  return 0;
+}
+
 /* The body of a start. The caller holds the lifecycle lock in *lock_fd.
  * reuse_mount is set by restart, whose stop left the image mounted. */
 int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
@@ -50,6 +111,14 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   cfg->console.master = cfg->console.slave = -1;
   cfg->console_sock[0] = cfg->console_sock[1] = -1;
   cfg->console_fwd[0] = cfg->console_fwd[1] = -1;
+
+  /* Skipping the bind would start the container on an empty folder, and the
+   * next save would drop it from the file. */
+  if (cfg->bind_bad[0]) {
+    ds_error("%s", cfg->bind_bad);
+    ds_error("Fix bind_mounts in the container's config, then start it again.");
+    return -1;
+  }
 
   /* Here and not with the other network checks in main.c: a restart reloads
    * its config after those ran, and this is the one both paths go through. */
@@ -66,6 +135,16 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
         ds_img_mount_point(cfg->container_name, existing_mount,
                            sizeof(existing_mount)) == 0 &&
         is_mountpoint(existing_mount)) {
+      /* A version before these flags may have mounted it, see
+       * mount_rootfs_img() */
+      if (cfg->unprivileged && mount(NULL, existing_mount, NULL,
+                                     MS_REMOUNT | MS_BIND | MS_NOSUID |
+                                         MS_NODEV | MS_NOATIME | MS_NODIRATIME,
+                                     NULL) < 0) {
+        ds_error("Failed to make %s nosuid,nodev: %s", existing_mount,
+                 strerror(errno));
+        return -1;
+      }
       safe_strncpy(cfg->rootfs_path, existing_mount, sizeof(cfg->rootfs_path));
       cfg->is_img_mount = 1;
       safe_strncpy(cfg->img_mount_point, cfg->rootfs_path,
@@ -161,7 +240,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   /* 2. Mount rootfs image if provided (using the resolved name) */
   if (cfg->rootfs_img_path[0] && !reuse_mount) {
     if (mount_rootfs_img(cfg->rootfs_img_path, cfg->rootfs_path,
-                         sizeof(cfg->rootfs_path), cfg->container_name) < 0) {
+                         sizeof(cfg->rootfs_path), cfg->container_name,
+                         cfg->unprivileged) < 0) {
       goto cleanup;
     }
     cfg->is_img_mount = 1;
@@ -211,6 +291,44 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
      * path is already in scope. Detecting here avoids rebuilding the same
      * probe path later solely for shutdown metadata. */
     cfg->init_type = detect_container_init(rootfs_norm);
+  }
+
+  /* Unprivileged mode: a rootfs the app has not shifted is refused. A
+   * container root that maps to nothing on disk cannot even create
+   * /.old_root, so say why here instead. */
+  if (cfg->unprivileged) {
+    /* The one thing with no default to fall back to */
+    if (!ds_cgroup_host_is_v2()) {
+      ds_error("Unprivileged mode needs cgroup v2 on the host.");
+      goto cleanup;
+    }
+    ds_unprivileged_fallbacks(cfg);
+    struct stat rst;
+    if (stat(cfg->rootfs_path, &rst) < 0 || rst.st_uid != DS_IDMAP_BASE ||
+        rst.st_gid != DS_IDMAP_BASE) {
+      ds_error("This rootfs is not shifted for unprivileged mode: its files "
+               "must be owned by host ids %u and up, / by %u:%u.",
+               DS_IDMAP_BASE, DS_IDMAP_BASE, DS_IDMAP_BASE);
+      goto cleanup;
+    }
+    /* In volatile mode init never walks to the rootfs itself: the host
+     * stage stacks it under the workspace and init goes there. */
+    if (!mapped_root_can_reach(cfg->volatile_mode ? get_workspace_dir()
+                                                  : cfg->rootfs_path))
+      goto cleanup;
+  } else {
+    /* And the reverse: a config that lost its unprivileged=1 must not boot a
+     * shifted rootfs with the host's real root inside. Any id of the range
+     * counts, not only its root: the guest owns its / and can hand it to
+     * whichever of its users it likes. */
+    struct stat rst;
+    if (stat(cfg->rootfs_path, &rst) == 0 &&
+        (rst.st_uid - DS_IDMAP_BASE < DS_IDMAP_RANGE ||
+         rst.st_gid - DS_IDMAP_BASE < DS_IDMAP_RANGE)) {
+      ds_error("This rootfs is shifted for unprivileged mode: start it with "
+               "--unprivileged.");
+      goto cleanup;
+    }
   }
 
   /* 2b. Android helper servers, before fork so their sockets exist when
@@ -278,11 +396,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
 
   /* Pre-populate volatile_dir for monitor cleanup (actual overlay setup
    * happens inside internal_boot's isolated mount namespace) */
-  if (cfg->volatile_mode) {
-    snprintf(cfg->volatile_dir, sizeof(cfg->volatile_dir),
-             "%s/" DS_VOLATILE_SUBDIR "/%s", get_workspace_dir(),
-             cfg->container_name);
-  }
+  if (cfg->volatile_mode)
+    ds_volatile_dir(cfg);
 
   /* 4. Parent-side PTY allocation (LXC Model) */
 
@@ -348,6 +463,15 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     goto cleanup;
   }
 
+  /* Android: remount /data with suid for directory-based containers, or
+   * sudo and su do not work in a rootfs that lives there. Before the fork:
+   * an unprivileged container's intermediate copies the host's mounts with
+   * the flags they have at that moment, and the user namespace then locks a
+   * nosuid in place. Skip on ramfs (recovery), where it is unnecessary and
+   * likely to fail. */
+  if (is_android() && !cfg->rootfs_img_path[0] && !is_ramfs("/"))
+    android_remount_data_suid();
+
   /* 8. Fork Monitor Process */
   pid_t monitor_pid = fork();
   if (monitor_pid < 0) {
@@ -385,12 +509,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
 
   ds_log("Container started with PID %d (Monitor: %d)", cfg->container_pid,
          monitor_pid);
-
-  /* 9. Android: Remount /data with suid for directory-based containers.
-   * This is required for sudo/su to work if the rootfs is on /data.
-   * Skip on ramfs (recovery) as it's unnecessary and likely to fail. */
-  if (is_android() && !cfg->rootfs_img_path[0] && !is_ramfs("/"))
-    android_remount_data_suid();
 
   /* Log volatile mode */
   if (cfg->volatile_mode)
@@ -478,6 +596,47 @@ cleanup:
 
   ds_config_free(cfg);
   return -1;
+}
+
+/* What a user namespace cannot have goes back to the default that works in
+ * one, with a warning, instead of a refused start. main.c calls this before
+ * its own checks read these fields, and start_rootfs() again, because a
+ * restart gets there with a config it has just reloaded. Both are before the
+ * config is saved, so the file and info report what booted. A second call
+ * finds nothing left to say. */
+void ds_unprivileged_fallbacks(struct ds_config *cfg) {
+  if (!cfg->unprivileged)
+    return;
+  if (cfg->net_mode == DS_NET_HOST) {
+    /* The host's network namespace is not this root's to administer */
+    ds_warn("Host networking is not available in unprivileged mode. "
+            "Using NAT.");
+    cfg->net_mode = DS_NET_NAT;
+  }
+  if (cfg->hw_access) {
+    ds_warn("Hardware access is not available in unprivileged mode. "
+            "Skipping.");
+    cfg->hw_access = 0;
+  }
+  if (cfg->force_cgroupv1) {
+    ds_warn("Cgroup v1 is not available in unprivileged mode. Using "
+            "cgroup v2.");
+    cfg->force_cgroupv1 = 0;
+  }
+  /* Its tags loosen what holds a normal container. This one is held by its
+   * user namespace, and keeps the defaults on top of that. */
+  if (cfg->privileged_mask || cfg->privileged_bad[0]) {
+    ds_warn("--privileged is not available in unprivileged mode. Skipping.");
+    cfg->privileged_mask = 0;
+    cfg->privileged_bad[0] = '\0';
+  }
+  /* Android hands shared storage to its own uids only: through the FUSE
+   * mount an unknown uid gets EFAULT, and /data/media is media_rw's. */
+  if (cfg->android_storage) {
+    ds_warn("Android storage is not available in unprivileged mode. "
+            "Skipping.");
+    cfg->android_storage = 0;
+  }
 }
 
 int start_rootfs(struct ds_config *cfg) {

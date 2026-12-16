@@ -32,6 +32,7 @@ object SparseImageInstaller {
         imgPath: String,
         mountPoint: String,
         sizeGB: Int,
+        unprivileged: Boolean,
         logger: ViewModelLogger
     ) = withContext(Dispatchers.IO) {
         try {
@@ -82,7 +83,7 @@ object SparseImageInstaller {
 
             // 4. Mount Image (Minimal options for Max compatibility)
             logger.i("[SPARSE] Mounting sparse image (Minimal loop,rw)...")
-            val mountOptions = "loop,rw,nodelalloc,noatime,nodiratime,init_itable=0"
+            val mountOptions = "loop,rw,nosuid,nodev,nodelalloc,noatime,nodiratime,init_itable=0"
             val mountCmd = "${Constants.BUSYBOX_BINARY_PATH} mount -t ext4 -o $mountOptions ${quote(imgPath)} ${quote(mountPoint)} || " +
                           "mount -t ext4 -o $mountOptions ${quote(imgPath)} ${quote(mountPoint)}"
 
@@ -91,17 +92,17 @@ object SparseImageInstaller {
             try {
                 // 5. Extract Tarball
                 logger.i("[SPARSE] Extracting tarball to mount point...")
-                val extractCmd = ContainerInstaller.extractCommand(tarball, mountPoint)
-
-                // For extraction, we stream the output to the logger's debug level
-                val extractResult = root(extractCmd)
+                val extractResult = ContainerInstaller.extract(context, tarball, mountPoint)
                 if (!extractResult.isSuccess) {
-                    throw Exception("Tarball extraction failed: ${extractResult.err.joinToString("\n")}")
+                    throw Exception("Tarball extraction failed: ${extractResult.errorText()}")
                 }
                 logger.i("[SPARSE] Extraction completed successfully")
 
                 // 6. Apply Post-Extraction Fixes
                 ContainerInstaller.applyPostExtractionFixes(context, mountPoint, logger)
+
+                // 6b. Owners, while the image is still mounted
+                ContainerInstaller.shiftRootfs(mountPoint, unprivileged, logger)
 
             } finally {
                 // 7. Unmount (Always attempt)

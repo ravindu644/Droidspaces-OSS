@@ -160,7 +160,6 @@
     <string name="environment_variables_configured">විචල්‍යයන් %1$d ක් සකස් කර ඇත</string>
     <string name="not_configured">සකස් කර නැත</string>
     <string name="container_setup">කන්ටේනරය සැකසීම</string>
-    <string name="container_information">කන්ටේනරය පිළිබඳ තොරතුරු</string>
     <string name="container_name_label">කන්ටේනරයේ නම *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">පෙරනිමි අගය සඳහා හිස්ව තබන්න</string>
@@ -234,7 +233,6 @@
     <string name="sparse_images_description">Sparse image එකක් කියන්නේ, තනි, ext4 ගොනු පද්ධතිය තියෙන, portable, .img extension එකෙන් ඉවර වෙන ගොනුවක්.</string>
     <string name="use_sparse_image">Sparse Image භාවිතා කරන්න</string>
     <string name="use_sparse_image_description">කන්ටේනරය Sparse image එකක් තුළ සාදන්න</string>
-    <string name="image_size">Image එකේ විශාලත්වය</string>
     <string name="size_required">විශාලත්වය අත්‍යාවශ්‍ය වේ</string>
     <string name="invalid_number">සංඛ්‍යාව වලංගු නැත</string>
     <string name="minimum_size_4gb">අවම විශාලත්වය 4 GB වේ</string>
@@ -275,7 +273,6 @@
     <string name="reboot_recommended">SELinux නීති ක්රියාත්මක කිරීම සහ boot වීමේදී daemon ආරම්භ කිරීම සඳහා ඔබගේ උපාංගය restart කිරීම නිර්දේශ කෙරේ.</string>
     <string name="app_name" translatable="false">Droidspaces</string>
     <string name="tarball_label">Tarball</string>
-    <string name="review_configuration">සැකසුම් සමාලෝචනය</string>
     <string name="installation_path_label">ස්ථාපනය කරන ස්ථානය</string>
     <string name="directory_label">ෆෝල්ඩරය</string>
     <string name="no_options_enabled">අමතර විකල්ප සක්‍රීය කර නොමැත</string>

@@ -48,7 +48,7 @@ object ContainerInstaller {
             // Step 1: Re-check the destination. The wizard already refused an unusable
             // one, but that decision can be stale by now and this is the only gate a
             // non-wizard caller passes through, so it fails closed.
-            val target = StorageChecker.probe(rootfsParent)
+            val target = StorageChecker.probe(rootfsParent, config.unprivileged)
             when {
                 target.support == StorageSupport.UNUSABLE -> {
                     val why = target.reason ?: "'${target.fsType}' cannot hold a container."
@@ -125,6 +125,7 @@ object ContainerInstaller {
                     imgPath = rootfsPath,
                     mountPoint = "${containerPath}/rootfs",
                     sizeGB = config.sparseImageSizeGB ?: 8,
+                    unprivileged = config.unprivileged,
                     logger = logger
                 )
             } else {
@@ -135,9 +136,9 @@ object ContainerInstaller {
                 }
 
                 logger.i("Extracting tarball to $rootfsPath...")
-                val extractResult = Root.change(extractCommand(archive, rootfsPath), BULK_TIMEOUT_MS)
+                val extractResult = extract(context, archive, rootfsPath)
                 if (!extractResult.isSuccess) {
-                    val errorMsg = extractResult.err.joinToString("\n")
+                    val errorMsg = extractResult.errorText()
                     logger.e("Extraction failed: $errorMsg")
                     throw Exception("Failed to extract tarball: $errorMsg")
                 }
@@ -146,6 +147,7 @@ object ContainerInstaller {
 
                 // Apply post-extraction fixes
                 applyPostExtractionFixes(context, rootfsPath, logger)
+                shiftRootfs(rootfsPath, config.unprivileged, logger)
             }
 
             // Step 6: Write container config
@@ -228,20 +230,33 @@ object ContainerInstaller {
         if (FilePickerUtils.getFileName(context, uri)?.endsWith(".xz", ignoreCase = true) == true) ".xz" else ".gz"
 
     /**
-     * Shell command that unpacks [tarball] into [destination]. An exported archive
-     * carries its host config, and maybe its .env, as the first members. Those are for
-     * the wizard, and extracting them would leave the old host's settings and secrets
-     * lying in the guest's root.
+     * Unpacks [tarball] into [destination], with tar jailed in it (rootfs_jail.sh): the
+     * archive is anyone's, and none of its links may lead a file out of the tree. An
+     * exported archive carries its host config, and maybe its .env, as the first members.
+     * Those are for the wizard, and extracting them would leave the old host's settings
+     * and secrets lying in the guest's root. Owners are taken as the numbers in the
+     * archive: a name would be looked up in a passwd the same archive is still writing.
      */
-    internal fun extractCommand(tarball: String, destination: String): String {
+    internal suspend fun extract(context: Context, tarball: String, destination: String): RootResult = jailed(context) { jail ->
         val skip = listOf(Constants.CONTAINER_CONFIG_FILE, RootfsConfig.ENV_MEMBER)
             .joinToString(" ") { "--exclude=$it --exclude=./$it" }
-        val unpack = if (tarball.lowercase().endsWith(".xz")) {
-            "$BUSYBOX_PATH xzcat ${quote(tarball)} | $BUSYBOX_PATH tar -xpf - $skip"
-        } else {
-            "$BUSYBOX_PATH tar -xzpf ${quote(tarball)} $skip"
+        // tar decompresses itself: it fails on a corrupt or cut stream, and a decompressor
+        // ahead of it in a pipe would fail alone, with only tar's status coming back.
+        val z = if (tarball.lowercase().endsWith(".xz")) "J" else "z"
+        Root.change(
+            "$BUSYBOX_PATH cat ${quote(tarball)} | $jail ${quote(destination)} tar -x${z}pf - --numeric-owner $skip 2>&1",
+            BULK_TIMEOUT_MS
+        )
+    }
+
+    /** [block] with the path of a deployed rootfs_jail.sh, run as `jail <rootfs> <applet> [args]`. */
+    private suspend fun <T> jailed(context: Context, block: suspend (jail: String) -> T): T {
+        val script = deployAsset(context, "rootfs_jail.sh")
+        try {
+            return block("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)}")
+        } finally {
+            script.delete()
         }
-        return "cd ${quote(destination)} && $unpack 2>&1"
     }
 
     /** [name] from the assets copied into cacheDir and made executable; the caller deletes it. */
@@ -285,7 +300,10 @@ object ContainerInstaller {
         }
     }
 
-    /** post_extract_fixes.sh over a freshly extracted rootfs; a failure is logged, never fatal. */
+    /**
+     * post_extract_fixes.sh over a freshly extracted rootfs. A failing script is logged and
+     * the install goes on; a jail that cannot be set up fails it, there is no unjailed run.
+     */
     internal suspend fun applyPostExtractionFixes(context: Context, rootfsPath: String, logger: ViewModelLogger) {
         logger.i("Applying post-extraction fixes...")
         val script = try {
@@ -295,7 +313,14 @@ object ContainerInstaller {
             return
         }
         try {
-            val result = Root.change("BUSYBOX_PATH=$BUSYBOX_PATH ${quote(script.absolutePath)} ${quote(rootfsPath)} 2>&1", BULK_TIMEOUT_MS)
+            // Handed in as text: the jail is the rootfs, and the script is not in it.
+            val result = jailed(context) { jail ->
+                Root.change(
+                    "$jail ${quote(rootfsPath)} ash -c \"\$($BUSYBOX_PATH cat ${quote(script.absolutePath)})\" " +
+                        "fixes / \"\$($BUSYBOX_PATH cat /proc/sys/kernel/random/uuid)\" 2>&1",
+                    BULK_TIMEOUT_MS
+                )
+            }
             result.out.map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                 when {
                     line.startsWith("[POST-FIX-WARN]") -> logger.w(line)
@@ -303,11 +328,53 @@ object ContainerInstaller {
                     else -> logger.d(line)
                 }
             }
-            if (result.isSuccess) logger.i("Post-extraction fixes completed successfully")
-            else logger.w("Warning: Post-extraction fixes failed, but continuing installation")
+            if (result.isSuccess) {
+                logger.i("Post-extraction fixes completed successfully")
+            } else {
+                logger.w("Warning: Post-extraction fixes failed, but continuing installation")
+                // A run killed on its timeout never reached the jail's own cleanup. rm takes
+                // a link of that name away rather than following it.
+                Root.change("rm -rf ${quote(rootfsPath)}/.ds-jail-*")
+            }
         } finally {
             script.delete()
         }
+    }
+
+    /**
+     * Puts a freshly extracted rootfs on the side its container type runs on. An
+     * unprivileged container needs every owner moved up into its id range, and it is
+     * done after the post-extract fixes on purpose: they run as this device's root, and
+     * what they create has to move with the rest. The config is written after this, so
+     * a run that dies here leaves nothing that could start.
+     *
+     * A privileged install runs it the other way, which finds nothing to move in an
+     * ordinary archive and brings one exported from an unprivileged container back
+     * down. Whether an archive is shifted is not something its config can be trusted
+     * to say, so the tree is asked. [rootfsPath] is the tree itself: the directory, or
+     * where the image is mounted.
+     */
+    internal suspend fun shiftRootfs(rootfsPath: String, unprivileged: Boolean, logger: ViewModelLogger) {
+        if (unprivileged) logger.i("[SHIFT] Moving every owner up by ${Constants.IDMAP_BASE} for an unprivileged container...")
+        val reverse = if (unprivileged) "" else "-r "
+        val result = Root.change(
+            "$BUSYBOX_PATH idshift $reverse${Constants.IDMAP_BASE} ${quote(rootfsPath)} 2>&1", BULK_TIMEOUT_MS
+        )
+        val lines = result.out.map { it.trim() }.filter { it.isNotEmpty() }
+        if (result.isSuccess) {
+            // A privileged install says nothing unless the archive really was shifted.
+            if (!unprivileged) {
+                if (lines.any { it.startsWith("0 moved") }) return
+                logger.i("[SHIFT] This archive came from an unprivileged container. Its owners were moved back down:")
+            }
+            lines.forEach { logger.i("[SHIFT] $it") }
+            return
+        }
+        lines.forEach { logger.w("[SHIFT] $it") }
+        // A backend from before idshift installs a privileged container as it always
+        // did. An unprivileged one cannot exist without the shift.
+        if (unprivileged) throw Exception("Failed to convert the rootfs. The lines above say why.")
+        logger.w("[SHIFT] Owners were not checked. Update the backend if this container does not start.")
     }
 
     private suspend fun cleanup(paths: List<String>, logger: ViewModelLogger) {

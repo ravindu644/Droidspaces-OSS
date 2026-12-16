@@ -18,7 +18,7 @@ int find_host_cgroup_mount(const char *ctrl, char *buf, size_t size);
 void each_v1_controller(void (*fn)(const char *name, void *arg), void *arg);
 long long parse_cgroup_ll(const char *buf);
 void mkdir_fresh(const char *dir);
-void v1_each(const char *container_name, int op);
+int v1_each(const char *container_name, int op, pid_t pid);
 void v1_setup(struct ds_config *cfg);
 void v1_seed_cpuset(const char *mnt);
 

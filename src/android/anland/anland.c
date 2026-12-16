@@ -56,11 +56,6 @@ static void anland_child(int ready_fd, void *user_data) {
 
   ds_daemon_child_preamble();
   setsid();
-  int devnull = open("/dev/null", O_RDONLY);
-  if (devnull >= 0) {
-    dup2(devnull, STDIN_FILENO);
-    close(devnull);
-  }
 
   daemon_ctx *ctx = NULL;
   if (daemon_create(&ctx, sock_path) < 0) {

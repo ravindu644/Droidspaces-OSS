@@ -121,7 +121,6 @@
     <string name="failed_to_update_config">Не удалось обновить конфигурацию</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Настройка контейнера</string>
-    <string name="container_information">Информация о контейнере</string>
     <string name="container_name_label">Имя контейнера *</string>
     <string name="container_name_placeholder" translatable="false">мой-контейнер</string>
     <string name="hostname_placeholder">Оставить пустым для значения по умолчанию</string>
@@ -207,7 +206,6 @@
     <string name="sparse_images_description">Sparse image создаёт выделенный файл образа файловой системы ext4, который монтируется как loop-устройство, обеспечивая лучшую изоляцию и совместимость.</string>
     <string name="use_sparse_image">Использовать sparse image</string>
     <string name="use_sparse_image_description">Создать контейнер в файле sparse image</string>
-    <string name="image_size">Размер образа</string>
     <string name="size_required">Размер обязателен</string>
     <string name="invalid_number">Неверное число</string>
     <string name="minimum_size_4gb">Минимальный размер 4 ГБ</string>

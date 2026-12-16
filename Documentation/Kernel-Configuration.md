@@ -125,7 +125,8 @@ CONFIG_MACVLAN=y
 # Disable this on older kernels to make internet work
 CONFIG_ANDROID_PARANOID_NETWORK=n
 
-# Fix for docker unsafe procfs error
+# Unprivileged containers, Allow Sandboxing, and the fix for Docker's unsafe
+# procfs error
 CONFIG_USER_NS=y
 ```
 
@@ -218,7 +219,8 @@ CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
 
 # --- Below configs are optional but recommended ---
 
-# Fix for docker unsafe procfs error
+# Unprivileged containers, Allow Sandboxing, and the fix for Docker's unsafe
+# procfs error
 CONFIG_USER_NS=y
 
 # IPv6 in NAT mode (NAT66)
@@ -298,9 +300,9 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | Root privileges, Linux version | root, kernel 3.10 or newer | Containers cannot start. |
 | PID, mount, UTS and IPC namespaces | `CONFIG_NAMESPACES`, `CONFIG_PID_NS`, `CONFIG_UTS_NS`, `CONFIG_IPC_NS` | Containers cannot start. |
 | pivot_root, procfs, sysfs | always present | Containers cannot start. |
-| Seccomp | `CONFIG_SECCOMP`, `CONFIG_SECCOMP_FILTER` | Containers start with a warning but without Droidspaces' system call filter, and on kernels before 5.0 without the fix for "Required key not available". |
+| Seccomp | `CONFIG_SECCOMP`, `CONFIG_SECCOMP_FILTER` | Privileged containers start with a warning but without Droidspaces' system call filter, unprivileged ones do not start, and on kernels before 5.0 without the fix for "Required key not available". |
 | devtmpfs | `CONFIG_DEVTMPFS` | Hardware access mode gets a plain `/dev` without the host's GPU and other hardware nodes. |
-| Cgroup v2 | `CONFIG_CGROUPS`, kernel 4.5 or newer | Containers get cgroup v1, and systemd 258 and newer refuse to boot on it. |
+| Cgroup v2 | `CONFIG_CGROUPS`, kernel 4.5 or newer | Containers get cgroup v1, and systemd 258 and newer refuse to boot on it. [Unprivileged containers](Features.md#unprivileged-container) are unavailable. |
 | Cgroup namespace | `CONFIG_CGROUPS`, kernel 4.6 or newer | A container sees its cgroups under their host paths instead of at the root. |
 | New mount API | kernel 5.2, `fsopen()` and friends | systemd 259 and newer keep service credentials in a plain directory and `ProtectProc=` does nothing. On such a container Droidspaces answers EPERM for these calls so systemd takes those fallbacks instead of failing, and gives every unit and login shell `LIBMOUNT_FORCE_MOUNT2=always` so `mount` keeps using the classic call. A `mount` run behind an environment reset, `sudo` for one, needs that variable passed along. Older systemd is left alone. |
 | Loop device, ext4 | `CONFIG_BLK_DEV_LOOP`, `CONFIG_EXT4_FS` | Sparse image containers cannot mount. |
@@ -310,7 +312,7 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | Macvlan | `CONFIG_MACVLAN` | Macvlan mode is unavailable. |
 | OverlayFS | `CONFIG_OVERLAY_FS` | Volatile mode is unavailable. |
 | FUSE, TUN | `CONFIG_FUSE_FS`, `CONFIG_TUN` | FUSE filesystems and VPNs inside the container do not work. |
-| User namespaces | `CONFIG_USER_NS` | **Allow Sandboxing** is unavailable. |
+| User namespaces | `CONFIG_USER_NS` | [Unprivileged containers](Features.md#unprivileged-container) and **Allow Sandboxing** are unavailable. |
 | Memory, CPU and process limits, pinning to cores | `CONFIG_MEMCG`, `CONFIG_CFS_BANDWIDTH`, `CONFIG_CGROUP_PIDS`, `CONFIG_CPUSETS` (with `CONFIG_CPUSETS_V1` on 6.12 and later where cpuset is v1), and no `cgroup_disable=` for them on the kernel command line | That limit is skipped. |
 | Swap limit | `CONFIG_MEMCG_SWAP` with swap accounting on, `swapaccount=1` before 5.8 | A memory-limited container can still use swap. |
 | CPU usage accounting | `CONFIG_CGROUP_CPUACCT` on kernels before 4.15 | `info` shows no CPU usage, and a CPU-limited container sees the host's figures in `/proc/stat`. |
@@ -327,6 +329,12 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 ### Modern systemd on 4.x and 5.4 kernels
 
 systemd 258 raised its minimum kernel to 5.4, and systemd 260 raised it to 5.10. [droidspaces-backports](https://github.com/Droidspaces/droidspaces-backports) has the kernel patches that boot systemd 258 to 262 on 4.9, 4.14, 4.19 and 5.4 kernels, and a probe that tells you which ones your tree needs. A 5.4 kernel needs them only for systemd 260 and newer. The rest of the fix is in Droidspaces 7.2.0 and newer: the New mount API row above. If you would rather not touch the kernel, use a distribution with systemd 257 or older.
+
+### Unprivileged containers on 4.x kernels
+
+Google's Android kernels up to 4.14, and some vendors' 4.19 kernels, only let the device's own root open raw network sockets. An [unprivileged container](Features.md#unprivileged-container) on one boots, but systemd-networkd drops its network and `iptables` refuses to run. Turning `CONFIG_ANDROID_PARANOID_NETWORK` off does not help.
+
+[droidspaces-backports](https://github.com/Droidspaces/droidspaces-backports) has the fix for 4.9, 4.14 and 4.19, a patch that puts mainline's check back in two places. Run its `tools/probe-kernel.sh` on your tree: `userns_raw_socket no` means you need it. Privileged containers do not.
 
 ## Where to ask
 

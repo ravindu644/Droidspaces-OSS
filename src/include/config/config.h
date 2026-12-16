@@ -24,6 +24,12 @@ struct ds_bind_mount {
   char src[PATH_MAX];
   char dest[PATH_MAX];
   int ro; /* 1 = remount read-only after bind */
+  /* :owner[=UID], unprivileged only: the source's owner on the host is
+   * container uid owner_uid in an idmapped mount (systemd-nspawn's
+   * rootidmap), every other host id stays nobody. A flag of its own so a
+   * zeroed entry maps nothing. */
+  int map_owner;
+  unsigned owner_uid;
 };
 
 struct ds_env_var {
@@ -51,6 +57,17 @@ struct ds_tty_info {
 /* ponytail: room for any phone's CPU list; a long comma list of a big box
  * may not fit, ranges always will */
 #define DS_CPUSET_LEN 128
+
+/* Unprivileged mode maps container ids 0..65535 onto this host range. The app
+ * shifts the rootfs into it, the runtime only starts an already shifted one.
+ * Android uids are user * 100000 + appid, so this sits where no real user is
+ * (user 10240). It is a multiple of 100000 on purpose: Android's packet
+ * filter takes uid % 100000 below 10000 for a system uid that Doze and
+ * battery saver never cut off, so container uid N must look like app id N,
+ * the way uid 0 of a normal container does. And a multiple of 65536, as
+ * systemd asks of a container's range. */
+#define DS_IDMAP_BASE 1024000000u
+#define DS_IDMAP_RANGE 65536u
 
 struct ds_port_forward {
   uint16_t host_port;          /* port on the Android/Linux host  */
@@ -108,6 +125,7 @@ struct ds_config {
   int pulseaudio;          /* --pulse-audio (Android only) */
   int anland;              /* --anland: embed anland display daemon (Android) */
   int volatile_mode;       /* --volatile */
+  int unprivileged;        /* --unprivileged: run in a user namespace */
   int disable_ipv6;        /* --disable-ipv6 */
   int android_storage;     /* --enable-android-storage */
   int selinux_permissive;  /* --selinux-permissive */
@@ -122,6 +140,9 @@ struct ds_config {
   /* A privileged= value with an unknown tag: the mask stays empty and this is
    * written back as it was until a valid --privileged replaces it. */
   char privileged_bad[256];
+  /* What is wrong with a bind_mounts= entry that has an option we do not know.
+   * The start is refused, see start_rootfs_locked(). */
+  char bind_bad[256];
   int json_output;          /* --json: JSON output (show, info, check) */
   char prog_name[PATH_MAX]; /* argv[0], for the "enter" hint after start */
 
@@ -248,14 +269,16 @@ const char *ds_macvlan_mode_name(uint32_t mode);
 
 /* One SRC:DEST[:ro] or HOST[:CONTAINER][/proto] spec into cfg, cut up in
  * place. 0 stored, 1 skipped as a duplicate or overlap (port forwards only,
- * already warned about), -1 with the reason in err. */
+ * already warned about), -1 with the reason in err, DS_BIND_BAD_OPTION the same
+ * for a bind with an option we do not know. */
+#define DS_BIND_BAD_OPTION (-2)
 int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
                        size_t err_size);
 int ds_parse_port_forward(char *spec, struct ds_config *cfg, char *err,
                           size_t err_size);
 void ds_privileged_names(int mask, char *buf, size_t size, const char *sep);
 int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
-                       int ro);
+                       int ro, int map_owner, unsigned owner_uid);
 void free_config_binds(struct ds_config *cfg);
 int parse_privileged(const char *value, struct ds_config *cfg);
 

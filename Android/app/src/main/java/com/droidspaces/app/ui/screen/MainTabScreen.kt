@@ -35,6 +35,7 @@ import com.droidspaces.app.ui.component.SystemInfoCard
 import com.droidspaces.app.util.DroidspacesBackendStatus
 import com.droidspaces.app.util.SystemInfoManager
 import com.droidspaces.app.ui.viewmodel.AppStateViewModel
+import com.droidspaces.app.ui.viewmodel.BackendUpdate
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
 import com.droidspaces.app.ui.component.HelpCard
 import com.droidspaces.app.util.AppUpdateInfo
@@ -276,6 +277,8 @@ fun MainTabScreen(
                         HomeTabContent(
                             appUpdate = appStateViewModel.appUpdate,
                             droidspacesStatus = droidspacesStatus,
+                            backendUpdate = appStateViewModel.backendUpdate,
+                            rebootRecommended = appStateViewModel.installRebootRecommended,
                             isChecking = isChecking,
                             isRootAvailable = appStateViewModel.isRootAvailable,
                             isKernelSupported = isKernelSupported,
@@ -355,6 +358,8 @@ fun MainTabScreen(
 private fun HomeTabContent(
     appUpdate: AppUpdateInfo?,
     droidspacesStatus: DroidspacesStatus,
+    backendUpdate: BackendUpdate,
+    rebootRecommended: Boolean,
     isChecking: Boolean,
     isRootAvailable: Boolean,
     isKernelSupported: Boolean,
@@ -390,6 +395,8 @@ private fun HomeTabContent(
         ) {
             DroidspacesStatusCard(
                 status = droidspacesStatus,
+                backendUpdate = backendUpdate,
+                rebootRecommended = rebootRecommended,
                 version = null,
                 isChecking = isChecking,
                 isRootAvailable = isRootAvailable,
@@ -397,8 +404,8 @@ private fun HomeTabContent(
                 appUpdate = appUpdate,
                 isKernelSupported = isKernelSupported,
                 onClick = {
-                    if (!isRootAvailable) {
-                        // Disabled for non-root users
+                    if (!isRootAvailable || backendUpdate == BackendUpdate.Running) {
+                        // Nothing to tap without root, or while the update runs
                         return@DroidspacesStatusCard
                     }
                     if (droidspacesStatus == DroidspacesStatus.NotInstalled ||

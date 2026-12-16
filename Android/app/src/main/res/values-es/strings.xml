@@ -110,7 +110,6 @@
     <string name="save_changes">Guardar cambios</string>
     <string name="failed_to_update_config">Error al actualizar la configuración</string>
     <string name="container_setup">Configuración del contenedor</string>
-    <string name="container_information">Información del contenedor</string>
     <string name="container_name_label">Nombre del contenedor *</string>
     <string name="container_name_placeholder" translatable="false">mi-contenedor</string>
     <string name="hostname_placeholder">Vacío para predeterminado</string>
@@ -184,7 +183,6 @@
     <string name="sparse_images_description">Una imagen Sparse crea un archivo ext4 dedicado montado como loop device, brindando mejor aislamiento.</string>
     <string name="use_sparse_image">Usar Imagen Sparse</string>
     <string name="use_sparse_image_description">Crear contenedor en un archivo de imagen sparse</string>
-    <string name="image_size">Tamaño de imagen</string>
     <string name="size_required">El tamaño es obligatorio</string>
     <string name="invalid_number">Número inválido</string>
     <string name="minimum_size_4gb">Mínimo 4 GB</string>
@@ -245,7 +243,6 @@
     <string name="privileged_option">Privilegiado</string>
     <string name="userns_option">Espacios de nombres de usuario</string>
     <string name="installation_setup_summary">Resumen de instalación</string>
-    <string name="review_configuration">Configuración de revisión</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directorio</string>
     <string name="installation_path_label">Ruta de instalación</string>

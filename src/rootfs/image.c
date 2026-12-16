@@ -306,10 +306,84 @@ static int ext4_needs_fsck(const unsigned char sb[1024]) {
   return 0;
 }
 
+/* The mount point of a block device. where stays empty when we can see none,
+ * the mount can be in another mount namespace. */
+static void find_mount_of(dev_t dev, char *where, size_t size) {
+  char line[PATH_MAX + 512], mnt[PATH_MAX];
+  unsigned maj, min;
+  FILE *f = fopen("/proc/self/mountinfo", "re");
+  if (!f)
+    return;
+  while (!where[0] && fgets(line, sizeof(line), f))
+    if (sscanf(line, "%*d %*d %u:%u %*s %4095s", &maj, &min, mnt) == 3 &&
+        maj == major(dev) && min == minor(dev))
+      safe_strncpy(where, mnt, size);
+  fclose(f);
+}
+
+/* Refuse an image that is mounted through some loop device already, two mounts
+ * of one image write over each other. A loop that is attached but not mounted
+ * does not count: toybox's mount leaves one behind after the unmount, and it
+ * is harmless. */
+static int refuse_mounted_image(const char *img_path) {
+  struct stat img, st;
+  DIR *d;
+  if (stat(img_path, &img) < 0 || !S_ISREG(img.st_mode) ||
+      !(d = opendir("/sys/block")))
+    return 0;
+
+  int mounted = 0;
+  char path[PATH_MAX], where[PATH_MAX];
+  struct dirent *ent;
+  while (!mounted && (ent = readdir(d))) {
+    if (strncmp(ent->d_name, "loop", 4) != 0)
+      continue;
+    snprintf(path, sizeof(path), "/sys/block/%s/loop/backing_file",
+             ent->d_name);
+    /* By inode: the same image can be reached by more than one path */
+    if (read_file(path, where, sizeof(where)) <= 0 || stat(where, &st) < 0 ||
+        st.st_dev != img.st_dev || st.st_ino != img.st_ino)
+      continue;
+
+    /* A mounted filesystem holds its device exclusively. The first node that
+     * exists decides, a stale /dev/loopN can be another device's number. */
+    const char *dirs[] = {"/dev/block", "/dev"};
+    for (int i = 0; i < 2 && !mounted; i++) {
+      snprintf(path, sizeof(path), "%s/%s", dirs[i], ent->d_name);
+      int fd = open(path, O_RDONLY | O_EXCL | O_CLOEXEC);
+      if (fd >= 0) {
+        close(fd);
+        break;
+      }
+      mounted = errno == EBUSY;
+    }
+  }
+  closedir(d);
+  if (!mounted)
+    return 0;
+
+  where[0] = '\0';
+  if (stat(path, &st) == 0)
+    find_mount_of(st.st_rdev, where, sizeof(where));
+  if (where[0])
+    ds_error("%s is already mounted at %s.", img_path, where);
+  else
+    ds_error("%s is already mounted in another mount namespace (%s).", img_path,
+             path);
+  return -1;
+}
+
 int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
-                     const char *name) {
+                     const char *name, int unprivileged) {
   if (find_available_mountpoint(name, mount_point, mp_size) < 0) {
     ds_error("Failed to find available mount point for %s", name);
+    return -1;
+  }
+
+  /* Before e2fsck: a mounted ext4 looks unclean, and it would be repaired
+   * under the mount. */
+  if (refuse_mounted_image(img_path) < 0) {
+    rmdir(mount_point);
     return -1;
   }
 
@@ -342,6 +416,11 @@ int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
    * pivot_root requires a writable mount to create .old_root, so no MS_RDONLY.
    */
   unsigned long mnt_flags = MS_NOATIME | MS_NODIRATIME;
+  /* The host's users can reach this mount, so nothing in an untrusted image may
+   * give them a setuid program or a device. The container has a bind of it,
+   * and boot_host_stage() clears nosuid on that one, or sudo would fail. */
+  if (unprivileged)
+    mnt_flags |= MS_NOSUID | MS_NODEV;
   const char *mnt_data = NULL;
 
   /* Loop sector size for direct I/O. It must not exceed the filesystem's
@@ -386,7 +465,8 @@ int mount_rootfs_img(const char *img_path, char *mount_point, size_t mp_size,
 
     if (ret == 0) {
       /* Android FIX: Some kernels enforce nosuid/nodev on all loop mounts
-       * if the backing file is on /data. Explicitly remount to clear them. */
+       * if the backing file is on /data. Explicitly remount to clear them,
+       * except where mnt_flags asks for them. */
       if (is_android())
         mount(NULL, mount_point, NULL, MS_REMOUNT | mnt_flags, mnt_data);
       return 0;

@@ -8,7 +8,6 @@
     <string name="close">關閉</string>
     <string name="about_description">適用於Android的LXC風格容器管理器</string>
     <string name="amoled_mode_description">為OLED螢幕提供純黑背景</string>
-    <string name="review_configuration">查看配置</string>
     <string name="developer_ravindu644_role">維護者</string>
     <string name="save_changes">儲存變更</string>
     <string name="view_logs">查看日誌</string>
@@ -35,7 +34,6 @@
     <string name="kernel">核心</string>
     <string name="failed_to_action">失敗%1$s %2$s</string>
     <string name="add_upstream_interface">新增上游網路介面</string>
-    <string name="container_information">容器資訊</string>
     <string name="edit_container_title">編輯容器：%1$s</string>
     <string name="select_user">選擇使用者</string>
     <string name="container_setup">容器設定</string>
@@ -182,7 +180,6 @@
     <string name="termux_x11">配置 Termux:X11</string>
     <string name="backend_update_available">後端：可升級</string>
     <string name="architecture">架構</string>
-    <string name="image_size">映像檔大小</string>
     <string name="follow_system_theme">遵循系統主題</string>
     <string name="manage">管理</string>
     <string name="run_at_boot_description">啟動時啟動容器</string>

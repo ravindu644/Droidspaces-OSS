@@ -13,7 +13,6 @@
     <string name="close">மூடு</string>
     <string name="about_description">ஆண்ட்ராய்டு க்கான LXC-பாணி கொள்கலன் மேலாளர்</string>
     <string name="amoled_mode_description">OLED காட்சிகளுக்கான தூய கருப்பு பின்னணி</string>
-    <string name="review_configuration">மதிப்பாய்வு கட்டமைப்பு</string>
     <string name="developer_ravindu644_role">பராமரிப்பாளர்</string>
     <string name="save_changes">மாற்றங்களைச் சேமிக்கவும்</string>
     <string name="migrate_dialog_message">\"%1$s\" ஐ ஒரு சிறிய படத்திற்கு மாற்றுவது ஒரு பிரத்யேக ext4 கோப்பு முறைமையை உருவாக்கும். இந்த செயல்பாடு குறுக்கிடப்பட்டால் அழிவுகரமானது. உங்கள் தரவை காப்புப் பிரதி எடுக்கவும்.</string>
@@ -65,7 +64,6 @@
     <string name="privileged_noseccomp_desc">Seccomp syscall வடிகட்டலை முடக்கவும். இது, உள்ளமை சாண்ட்பாக்சிங்கிற்கு (Bubblewrap, Flatpak) கண்டிப்பாகத் தேவைப்படும் சலுகையற்ற பயனர் பெயர்வெளிகள் போன்ற மேம்பட்ட கர்னல் அம்சங்களை செயல்படுத்துகிறது மற்றும் மரத்திற்கு வெளியே உள்ள கர்னல் தொகுதிகளை ஏற்றவும் அனுமதிக்கிறது.</string>
     <string name="kernel">கர்னல்</string>
     <string name="failed_to_action">%1$s %2$s இல் தோல்வியடைந்தது</string>
-    <string name="container_information">கொள்கலன் செய்தி</string>
     <string name="edit_container_title">கொள்கலனைத் திருத்து: %1$s</string>
     <string name="privileged_warning_title">ஆபத்தான பிரதேசம்</string>
     <string name="gateway_iface">நுழைவாயில் உள்ள இடைமுகம்</string>
@@ -330,7 +328,6 @@
     <string name="cpu">CPU:</string>
     <string name="architecture">கட்டிடக்கலை</string>
     <string name="termux_requirements">Termux தேவைகள்</string>
-    <string name="image_size">படத்தின் அளவு</string>
     <string name="pulseaudio_option">பல்ச் ஆடியோ</string>
     <string name="follow_system_theme">கணினி கருப்பொருள் பின்பற்றவும்</string>
     <string name="manage">நிர்வகிக்கவும்</string>

@@ -80,6 +80,12 @@ struct pulse_args {
   int uid;
 };
 
+/* A module runs as the Termux user on the host, so no container gets to load
+ * one, and all of them share this server, so that holds for privileged ones
+ * too. default.pa and --load come before it. Recorded with the pid, so that a
+ * server an older version started without it is replaced. */
+#define PA_MODULE_LOCK "--disallow-module-loading"
+
 /*
  * Set up the forked child, perform the SELinux dance, and exec PulseAudio.
  * ready_fd: O_CLOEXEC write-end; EOF on execv success, byte on failure.
@@ -133,6 +139,7 @@ static void pulse_child_wrapper(int ready_fd, void *user_data) {
       "--log-target=stderr",
       "--use-pid-file=false",
       "--disallow-exit",
+      PA_MODULE_LOCK,
       NULL,
   };
 
@@ -216,7 +223,9 @@ int ds_pulse_daemon_start(struct ds_config *cfg) {
   }
 
   /* Reuse existing global daemon if still alive */
-  pid_t existing = ds_daemon_read_pid("pulse.ppid");
+  pid_t existing =
+      ds_global_daemon_reuse(check_pulse_needs, "pulse.ppid", PA_MODULE_LOCK,
+                             TX11_PULSE_SOCKET, "[PulseAudio]");
   if (existing > 0) {
     ds_log("PulseAudio: daemon already running (PID %d)", (int)existing);
     cfg->pulse_pid = existing;
@@ -237,7 +246,7 @@ int ds_pulse_daemon_start(struct ds_config *cfg) {
     return -1;
 
   cfg->pulse_pid = child;
-  ds_daemon_write_pid("pulse.ppid", child, NULL);
+  ds_daemon_write_pid("pulse.ppid", child, PA_MODULE_LOCK);
 
   /* Wait for the UNIX socket to appear, then set the default sink.
    * If PA hasn't created the socket in 3s (or dies), pactl is skipped. */

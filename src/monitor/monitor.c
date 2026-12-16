@@ -13,10 +13,30 @@
  * The handshake pipes live in cfg across boot cycles. Closing one without
  * resetting it leaves a stale number that the next cycle closes again, and by
  * then that number belongs to whatever was opened in between. */
+/* Set by SIGTERM and never cleared: a host that is going down does not want
+ * this container back, whatever its init does with the request. A handler and
+ * not SIG_IGN, so one that arrives outside the heartbeat loop, during a boot
+ * handshake or between two reboot cycles, is not lost: ignored and unblocked
+ * it was discarded, and a guest rebooting during a host shutdown came back
+ * up. */
+static volatile sig_atomic_t halt_wanted;
+static void on_sigterm(int sig) {
+  (void)sig;
+  halt_wanted = 1;
+}
+
 static void close_and_forget(int *fd) {
   if (*fd >= 0)
     close(*fd);
   *fd = -1;
+}
+
+/* 1 while the pid we hold still is our container's init. It is reaped by the
+ * intermediate, not by us, so the number can change hands before we notice. */
+static int init_is_ours(const struct ds_config *cfg) {
+  return cfg->container_pid > 0 &&
+         (!cfg->ns_inode ||
+          ds_get_pid_ns_inode(cfg->container_pid) == cfg->ns_inode);
 }
 
 /* ds_monitor_run - Supervisor process for a single container instance.
@@ -43,8 +63,9 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   /* Monitor Hardening
    * Ignore common termination signals to prevent Android's process manager
    * from ending the supervisor prematurely. Monitor must only die via
-   * SIGKILL or successful container exit. */
-  signal(SIGTERM, SIG_IGN);
+   * SIGKILL or successful container exit. SIGTERM does not end us either,
+   * but it is remembered, and the heartbeat loop shuts the container down. */
+  signal(SIGTERM, on_sigterm);
   signal(SIGINT, SIG_IGN);
   signal(SIGQUIT, SIG_IGN);
   signal(SIGHUP, SIG_IGN);
@@ -65,11 +86,14 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   /* The monitor takes new UTS and IPC namespaces now. The PID namespace is
    * NOT unshared here because unshare(CLONE_NEWPID) can only be called once
    * per process: each boot/reboot cycle forks an intermediate that creates a
-   * fresh one. The cgroup namespace belongs to that intermediate too, the
-   * monitor never enters the container's cgroups. */
+   * fresh one. The cgroup namespace is init's own to make: neither of us ever
+   * enters the container's cgroups. */
   int ns_flags = CLONE_NEWUTS | CLONE_NEWIPC;
 
-  if (unshare(ns_flags) < 0)
+  /* Not in unprivileged mode: a namespace belongs to the user namespace that
+   * made it, and these two made here would be the host's, so the guest could
+   * not even set its hostname. The intermediate takes them with the rest. */
+  if (!cfg->unprivileged && unshare(ns_flags) < 0)
     ds_die("unshare failed: %s", strerror(errno));
 
   int stdio_redirected = 0;
@@ -137,6 +161,13 @@ reboot_loop:;
   }
   fcntl(mid_sync_pipe[0], F_SETFD, FD_CLOEXEC);
   fcntl(mid_sync_pipe[1], F_SETFD, FD_CLOEXEC);
+
+  /* Holds init back until we have put it into the container's cgroups */
+  int joined[2];
+  if (pipe2(joined, O_CLOEXEC) < 0) {
+    ds_error("Failed to create the cgroup pipe: %s", strerror(errno));
+    _exit(EXIT_FAILURE);
+  }
   if (cfg->net_mode != DS_NET_HOST) {
     if (pipe(cfg->net_ready_pipe) < 0 || pipe(cfg->net_done_pipe) < 0) {
       ds_error("Failed to create NAT sync pipes: %s", strerror(errno));
@@ -173,29 +204,71 @@ reboot_loop:;
    * internal reboot and a start after a crash all get the same clean slate. */
   ds_cgroup_setup(cfg);
 
+  /* Unprivileged mode: the intermediate tells us once its user namespace
+   * exists, we write the id maps from out here, it carries on as root in
+   * there. Only a process with CAP_SETUID in the parent namespace may write
+   * them, which the intermediate no longer is by then. */
+  int userns_ready[2] = {-1, -1}, userns_mapped[2] = {-1, -1};
+  if (cfg->unprivileged && (pipe2(userns_ready, O_CLOEXEC) < 0 ||
+                            pipe2(userns_mapped, O_CLOEXEC) < 0)) {
+    ds_error("Failed to create the id map pipes: %s", strerror(errno));
+    _exit(EXIT_FAILURE);
+  }
+
   pid_t mid_pid = fork();
   if (mid_pid < 0)
     _exit(EXIT_FAILURE);
 
   if (mid_pid == 0) {
     /* INTERMEDIATE PROCESS
-     * Join the container's cgroups, then create a fresh PID namespace (and
-     * NET namespace for NAT/none modes) for this boot cycle.
-     *
-     * The cgroup namespace (Linux 4.6+) is unshared here, after the join: its
-     * root is wherever we sit at that moment, and from the root cgroup it
-     * would isolate nothing. */
-    ds_cgroup_join(cfg->container_name);
+     * Create a fresh PID namespace (and NET namespace for NAT/none modes) for
+     * this boot cycle. Only init goes into the container's cgroups: cgroup2
+     * turns no controller on in a cgroup that has a process in it, and the
+     * container cannot see us to move us out of the way. */
+    close(joined[1]);
+    ds_cgroup_join_monitors();
+
+    /* Everything that needs the host's root happens now, in a mount namespace
+     * of our own. After the unshare below we are nobody out here. */
+    if (cfg->unprivileged && boot_host_stage(cfg) < 0)
+      _exit(EXIT_FAILURE);
 
     int clone_flags = CLONE_NEWPID;
     if (cfg->net_mode != DS_NET_HOST)
       clone_flags |= CLONE_NEWNET;
-    if (access("/proc/self/ns/cgroup", F_OK) == 0)
-      clone_flags |= CLONE_NEWCGROUP;
+    /* One call: the kernel makes the user namespace first, so it owns every
+     * other namespace made with it. */
+    if (cfg->unprivileged)
+      clone_flags |= CLONE_NEWUSER | CLONE_NEWUTS | CLONE_NEWIPC;
 
     if (unshare(clone_flags) < 0) {
-      ds_error("unshare(PID|NET|CGROUP) failed: %s", strerror(errno));
+      ds_error("unshare(PID|NET) failed: %s", strerror(errno));
       _exit(EXIT_FAILURE);
+    }
+
+    if (cfg->unprivileged) {
+      char c = 'R';
+      close(userns_ready[0]);
+      close(userns_mapped[1]);
+      if (write(userns_ready[1], &c, 1) != 1 ||
+          read(userns_mapped[0], &c, 1) != 1 || c != 'M') {
+        ds_error("[USERNS] The monitor did not write our id maps.");
+        _exit(EXIT_FAILURE);
+      }
+      close(userns_ready[1]);
+      close(userns_mapped[0]);
+
+      /* The host's supplementary groups map to nothing in here */
+      if (setgroups(0, NULL) < 0 || setresgid(0, 0, 0) < 0 ||
+          setresuid(0, 0, 0) < 0) {
+        ds_error("[USERNS] Becoming root in the user namespace failed: %s",
+                 strerror(errno));
+        _exit(EXIT_FAILURE);
+      }
+      /* The id switch cleared dumpable, and /proc/<pid> of a task that is
+       * not dumpable belongs to the host's root, nobody in here. init binds
+       * its console through /proc/self/fd. LXC sets it back the same way. */
+      prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
     }
 
     pid_t init_pid = fork();
@@ -209,11 +282,26 @@ reboot_loop:;
         close(mid_sync_pipe[0]);
       if (mid_sync_pipe[1] >= 0)
         close(mid_sync_pipe[1]);
+
+      /* The cgroup namespace (Linux 4.6+) after the join, as LXC does it: its
+       * root is wherever we sit at that moment. End of file means that the
+       * monitor is gone. */
+      char c;
+      if (read(joined[0], &c, 1) != 1)
+        _exit(EXIT_FAILURE);
+      close(joined[0]);
+      if (access("/proc/self/ns/cgroup", F_OK) == 0 &&
+          unshare(CLONE_NEWCGROUP) < 0) {
+        ds_error("unshare(CGROUP) failed: %s", strerror(errno));
+        _exit(EXIT_FAILURE);
+      }
+
       /* Init keeps the sync pipe's write end, and it is close-on-exec. The
        * command that started us reads end of file on it when init execs, which
        * is how it knows the boot is over. Do not close it here. */
       _exit(internal_boot(cfg));
     }
+    close(joined[0]);
 
     /* Intermediate: redirect stdio to /dev/null NOW (after forking init).
      * It only exists to wait for init and has no business talking to the
@@ -287,10 +375,46 @@ reboot_loop:;
     sync_pipe[1] = -1;
   }
 
+  if (cfg->unprivileged) {
+    char c = 0, map[64], path[64];
+    close(userns_ready[1]);
+    close(userns_mapped[0]);
+    int ok = read(userns_ready[0], &c, 1) == 1;
+    snprintf(map, sizeof(map), "0 %u %u\n", DS_IDMAP_BASE, DS_IDMAP_RANGE);
+    for (int i = 0; ok && i < 2; i++) {
+      snprintf(path, sizeof(path), "/proc/%d/%s", (int)mid_pid,
+               i ? "gid_map" : "uid_map");
+      if (write_file(path, map) < 0) {
+        ds_error("[USERNS] %s: %s", path, strerror(errno));
+        ok = 0;
+      }
+    }
+    c = ok ? 'M' : 'F';
+    if (write(userns_mapped[1], &c, 1) != 1)
+      ds_warn("[USERNS] The intermediate is gone: %s", strerror(errno));
+    close(userns_ready[0]);
+    close(userns_mapped[1]);
+  }
+
+  /* init's pid, straight from the intermediate. It waits for us to put it
+   * into the container's cgroups: in unprivileged mode it may not itself. */
+  pid_t netns_pid = -1;
+  close(mid_sync_pipe[1]);
+  ssize_t nr = read(mid_sync_pipe[0], &netns_pid, sizeof(pid_t));
+  close(mid_sync_pipe[0]);
+  close(joined[0]);
+  if (nr == (ssize_t)sizeof(pid_t) && netns_pid > 0) {
+    cfg->container_pid = netns_pid;
+    ds_cgroup_join(cfg->container_name, netns_pid);
+    if (write(joined[1], "J", 1) != 1)
+      ds_warn("[CGROUP] init is gone: %s", strerror(errno));
+  }
+  close(joined[1]);
+
   /* Monitor: NAT networking handshake
    *
    * Sequence (all non-blocking after pipes are ready):
-   *   1. Read init_pid from mid_sync_pipe[0]
+   *   1. init_pid is known, from above
    *   2. Read "ready" byte from net_ready_pipe[0]  (init sent it)
    *   3. Call setup_veth_host_side → creates bridge/veth/rules
    *   4. Write ds_net_handshake to net_done_pipe[1] (init reads it)
@@ -298,23 +422,7 @@ reboot_loop:;
    * This handshake ensures the veth peer is moved into the container's
    * netns while the init process is alive and waiting, avoiding the race
    * where we try to open /proc/<pid>/ns/net before the process exists. */
-  /* HOST mode has no handshake, but its pid comes the same way, straight
-   * from the intermediate rather than from the pidfile. */
-  if (cfg->net_mode == DS_NET_HOST && mid_sync_pipe[0] >= 0) {
-    close(mid_sync_pipe[1]);
-    pid_t p = -1;
-    if (read(mid_sync_pipe[0], &p, sizeof(p)) == (ssize_t)sizeof(p) && p > 0)
-      cfg->container_pid = p;
-    close(mid_sync_pipe[0]);
-  }
-
-  if (cfg->net_mode != DS_NET_HOST && mid_sync_pipe[0] >= 0) {
-    close(mid_sync_pipe[1]); /* monitor is reader */
-
-    pid_t netns_pid = -1;
-    ssize_t nr = read(mid_sync_pipe[0], &netns_pid, sizeof(pid_t));
-    close(mid_sync_pipe[0]);
-
+  if (cfg->net_mode != DS_NET_HOST) {
     if (nr != sizeof(pid_t) || netns_pid <= 0) {
       ds_warn("[NET] Monitor: failed to read init_pid from mid_sync_pipe "
               "(nr=%zd pid=%d)",
@@ -322,7 +430,14 @@ reboot_loop:;
     } else {
       ds_log("[NET] Monitor: received init_pid=%d, waiting for READY...",
              (int)netns_pid);
-      cfg->container_pid = netns_pid;
+
+      /* The intermediate rewrites the pidfile on a reboot cycle, but in
+       * unprivileged mode it can no longer write out here. */
+      if (cfg->unprivileged && cfg->reboot_cycle) {
+        char pid_str[32];
+        snprintf(pid_str, sizeof(pid_str), "%d", (int)netns_pid);
+        write_file_atomic(cfg->pidfile, pid_str);
+      }
 
       /* Close the ends we don't need */
       close_and_forget(&cfg->net_ready_pipe[1]); /* monitor reads */
@@ -371,6 +486,10 @@ reboot_loop:;
        * so the gateway execs its init with every client cable already present.
        */
       ds_net_rewire_gateway_clients(cfg->container_name, netns_pid);
+
+      if (cfg->unprivileged &&
+          (cfg->net_mode == DS_NET_NAT || cfg->net_mode == DS_NET_GATEWAY))
+        ds_net_steer_rx_in(netns_pid);
 
       /* Send handshake to init */
       struct ds_net_handshake hs;
@@ -456,9 +575,17 @@ reboot_loop:;
     sigset_t mask;
     sigemptyset(&mask);
     sigaddset(&mask, SIGCHLD);
+    /* SIGTERM is all a host that is shutting down tells us: systemd sends it
+     * to our session or unit, and its last sweep to everything. A guest
+     * systemd takes a SIGTERM of its own as "re-exec", so without us nothing
+     * halts until the SIGKILL a minute or more later. Blocked here, it comes
+     * through the signalfd and wakes the poll; anywhere else on_sigterm()
+     * takes it. */
+    sigaddset(&mask, SIGTERM);
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
-    int gw_wired = 0, net_tick = 0;
+    int gw_wired = 0, net_tick = 0, halt_sent = 0;
+    time_t kill_at = 0;
     struct timespec last_tick = {0, 0};
 
     while (1) {
@@ -491,6 +618,25 @@ reboot_loop:;
       clock_gettime(CLOCK_MONOTONIC, &now);
       long since_ms = (now.tv_sec - last_tick.tv_sec) * 1000 +
                       (now.tv_nsec - last_tick.tv_nsec) / 1000000;
+      /* A halt goes through /proc/<pid>/root, which is the host's own root
+       * until init has pivoted (on a sysvinit host that would be the host's
+       * initctl). stop never meets that, start holds the lifecycle lock
+       * until init execs, but a SIGTERM can come this early. So wait for
+       * the root, then give the guest DS_STOP_TIMEOUT, as stop does. */
+      if (halt_wanted && !halt_sent && init_is_ours(cfg) &&
+          !ds_init_on_host_root(cfg->container_pid)) {
+        halt_sent = 1;
+        write_monitor_debug_log(cfg->container_name,
+                                "Got SIGTERM, shutting the container down");
+        ds_container_request_halt(cfg->container_pid, cfg);
+        kill_at = now.tv_sec + DS_STOP_TIMEOUT;
+      }
+      if (kill_at && now.tv_sec >= kill_at) {
+        kill_at = 0;
+        if (init_is_ours(cfg))
+          kill(cfg->container_pid, SIGKILL);
+      }
+
       if (since_ms >= 500) {
         last_tick = now;
         ds_virtualize_update(cfg);
@@ -542,7 +688,8 @@ reboot_loop:;
         if (sfd_slot >= 0 && (pfds[sfd_slot].revents & POLLIN)) {
           struct signalfd_siginfo si;
           while (read(sfd, &si, sizeof(si)) == (ssize_t)sizeof(si))
-            ; /* drain */
+            if (si.ssi_signo == SIGTERM)
+              halt_wanted = 1;
         }
         if (con_slot >= 0 &&
             (pfds[con_slot].revents & (POLLIN | POLLHUP | POLLERR)))
@@ -663,8 +810,10 @@ reboot_loop:;
     }
   }
 
-  /* Reboot detection (internal reboot) */
-  if (WIFEXITED(status) && WEXITSTATUS(status) == DS_REBOOT_EXIT) {
+  /* Reboot detection (internal reboot). Not once we were told to terminate:
+   * procd reboots on the SIGTERM a shutting down host sends everything. */
+  if (WIFEXITED(status) && WEXITSTATUS(status) == DS_REBOOT_EXIT &&
+      !halt_wanted) {
     if (cfg->foreground) {
       printf("\n" C_WHITE "Droidspaces v%s : Container " C_GREEN
              "%s" C_RESET C_WHITE " is now Rebooting...." C_RESET "\n",

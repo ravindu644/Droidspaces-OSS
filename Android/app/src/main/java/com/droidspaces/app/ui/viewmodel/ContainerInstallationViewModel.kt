@@ -75,7 +75,7 @@ class ContainerInstallationViewModel : ViewModel() {
                     sparseImageSizeGB = recommended.sparseImageSizeGB ?: 8
                     // Applied whole, hardware access and privileged mode included. The
                     // RecommendedConfig page sends the user through the form to review it.
-                    configState = recommended.toConfigState().let { HostCapabilities.state.value?.coerce(it) ?: it }
+                    configState = HostCapabilities.coerce(HostCapabilities.state.value, recommended.toConfigState())
                     recommendationLoaded = true
                 }
             } catch (e: CancellationException) {
@@ -99,6 +99,14 @@ class ContainerInstallationViewModel : ViewModel() {
         this.storageDir = storageDir
     }
 
+    /**
+     * The type picked in the wizard. What an unprivileged container cannot have goes off
+     * with it, and stays off if the user comes back and picks Privileged.
+     */
+    fun setUnprivileged(unprivileged: Boolean) {
+        configState = HostCapabilities.coerce(HostCapabilities.state.value, configState.copy(unprivileged = unprivileged))
+    }
+
     fun setConfig(config: ContainerConfigState) {
         this.configState = config
     }
@@ -118,7 +126,7 @@ class ContainerInstallationViewModel : ViewModel() {
             status = ContainerStatus.STOPPED, // Default status for new container
             useSparseImage = useSparseImage,
             sparseImageSizeGB = if (useSparseImage) sparseImageSizeGB else null,
-        ).withConfig(HostCapabilities.state.value?.coerce(configState) ?: configState)
+        ).withConfig(HostCapabilities.coerce(HostCapabilities.state.value, configState))
     }
 
     fun reset() {

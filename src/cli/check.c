@@ -317,6 +317,11 @@ int check_requirements_detailed(int json_output) {
                  "or the seccomp fallback",
                  ds_kernel_has_mount_api() != 0, "OPT");
 
+  print_ds_check("idmapped_binds", "Owner-mapped bind mounts",
+                 "Bind :owner in unprivileged mode, kernel 5.12+ and a "
+                 "filesystem that allows idmapping",
+                 ds_kernel_has_idmapped_binds(), "OPT");
+
   int has_devtmpfs = grep_file("/proc/filesystems", "devtmpfs");
   print_ds_check(
       "devtmpfs", "devtmpfs support",

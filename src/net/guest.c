@@ -199,7 +199,12 @@ int fix_networking_rootfs(struct ds_config *cfg) {
   /* 5. unprivileged ICMP sockets: new network namespaces reset
    * ping_group_range to "1 0". Allow all GIDs so ping works without
    * CAP_NET_RAW. */
-  write_file("/proc/sys/net/ipv4/ping_group_range", "0 2147483647");
+  /* In a user namespace the range must be made of ids that are mapped, the
+   * kernel refuses anything else and leaves "1 0" in place. */
+  char ping_range[32] = "0 2147483647";
+  if (cfg->unprivileged)
+    snprintf(ping_range, sizeof(ping_range), "0 %u", DS_IDMAP_RANGE - 1);
+  write_file("/proc/sys/net/ipv4/ping_group_range", ping_range);
 
   return 0;
 }

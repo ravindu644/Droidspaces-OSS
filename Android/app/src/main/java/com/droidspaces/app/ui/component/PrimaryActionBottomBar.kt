@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
@@ -54,7 +53,6 @@ fun PrimaryActionBottomBar(
     disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
     barColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     dividerAlpha: Float = 0.25f,
-    horizontalPadding: Dp = 24.dp,
     shape: Shape = RoundedCornerShape(20.dp),
     labelFontSize: TextUnit = TextUnit.Unspecified,
 ) {
@@ -66,7 +64,6 @@ fun PrimaryActionBottomBar(
         enabled = enabled,
         barColor = barColor,
         dividerAlpha = dividerAlpha,
-        horizontalPadding = horizontalPadding,
         shape = shape
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
@@ -94,11 +91,11 @@ fun PrimaryActionBottomBar(
     enabled: Boolean = true,
     barColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     dividerAlpha: Float = 0.25f,
-    horizontalPadding: Dp = 24.dp,
     shape: Shape = RoundedCornerShape(20.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
-    // A short window keeps the button but not the generous padding around it.
+    // A short window keeps the button but not the generous padding around it. The padding is
+    // not a parameter: screens that set their own made the bar change size between steps.
     val short = isShortHeight()
     val bg by animateColorAsState(
         targetValue = containerColor,
@@ -118,7 +115,7 @@ fun PrimaryActionBottomBar(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (short) 8.dp else horizontalPadding, vertical = if (short) 8.dp else horizontalPadding)
+                    .padding(if (short) 8.dp else 24.dp)
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

@@ -76,8 +76,6 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
       }
 
       gateway_segment_unlock(lock);
-    } else {
-      ds_warn("[NET] Gateway cleanup: cannot derive veth name - no valid PID");
     }
 
     ds_nl_close(ctx);
@@ -99,13 +97,14 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
    * left the per-veth rules of a bridgeless container behind. */
   int bridgeless = !ds_nl_link_exists(ctx, DS_NAT_BRIDGE);
 
-  /* 1. Delete host-side veth - peer in dead netns is already gone */
+  /* 1. Delete host-side veth - peer in dead netns is already gone. No pid
+   * means no init ever got one: a start that was refused after its image was
+   * mounted, or a reboot cycle that failed before its new init. The veth is
+   * named after that pid, so there is none to delete and nothing to report.
+   * The rules below are keyed by name and address, and still go. */
   char veth_host[IFNAMSIZ] = {0};
   pid_t effective_pid = container_pid > 0 ? container_pid : cfg->container_pid;
-  if (effective_pid <= 0) {
-    ds_warn("[NET] cleanup: cannot derive veth name - no valid PID");
-    /* still proceed with iptables cleanup */
-  } else {
+  if (effective_pid > 0) {
     veth_host_name(cfg, effective_pid, veth_host, sizeof(veth_host));
     ds_nl_del_link(ctx, veth_host);
   }

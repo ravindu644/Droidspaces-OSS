@@ -439,9 +439,10 @@ wants 12 or 16.
 
 | Gap | Value |
 | --- | --- |
-| Screen edge, lists and dashboards | 16 horizontal |
-| Screen edge, wizard and setup flows | 24 horizontal |
+| Screen edge, lists, dashboards, forms and the container wizard | 16 horizontal, via `screenGutter()` |
+| Screen edge, setup flow | 24 horizontal |
 | Screen edge, any screen below 320dp wide | 8 horizontal, via `screenGutter()` |
+| Around the button in `PrimaryActionBottomBar`, every screen | 24 on all sides, 8 on a short window |
 | Between cards in a list | 16 |
 | Between blocks inside a card | 12 |
 | Card inner padding | 16 |
@@ -584,13 +585,14 @@ One site uses it: `ui/screen/ContainersScreen.kt`. A second screen copies that b
 
 ### Settings screens and forms
 
-A screen of options is the settings screen's layout, the container config screen included:
+A screen of options is the settings screen's layout, the container config screen and every step
+of the container wizard included:
 
 ```
 GroupHeader("Networking")          titleSmall Bold primary, inset to the text inside the group
 GroupIntro("...")                  optional, bodyMedium onSurfaceVariant @ 0.7f
 SettingsGroup {                    one surface per section, radius 24, border outlineVariant @ 0.35f
-  SwitchItem / NavRow / RadioRow / EntryRow / GroupField
+  SwitchItem / NavRow / RadioRow / EntryRow / FactRow / GroupField
   GroupDivider()                   between rows, inset 16
 }
 AddEntryButton("Add ...")          under a list, outside the group, 12dp below it

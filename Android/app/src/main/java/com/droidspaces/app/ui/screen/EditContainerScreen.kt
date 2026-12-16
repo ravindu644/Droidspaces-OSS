@@ -47,13 +47,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.droidspaces.app.ui.component.InlineWarning
+import com.droidspaces.app.ui.component.ContainerTypePage
 import androidx.compose.material3.Icon
 
 @Composable
 fun EditContainerScreen(
     container: ContainerInfo,
     containerViewModel: ContainerViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onConvert: (toUnprivileged: Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -100,6 +102,10 @@ fun EditContainerScreen(
     }
 
     val hasChanges by remember { derivedStateOf { state != savedState || hostname != savedHostname } }
+
+    // A conversion that began and did not finish, for the Container Type page.
+    var pendingConversion by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(container.name) { pendingConversion = ContainerManager.pendingConversion(container.name) }
 
     var isSaving by remember { mutableStateOf(false) }
     var isSaved by remember { mutableStateOf(false) }
@@ -188,6 +194,16 @@ fun EditContainerScreen(
         macvlanErrors = macvlanErrors,
         collisionContainer = collisionContainer,
         unsaved = hasChanges && !isSaving,
+        typePage = { close ->
+            ContainerTypePage(
+                containerName = container.name,
+                unprivileged = container.unprivileged,
+                pendingTo = pendingConversion,
+                unsaved = hasChanges,
+                onConvert = onConvert,
+                onClose = close
+            )
+        },
         leadingContent = {
             val gutter = Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp)
             errorMessage?.let { InlineWarning(it, gutter) }

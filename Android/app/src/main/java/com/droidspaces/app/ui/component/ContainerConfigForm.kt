@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoDelete
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Cyclone
 import androidx.compose.material.icons.filled.DesktopWindows
@@ -81,11 +82,15 @@ import com.droidspaces.app.util.ValidationUtils
  * its action button, and only shown here so the network row can say why Save
  * is blocked.
  */
+private fun seccompOff(privileged: String) =
+    privilegedTags(privileged).let { "noseccomp" in it || "full" in it }
+
 @Composable
 fun ContainerConfigForm(
     state: ContainerConfigState,
     onStateChange: (ContainerConfigState) -> Unit,
     onOpenPage: (ConfigPage) -> Unit,
+    showTypeRow: Boolean = false,
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
     collisionContainer: ContainerInfo?,
@@ -104,7 +109,7 @@ fun ContainerConfigForm(
     val anland = ok("anland")
     val gpu = state.enableHwAccess || state.enableGpuMode
 
-    val isSeccompDisabled = privilegedTags(state.privileged).let { "noseccomp" in it || "full" in it }
+    val isSeccompDisabled = seccompOff(state.privileged)
     val usernsSupported = ok("user_ns")
 
     // One pass: drop what the kernel cannot do, then the seccomp rule, then a
@@ -112,8 +117,9 @@ fun ContainerConfigForm(
     // Keyed on gpu too, so turning GPU or Hardware Access off takes Anland
     // down with it instead of leaving it checked behind a greyed switch.
     LaunchedEffect(caps, isSeccompDisabled, state.netMode, gpu) {
-        var s = caps?.coerce(state) ?: state
-        if (isSeccompDisabled && usernsSupported) s = s.copy(allowSandboxing = true)
+        var s = HostCapabilities.coerce(caps, state)
+        // Asked of the corrected value: the pass above may just have cleared the flags.
+        if (seccompOff(s.privileged) && usernsSupported) s = s.copy(allowSandboxing = true)
         if (s != state) onStateChange(s)
     }
 
@@ -181,18 +187,23 @@ fun ContainerConfigForm(
         SwitchItem(
             icon = DsIcons.Logo,
             title = context.getString(R.string.android_storage),
-            summary = context.getString(R.string.android_storage_description),
+            summary = if (state.unprivileged) context.getString(R.string.not_available_unprivileged)
+                else context.getString(R.string.android_storage_description),
             checked = state.enableAndroidStorage,
+            enabled = !state.unprivileged,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAndroidStorage = it)) }
         )
         GroupDivider()
         SwitchItem(
             icon = Icons.Default.Devices,
             title = context.getString(R.string.hardware_access),
-            summary = if (ok("devtmpfs")) context.getString(R.string.hardware_access_description)
-                else context.getString(R.string.hardware_access_not_supported),
+            summary = when {
+                state.unprivileged -> context.getString(R.string.not_available_unprivileged)
+                ok("devtmpfs") -> context.getString(R.string.hardware_access_description)
+                else -> context.getString(R.string.hardware_access_not_supported)
+            },
             checked = state.enableHwAccess,
-            enabled = ok("devtmpfs"),
+            enabled = ok("devtmpfs") && !state.unprivileged,
             onCheckedChange = { on ->
                 clearFocus()
                 if (on) showHwAccessDialog = true else onStateChange(state.copy(enableHwAccess = false))
@@ -413,6 +424,15 @@ fun ContainerConfigForm(
 
     GroupHeader(context.getString(R.string.cat_security))
     SettingsGroup {
+        if (showTypeRow) {
+            NavRow(
+                icon = Icons.Default.Shield,
+                title = context.getString(R.string.ctype_title),
+                value = context.getString(if (state.unprivileged) R.string.unprivileged_option else R.string.privileged_option),
+                onClick = { onOpenPage(ConfigPage.Unprivileged) }
+            )
+            GroupDivider()
+        }
         SwitchItem(
             icon = Icons.Default.Security,
             title = context.getString(R.string.selinux_permissive),
@@ -444,22 +464,30 @@ fun ContainerConfigForm(
         SwitchItem(
             icon = Icons.Default.Cyclone,
             title = context.getString(R.string.force_cgroupv1),
-            summary = if (ok("cgroup2")) context.getString(R.string.force_cgroupv1_description)
-                else context.getString(R.string.force_cgroupv1_not_supported),
+            summary = when {
+                state.unprivileged -> context.getString(R.string.not_available_unprivileged)
+                ok("cgroup2") -> context.getString(R.string.force_cgroupv1_description)
+                else -> context.getString(R.string.force_cgroupv1_not_supported)
+            },
             checked = state.forceCgroupv1,
-            enabled = ok("cgroup2"),
+            enabled = ok("cgroup2") && !state.unprivileged,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(forceCgroupv1 = it)) }
         )
         GroupDivider()
-        NavRow(
-            icon = Icons.Default.GppMaybe,
-            title = context.getString(R.string.privileged_mode),
-            value = state.privileged.ifEmpty { null },
-            summary = if (state.privileged.isEmpty()) context.getString(R.string.not_configured) else null,
-            valueFontFamily = JetBrainsMono,
-            onClick = { onOpenPage(ConfigPage.Privileged) }
-        )
-        GroupDivider()
+        // Not offered for an unprivileged container: its flags loosen what holds a normal
+        // one, and there the user namespace is what holds it. coerce() clears a value
+        // that came from the command line.
+        if (!state.unprivileged) {
+            NavRow(
+                icon = Icons.Default.GppMaybe,
+                title = context.getString(R.string.privileged_mode),
+                value = state.privileged.ifEmpty { null },
+                summary = if (state.privileged.isEmpty()) context.getString(R.string.not_configured) else null,
+                valueFontFamily = JetBrainsMono,
+                onClick = { onOpenPage(ConfigPage.Privileged) }
+            )
+            GroupDivider()
+        }
         SwitchItem(
             icon = Icons.Default.PowerSettingsNew,
             title = context.getString(R.string.run_at_boot),

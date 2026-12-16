@@ -10,7 +10,8 @@ import time
 import unittest
 from pathlib import Path
 
-from dstest import DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, require_daemon, strip_ansi
+from dstest import (DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, pty_session, require_daemon,
+                    running_names, strip_ansi, wrong_readonly_mounts)
 
 
 def setUpModule():
@@ -83,6 +84,18 @@ class Lifecycle(DsTest):
         ds("-n", f"{a.name},{b.name}", "stop", check=True)
         self.assertIsNone(a.pid())
         self.assertIsNone(b.pid())
+
+    def test_stop_all_stops_every_running_container(self):
+        # It would take the user's own containers down with ours
+        if foreign_running():
+            self.skipTest(f"other containers running: {foreign_running()}")
+        a, b = self.container("all-a"), self.container("all-b")
+        ds("stop", "--all", check=True)
+        self.assertIsNone(a.pid())
+        self.assertIsNone(b.pid())
+        self.assertEqual(running_names(), [])
+        # Nothing left to stop is not a failure: the shutdown hook runs this every time
+        ds("stop", "--all", check=True)
 
     def test_name_can_be_left_out_with_one_container_running(self):
         if foreign_running():
@@ -232,10 +245,59 @@ class Enter(DsTest):
         text, _ = self.c.enter("grep Sig /proc/self/status")
         self.assertEqual(sig_masks(text), DEFAULT_SIGNALS)
 
+    def test_a_stopped_shell_is_resumed(self):
+        """su stops itself along with its shell; left like that it holds up a shutdown for 90 seconds."""
+        text, code = self.c.enter("kill -STOP $$; echo MARK-$((40 + 2))")
+        self.assertIn("MARK-42", text)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.c.sh("kill -STOP $$; echo resumed", user="tester"), "resumed")
+
+    def test_enter_does_not_wait_for_a_background_job(self):
+        # One that a hangup does not end keeps the terminal open after the shell is gone
+        began = time.time()
+        text, code = self.c.enter("(trap '' HUP; exec sleep 25) & echo MARK-$((40 + 2))")
+        self.assertIn("MARK-42", text)
+        self.assertEqual(code, 0)
+        self.assertLess(time.time() - began, 15)
+
     def test_enter_needs_a_tty(self):
         p = ds("-n", self.c.name, "enter")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("Interactive terminal is required", p.stdout + p.stderr)
+
+    def test_run_on_a_terminal_gets_a_pty_of_the_container(self):
+        # Never the caller's own terminal: a command holding that could type into the caller's shell.
+        text, code = pty_session(["-n", self.c.name, "run", "--", "tty; exit 7"], None)
+        self.assertRegex(text, r"/dev/pts/\d+")
+        self.assertEqual(code, 7)
+
+    def test_run_on_a_terminal_does_not_wait_for_a_background_job(self):
+        began = time.time()
+        text, code = pty_session(["-n", self.c.name, "run", "--", "sleep 30 & echo started"], None)
+        self.assertIn("started", text)
+        self.assertEqual(code, 0)
+        self.assertLess(time.time() - began, 15)
+
+    def test_run_returns_while_a_background_job_keeps_printing(self):
+        text, code = pty_session(["-n", self.c.name, "run", "--", "yes & sleep 1; exit 7"], None)
+        self.assertIn("y", text)
+        self.assertEqual(code, 7)
+
+        # With stdin a pipe the output comes through one too, and no hangup ends the job
+        master, slave = pty.openpty()
+        p = subprocess.Popen([DS, "-n", self.c.name, "run", "yes & sleep 1; exit 7"], stdin=subprocess.DEVNULL, stdout=slave, stderr=slave)
+        os.close(slave)
+        end = time.time() + 15
+        try:
+            while p.poll() is None and time.time() < end:
+                if select.select([master], [], [], 0.2)[0]:
+                    os.read(master, 65536)
+        except OSError:
+            pass  # EIO: everyone on the other side has closed it
+        finally:
+            os.close(master)
+        self.addCleanup(p.kill)
+        self.assertEqual(p.wait(timeout=5), 7)
 
 
 class Foreground(DsTest):
@@ -279,6 +341,17 @@ class Init(DsTest):
         c.start("--init=/test-init")
         self.assertEqual(c.sh("cat /run/init-mark"), "INIT-MARK")
         self.assertEqual(c.saved_config()["custom_init"], "/test-init")
+
+    def test_only_a_custom_init_owns_the_console(self):
+        # Field 7 is the controlling terminal. The normal init leaves the console to a getty, a
+        # custom one may be a shell that needs it for Ctrl+C.
+        c = self.container("init-tty")
+        self.assertEqual(c.sh("cut -d' ' -f7 /proc/1/stat"), "0")
+        c.stop(expect=0)
+        (c.rootfs / "test-init").write_text("#!/bin/sh\nexec sleep 1000\n")
+        (c.rootfs / "test-init").chmod(0o755)
+        c.start("--init=/test-init")
+        self.assertNotEqual(c.sh("cut -d' ' -f7 /proc/1/stat"), "0")
 
     def test_init_starts_with_default_signals(self):
         c = self.container("init-signals", start=False)
@@ -342,6 +415,9 @@ class Binds(DsTest):
         self.assertEqual(c.info()["bind_mount_count"], 3)
         self.assertIn(f"{c.work}/share:/mnt/ro:ro", c.saved_config()["bind_mounts"])
 
+    def test_read_only_covers_the_mounts_below(self):
+        self.assertEqual(wrong_readonly_mounts(self.container("ro-sub", "-B", "/run:/mnt/run:ro")), [])
+
     def test_bind_flag_overrides_the_saved_one(self):
         # The saved config loads first and -B lands on top, so a saved pair passed again takes the new flag
         c = self.container("bind-reflag", start=False)
@@ -351,6 +427,51 @@ class Binds(DsTest):
         c.start("-B", f"{c.work}/share:/mnt/s", reset=False)
         c.run("touch", "/mnt/s/x")
         self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
+
+    def test_unknown_option_in_the_config_refuses_the_start(self):
+        # As on the command line. Started without the folder, the container would write into an empty one,
+        # and the next save would drop the line.
+        c = self.container("bind-badopt", start=False)
+        (c.work / "share").mkdir()
+        c.start("-B", f"{c.work}/share:/mnt/s")
+        c.stop(expect=0)
+        conf = c.work / "container.config"
+        new = conf.with_name("new.config")
+        new.write_text(conf.read_text().replace("share:/mnt/s", "share:/mnt/s:z"))
+        new.replace(conf)
+        p = c.start(reset=False, expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Unknown bind mount option 'z'", p.stdout + p.stderr)
+        self.assertIsNone(c.pid())
+        self.assertIn("share:/mnt/s:z", conf.read_text())
+        # A new set of options is the way out, as ever
+        c.start()
+
+    def test_a_restart_into_a_bad_config_leaves_it_running(self):
+        c = Container("bind-badrestart").prepare()
+        self.addCleanup(c.cleanup)
+        (c.work / "share").mkdir()
+        conf = c.work / "x.conf"
+        good = f"name={c.name}\nrootfs_path={c.rootfs}\nbind_mounts={c.work}/share:/mnt/s\n"
+        conf.write_text(good)
+        ds("-C", str(conf), "start", check=True)
+        pid = c.pid()
+        bad = conf.with_name("bad.conf")
+        bad.write_text(good.replace(":/mnt/s", ":/mnt/s:z"))
+        p = ds("-C", str(bad), "restart")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Unknown bind mount option 'z'", p.stdout + p.stderr)
+        self.assertEqual(c.pid(), pid)
+
+    def test_rw_is_the_default_spelled_out(self):
+        c = self.container("bind-rw", start=False)
+        (c.work / "share").mkdir()
+        c.start("-B", f"{c.work}/share:/mnt/s:rw")
+        c.run("touch", "/mnt/s/x")
+        self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
+        c.stop(expect=0)
+        c.start("-B", f"{c.work}/share:/mnt/s:ro:rw")
+        self.assertIn("Read-only file system", c.run("touch", "/mnt/s/y", check=False).stderr)
 
     def test_missing_source_warns_but_starts(self):
         c = self.container("bind-missing", start=False)
@@ -371,6 +492,7 @@ class Volatile(DsTest):
         c.run("touch", "/mark-two")
         c.stop()
         self.assertFalse((c.rootfs / "mark-two").exists())
+        self.assertFalse((WORKSPACE / "Volatile" / c.name).exists(), "stop left the overlay's directory behind")
 
     def test_changes_persist_without_volatile(self):
         c = self.container("persist")
@@ -392,8 +514,18 @@ class Image(DsTest):
         self.assertIn(f" /mnt/Droidspaces/{c.name} ", mounts)
         self.assertTrue(c.sh("cat /etc/passwd"))
         self.assertEqual(c.saved_config()["rootfs_path"], str(img))
+
+        # A second container on the same image would write over the first one's filesystem
+        other = self.container("img2", start=False)
+        p = other.start("-i", str(img), rootfs=False, expect=None)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn(f"is already mounted at /mnt/Droidspaces/{c.name}.", p.stdout + p.stderr)
+        self.assertIsNone(other.pid())
+        self.assertIsNotNone(c.pid())
+
         c.stop()
         self.assertNotIn(f" /mnt/Droidspaces/{c.name} ", Path("/proc/self/mountinfo").read_text())
+        other.start("-i", str(img), rootfs=False)
 
 
 class Records(DsTest):

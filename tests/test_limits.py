@@ -116,6 +116,10 @@ class Limits(DsTest):
         c.stop()
         self.assertFalse(path.exists())
 
+    def test_it_can_limit_cgroups_of_its_own(self):
+        # What systemd and Docker do inside: no limit on us, one on a cgroup below
+        self.assert_own_limits_work(self.container("cgown"))
+
     def test_force_cgroupv1_is_accepted_on_a_v2_host(self):
         c = self.container("cgv1", start=False)
         p = c.start("--force-cgroupv1")

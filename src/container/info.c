@@ -176,6 +176,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
                   &first);
 
     ds_json_int("volatile_mode", cfg->volatile_mode, &first);
+    ds_json_int("unprivileged", cfg->unprivileged, &first);
     ds_json_int("force_cgroup_v1", cfg->force_cgroupv1, &first);
     /* 0 is unlimited */
     ds_json_int("memory_limit", lim_mem, &first);
@@ -363,6 +364,11 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     /* 11. Volatile Mode */
     if (cfg->volatile_mode) {
       printf("  Volatile mode: enabled\n");
+      feat_count++;
+    }
+
+    if (cfg->unprivileged) {
+      printf("  Unprivileged: enabled (user namespace)\n");
       feat_count++;
     }
 

@@ -1,0 +1,25 @@
+# Stops every running container when the host shuts down or reboots, while
+# the daemon, the network and the filesystems are still up. Works with or
+# without the daemon.
+#
+# sudo cp init/systemd-service/droidspaces-containers.service /etc/systemd/system/
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now droidspaces-containers
+
+[Unit]
+Description=Droidspaces containers
+After=droidspaces.service network.target remote-fs.target
+
+[Service]
+# Nothing to start: the unit only has to be active, so that systemd stops it
+# at shutdown. Units stop in the reverse of their start order, which is what
+# After= is for.
+Type=oneshot
+RemainAfterExit=yes
+ExecStop=/usr/bin/droidspaces stop --all
+# stop --all gives up waiting after 35 seconds. A stop that is still tearing
+# its container down then must be left to finish, not signalled.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

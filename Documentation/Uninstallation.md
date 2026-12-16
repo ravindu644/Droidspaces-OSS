@@ -32,9 +32,9 @@ Rootfs tarballs the app downloaded are still in your Downloads folder.
 ## Linux
 
 ```bash
-sudo droidspaces stop --name=a,b,c       # every running container
-sudo systemctl disable --now droidspaces  # if you installed the daemon unit
-sudo rm -f /etc/systemd/system/droidspaces.service
+sudo droidspaces stop --all               # every running container
+sudo systemctl disable --now droidspaces droidspaces-containers  # the units you installed
+sudo rm -f /etc/systemd/system/droidspaces.service /etc/systemd/system/droidspaces-containers.service
 sudo systemctl daemon-reload
 sudo rm -rf /var/lib/Droidspaces
 sudo apt remove droidspaces               # if installed from the .deb

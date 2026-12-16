@@ -67,6 +67,84 @@ static void runit_request_halt(pid_t pid, struct ds_config *cfg) {
     ds_warn("runit: could not set /etc/runit/stopit, SIGCONT may be ignored");
 }
 
+/* Ask a container's init to shut down, each init system in its own way. A
+ * custom init has no convention to follow, so it is killed. stop does this,
+ * and so does the monitor when it is told to terminate. */
+void ds_container_request_halt(pid_t pid, struct ds_config *cfg) {
+  if (cfg->custom_init[0]) {
+    kill(pid, SIGKILL);
+    return;
+  }
+
+  /* Detect the init system through the live container's root rather than a
+   * host path: that is right for a volatile overlay, a --pidfile-only
+   * invocation and a container whose monitor did not answer alike. */
+  ds_init_type_t init_type = DS_INIT_UNKNOWN;
+  char probe_root[PATH_MAX];
+  if (build_proc_root_path(pid, "", probe_root, sizeof(probe_root)) == 0)
+    init_type = detect_container_init(probe_root);
+
+  if (init_type == DS_INIT_SYSVINIT) {
+    /* sysvinit ignores all signals for shutdown -- it only listens on the
+     * initctl FIFO. Write a telinit-compatible init_request struct directly
+     * into the container's /run/initctl via /proc/<pid>/root. */
+
+    /* struct layout from initreq.h: magic(4) cmd(4) runlevel(4) sleeptime(4)
+     * data(368) = 384 bytes total. */
+    struct {
+      int magic;
+      int cmd;
+      int runlevel;
+      int sleeptime;
+      char data[368];
+    } req = {
+        .magic = 0x03091969, /* INIT_MAGIC */
+        .cmd = 1,            /* INIT_CMD_RUNLVL */
+        .runlevel = '0',     /* poweroff */
+        .sleeptime = 3,
+    };
+
+    /* Fallback: /dev/initctl, the historical path Slackware uses, unless
+     * the container's /dev is the host's devtmpfs (hw_access), where it
+     * would be the host's own. A symlink at any step could aim us at the
+     * host's initctl just as well. */
+    int fd = ds_open_in_root(pid, "/run/initctl", O_WRONLY | O_NONBLOCK);
+    if (fd < 0 && !cfg->hw_access)
+      fd = ds_open_in_root(pid, "/dev/initctl", O_WRONLY | O_NONBLOCK);
+
+    /* Only write into an actual FIFO.  The container fully controls
+     * /run/initctl inside its own root: ds_open_in_root rejects a symlink
+     * at any step, and the S_ISFIFO check rejects a regular file the
+     * container may have planted to capture the host-written init_request. */
+    struct stat ictl_st;
+    if (fd >= 0 && fstat(fd, &ictl_st) == 0 && S_ISFIFO(ictl_st.st_mode)) {
+      if (write(fd, &req, sizeof(req)) != (ssize_t)sizeof(req))
+        ds_warn("sysvinit: short write to initctl, falling back to SIGPWR");
+      close(fd);
+    } else {
+      if (fd >= 0)
+        close(fd);
+      ds_warn("sysvinit: cannot open initctl FIFO (tried /run and /dev), "
+              "falling back to SIGPWR");
+      kill(pid, SIGPWR);
+    }
+  } else {
+    /* Each family's own shutdown request; SIGTERM when we cannot tell. */
+    int sig = SIGTERM;
+    if (init_type == DS_INIT_PROCD || init_type == DS_INIT_S6 ||
+        init_type == DS_INIT_BUSYBOX)
+      sig = SIGUSR2;
+    else if (init_type == DS_INIT_RUNIT) {
+      runit_request_halt(pid, cfg);
+      sig = SIGCONT;
+    } else if (init_type == DS_INIT_SYSTEMD)
+      sig = DS_SIG_STOP; /* SIGRTMIN+3 */
+    else if (init_type == DS_INIT_OPENRC)
+      sig = SIGPWR;
+    kill(pid, sig);
+  }
+}
+
 /* The body of a stop. The caller holds the lifecycle lock. */
 int stop_rootfs_locked(struct ds_config *caller_cfg, int skip_unmount,
                        int timeout_seconds) {
@@ -111,80 +189,10 @@ int stop_rootfs_locked(struct ds_config *caller_cfg, int skip_unmount,
   }
 
   /* 1. Send shutdown signal. */
-  if (cfg->custom_init[0]) {
-    kill(pid, SIGKILL);
-  } else {
-    /* Detect the init system through the live container's root rather than a
-     * host path: that is right for a volatile overlay, a --pidfile-only
-     * invocation and a container whose monitor did not answer alike. */
-    ds_init_type_t init_type = DS_INIT_UNKNOWN;
-    char probe_root[PATH_MAX];
-    if (build_proc_root_path(pid, "", probe_root, sizeof(probe_root)) == 0)
-      init_type = detect_container_init(probe_root);
-
-    if (init_type == DS_INIT_SYSVINIT) {
-      /* sysvinit ignores all signals for shutdown -- it only listens on the
-       * initctl FIFO. Write a telinit-compatible init_request struct directly
-       * into the container's /run/initctl via /proc/<pid>/root. */
-
-      /* struct layout from initreq.h: magic(4) cmd(4) runlevel(4) sleeptime(4)
-       * data(368) = 384 bytes total. */
-      struct {
-        int magic;
-        int cmd;
-        int runlevel;
-        int sleeptime;
-        char data[368];
-      } req = {
-          .magic = 0x03091969, /* INIT_MAGIC */
-          .cmd = 1,            /* INIT_CMD_RUNLVL */
-          .runlevel = '0',     /* poweroff */
-          .sleeptime = 3,
-      };
-
-      /* Fallback: /dev/initctl, the historical path Slackware uses, unless
-       * the container's /dev is the host's devtmpfs (hw_access), where it
-       * would be the host's own. A symlink at any step could aim us at the
-       * host's initctl just as well. */
-      int fd = ds_open_in_root(pid, "/run/initctl", O_WRONLY | O_NONBLOCK);
-      if (fd < 0 && !cfg->hw_access)
-        fd = ds_open_in_root(pid, "/dev/initctl", O_WRONLY | O_NONBLOCK);
-
-      /* Only write into an actual FIFO.  The container fully controls
-       * /run/initctl inside its own root: ds_open_in_root rejects a symlink
-       * at any step, and the S_ISFIFO check rejects a regular file the
-       * container may have planted to capture the host-written init_request. */
-      struct stat ictl_st;
-      if (fd >= 0 && fstat(fd, &ictl_st) == 0 && S_ISFIFO(ictl_st.st_mode)) {
-        if (write(fd, &req, sizeof(req)) != (ssize_t)sizeof(req))
-          ds_warn("sysvinit: short write to initctl, falling back to SIGPWR");
-        close(fd);
-      } else {
-        if (fd >= 0)
-          close(fd);
-        ds_warn("sysvinit: cannot open initctl FIFO (tried /run and /dev), "
-                "falling back to SIGPWR");
-        kill(pid, SIGPWR);
-      }
-    } else {
-      /* Each family's own shutdown request; SIGTERM when we cannot tell. */
-      int sig = SIGTERM;
-      if (init_type == DS_INIT_PROCD || init_type == DS_INIT_S6 ||
-          init_type == DS_INIT_BUSYBOX)
-        sig = SIGUSR2;
-      else if (init_type == DS_INIT_RUNIT) {
-        runit_request_halt(pid, cfg);
-        sig = SIGCONT;
-      } else if (init_type == DS_INIT_SYSTEMD)
-        sig = DS_SIG_STOP; /* SIGRTMIN+3 */
-      else if (init_type == DS_INIT_OPENRC)
-        sig = SIGPWR;
-      kill(pid, sig);
-    }
-
+  ds_container_request_halt(pid, cfg);
+  if (!cfg->custom_init[0])
     ds_log("Waiting for graceful shutdown (this may take up to %d seconds)...",
            timeout_seconds);
-  }
 
   /* 2. Wait for exit. We are not init's parent, so this is a poll; 20 ms
    * keeps the overshoot small and fifty kill(2)s a second cost nothing. */
@@ -267,4 +275,66 @@ int stop_rootfs_with_timeout(struct ds_config *cfg, int skip_unmount,
 
 int stop_rootfs(struct ds_config *cfg, int skip_unmount) {
   return stop_rootfs_with_timeout(cfg, skip_unmount, DS_STOP_TIMEOUT);
+}
+
+/* stop --all: every running container at once, which is what a host that is
+ * shutting down has time for. A stop blocks on its own polls and logs through
+ * a global, so each one gets a process. 0 when all of them stopped or nothing
+ * was running, 1 otherwise. */
+int stop_all_rootfs(void) {
+  DIR *d = opendir(get_pids_dir());
+  struct ds_config c;
+  pid_t pid;
+  int running = 0, failed = 0;
+
+  while (d && next_running(d, &c, &pid)) {
+    pid_t child = fork();
+    if (child == 0) {
+      /* We may stop waiting before this stop is done, and whoever reads our
+       * output closes it then. The teardown must not die of that. */
+      signal(SIGPIPE, SIG_IGN);
+      /* The scan gave us a name and a pidfile. A container whose monitor
+       * does not answer is torn down by its host config, as stop -n does. */
+      ds_config_peek(c.container_name, &c);
+      safe_strncpy(ds_log_container_name, c.container_name,
+                   sizeof(ds_log_container_name));
+      _exit(stop_rootfs(&c, 0) != 0);
+    }
+    if (child < 0) {
+      ds_error("Cannot stop '%s': fork: %s", c.container_name, strerror(errno));
+      failed = 1;
+    } else {
+      running++;
+    }
+  }
+  if (d)
+    closedir(d);
+  if (!running && !failed)
+    ds_log("No containers are running.");
+
+  /* The shutdown hooks run this, and Android's init waits on an `on shutdown`
+   * exec for as long as it takes. So this gives up on its own, past what one
+   * stop can take: the graceful wait, 5 s for SIGKILL to land, 5 s for the
+   * monitor's helpers and room for the teardown. A stop still going by then
+   * finishes without us. */
+  const int poll_ms = 20;
+  for (int waited_ms = 0; running > 0;) {
+    int st;
+    pid_t r = waitpid(-1, &st, WNOHANG);
+    if (r > 0) {
+      running--;
+      if (!WIFEXITED(st) || WEXITSTATUS(st))
+        failed = 1;
+    } else if (r < 0 && errno != EINTR) {
+      break;
+    } else if (waited_ms >= DS_STOP_ALL_TIMEOUT * 1000) {
+      ds_error("%d container(s) still stopping after %d seconds, not waiting.",
+               running, DS_STOP_ALL_TIMEOUT);
+      return 1;
+    } else {
+      usleep(poll_ms * 1000);
+      waited_ms += poll_ms;
+    }
+  }
+  return failed;
 }

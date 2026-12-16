@@ -1,8 +1,13 @@
 package com.droidspaces.app.ui.screen
 
 import com.droidspaces.app.ui.component.PrimaryActionBottomBar
+import com.droidspaces.app.ui.theme.DsIcons
+import androidx.compose.material.icons.filled.Computer
+import com.droidspaces.app.ui.component.SettingsGroup
+import com.droidspaces.app.ui.component.GroupIntro
+import com.droidspaces.app.ui.component.GroupField
+import com.droidspaces.app.ui.component.DsTextFieldDefaults
 import androidx.compose.ui.graphics.Color
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,12 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -102,7 +105,7 @@ fun ContainerNameScreen(
         bottomBar = {
             val isNextValid = containerName.isNotBlank() && nameError == null && hostnameError == null
             PrimaryActionBottomBar(
-                label = context.getString(R.string.next_configuration),
+                label = context.getString(R.string.next_container_type),
                 icon = Icons.AutoMirrored.Filled.ArrowForward,
                 onClick = {
                     clearFocus()
@@ -131,74 +134,67 @@ fun ContainerNameScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                    .padding(top = 8.dp, bottom = 24.dp)
             ) {
-            Text(
-                text = context.getString(R.string.container_information),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
+                recommendationNotice?.let { GroupIntro(it) }
 
-            recommendationNotice?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-            }
-
-            // Container Name
-            OutlinedTextField(
-                value = containerName,
-                onValueChange = {
-                    containerName = it
-                    // Validation will be handled by LaunchedEffect
-                },
-                label = { Text(context.getString(R.string.container_name_label)) },
-                placeholder = { Text(context.getString(R.string.container_name_placeholder)) },
-                isError = nameError != null,
-                supportingText = nameError?.let { { Text(it) } },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(nameFocusRequester),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Next,
-                    keyboardType = KeyboardType.Text
-                ),
-                keyboardActions = KeyboardActions(
-                    onNext = {
-                        if (nameError == null) {
-                            hostnameFocusRequester.requestFocus()
-                        }
+                SettingsGroup {
+                    GroupField {
+                        OutlinedTextField(
+                            value = containerName,
+                            onValueChange = {
+                                containerName = it
+                                // Validation will be handled by LaunchedEffect
+                            },
+                            label = { Text(context.getString(R.string.container_name_label)) },
+                            placeholder = { Text(context.getString(R.string.container_name_placeholder)) },
+                            isError = nameError != null,
+                            supportingText = nameError?.let { { Text(it) } },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(nameFocusRequester),
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            colors = DsTextFieldDefaults.colors(),
+                            leadingIcon = { Icon(DsIcons.Logo, contentDescription = null) },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next,
+                                keyboardType = KeyboardType.Text
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = {
+                                    if (nameError == null) {
+                                        hostnameFocusRequester.requestFocus()
+                                    }
+                                }
+                            )
+                        )
                     }
-                )
-            )
-
-            // Hostname
-            OutlinedTextField(
-                value = hostname,
-                onValueChange = {
-                    hostname = it
-                    hostnameError = ValidationUtils.validateHostname(it, context).errorMessage
-                },
-                label = { Text(context.getString(R.string.hostname)) },
-                placeholder = { Text(context.getString(R.string.hostname_placeholder)) },
-                isError = hostnameError != null,
-                supportingText = hostnameError?.let { { Text(it) } } ?: {
-                    Text(context.getString(R.string.hostname_hint))
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(hostnameFocusRequester),
-                singleLine = true,
-                keyboardOptions = FocusUtils.doneKeyboardOptions,
-                keyboardActions = FocusUtils.clearFocusKeyboardActions()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
+                    GroupField(top = 0.dp) {
+                        OutlinedTextField(
+                            value = hostname,
+                            onValueChange = {
+                                hostname = it
+                                hostnameError = ValidationUtils.validateHostname(it, context).errorMessage
+                            },
+                            label = { Text(context.getString(R.string.hostname)) },
+                            placeholder = { Text(context.getString(R.string.hostname_placeholder)) },
+                            isError = hostnameError != null,
+                            supportingText = hostnameError?.let { { Text(it) } } ?: {
+                                Text(context.getString(R.string.hostname_hint))
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(hostnameFocusRequester),
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            colors = DsTextFieldDefaults.colors(),
+                            leadingIcon = { Icon(Icons.Default.Computer, contentDescription = null) },
+                            keyboardOptions = FocusUtils.doneKeyboardOptions,
+                            keyboardActions = FocusUtils.clearFocusKeyboardActions()
+                        )
+                    }
+                }
             }
         }
     }

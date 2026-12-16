@@ -73,14 +73,14 @@
 /* Constants */
 
 #define DS_PROJECT_NAME "Droidspaces"
-#define DS_VERSION "7.5.0"
+#define DS_VERSION "7.6.0"
 #define DS_MIN_KERNEL_MAJOR 3
 #define DS_MIN_KERNEL_MINOR 10
 
 /* The smallest --pids-limit we accept. The limit counts every task in the
- * container's cgroup: the per-boot intermediate and init are always there,
- * and an enter or run session adds three before its shell forks anything.
- * Below this a container may boot, but there is no room to get a shell. */
+ * container's cgroup: init is always there, and an enter or run session adds
+ * three before its shell forks anything. Below this a container may boot, but
+ * there is no room to get a shell. */
 #define DS_MIN_PIDS_LIMIT 16
 #define DS_RECOMMENDED_KERNEL_MAJOR 4
 #define DS_RECOMMENDED_KERNEL_MINOR 14
@@ -90,6 +90,7 @@
 #define DS_STOP_TIMEOUT 15       /* seconds */
 #define DS_RETRY_DELAY_US 200000 /* 200ms */
 #define DS_REBOOT_EXIT 249       /* exit code: in-container reboot */
+#define DS_STOP_ALL_TIMEOUT (DS_STOP_TIMEOUT + 20)
 
 /* Workspace paths */
 #define DS_WORKSPACE_ANDROID "/data/local/Droidspaces"

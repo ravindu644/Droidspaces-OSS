@@ -11,7 +11,8 @@
 /* dev.c */
 int ds_stage_dev_node(const char *staging, const char *dev_dir, const char *rel,
                       mode_t mode, dev_t dev, gid_t gid);
-int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts);
+int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts,
+              int unprivileged);
 int create_devices(const char *rootfs, const char *staging);
 
 /* devpts.c */

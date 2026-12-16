@@ -121,7 +121,6 @@
     <string name="failed_to_update_config">कॉन्फ़िगरेशन अपडेट करने में विफल</string>
     <!-- Container Name Screen -->
     <string name="container_setup">कंटेनर सेटअप</string>
-    <string name="container_information">कंटेनर जानकारी</string>
     <string name="container_name_label">कंटेनर नाम *</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="hostname_placeholder">डिफ़ॉल्ट के लिए खाली छोड़ें</string>
@@ -207,7 +206,6 @@
     <string name="sparse_images_description">Sparse इमेज एक समर्पित ext4 फ़ाइल सिस्टम इमेज बनाती है जिसे loop डिवाइस के रूप में माउंट किया जाता है, जिससे बेहतर आइसोलेशन और संगतता मिलती है।</string>
     <string name="use_sparse_image">Sparse इमेज उपयोग करें</string>
     <string name="use_sparse_image_description">Sparse इमेज फ़ाइल में कंटेनर बनाएँ</string>
-    <string name="image_size">इमेज आकार</string>
     <string name="size_required">आकार आवश्यक है</string>
     <string name="invalid_number">अमान्य संख्या</string>
     <string name="minimum_size_4gb">न्यूनतम आकार 4 GB है</string>

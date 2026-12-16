@@ -7,6 +7,10 @@
 
 #include "droidspaces.h"
 
+#include <ftw.h>
+#include <sys/fsuid.h>
+#include <sys/statvfs.h>
+
 /* A child user namespace may mount a fresh proc or sysfs only if some
  * instance of it in this mount namespace is "fully visible": the root of the
  * filesystem, no locked child mount covering a non-empty file, and not locked
@@ -36,6 +40,228 @@ static void mount_pristine_proc_sys(void) {
     ds_warn("[SEC] pristine sysfs for sandboxing failed: %s", strerror(errno));
 }
 
+/* Park one of the host's sockets for init to bind to its place. It sits
+ * behind directories only the host's root can search (Termux keeps its prefix
+ * 0700), which root of the user namespace is not. */
+static void host_stage_socket(const char *src, const char *name,
+                              const char *label) {
+  char park[64];
+  snprintf(park, sizeof(park), DS_PARK_DIR "/%s", name);
+  /* By descriptor, and a socket or nothing: /tmp/.X11-unix on a Linux host is
+   * everybody's to write in, and a link there must not pick what we bind. */
+  struct stat st;
+  int fd = open(src, O_PATH | O_NOFOLLOW | O_CLOEXEC);
+  if (fd < 0 || fstat(fd, &st) < 0 || !S_ISSOCK(st.st_mode)) {
+    ds_warn("[%s] socket not found at %s - skipping socket bridge", label, src);
+    if (fd >= 0)
+      close(fd);
+    return;
+  }
+  char by_fd[64];
+  snprintf(by_fd, sizeof(by_fd), "/proc/self/fd/%d", fd);
+  /* A placeholder with nothing on it would be bound in as if it were one */
+  if (ds_bind_mount_socket(by_fd, park + 1, DS_IDMAP_BASE, label) < 0)
+    unlink(park + 1);
+  close(fd);
+}
+
+/* The rootfs is the guest's to prepare between boots. A mountpoint that is a
+ * symlink would put the mount, and every path we then resolve through it,
+ * wherever the guest pointed it: into the host's tree, as long as that is in
+ * reach. So what we mount on must be a real directory. The guest is not
+ * running yet, so nothing can swap it after this look. */
+static int boot_dir(const char *name, mode_t mode) {
+  struct stat st;
+  if (mkdir(name, mode) < 0 && errno != EEXIST) {
+    ds_error("Failed to create %s in the rootfs: %s", name, strerror(errno));
+    return -1;
+  }
+  if (lstat(name, &st) < 0 || !S_ISDIR(st.st_mode)) {
+    ds_error("/%s in the rootfs is not a directory, refusing to boot.", name);
+    return -1;
+  }
+  return 0;
+}
+
+/* Park the sources of the custom binds, read-only where asked. A source may
+ * sit behind directories the mapped root cannot search, and the read-only
+ * flag has to be the host's word: it stays locked on the copy init makes,
+ * where the guest's root could remount a bind that was all its own. No
+ * destination is resolved out here, that is init's to do inside the
+ * container. A park that fails is taken away again, so init finds nothing
+ * and skips it. Never a recursive delete: rmdir and unlink cannot remove what
+ * still has a source mounted on it. */
+static void host_stage_binds(struct ds_config *cfg) {
+  char park[64], real_src[PATH_MAX];
+
+  /* The order init will go through them in, so both count the same */
+  sort_bind_mounts(cfg);
+
+  for (int i = 0; i < cfg->bind_count; i++) {
+    /* The same two refusals as setup_custom_binds(): never the host's whole
+     * tree, and never through a symlink, which bind_mount() turns down. */
+    if (realpath(cfg->binds[i].src, real_src) && strcmp(real_src, "/") == 0) {
+      ds_error("Security Violation: Bind source / (host root) is not "
+               "allowed, skipping %s!",
+               cfg->binds[i].dest);
+      continue;
+    }
+    snprintf(park, sizeof(park), DS_PARK_DIR "/bind%d", i);
+    /* Read-only, nosuid and nodev come with the idmapped clone itself. One
+     * that cannot be made is today's bind, never something more. */
+    if (cfg->binds[i].map_owner) {
+      if (bind_mount_owner_mapped(cfg->binds[i].src, park + 1,
+                                  cfg->binds[i].owner_uid,
+                                  cfg->binds[i].ro) == 0)
+        continue;
+      ds_warn("Cannot map the owner of %s (%s): it is bound as usual, its "
+              "files show as nobody inside",
+              cfg->binds[i].src,
+              errno == ELOOP ? "a symlink in its path, give the real one"
+                             : strerror(errno));
+    }
+    if (bind_mount(cfg->binds[i].src, park + 1) < 0) {
+      ds_warn("Failed to bind mount %s: %s (skipping)", cfg->binds[i].src,
+              strerror(errno));
+    } else if (cfg->binds[i].ro && bind_make_readonly(park + 1) < 0) {
+      ds_warn("Failed to make %s read-only: %s (bind removed)",
+              cfg->binds[i].src, strerror(errno));
+      umount2(park + 1, MNT_DETACH);
+    } else {
+      continue;
+    }
+    if (rmdir(park + 1) < 0)
+      unlink(park + 1);
+  }
+}
+
+static int shift_owner(const char *path, const struct stat *st, int type,
+                       struct FTW *ftw) {
+  (void)type;
+  (void)ftw;
+  if (lchown(path, st->st_uid + DS_IDMAP_BASE, st->st_gid + DS_IDMAP_BASE) < 0)
+    ds_warn("[USERNS] chown %s: %s", path, strerror(errno));
+  return 0;
+}
+
+/* Unprivileged mode, the half of the boot only the host's root can do. The
+ * per-boot intermediate runs it before it enters the user namespace, in a
+ * mount namespace of its own; init then copies that namespace and does the
+ * rest as root of the user namespace (internal_boot).
+ *
+ * What has to be here and why:
+ *   the overlay    overlayfs cannot be mounted in a user namespace before 5.11
+ *   the remount    the image's superblock is the host's
+ *   /dev           mknod is refused in there, and a node on a tmpfs mounted in
+ *                  there cannot be opened
+ *   the parking    sockets and bind sources that only the host's root can
+ *                  reach, or whose read-only flag must be the host's word
+ *
+ * Nothing the guest ends up using is mounted from here except /dev. A mount
+ * that arrives from this namespace is locked in the guest's, and its systemd
+ * fails to unmount it at every shutdown. So, as in LXC, the container's own
+ * root makes the final mounts: init mounts /run and /tmp itself and binds
+ * each parked item to its place. The parking is in /dev because systemd
+ * leaves everything under /dev alone (fstab_is_extrinsic()). */
+int boot_host_stage(struct ds_config *cfg) {
+  ds_open_container_log(cfg);
+
+  /* Slave, not private: we live as long as the container does, and a private
+   * copy would keep every filesystem the host had mounted at this moment
+   * alive behind its back, another container's image included. A slave still
+   * hides our mounts from the host and lets its unmounts reach us. */
+  if (unshare(CLONE_NEWNS) < 0 ||
+      mount(NULL, "/", NULL, MS_REC | MS_SLAVE, NULL) < 0) {
+    ds_error("Failed to make a private mount namespace: %s", strerror(errno));
+    return -1;
+  }
+
+  if (cfg->volatile_mode) {
+    if (setup_volatile_overlay(cfg) < 0) {
+      ds_error("Failed to setup volatile overlay.");
+      return -1;
+    }
+    /* The merged root takes its owner from the upper directory we just made */
+    if (chown(cfg->rootfs_path, DS_IDMAP_BASE, DS_IDMAP_BASE) < 0)
+      ds_warn("[USERNS] chown %s: %s", cfg->rootfs_path, strerror(errno));
+  }
+
+  if (mount(cfg->rootfs_path, cfg->rootfs_path, NULL, MS_BIND | MS_REC, NULL) <
+      0) {
+    ds_error("Failed to bind mount rootfs: %s", strerror(errno));
+    return -1;
+  }
+  if (cfg->is_img_mount && !cfg->volatile_mode &&
+      mount(NULL, cfg->rootfs_path, NULL,
+            MS_REMOUNT | MS_NOATIME | MS_NODIRATIME, NULL) < 0)
+    ds_warn("Failed to remount rootfs %s read-write: %s", cfg->rootfs_path,
+            strerror(errno));
+
+  /* A device node in the rootfs, shipped in a tarball or made by root while
+   * the container was privileged, is the mapped root's after the shift, and
+   * the guest could open it: a raw disk is the whole device. The guest cannot
+   * make one in a user namespace, and the flag locks once it has one. After
+   * the remount above, which resets this mount's flags; the ones it already
+   * has are kept (these ST_* and MS_* share their bits; relatime does not,
+   * and a remount without an atime flag keeps it by itself). */
+  struct statvfs st;
+  if (statvfs(cfg->rootfs_path, &st) < 0 ||
+      mount(NULL, cfg->rootfs_path, NULL,
+            MS_REMOUNT | MS_BIND | MS_NODEV |
+                (st.f_flag & (MS_RDONLY | MS_NOSUID | MS_NOEXEC | MS_NOATIME |
+                              MS_NODIRATIME)),
+            NULL) < 0) {
+    ds_error("Failed to make rootfs %s nodev: %s", cfg->rootfs_path,
+             strerror(errno));
+    return -1;
+  }
+
+  if (chdir(cfg->rootfs_path) < 0) {
+    ds_error("Failed to chdir to '%s': %s", cfg->rootfs_path, strerror(errno));
+    return -1;
+  }
+
+  if (boot_dir("dev", 0755) < 0)
+    return -1;
+
+  if (setup_dev(".", 0, cfg->gpu_mode, cfg->allow_vts, cfg->unprivileged) < 0) {
+    ds_error("Failed to setup /dev.");
+    return -1;
+  }
+  /* setup_dev() made /dev/console the real 5:1 node, and on this tmpfs the
+   * guest can open devices: unmount the pty init binds over it and that is
+   * the host's console. A plain file is all the bind needs, as in LXC. */
+  if (unlink("dev/console") < 0 || write_file("dev/console", "") < 0) {
+    ds_error("Failed to replace /dev/console: %s", strerror(errno));
+    return -1;
+  }
+  /* Before the shift, so it becomes the mapped root's alone: a source that
+   * is bound behind a directory the guest's users cannot enter must not be
+   * open to them at a second path. */
+  if (mkdir(DS_PARK_DIR + 1, 0700) < 0) {
+    ds_error("Failed to create %s: %s", DS_PARK_DIR, strerror(errno));
+    return -1;
+  }
+  nftw("dev", shift_owner, 16, FTW_PHYS | FTW_MOUNT);
+
+  /* The servers were started before the monitor forked */
+  if (is_android()) {
+    if (cfg->x11)
+      host_stage_socket(TX11_SOCK_DIR "/" TX11_DISPLAY_SOCK, "x11", "X11");
+    if (cfg->virgl)
+      host_stage_socket(TX11_VIRGL_SOCKET, "virgl", "VirGL");
+    if (cfg->pulseaudio)
+      host_stage_socket(TX11_PULSE_SOCKET, "pulse", "PulseAudio");
+    if (cfg->anland && cfg->anland_sock[0])
+      host_stage_socket(cfg->anland_sock, "anland", "Anland");
+  } else if (cfg->x11) {
+    host_stage_socket(DS_X11_CONTAINER_DIR "/X0", "x11", "X11");
+  }
+
+  host_stage_binds(cfg);
+  return 0;
+}
+
 int internal_boot(struct ds_config *cfg) {
   /* Defensive check: ensure configuration is valid */
   if (!cfg) {
@@ -49,7 +275,8 @@ int internal_boot(struct ds_config *cfg) {
   /* Pre-open the container log file before namespace isolation / pivot_root.
    * The FD survives mount namespace changes, ensuring all post-pivot logs
    * (X11 bridge, bind mounts, init exec) are captured in the host log. */
-  ds_open_container_log(cfg);
+  if (!cfg->unprivileged) /* boot_host_stage() opened it, we no longer can */
+    ds_open_container_log(cfg);
 
   /* NAT child-side handshake
    *
@@ -149,7 +376,7 @@ int internal_boot(struct ds_config *cfg) {
   /* 3. Setup volatile overlay INSIDE the container's mount namespace.
    * This MUST happen here (not in parent) so the overlay's connection to
    * its lowerdir (e.g. a loop-mounted image) survives mount privatization. */
-  if (cfg->volatile_mode) {
+  if (cfg->volatile_mode && !cfg->unprivileged) {
     if (setup_volatile_overlay(cfg) < 0) {
       ds_error("Failed to setup volatile overlay.");
       goto boot_fail;
@@ -176,7 +403,7 @@ int internal_boot(struct ds_config *cfg) {
    * host backing fs already writable) and volatile mode (pivot_root targets the
    * read-write overlay, not the read-only lower image).  Safe: the guest synced
    * the fs before flipping it read-only.  A no-op when already read-write. */
-  if (cfg->is_img_mount && !cfg->volatile_mode) {
+  if (cfg->is_img_mount && !cfg->volatile_mode && !cfg->unprivileged) {
     if (mount(NULL, cfg->rootfs_path, NULL,
               MS_REMOUNT | MS_NOATIME | MS_NODIRATIME, NULL) < 0)
       ds_warn("Failed to remount rootfs %s read-write: %s", cfg->rootfs_path,
@@ -194,18 +421,22 @@ int internal_boot(struct ds_config *cfg) {
   unlink(".droidspaces-uuid");
 
   /* 7. pivot_root parks the old root in .old_root, so that one must exist;
-   * the rest are mountpoints a rootfs normally ships anyway. */
-  if (mkdir(".old_root", 0755) < 0 && errno != EEXIST) {
-    ds_error("Failed to create .old_root: %s", strerror(errno));
+   * the rest are mountpoints a rootfs normally ships anyway. Were .old_root a
+   * link, the host's tree would land behind it and step 21 not find it. */
+  if (boot_dir(".old_root", 0755) < 0)
     goto boot_fail;
-  }
   const char *dirs[] = {"proc", "sys", "run", "tmp"};
   for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++)
-    if (mkdir(dirs[i], 0755) < 0 && errno != EEXIST)
+    if (cfg->unprivileged) {
+      if (boot_dir(dirs[i], 0755) < 0)
+        goto boot_fail;
+    } else if (mkdir(dirs[i], 0755) < 0 && errno != EEXIST) {
       ds_error("Failed to create '%s': %s", dirs[i], strerror(errno));
+    }
 
   /* 8. Setup /dev (device nodes, devtmpfs) */
-  if (setup_dev(".", cfg->hw_access, cfg->gpu_mode, cfg->allow_vts) < 0) {
+  if (!cfg->unprivileged && setup_dev(".", cfg->hw_access, cfg->gpu_mode,
+                                      cfg->allow_vts, cfg->unprivileged) < 0) {
     ds_error("Failed to setup /dev.");
     goto boot_fail;
   }
@@ -242,16 +473,9 @@ int internal_boot(struct ds_config *cfg) {
    * we add to a running gateway later is skipped, and needs nothing: all of
    * it comes from a client's host end, already steered. A cable some other
    * tool plugs in (VirtualAP's vaplan0) has to set its own. */
-  if (cfg->net_mode == DS_NET_NAT || cfg->net_mode == DS_NET_GATEWAY) {
-    DIR *nd = opendir("sys/class/net");
-    if (nd) {
-      struct dirent *de;
-      while ((de = readdir(nd)) != NULL)
-        if (de->d_name[0] != '.' && strcmp(de->d_name, "lo") != 0)
-          ds_net_steer_rx("sys", de->d_name);
-      closedir(nd);
-    }
-  }
+  if (!cfg->unprivileged && /* the monitor does it, see ds_net_steer_rx_in */
+      (cfg->net_mode == DS_NET_NAT || cfg->net_mode == DS_NET_GATEWAY))
+    ds_net_steer_rx_all("sys");
 
   /* 10. Pre-create the cgroup mountpoint while /sys is still RW.
    * This allows us to mount cgroups onto it later even after /sys is RO. */
@@ -343,7 +567,8 @@ int internal_boot(struct ds_config *cfg) {
   /* 16. Custom bind mounts */
   if (!cfg->reboot_cycle && cfg->bind_count > 0)
     ds_log("Setting up %d custom bind mount(s)...", cfg->bind_count);
-  setup_custom_binds(cfg, ".");
+  if (!cfg->unprivileged) /* after the pivot in that mode, see step 21 */
+    setup_custom_binds(cfg, ".");
 
   /* 17. pivot_root with MS_MOVE+chroot fallback for ramfs/rootfs environments
    * (e.g. Android recovery) where pivot_root(2) always returns EINVAL because
@@ -440,11 +665,17 @@ int internal_boot(struct ds_config *cfg) {
     ds_warn("[VIRT] /proc not mounted, skipping virtualization.");
   }
 
-  /* 19. Configure rootfs networking (hostname, resolv.conf, etc) */
-  fix_networking_rootfs(cfg);
+  /* 19. Configure rootfs networking (hostname, resolv.conf, etc). After the
+   * custom binds, so a file the user binds onto /etc/resolv.conf is found
+   * mounted and left alone: step 21b for an unprivileged container. */
+  if (!cfg->unprivileged)
+    fix_networking_rootfs(cfg);
 
-  /* 20. Setup GPU groups and X11 socket (AFTER pivot_root) */
-  setup_hardware_access(cfg);
+  /* 20. Setup GPU groups and X11 socket (AFTER pivot_root). It opens files of
+   * the rootfs, and a symlink there must not lead into .old_root: step 21b
+   * for an unprivileged container. */
+  if (!cfg->unprivileged)
+    setup_hardware_access(cfg);
 
   if (!cfg->reboot_cycle)
     ds_log("Booting '%s' (init: %s)...", cfg->container_name,
@@ -475,12 +706,25 @@ int internal_boot(struct ds_config *cfg) {
   /* 21. Cleanup .old_root (skip when MS_MOVE fallback was used - there is no
    * old root mountpoint to detach in that path). */
   if (!used_ms_move) {
-    if (umount2("/.old_root", MNT_DETACH) < 0)
-      ds_warn("Failed to unmount .old_root: %s", strerror(errno));
-    else
-      rmdir("/.old_root");
+    if (umount2("/.old_root", MNT_DETACH) < 0) {
+      /* Never start a guest with the host's files still in reach */
+      ds_error("Failed to unmount .old_root: %s", strerror(errno));
+      goto boot_fail;
+    }
+    rmdir("/.old_root");
   } else {
     rmdir("/.old_root");
+  }
+
+  /* 21b. Unprivileged: what boot_host_stage() parked goes to its place now,
+   * binds first and sockets after as in a normal container. Only now, with
+   * the host's tree gone from our namespace: every path is resolved inside
+   * the container, with the authority of its own root. */
+  if (cfg->unprivileged) {
+    setup_hardware_access(cfg);
+    setup_custom_binds(cfg, "");
+    fix_networking_rootfs(cfg);
+    ds_setup_parked_sockets(cfg);
   }
 
   /* 22. Set container identity for systemd/openrc */
@@ -503,21 +747,28 @@ int internal_boot(struct ds_config *cfg) {
 
   /* 23c. Seccomp, then capabilities. Last, so every setup step above that
    * needs privileges (chown, chmod, mknod) is already done. */
-  ds_seccomp_harden(cfg);
+  if (ds_seccomp_harden(cfg) < 0)
+    goto boot_fail;
   ds_seccomp_mount_api_shim(cfg);
 
   ds_apply_capability_hardening(cfg->hw_access, cfg->privileged_mask,
                                 cfg->sandboxing_allowed);
 
-  /* 24. Redirect standard I/O to /dev/console */
-  int console_fd =
-      console_slave >= 0 ? console_slave : open("/dev/console", O_RDWR);
+  /* 24. Redirect standard I/O to /dev/console. As in LXC, init leads a session
+   * but does not own the console: a getty has to take it, and from another
+   * session only root of the initial user namespace may, so an unprivileged
+   * container had no login prompt. */
+  setsid();
+  int console_fd = console_slave >= 0 ? console_slave
+                                      : open("/dev/console", O_RDWR | O_NOCTTY);
   if (console_fd >= 0) {
     if (ds_terminal_set_stdfds(console_fd) < 0) {
       ds_warn("Failed to redirect stdio to /dev/console");
       close(console_fd);
     } else {
-      ds_terminal_make_controlling(console_fd);
+      /* A custom init can be a plain shell, which needs it for Ctrl+C */
+      if (cfg->custom_init[0])
+        ds_terminal_make_controlling(console_fd);
 
       /* Set a sane default window size on the console PTY if none was set.
        * The parent's console_monitor_loop will overwrite this with the

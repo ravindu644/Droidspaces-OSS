@@ -62,6 +62,11 @@
     <string name="easter_egg_warning">The backend is fine, no need to spam it 🙂</string>
     <string name="easter_egg_reward">You asked for it 🎵</string>
     <string name="update_available_message">Backend update available, click here to update</string>
+    <string name="backend_updating">Backend: Updating</string>
+    <string name="backend_updating_message">Updating to %1$s. Containers keep running.</string>
+    <string name="backend_updated_message">Backend updated to %1$s</string>
+    <string name="backend_update_failed">Backend: Update failed</string>
+    <string name="backend_update_failed_message">Automatic update failed. Tap to try again.</string>
     <string name="backend_attention_required">Backend: Action required</string>
     <string name="tap_to_fix_system">Tap to fix system configuration</string>
 
@@ -172,11 +177,11 @@
     <string name="volatile_option">Volatile</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">Privileged</string>
+    <string name="unprivileged_option">Unprivileged</string>
     <string name="anland_option">Anland</string>
     <string name="termux_x11_option">Termux:X11</string>
     <string name="userns_option">Sandboxing</string>
     <string name="installation_setup_summary">Installation Summary</string>
-    <string name="review_configuration">Review Configuration</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Installation Path</string>
@@ -287,6 +292,7 @@
     <string name="limit_cpu_requirement">CONFIG_CFS_BANDWIDTH, and no cgroup_disable=cpu on the kernel command line</string>
     <string name="limit_pids_requirement">CONFIG_CGROUP_PIDS, and no cgroup_disable=pids on the kernel command line</string>
     <string name="hardware_access_not_supported">Not available. This kernel has no devtmpfs (CONFIG_DEVTMPFS).</string>
+    <string name="not_available_unprivileged">Not available in an unprivileged container.</string>
     <string name="volatile_mode_not_supported">Not available. This kernel has no OverlayFS (CONFIG_OVERLAY_FS).</string>
     <string name="force_cgroupv1_not_supported">Not available. This kernel only has cgroup v1, so there is nothing to force.</string>
     <string name="disable_ipv6_forced">Held on. This kernel has no IPv6 NAT (CONFIG_IP6_NF_NAT), so NAT containers are IPv4 only.</string>
@@ -394,7 +400,6 @@
 
     <!-- Container Name Screen -->
     <string name="container_setup">Container Setup</string>
-    <string name="container_information">Container Information</string>
     <string name="rootfs_config_loading">Reading recommended settings…</string>
     <string name="rootfs_config_loaded_title">Settings were filled in for you</string>
     <string name="rootfs_config_loaded">This archive came with its own container settings and every one of them is already applied, hardware access and privileged mode included. A rootfs from someone else can ask for more access than you meant to give. Read the next page carefully before you install.</string>
@@ -406,6 +411,54 @@
     <string name="hostname_hint">If empty, will use container name as hostname</string>
     <string name="container_name_exists">A container with this name already exists</string>
     <string name="next_configuration">Next: Configuration</string>
+    <string name="next_container_type">Next: Container Type</string>
+    <string name="ctype_title">Container Type</string>
+    <string name="ctype_intro">Choose how much of this device root inside \"%1$s\" can reach.</string>
+    <string name="ctype_intro_later">You can convert the container later.</string>
+    <string name="ctype_priv_description">Root inside is this device\'s root, held back by Droidspaces.</string>
+    <string name="ctype_unpriv_description">Root inside is an ordinary user on this device.</string>
+    <string name="ctype_unpriv_needs_cgroup2">Not available. This kernel has no cgroup v2.</string>
+    <string name="ctype_unpriv_needs_seccomp">Not available. This kernel has no system call filters (CONFIG_SECCOMP_FILTER).</string>
+    <string name="ctype_gain">What you gain</string>
+    <string name="ctype_give_up">What you give up</string>
+    <string name="ctype_turned_off">What is turned off</string>
+    <string name="ctype_priv_gain_options">Every option is available</string>
+    <string name="ctype_priv_gain_options_summary">Hardware Access, Android Storage, Host network mode, Force Cgroup V1 and Privileged Mode.</string>
+    <string name="ctype_priv_gain_files">Shared files can be changed</string>
+    <string name="ctype_priv_gain_files_summary">Files shared in from this device can be changed from inside.</string>
+    <string name="ctype_priv_cost_root">Root inside is this device\'s root</string>
+    <string name="ctype_priv_cost_root_summary">Held back only by Droidspaces. Install only what you trust.</string>
+    <string name="ctype_unpriv_gain_root">Root inside is an ordinary user</string>
+    <string name="ctype_unpriv_gain_root_summary">It cannot act as this device\'s root.</string>
+    <string name="ctype_unpriv_cost_files">Shared folders are limited by default</string>
+    <string name="ctype_unpriv_cost_files_summary">Most files in them cannot be changed from inside until you give a container user access, in Bind Mounts or with ACLs on the device.</string>
+    <string name="ctype_host_network_mode">Host network mode</string>
+    <string name="ctype_off_hardware_access">GPU Access is still available.</string>
+    <string name="ctype_off_android_storage">Android\'s shared storage is not mounted inside.</string>
+    <string name="ctype_off_host_network">Host becomes NAT. The other modes still work.</string>
+    <string name="ctype_off_host_network_no_nat">Host is turned off. The other modes still work.</string>
+    <string name="ctype_off_cgroupv1">The container always uses cgroup v2.</string>
+    <string name="ctype_off_privileged_mode">The default protections always stay on.</string>
+    <string name="ctype_priv_gain_options_again">Every option is available again</string>
+    <string name="ctype_priv_cost_root_summary_convert">Held back only by Droidspaces. Convert only a container you trust.</string>
+    <string name="ctype_what_happens">What happens</string>
+    <string name="ctype_happens_stopped">The container is stopped</string>
+    <string name="ctype_happens_stopped_summary">It stays stopped until you start it again.</string>
+    <string name="ctype_happens_shift">Its files get a new owner</string>
+    <string name="ctype_happens_shift_summary">Every file in the rootfs is shifted. This usually takes a few seconds.</string>
+    <string name="ctype_happens_unshift">Its files get their owner back</string>
+    <string name="ctype_happens_unshift_summary">Every file in the rootfs is shifted back. This usually takes a few seconds.</string>
+    <string name="ctype_happens_back">It can be converted back</string>
+    <string name="ctype_happens_back_summary">From this same page, at any time.</string>
+    <string name="ctype_save_first">Save or discard your changes first.</string>
+    <string name="ctype_unfinished">The last conversion did not finish</string>
+    <string name="ctype_unfinished_summary">%1$s will not start until it does. Convert again to finish it.</string>
+    <string name="convert_to_unprivileged">Convert to unprivileged</string>
+    <string name="convert_to_privileged">Convert to privileged</string>
+    <string name="converting_container">Converting %1$s</string>
+    <string name="conversion_complete">Conversion Complete</string>
+    <string name="conversion_failed">Conversion Failed</string>
+    <string name="conversion_logs">Conversion Logs</string>
 
     <!-- Container Config Screen -->
     <string name="configuration_title">Configuration</string>
@@ -579,7 +632,6 @@
     <string name="sparse_images_description">A sparse image creates a dedicated ext4 filesystem image file that is mounted as a loop device, providing better isolation and compatibility.</string>
     <string name="use_sparse_image">Use Sparse Image</string>
     <string name="use_sparse_image_description">Create container in a sparse image file</string>
-    <string name="image_size">Image Size</string>
     <string name="size_required">Size is required</string>
     <string name="invalid_number">Invalid number</string>
     <string name="minimum_size_4gb">Minimum size is 4 GB</string>
@@ -776,6 +828,12 @@
     <string name="path_in_container">Path in the container</string>
     <string name="path_in_container_hint">A folder inside the container, like /mnt/music. Not / itself, and no , or :</string>
     <string name="read_only_description">The container can read but not change these files</string>
+    <string name="bind_map_owner">Give a container user access</string>
+    <string name="bind_map_owner_description">Lets one user inside the container edit the files as if they owned this folder on the phone.</string>
+    <string name="bind_map_owner_not_supported">Needs Linux 5.12 or newer, on a filesystem that allows it</string>
+    <string name="bind_owner_inside">Container user ID</string>
+    <string name="bind_owner_inside_hint">Who gets access. 0 is root, 1000 is usually the first normal user.</string>
+    <string name="bind_owner_badge">Owner</string>
     <string name="mount_from">from %1$s</string>
     <string name="discard_edits_title">Discard edits?</string>
     <string name="discard_edits_body">What you changed on this page has not been applied yet.</string>

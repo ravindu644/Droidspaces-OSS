@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,7 +93,11 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier, trailing: String? =
 
 /** Helper text under a [GroupHeader], above its group. */
 @Composable
-fun GroupIntro(text: String, modifier: Modifier = Modifier) {
+fun GroupIntro(text: String, modifier: Modifier = Modifier) = GroupIntro(AnnotatedString(text), modifier)
+
+/** The same, with styled spans: emphasis is a bold span in the same style and colour. */
+@Composable
+fun GroupIntro(text: AnnotatedString, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,

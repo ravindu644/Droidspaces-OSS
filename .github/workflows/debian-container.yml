@@ -48,9 +48,9 @@ jobs:
     # Each run is a release of its own, debian-container-<date>, as the
     # rootfs-builder's are: releases here are immutable, so one cannot take a
     # new tarball. The oldest go only after the new one is up, keeping two, so a
-    # tarball stays up two weeks and a failed run removes nothing. Never the
-    # latest release: the app's update check and droidspaces.org read
-    # releases/latest
+    # tarball stays up two weeks and a failed run removes nothing. A
+    # pre-release is never the latest: the app's update check reads releases/latest.
+    # droidspaces.org reads the whole list and keeps only v* tags
     - name: Publish
       env:
         GH_TOKEN: ${{ github.token }}
@@ -61,7 +61,7 @@ jobs:
 
         Extract it as root (\`tar -xpf $F -C <dir>\`), start it with \`droidspaces --name=debian-build --rootfs=<dir> start\`, and build as the \`debian\` user in ~/Droidspaces-OSS."
         gh release create "$TAG" "$F" --target "$GITHUB_SHA" \
-          --title "Debian 13 build container $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
+          --title "Debian 13 build container $(date -u +%Y-%m-%d)" --notes "$NOTES" --prerelease
         gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
           -q '.[] | select(.tag_name | startswith("debian-container")) | select(.draft | not) | "\(.published_at) \(.tag_name)"' |
           sort -r | tail -n +3 | while read -r _ tag; do gh release delete "$tag" -y --cleanup-tag; done

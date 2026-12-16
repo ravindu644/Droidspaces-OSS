@@ -134,6 +134,7 @@ const struct option long_options[] = {
     {"allow-sandboxing", no_argument, 0, 279},
     {"allow-userns", no_argument, 0, 279}, /* old name, kept for scripts */
     {"allow-vts", no_argument, 0, 278},
+    {"unprivileged", no_argument, 0, 289},
     {"allow-swap", no_argument, 0, 284},
     {"volatile", no_argument, 0, 'V'},
     {"bind-mount", required_argument, 0, 'B'},
@@ -170,6 +171,7 @@ const struct option long_options[] = {
     {"init", required_argument, 0, 269},
     {"help", no_argument, 0, 286},
     {"version", no_argument, 0, 287},
+    {"all", no_argument, 0, 288},
     {0, 0, 0, 0}};
 
 /* Levenshtein distance, enough to catch a typo in a command or flag name.
@@ -441,6 +443,9 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       break;
     case 278:
       cfg->allow_vts = 1;
+      break;
+    case 289:
+      cfg->unprivileged = 1;
       break;
     case 284:
       cfg->allow_swap = 1;

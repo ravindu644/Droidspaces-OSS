@@ -18,7 +18,7 @@ The app has three tabs along the bottom, **Home**, **Containers** and **Panel**,
 
 The state of the backend and the device at a glance. Pull down to refresh.
 
-- **Status card**: **Backend: Installed** with the backend version and a **DAEMON** or **DIRECT** pill for how the backend runs. **Backend: Update available** appears after an app update: tap the card to install the new backend, and running containers keep running. **Backend: Action required** means the backend or its boot module is missing: tap the card to install it.
+- **Status card**: **Backend: Installed** with the backend version and a **DAEMON** or **DIRECT** pill for how the backend runs. **Backend: Update available** appears after an app update: tap the card to install the new backend. The daemon switches to it without a reboot, and running containers keep running. **Backend: Action required** means the backend or its boot module is missing: tap the card to install it.
 - **Containers** and **Running**: how many containers are installed and how many run. Tap one to open that tab.
 - **Kernel**, **SELinux Status**, **Android Version**, **Architecture** and **Supported ABIs**: the device's details.
 - **New to Droidspaces?**: opens the installation guide.
@@ -40,7 +40,7 @@ Every installed container, with the buttons to run it. A card shows the name, **
 
 The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 
-- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start.
+- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. One row is only here: **Container Type**, under Security & Boot, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
 - **Migrate to a sparse image**: converts a directory container to an ext4 image file.
 - **Resize the sparse image**: changes the ceiling of an image container. It replaces Migrate on image containers.
 - **Export container as tarball**: packs the rootfs and its settings into a `.tar.gz` you can install on another phone. A container with environment variables gets a dialog first: leave **Include environment variables** off for archives you share, since they often hold secrets.
@@ -78,7 +78,7 @@ Picks a `.tar.xz` or `.tar.gz` rootfs archive from the phone's storage. A contai
   <img src="resources/gallery/21-wizard-summary.png" width="30%">
 </p>
 
-Name and hostname, then the configuration form, then storage, then a summary. The [installation guide](Installation-Android.md#the-setup-wizard) walks through it, and [container settings](Features.md) explains every toggle.
+Name and hostname, then the container type ([privileged or unprivileged](Features.md#unprivileged-container)), then the configuration form, then storage, then a summary. The [installation guide](Installation-Android.md#the-setup-wizard) walks through it, and [container settings](Features.md) explains every toggle.
 
 ## Panel
 

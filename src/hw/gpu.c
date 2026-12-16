@@ -6,8 +6,8 @@
  * --gpu mode mirrors a fixed table of GPU nodes into a private tmpfs /dev.
  * That table only carries render nodes (/dev/dri/renderD*), because render
  * nodes let several processes share the GPU while card nodes need DRM master.
- * On Android it keeps only the hardware codecs of /dev/video*, see
- * do_mirror_gpu_dir().
+ * On Android, and for an unprivileged container anywhere, it keeps only the
+ * hardware codecs of /dev/video*, see do_mirror_gpu_dir().
  * --hw-access mode exposes the host devtmpfs as-is, card nodes included, and
  * only uses the same table to fill in nodes the devtmpfs is missing.
  *
@@ -39,14 +39,9 @@ static const struct {
 
 /* Static paths: individual nodes that don't fit a directory scan */
 static const char *gpu_static_devices[] = {
-    /* Android IPC (Critical for Android containers/hosts) */
-    "/dev/binder",
-    "/dev/vndbinder",
-    "/dev/hwbinder",
-
-    /* Legacy Android Memory Allocators */
+    /* Android's buffer allocator before dma_heap: Turnip and PanVK fall back
+     * to it on those kernels. */
     "/dev/ion",
-    "/dev/ashmem",
 
     /* ARM Mali / Adreno aliases */
     "/dev/mali",
@@ -81,6 +76,14 @@ static const char *gpu_static_devices[] = {
     /* Async Sync */
     "/dev/sw_sync",
 
+    NULL, /* sentinel */
+};
+
+/* Not GPU nodes: binder reaches Android's own services, ashmem is its old
+ * shared memory. Only libhybris needs them, to load the vendor's driver. Mesa
+ * opens none, so an unprivileged container never gets them. */
+static const char *android_ipc_devices[] = {
+    "/dev/binder", "/dev/vndbinder", "/dev/hwbinder", "/dev/ashmem",
     NULL, /* sentinel */
 };
 
@@ -200,8 +203,9 @@ static int is_v4l2_codec(int fd) {
                                                       : cap.capabilities;
   if (c & (V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_M2M_MPLANE))
     return 1;
-  /* Exynos MFC reports capture and output on one node but no M2M bit. */
-  return (c & V4L2_CAP_STREAMING) &&
+  /* Exynos MFC reports capture and output on one node but no M2M bit. On a
+   * Linux host v4l2loopback, a virtual webcam, reports the same. */
+  return is_android() && (c & V4L2_CAP_STREAMING) &&
          (c & (V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_VIDEO_CAPTURE_MPLANE)) &&
          (c & (V4L2_CAP_VIDEO_OUTPUT | V4L2_CAP_VIDEO_OUTPUT_MPLANE));
 }
@@ -211,7 +215,7 @@ static int is_v4l2_codec(int fd) {
  *
  * Walk a host directory (e.g. /dev/dri, /dev/dma_heap) and call
  * mirror_gpu_node() for every entry that matches the optional prefix, except
- * the non-codec /dev/video* nodes that --gpu skips on Android (see below).
+ * the non-codec /dev/video* nodes that --gpu skips (see below).
  *
  * We deliberately do NOT pre-filter by d_type here.  d_type can be
  * DT_UNKNOWN on some Android kernels/filesystems, which would silently
@@ -219,7 +223,8 @@ static int is_v4l2_codec(int fd) {
  * them.  mirror_gpu_node() does the stat()+S_ISCHR check itself.
  */
 static void do_mirror_gpu_dir(const char *host_dir, const char *prefix,
-                              const char *dev_path, const char *staging) {
+                              const char *dev_path, const char *staging,
+                              int unprivileged) {
   DIR *dir = opendir(host_dir);
   if (!dir)
     return;
@@ -232,15 +237,16 @@ static void do_mirror_gpu_dir(const char *host_dir, const char *prefix,
    * nodes that answer that enumeration forever, so the probe hangs at 100%
    * CPU. Android apps reach the camera through its HAL, never these nodes,
    * so --gpu on Android keeps only codec nodes. Linux hosts keep everything
-   * (webcams), as does --hw-access (staging set). A node that will not open
+   * (webcams), as does --hw-access (staging set), but an unprivileged container
+   * was given the GPU, not the user's camera. A node that will not open
    * is skipped with its reason logged: on the S10 only camera nodes ever
    * refuse (always, or while the camera app runs, which would let them in
    * to hang ffmpeg once it closes); the MFC opened while Gallery decoded and
    * a screen recording encoded. Codec fds stay open until the scan is over:
    * the MFC reloads its firmware on every last close. Other nodes close at
    * once, because a held camera node makes its siblings refuse to open. */
-  int probe_codecs =
-      !staging && is_android() && prefix && strcmp(prefix, "video") == 0;
+  int probe_codecs = !staging && (is_android() || unprivileged) && prefix &&
+                     strcmp(prefix, "video") == 0;
   int held[256], nheld = 0;
 
   while ((entry = readdir(dir)) != NULL) {
@@ -293,15 +299,20 @@ static void do_mirror_gpu_dir(const char *host_dir, const char *prefix,
  *
  * Public entry point called from setup_dev() once /dev is mounted.  staging
  * is the tmpfs to create nodes in when /dev is the devtmpfs singleton, or
- * NULL when /dev is our own tmpfs.
+ * NULL when /dev is our own tmpfs.  unprivileged leaves out
+ * android_ipc_devices and cameras.
  *
  * Must be called BEFORE pivot_root while the host /dev is still accessible.
  */
-void mirror_gpu_nodes(const char *dev_path, const char *staging) {
+void mirror_gpu_nodes(const char *dev_path, const char *staging,
+                      int unprivileged) {
   for (int i = 0; gpu_scan_dirs[i].dir != NULL; i++)
     do_mirror_gpu_dir(gpu_scan_dirs[i].dir, gpu_scan_dirs[i].prefix, dev_path,
-                      staging);
+                      staging, unprivileged);
 
   for (int i = 0; gpu_static_devices[i] != NULL; i++)
     mirror_gpu_node(gpu_static_devices[i], dev_path, staging);
+
+  for (int i = 0; !unprivileged && android_ipc_devices[i] != NULL; i++)
+    mirror_gpu_node(android_ipc_devices[i], dev_path, staging);
 }

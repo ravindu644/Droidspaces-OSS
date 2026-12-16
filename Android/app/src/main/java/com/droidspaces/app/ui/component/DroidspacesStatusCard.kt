@@ -2,16 +2,23 @@ package com.droidspaces.app.ui.component
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.*
@@ -25,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.droidspaces.app.ui.viewmodel.BackendUpdate
 import com.droidspaces.app.util.AppUpdateInfo
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.SystemInfoManager
@@ -37,9 +45,12 @@ enum class DroidspacesStatus {
     ModuleMissing
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DroidspacesStatusCard(
     status: DroidspacesStatus,
+    backendUpdate: BackendUpdate = BackendUpdate.None,
+    rebootRecommended: Boolean = false,
     version: String? = null,
     isChecking: Boolean = false,
     isRootAvailable: Boolean = true,
@@ -49,10 +60,18 @@ fun DroidspacesStatusCard(
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val isWorking = isRootAvailable && isKernelSupported && status == DroidspacesStatus.Working
+    // The update the app started by itself. Once it is done the card shows the new backend,
+    // without waiting for the next status check to agree.
+    val isUpdating = isRootAvailable && backendUpdate == BackendUpdate.Running
+    val updateDone = isRootAvailable && backendUpdate == BackendUpdate.Done
+    val updateFailed = isRootAvailable && backendUpdate == BackendUpdate.Failed &&
+        status == DroidspacesStatus.UpdateAvailable
+    val isWorking = isRootAvailable && isKernelSupported && !isUpdating &&
+        (status == DroidspacesStatus.Working || updateDone)
     // Backend fine, kernel failed a MUST HAVE probe. Rendered like the root
     // state: no wordmark, no version, no mode pill, the whole card is the link.
-    val kernelBlocked = isRootAvailable && !isKernelSupported && status == DroidspacesStatus.Working
+    val kernelBlocked = isRootAvailable && !isKernelSupported && !isUpdating &&
+        (status == DroidspacesStatus.Working || updateDone)
 
     var droidspacesVersion by remember {
         mutableStateOf(version ?: PreferencesManager.getInstance(context).cachedDroidspacesVersion)
@@ -61,7 +80,7 @@ fun DroidspacesStatusCard(
         mutableStateOf(if (isWorking) PreferencesManager.getInstance(context).cachedBackendMode else null)
     }
 
-    LaunchedEffect(status, isRootAvailable, isKernelSupported, refreshTrigger) {
+    LaunchedEffect(status, backendUpdate, isRootAvailable, isKernelSupported, refreshTrigger) {
         if (isWorking) {
             droidspacesVersion = SystemInfoManager.getDroidspacesVersion(context)
             backendMode = SystemInfoManager.getBackendMode(context)
@@ -70,12 +89,35 @@ fun DroidspacesStatusCard(
         }
     }
 
-    val accentColor = when {
-        isWorking -> MaterialTheme.colorScheme.primary
-        status == DroidspacesStatus.UpdateAvailable -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.error
+    val motion = MaterialTheme.motionScheme
+    val accentColor by animateColorAsState(
+        targetValue = when {
+            isWorking -> MaterialTheme.colorScheme.primary
+            isUpdating -> MaterialTheme.colorScheme.tertiary
+            updateFailed || !isRootAvailable -> MaterialTheme.colorScheme.error
+            status == DroidspacesStatus.UpdateAvailable -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.error
+        },
+        animationSpec = motion.defaultEffectsSpec(),
+        label = "backend_accent"
+    )
+    val appVersion = remember {
+        "v" + context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }
-    val isError = !isWorking
+    val banner = when {
+        !isRootAvailable -> context.getString(R.string.grant_root_message)
+        kernelBlocked -> context.getString(R.string.kernel_unsupported_message)
+        isUpdating -> context.getString(R.string.backend_updating_message, appVersion)
+        updateDone && rebootRecommended -> context.getString(R.string.reboot_recommended)
+        updateDone -> context.getString(R.string.backend_updated_message, appVersion)
+        isWorking -> null
+        updateFailed -> context.getString(R.string.backend_update_failed_message)
+        status == DroidspacesStatus.UpdateAvailable -> context.getString(R.string.update_available_message)
+        else -> context.getString(R.string.tap_to_fix_system)
+    }
+    // What the banner says while it folds away
+    var lastBanner by remember { mutableStateOf("" to false) }
+    SideEffect { if (banner != null) lastBanner = banner to updateDone }
 
     val cardShape = RoundedCornerShape(20.dp)
  
@@ -97,27 +139,36 @@ fun DroidspacesStatusCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = when {
+                Crossfade(
+                    targetState = when {
                         !isRootAvailable -> context.getString(R.string.root_unavailable)
                         kernelBlocked -> context.getString(R.string.kernel_unsupported)
+                        isUpdating -> context.getString(R.string.backend_updating)
+                        updateFailed -> context.getString(R.string.backend_update_failed)
                         isChecking -> context.getString(R.string.backend_checking)
                         isWorking -> context.getString(R.string.backend_installed)
                         status == DroidspacesStatus.UpdateAvailable -> context.getString(R.string.backend_update_available)
                         else -> context.getString(R.string.backend_attention_required)
                     }.uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.5.sp,
-                    color = accentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    animationSpec = motion.defaultEffectsSpec(),
+                    label = "backend_status",
                     modifier = Modifier.weight(1f)
-                )
+                ) { label ->
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp,
+                        color = accentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 // Right side: mode pill
-                if (isWorking && backendMode != null) {
-                    StatusPill(label = backendMode!!.uppercase(), color = accentColor)
+                val mode = if (isUpdating) PreferencesManager.getInstance(context).cachedBackendMode else backendMode
+                if ((isWorking || isUpdating) && mode != null) {
+                    StatusPill(label = mode.uppercase(), color = accentColor, busy = isUpdating)
                 }
             }
 
@@ -127,10 +178,11 @@ fun DroidspacesStatusCard(
             )
 
             // Wordmark and Version block
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column {
                 Text(
                     text = when {
-                        isWorking || status == DroidspacesStatus.UpdateAvailable -> "DROIDSPACES"
+                        isWorking || isUpdating -> "DROIDSPACES"
+                        isRootAvailable && !kernelBlocked && status == DroidspacesStatus.UpdateAvailable -> "DROIDSPACES"
                         !isRootAvailable -> context.getString(R.string.root_unavailable)
                         kernelBlocked -> context.getString(R.string.kernel_unsupported)
                         status == DroidspacesStatus.NotInstalled -> context.getString(R.string.backend_not_installed)
@@ -141,47 +193,58 @@ fun DroidspacesStatusCard(
                     letterSpacing = (-0.5).sp
                 )
 
-                if (isWorking) {
-                    Text(
-                        text = "${context.getString(R.string.version).uppercase()}: ${droidspacesVersion ?: "---"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-            }
-
-            // Error banner
-            if (isError) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = accentColor.copy(alpha = 0.1f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                if (isWorking || isUpdating || updateFailed) {
+                    AnimatedContent(
+                        targetState = droidspacesVersion ?: "---",
+                        transitionSpec = {
+                            (slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+                                (slideOutVertically(motion.defaultSpatialSpec()) { -it } + fadeOut(motion.defaultEffectsSpec()))
+                        },
+                        label = "backend_version",
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) { version ->
                         Text(
-                            text = when {
-                                !isRootAvailable -> context.getString(R.string.grant_root_message)
-                                kernelBlocked -> context.getString(R.string.kernel_unsupported_message)
-                                status == DroidspacesStatus.UpdateAvailable -> context.getString(R.string.update_available_message)
-                                else -> context.getString(R.string.tap_to_fix_system)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
-                            color = accentColor
+                            text = "${context.getString(R.string.version).uppercase()}: $version",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
                         )
+                    }
+                }
+
+                // What is wrong, or what the update is doing
+                AnimatedVisibility(
+                    visible = banner != null,
+                    enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                    exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+                ) {
+                    val (text, done) = if (banner != null) banner to updateDone else lastBanner
+                    Surface(
+                        // The gap is the banner's own, so that it folds with it: a column's
+                        // spacing would go in one jump at the end.
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = accentColor.copy(alpha = 0.1f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (done) Icons.Default.CheckCircle else Icons.Default.Info,
+                                contentDescription = null,
+                                tint = accentColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = accentColor
+                            )
+                        }
                     }
                 }
             }

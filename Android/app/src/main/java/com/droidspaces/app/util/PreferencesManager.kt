@@ -48,6 +48,9 @@ class PreferencesManager private constructor(context: Context) {
 
     var cachedBackendStatus: String? by pref(KEY_BACKEND_STATUS, null)
 
+    // The install of this app whose backend was last seen in place, see AppStateViewModel.
+    var backendApk: String? by pref(KEY_BACKEND_APK, null)
+
     // Raw `check --json` JSON and the boot it was taken on, see HostCapabilities.
     var cachedHostCapabilities: String? by pref(KEY_HOST_CAPABILITIES, null)
 
@@ -333,6 +336,7 @@ class PreferencesManager private constructor(context: Context) {
         private const val KEY_DROIDSPACES_VERSION = "droidspaces_version"
         private const val KEY_RUNNING_COUNT = "running_count"
         private const val KEY_BACKEND_STATUS = "backend_status"
+        private const val KEY_BACKEND_APK = "backend_apk"
         private const val KEY_BACKEND_MODE = "backend_mode"
         private const val KEY_SELINUX_STATUS = "selinux_status"
         private const val KEY_HOST_CAPABILITIES = "host_capabilities"

@@ -31,16 +31,23 @@ int check_volatile_mode(struct ds_config *cfg) {
   return 0;
 }
 
+/* Droidspaces/Volatile/<name>. Worked out wherever it is needed, never
+ * carried over: the process that cleans up after a stop is not the one that
+ * set the overlay up, and used to leave the directory behind. */
+void ds_volatile_dir(struct ds_config *cfg) {
+  snprintf(cfg->volatile_dir, sizeof(cfg->volatile_dir),
+           "%s/" DS_VOLATILE_SUBDIR "/%s", get_workspace_dir(),
+           cfg->container_name);
+}
+
 int setup_volatile_overlay(struct ds_config *cfg) {
-  /* 1. Create temporary workspace in Droidspaces/Volatile/<name> */
-  char base[PATH_MAX];
-  snprintf(base, sizeof(base), "%s/" DS_VOLATILE_SUBDIR "/%s",
-           get_workspace_dir(), cfg->container_name);
+  /* 1. Create the temporary workspace */
+  ds_volatile_dir(cfg);
+  const char *base = cfg->volatile_dir;
   if (mkdir_p(base, 0755) < 0) {
     ds_error("Failed to create volatile workspace: %s", base);
     return -1;
   }
-  safe_strncpy(cfg->volatile_dir, base, sizeof(cfg->volatile_dir));
 
   /* 2. Mount tmpfs as the backing store for upper/work */
   if (domount("none", base, "tmpfs", 0, "size=50%,mode=755") < 0)

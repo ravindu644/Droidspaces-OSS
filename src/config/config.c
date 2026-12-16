@@ -34,6 +34,9 @@ void ds_config_reset_defaults(struct ds_config *cfg) {
   char save_name[256], save_rootfs[PATH_MAX], save_img[PATH_MAX];
   char save_config[PATH_MAX], save_prog[PATH_MAX], save_uuid[64];
   int save_is_img = cfg->is_img_mount;
+  /* Says how the rootfs is owned on disk, so it goes where the rootfs goes: a
+   * shifted one does not start without it. */
+  int save_unprivileged = cfg->unprivileged;
   int save_specified = cfg->config_file_specified;
   int save_existed = cfg->config_file_existed;
   struct ds_config_line *save_head = cfg->unknown_head;
@@ -61,6 +64,7 @@ void ds_config_reset_defaults(struct ds_config *cfg) {
   safe_strncpy(cfg->prog_name, save_prog, sizeof(cfg->prog_name));
   safe_strncpy(cfg->uuid, save_uuid, sizeof(cfg->uuid));
   cfg->is_img_mount = save_is_img;
+  cfg->unprivileged = save_unprivileged;
   cfg->config_file_specified = save_specified;
   cfg->config_file_existed = save_existed;
   cfg->unknown_head = save_head;

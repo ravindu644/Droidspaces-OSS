@@ -147,7 +147,6 @@
     <string name="environment_variables_configured">%1$d variabilă/variabile configurate</string>
     <string name="not_configured">Neconfigurat</string>
     <string name="container_setup">Configurare container</string>
-    <string name="container_information">Informații despre container</string>
     <string name="container_name_label">Numele container-ului *</string>
     <string name="hostname_placeholder">Lasă gol pentru cel implicit</string>
     <string name="hostname_hint">Dacă este gol, se va utiliza numele container-ului ca hostname</string>
@@ -215,7 +214,6 @@
     <string name="sparse_images_description">O imagine sparse creează o imagine dedicată cu fișierul de sistem ext4 care este montată ca un dispozitiv loop, oferind izolare și compatibilitate mai bună.</string>
     <string name="use_sparse_image">Utilizează o imagine sparse</string>
     <string name="use_sparse_image_description">Creează un container cu un fișier de tip imagine sparse</string>
-    <string name="image_size">Dimensiunea imaginii</string>
     <string name="size_required">Dimensiunea este necesară</string>
     <string name="invalid_number">Număr invalid</string>
     <string name="minimum_size_4gb">Dimensiunea minimă este de 4 GB</string>
@@ -255,7 +253,6 @@
     <string name="reboot_recommended">Un restart este recomandat pentru a aplica regulile SELinux și a porni daemonul la boot.</string>
     <string name="get_started">Începe</string>
     <string name="about_description">Manager de containere în stil LXC pentru Android</string>
-    <string name="review_configuration">Verifică configurația</string>
     <string name="installation_path_label">Calea de instalare</string>
     <string name="directory_label">Directoriu</string>
     <string name="cat_networking">Categorii de configurație și modul de rețea</string>
