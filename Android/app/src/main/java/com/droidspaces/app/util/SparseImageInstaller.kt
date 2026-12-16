@@ -51,7 +51,7 @@ object SparseImageInstaller {
 
             // 2. Format as ext4
             logger.i("[SPARSE] Formatting sparse image as ext4...")
-            val mkfsCmd = "mkfs.ext4 -F -E lazy_itable_init=0,lazy_journal_init=0 -L droidspaces-rootfs ${quote(imgPath)} || mke2fs -t ext4 -F -E lazy_itable_init=0,lazy_journal_init=0 -L droidspaces-rootfs ${quote(imgPath)}"
+            val mkfsCmd = "mkfs.ext4 -F -E lazy_itable_init=0,lazy_journal_init=0 -L rootfs ${quote(imgPath)} || mke2fs -t ext4 -F -E lazy_itable_init=0,lazy_journal_init=0 -L rootfs ${quote(imgPath)}"
             runRootCommand(mkfsCmd, logger) ?: throw Exception("Failed to format sparse image as ext4")
 
             // 2b. Reclaim reserved blocks (tune2fs -m 0)
