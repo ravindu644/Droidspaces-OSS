@@ -5,7 +5,7 @@ import android.util.Base64
 import android.util.Log
 
 /** How a service stands, the union over the four init systems. */
-enum class ServiceStatus { ENABLED_RUNNING, ENABLED_STOPPED, DISABLED_STOPPED, ABNORMAL, STATIC, MASKED, LINKED, INDIRECT, UNKNOWN }
+enum class ServiceStatus { ENABLED_RUNNING, ENABLED_STOPPED, DISABLED_STOPPED, ABNORMAL, STATIC, MASKED, UNKNOWN }
 
 data class ServiceInfo(
     val name: String,
