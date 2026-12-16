@@ -154,7 +154,6 @@
     <string name="privileged_option">بصلاحيات كاملة</string>
     <string name="userns_option">العزل</string>
     <string name="installation_setup_summary">ملخص التثبيت</string>
-    <string name="review_configuration">مراجعة التكوين</string>
     <string name="tarball_label">الأرشيف المضغوط</string>
     <string name="directory_label">دليل</string>
     <string name="installation_path_label">مسار التثبيت</string>
@@ -287,7 +286,6 @@
     <string name="custom_init_warning">لا تغيّر هذا إلا إذا كنت تعرف تمامًا ما تفعله. سيؤدي ضبط ملف init غير صحيح إلى منع إقلاع الحاوية.</string>
     <string name="custom_init_option">init مخصص</string>
     <string name="container_setup">إعداد الحاوية</string>
-    <string name="container_information">معلومات الحاوية</string>
     <string name="container_name_label">اسم الحاوية *</string>
     <string name="hostname_placeholder">اتركه فارغًا للافتراضي</string>
     <string name="hostname_hint">إذا كان فارغًا، سيُستخدم اسم الحاوية كاسم مضيف</string>
@@ -416,7 +414,6 @@
     <string name="sparse_images_description">تُنشئ الصورة المتفرقة ملف صورة مخصصًا لنظام ملفات ext4 يُثبّت كجهاز loop، مما يوفر عزلًا وتوافقًا أفضل.</string>
     <string name="use_sparse_image">استخدام صورة متفرقة</string>
     <string name="use_sparse_image_description">إنشاء الحاوية في ملف صورة متفرقة</string>
-    <string name="image_size">حجم الصورة</string>
     <string name="size_required">الحجم مطلوب</string>
     <string name="invalid_number">رقم غير صالح</string>
     <string name="minimum_size_4gb">الحد الأدنى للحجم هو 4 GB</string>
