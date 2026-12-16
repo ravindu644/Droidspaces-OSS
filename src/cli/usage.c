@@ -75,6 +75,10 @@ void print_usage(void) {
       "ds-<gateway-net>)\n"
       "      --macvlan-parent=IF   Host NIC for --net=macvlan, e.g. eth0\n"
       "      --macvlan-mode=MODE   bridge (default), private, vepa, passthru\n"
+      "      --eth-modem=IFACE     Move a host Ethernet modem into a NAT "
+      "container\n"
+      "      --eth-modem-name=NAME Interface name inside container (default: "
+      "eth_modem)\n"
       "  -I, --disable-ipv6        Disable IPv6 inside the container\n"
       "  -d, --dns=SERVERS         Set custom DNS servers (comma separated)\n"
       "                            e.g. --dns 1.1.1.1,8.8.8.8\n\n");

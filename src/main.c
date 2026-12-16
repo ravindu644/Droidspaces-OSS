@@ -143,6 +143,12 @@ static void enforce_nat_safety(struct ds_config *cfg) {
     ds_warn("--port is only valid with --net=nat - ignoring");
     cfg->port_forward_count = 0;
   }
+  if ((cfg->eth_modem_iface[0] || cfg->eth_modem_name[0]) &&
+      cfg->net_mode != DS_NET_NAT) {
+    ds_warn("--eth-modem is only valid with --net=nat - ignoring");
+    cfg->eth_modem_iface[0] = '\0';
+    cfg->eth_modem_name[0] = '\0';
+  }
 
   if (cfg->net_mode != DS_NET_NAT && cfg->net_mode != DS_NET_GATEWAY)
     return;

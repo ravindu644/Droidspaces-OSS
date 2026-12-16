@@ -85,14 +85,18 @@ static int macvlan_parent_taken(const struct ds_config *cfg, char *who,
     if (ds_config_peek(ent->d_name, &c) != 0)
       continue;
     pid_t p = 0;
-    if (c.net_mode == DS_NET_MACVLAN &&
-        strcmp(c.container_name, cfg->container_name) != 0 &&
-        strcmp(c.macvlan_parent, cfg->macvlan_parent) == 0 &&
-        (c.macvlan_mode == MACVLAN_MODE_PASSTHRU ||
-         cfg->macvlan_mode == MACVLAN_MODE_PASSTHRU) &&
-        is_container_running(&c, &p) && p > 0) {
-      safe_strncpy(who, c.container_name, sz);
-      taken = 1;
+    if (strcmp(c.container_name, cfg->container_name) != 0) {
+      int taken_macvlan = c.net_mode == DS_NET_MACVLAN &&
+                          strcmp(c.macvlan_parent, cfg->macvlan_parent) == 0 &&
+                          (c.macvlan_mode == MACVLAN_MODE_PASSTHRU ||
+                           cfg->macvlan_mode == MACVLAN_MODE_PASSTHRU);
+      int taken_modem = c.net_mode == DS_NET_NAT &&
+                        strcmp(c.eth_modem_iface, cfg->macvlan_parent) == 0;
+      if ((taken_macvlan || taken_modem) && is_container_running(&c, &p) &&
+          p > 0) {
+        safe_strncpy(who, c.container_name, sz);
+        taken = 1;
+      }
     }
     ds_config_free(&c);
   }

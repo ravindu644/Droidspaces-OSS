@@ -161,6 +161,8 @@ const struct option long_options[] = {
     {"gateway-bridge", required_argument, 0, 277},
     {"macvlan-parent", required_argument, 0, 281},
     {"macvlan-mode", required_argument, 0, 282},
+    {"eth-modem", required_argument, 0, 288},
+    {"eth-modem-name", required_argument, 0, 289},
     {"reset", no_argument, 0, 256},
     {"json", no_argument, 0, 265},
     {"memory", required_argument, 0, 266},
@@ -426,6 +428,22 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
                  optarg);
         return -1;
       }
+      break;
+    case 288:
+      if (!ds_net_eth_modem_valid_name(optarg)) {
+        ds_error("--eth-modem interface name is invalid or too long: %s",
+                 optarg);
+        return -1;
+      }
+      safe_strncpy(cfg->eth_modem_iface, optarg, sizeof(cfg->eth_modem_iface));
+      break;
+    case 289:
+      if (!ds_net_eth_modem_valid_name(optarg)) {
+        ds_error("--eth-modem-name interface name is invalid or too long: %s",
+                 optarg);
+        return -1;
+      }
+      safe_strncpy(cfg->eth_modem_name, optarg, sizeof(cfg->eth_modem_name));
       break;
     case 'I':
       cfg->disable_ipv6 = 1;

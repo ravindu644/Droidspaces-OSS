@@ -276,6 +276,16 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
       cfg->macvlan_mode = ds_parse_macvlan_mode(val);
       if (!cfg->macvlan_mode)
         ds_warn("config: unknown macvlan_mode '%s' - using bridge", val);
+    } else if (strcmp(key, "eth_modem_iface") == 0) {
+      if (strlen(val) < IFNAMSIZ)
+        safe_strncpy(cfg->eth_modem_iface, val, sizeof(cfg->eth_modem_iface));
+      else
+        ds_warn("config: ignoring too-long eth_modem_iface '%s'", val);
+    } else if (strcmp(key, "eth_modem_name") == 0) {
+      if (strlen(val) < IFNAMSIZ)
+        safe_strncpy(cfg->eth_modem_name, val, sizeof(cfg->eth_modem_name));
+      else
+        ds_warn("config: ignoring too-long eth_modem_name '%s'", val);
     } else if (strcmp(key, "upstream_interfaces") == 0) {
       /* Comma-separated interface names/wildcards, e.g. "wlan0,rmnet*".  When
        * present this pins NAT WAN to these interfaces in priority order and

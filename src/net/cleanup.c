@@ -110,6 +110,12 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
     ds_nl_del_link(ctx, veth_host);
   }
 
+  /* Return any passed-through Ethernet modem to the host before the early
+   * return below, since this container's modem is independent of whether other
+   * NAT containers are still running. */
+  if (cfg->eth_modem_iface[0])
+    ds_net_eth_modem_restore(cfg, effective_pid);
+
   /* Check how many ds-v* veths remain AFTER deleting ours.
    * Shared resources (DHCP server, MASQUERADE, FORWARD, Android
    * policy rules) must only be torn down when we are the last container.

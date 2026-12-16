@@ -112,6 +112,12 @@ static void ds_config_serialize_known(FILE *f, struct ds_config *cfg) {
   if (cfg->net_mode == DS_NET_NAT && cfg->static_nat_ip[0])
     fprintf(f, "static_nat_ip=%s\n", cfg->static_nat_ip);
 
+  if (cfg->net_mode == DS_NET_NAT && cfg->eth_modem_iface[0]) {
+    fprintf(f, "eth_modem_iface=%s\n", cfg->eth_modem_iface);
+    if (cfg->eth_modem_name[0])
+      fprintf(f, "eth_modem_name=%s\n", cfg->eth_modem_name);
+  }
+
   if (cfg->env_file[0])
     fprintf(f, "env_file=%s\n", cfg->env_file);
   if (cfg->uuid[0])

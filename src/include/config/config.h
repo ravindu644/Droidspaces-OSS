@@ -92,6 +92,8 @@ struct ds_config {
   char gateway_lan_ifname[IFNAMSIZ]; /* ifname inside gateway (default: eth1) */
   char macvlan_parent[IFNAMSIZ];     /* --macvlan-parent= host NIC */
   uint32_t macvlan_mode;             /* MACVLAN_MODE_*, 0 = bridge */
+  char eth_modem_iface[IFNAMSIZ];    /* --eth-modem= host NIC (NAT mode) */
+  char eth_modem_name[IFNAMSIZ];     /* --eth-modem-name= in container */
 
   /* UUID for PID discovery */
   char uuid[DS_UUID_LEN + 1];

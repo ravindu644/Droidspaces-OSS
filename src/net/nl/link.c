@@ -243,8 +243,41 @@ int ds_nl_link_up(ds_nl_ctx_t *ctx, const char *ifname) {
   return ds_nl_link_set_up(ctx, ifname, 1);
 }
 
-static int ds_nl_link_down(ds_nl_ctx_t *ctx, const char *ifname) {
+int ds_nl_link_down(ds_nl_ctx_t *ctx, const char *ifname) {
   return ds_nl_link_set_up(ctx, ifname, 0);
+}
+
+/* Move an interface into netns_fd, optionally renaming it in the destination
+ * namespace in one RTM_NEWLINK request. Brings the link down first; if the
+ * kernel rejects the move (for example -EEXIST when newname is taken in the
+ * target namespace), the interface stays in the current namespace untouched. */
+int ds_nl_move_to_netns(ds_nl_ctx_t *ctx, const char *ifname, int netns_fd,
+                        const char *newname) {
+  int idx = ds_nl_get_ifindex(ctx, ifname);
+  if (idx <= 0)
+    return -ENODEV;
+
+  ds_nl_link_down(ctx, ifname);
+
+  struct {
+    struct nlmsghdr n;
+    struct ifinfomsg i;
+    char buf[256];
+  } req;
+  memset(&req, 0, sizeof(req));
+  req.n.nlmsg_len = NLMSG_LENGTH(sizeof(struct ifinfomsg));
+  req.n.nlmsg_type = RTM_NEWLINK;
+  req.n.nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK;
+  req.i.ifi_family = AF_UNSPEC;
+  req.i.ifi_index = idx;
+
+  nl_addattr(&req.n, (int)sizeof(req), IFLA_NET_NS_FD, &netns_fd,
+             (int)sizeof(int));
+  if (newname && newname[0])
+    nl_addattr(&req.n, (int)sizeof(req), IFLA_IFNAME, newname,
+               (int)strlen(newname) + 1);
+
+  return ds_nl_talk(ctx, &req.n);
 }
 
 /* Delete a link by name. Returns 1 when this call removed it, 0 when it was

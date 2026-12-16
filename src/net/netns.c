@@ -118,6 +118,40 @@ int netns_has_link(const char *netns_path, const char *ifname) {
   return present;
 }
 
+/* Return the ifindex (> 0) of `ifname` inside `netns_path`, 0 if absent, or a
+ * negative errno if the namespace could not be entered. Used to tell an
+ * already-attached ethernet modem apart from a colliding interface created
+ * inside the container under the same name. */
+int netns_get_ifindex(const char *netns_path, const char *ifname) {
+  if (!netns_path || !ifname || !ifname[0])
+    return -EINVAL;
+
+  int self_fd = open("/proc/self/ns/net", O_RDONLY | O_CLOEXEC);
+  if (self_fd < 0)
+    return -errno;
+  int target_fd = open_container_netns(netns_path);
+  if (target_fd < 0) {
+    int e = -errno;
+    close(self_fd);
+    return e;
+  }
+
+  int idx = 0;
+  if (setns(target_fd, CLONE_NEWNET) < 0) {
+    idx = -errno;
+  } else {
+    unsigned int raw = if_nametoindex(ifname);
+    idx = raw > 0 ? (int)raw : 0;
+    if (setns(self_fd, CLONE_NEWNET) < 0)
+      ds_warn("[NET] Failed to restore netns after ifindex lookup: %s",
+              strerror(errno));
+  }
+
+  close(target_fd);
+  close(self_fd);
+  return idx;
+}
+
 /* A veth hands each packet to netif_rx() on the CPU that sent it, and TCP
  * sends from whichever CPU took the last ACK, so one flow lands on several
  * CPUs' backlogs and they drain out of order. The receiver reads that as loss:

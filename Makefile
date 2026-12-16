@@ -113,6 +113,7 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/net/gateway/wire.c \
        $(SRC_DIR)/net/gateway/lifecycle.c \
        $(SRC_DIR)/net/macvlan.c \
+       $(SRC_DIR)/net/eth_modem.c \
        $(SRC_DIR)/net/guest.c \
        $(SRC_DIR)/net/cleanup.c \
        $(SRC_DIR)/android/firmware.c \

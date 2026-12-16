@@ -166,6 +166,28 @@ int ds_net_macvlan_wire(struct ds_config *cfg, pid_t init_pid, int at_start);
 /* Refuse a macvlan start that could never get a network. 0 or -1. */
 int ds_net_macvlan_check(const struct ds_config *cfg);
 
+/* eth_modem.c */
+#define DS_ETH_MODEM_DEFAULT_NAME "eth_modem"
+
+/* Effective interface name inside the container (default: eth_modem). */
+const char *ds_net_eth_modem_name(const struct ds_config *cfg);
+
+/* Validate an interface name (1..IFNAMSIZ-1, no '/', '%', whitespace, or dots). */
+int ds_net_eth_modem_valid_name(const char *name);
+
+/* Refuse a NAT ethernet modem config that cannot work (bad name, reserved
+ * eth0/lo collision, wireless NIC, or already held by a running container). */
+int ds_net_eth_modem_check(const struct ds_config *cfg);
+
+/* Move the host ethernet modem into the NAT container's netns under its
+ * configured name, after checking that name is not already taken inside.
+ * Called at start and on every heartbeat so a replugged USB modem attaches. */
+int ds_net_eth_modem_wire(struct ds_config *cfg, pid_t init_pid, int at_start);
+
+/* Return the ethernet modem back to the host namespace under its original name
+ * and bring it up. Called on container stop, crash cleanup, and reboot. */
+void ds_net_eth_modem_restore(const struct ds_config *cfg, pid_t container_pid);
+
 /* naming.c */
 /* Populate a ds_net_handshake from a container init PID + resolved config.
  * peer_name is derived from the PID (stable per-boot interface name).
@@ -206,6 +228,9 @@ int ds_nl_create_veth_in(ds_nl_ctx_t *ctx, const char *host, const char *peer,
                          int peer_netns_fd, const uint8_t *peer_mac);
 int ds_nl_set_master(ds_nl_ctx_t *ctx, const char *ifname, const char *master);
 int ds_nl_link_up(ds_nl_ctx_t *ctx, const char *ifname);
+int ds_nl_link_down(ds_nl_ctx_t *ctx, const char *ifname);
+int ds_nl_move_to_netns(ds_nl_ctx_t *ctx, const char *ifname, int netns_fd,
+                        const char *newname);
 
 /* 1 = removed by this call, 0 = was already gone, negative = error. */
 int ds_nl_del_link(ds_nl_ctx_t *ctx, const char *ifname);

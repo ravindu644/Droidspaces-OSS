@@ -137,6 +137,11 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
                                   i ? "," : "", cfg->upstream_ifaces[i]);
         ds_json_str("upstream_interfaces", buf, &first);
       }
+
+      if (cfg->eth_modem_iface[0]) {
+        ds_json_str("eth_modem_iface", cfg->eth_modem_iface, &first);
+        ds_json_str("eth_modem_name", ds_net_eth_modem_name(cfg), &first);
+      }
     } else if (cfg->net_mode == DS_NET_GATEWAY) {
       ds_json_str("gateway_container", cfg->gateway_container, &first);
       ds_json_str("gateway_net", cfg->gateway_net[0] ? cfg->gateway_net : "lan",
@@ -277,6 +282,12 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
           printf("%s%s", cfg->upstream_ifaces[i],
                  (i < cfg->upstream_iface_count - 1) ? ", " : "");
         printf("\n");
+        feat_count++;
+      }
+
+      if (cfg->eth_modem_iface[0]) {
+        printf("  Ethernet modem: %s -> %s\n", cfg->eth_modem_iface,
+               ds_net_eth_modem_name(cfg));
         feat_count++;
       }
 

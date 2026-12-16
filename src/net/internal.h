@@ -54,6 +54,7 @@ int open_container_netns(const char *netns_path);
 int ds_netns_link_up(const char *netns_path, const char *from,
                      const char *ifname);
 int netns_has_link(const char *netns_path, const char *ifname);
+int netns_get_ifindex(const char *netns_path, const char *ifname);
 void sync_resolv_order(int v6_first);
 const char *host_filter_iface(void);
 void install_netfilter_rules(void);

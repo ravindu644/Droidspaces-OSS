@@ -372,6 +372,12 @@ reboot_loop:;
        */
       ds_net_rewire_gateway_clients(cfg->container_name, netns_pid);
 
+      /* Ethernet modem passthrough in NAT mode: run after gateway cables so
+       * any LAN interface already plugged into this container is caught by the
+       * live collision check inside the container's netns. */
+      if (cfg->net_mode == DS_NET_NAT && cfg->eth_modem_iface[0])
+        ds_net_eth_modem_wire(cfg, netns_pid, 1);
+
       /* Send handshake to init */
       struct ds_net_handshake hs;
       ds_net_derive_handshake(netns_pid, cfg, &hs);
@@ -504,6 +510,12 @@ reboot_loop:;
          * a replugged USB adapter gets the container's eth0 back. */
         if (cfg->net_mode == DS_NET_MACVLAN && ++net_tick % 4 == 0)
           ds_net_macvlan_wire(cfg, cfg->container_pid, 0);
+
+        /* Same for a USB Ethernet modem in NAT mode: if it was unplugged at
+         * boot or replugged later, move it in once it reappears on the host. */
+        if (cfg->net_mode == DS_NET_NAT && cfg->eth_modem_iface[0] &&
+            ++net_tick % 4 == 0)
+          ds_net_eth_modem_wire(cfg, cfg->container_pid, 0);
       }
 
       /* Poll the signalfd and, in background mode, the console PTY master.
@@ -677,6 +689,12 @@ reboot_loop:;
      * only runs while this is 0, covers an intermediate that never sent it,
      * so the command socket never hands out a dead pid. */
     cfg->container_pid = 0;
+
+    /* An internal reboot skips cleanup_container_resources(); wait for the old
+     * netns to hand back any moved Ethernet modem under its original host name
+     * before the next cycle looks for it on the host. */
+    if (cfg->net_mode == DS_NET_NAT && cfg->eth_modem_iface[0])
+      ds_net_eth_modem_restore(cfg, 0);
 
     /* Like LXC, a reboot from inside boots the config this monitor started
      * with: each cycle rebuilds the cgroup and the network from it, so
