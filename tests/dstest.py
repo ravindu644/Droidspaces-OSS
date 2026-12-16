@@ -367,6 +367,16 @@ class DsTest(unittest.TestCase):
             c.start(*flags, **kw)
         return c
 
+    def assert_own_limits_work(self, c):
+        """Root inside can turn controllers on for its own cgroups and set a limit on one, as systemd does."""
+        if "memory" not in Path("/sys/fs/cgroup/cgroup.subtree_control").read_text().split():
+            self.skipTest("the host has no memory controller on for its cgroups")
+        # cgroup2 wants its top cgroup empty for that. A process of ours in there would read as 0.
+        self.assertEqual(c.sh(
+            "cd /sys/fs/cgroup && mkdir init t && for p in $(cat cgroup.procs); do echo $p > init/cgroup.procs; done; "
+            "cat cgroup.procs; echo +memory > cgroup.subtree_control && echo 64M > t/memory.max && cat t/memory.max"),
+            "67108864")
+
     @classmethod
     def shared_container(cls, tag, *flags, **kw):
         """A container that lives for the whole class, for read-only assertions."""

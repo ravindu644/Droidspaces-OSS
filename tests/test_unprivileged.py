@@ -242,6 +242,9 @@ class Lifecycle(UnprivTest):
         self.assertEqual(c.sh("cat /sys/fs/cgroup/ds-enter/cgroup.type; grep ^0:: /proc/self/cgroup"),
                          "domain invalid\n0::/")
 
+    def test_it_can_limit_cgroups_of_its_own(self):
+        self.assert_own_limits_work(self.container("unpriv-cgown"))
+
     def test_cgroups_it_left_behind_do_not_stop_the_next_start(self):
         # As deep as it likes, and with a leading dot
         c = self.container("unpriv-cgtree")

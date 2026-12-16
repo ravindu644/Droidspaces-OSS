@@ -49,15 +49,16 @@ void mkdir_fresh(const char *dir) {
 
 /* Apply 'op' to this container's cgroup in every v1 hierarchy mounted on the
  * host. Only V1_CREATE makes one; the rest act on those that exist, which for
- * a cgroup2 container is just the hierarchies holding a limit. */
-void v1_each(const char *container_name, int op) {
+ * a cgroup2 container is just the hierarchies holding a limit. 'pid' is who
+ * V1_JOIN moves. */
+void v1_each(const char *container_name, int op, pid_t pid) {
   FILE *f = fopen("/proc/self/mountinfo", "re");
   if (!f)
     return;
 
   char safe_name[256], pid_s[32], line[2048];
   sanitize_container_name(container_name, safe_name, sizeof(safe_name));
-  snprintf(pid_s, sizeof(pid_s), "%d", (int)getpid());
+  snprintf(pid_s, sizeof(pid_s), "%d", (int)pid);
 
   while (fgets(line, sizeof(line), f)) {
     char mnt[PATH_MAX], fstype[16];
@@ -125,5 +126,5 @@ static void v1_mount_missing_controller(const char *name, void *arg) {
 void v1_setup(struct ds_config *cfg) {
   each_v1_controller(v1_mount_missing_controller, NULL);
   v1_mount_missing("name=systemd", "none,name=systemd");
-  v1_each(cfg->container_name, V1_CREATE);
+  v1_each(cfg->container_name, V1_CREATE, 0);
 }

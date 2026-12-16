@@ -66,9 +66,9 @@ void ds_cgroup_host_bootstrap(int force_cgroupv1) {
  * mount for such kernels: the hierarchy's root is a read-only tmpfs directory
  * with only the container's own cgroup bound into it, writable. The root has
  * no tasks file, so OpenRC's move is a no-op, and the path the container sees
- * in /proc/self/cgroup still resolves, which systemd needs. We were joined to
- * the container's cgroup before the namespaces were unshared, so that file
- * says where it is. Returns 0 when done, -1 to mount the hierarchy instead. */
+ * in /proc/self/cgroup still resolves, which systemd needs. The monitor put
+ * us into the container's cgroup before this, so that file says where it is.
+ * Returns 0 when done, -1 to mount the hierarchy instead. */
 static int v1_mount_mixed(const char *mp, const char *ctrl) {
   char host[PATH_MAX], own[PATH_MAX] = "", line[512];
   if (access("/proc/self/ns/cgroup", F_OK) == 0 ||

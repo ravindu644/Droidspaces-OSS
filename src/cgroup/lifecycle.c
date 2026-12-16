@@ -11,7 +11,7 @@
 
 /* Build this boot's cgroups from nothing and write the limits into them.
  *
- * The caller is the monitor and it stays outside: the intermediate joins with
+ * The caller is the monitor and it stays outside: only init goes in, with
  * ds_cgroup_join(). These are LXC's rules, and each one closes a hole we had.
  * A supervisor sitting inside the cgroup blocks its removal, a cgroup that
  * outlives a restart is reused with its old limits, and a limit that is no
@@ -35,7 +35,7 @@ void ds_cgroup_setup(struct ds_config *cfg) {
     /* A controller only appears in a child cgroup once the parent's
      * subtree_control enables it, so walk the two levels above ours:
      * /sys/fs/cgroup -> /sys/fs/cgroup/droidspaces */
-    char enable[64] = "", buf[256], dir[PATH_MAX], safe_name[256];
+    char enable[64] = "", buf[256], on[64], dir[PATH_MAX], safe_name[256];
     if (read_file("/sys/fs/cgroup/cgroup.controllers", buf, sizeof(buf)) > 0)
       snprintf(
           enable, sizeof(enable), "%s%s%s%s",
@@ -45,13 +45,23 @@ void ds_cgroup_setup(struct ds_config *cfg) {
           cfg->pids_limit && ctrl_in_list(buf, "pids") ? "+pids" : "");
 
     mkdir("/sys/fs/cgroup/droidspaces", 0755);
-    if (enable[0]) {
-      if (write_file("/sys/fs/cgroup/cgroup.subtree_control", enable) < 0)
-        ds_warn("[CGROUP] subtree_control (root): %s", strerror(errno));
-      if (write_file("/sys/fs/cgroup/droidspaces/cgroup.subtree_control",
-                     enable) < 0)
-        ds_warn("[CGROUP] subtree_control (droidspaces): %s", strerror(errno));
-    }
+    if (enable[0] &&
+        write_file("/sys/fs/cgroup/cgroup.subtree_control", enable) < 0)
+      ds_warn("[CGROUP] subtree_control (root): %s", strerror(errno));
+
+    /* All that the host has on goes down to the container, as in LXC, limits
+     * or not: its systemd or Docker sets limits of its own with it. That is
+     * what our parent lists, so this takes nothing from v1. One at a time, so
+     * that one the kernel refuses does not cost the others. */
+    if (read_file("/sys/fs/cgroup/droidspaces/cgroup.controllers", buf,
+                  sizeof(buf)) > 0)
+      for (char *sv = NULL, *c = strtok_r(buf, " \n", &sv); c;
+           c = strtok_r(NULL, " \n", &sv)) {
+        snprintf(on, sizeof(on), "+%s", c);
+        if (write_file("/sys/fs/cgroup/droidspaces/cgroup.subtree_control",
+                       on) < 0)
+          ds_log("[CGROUP] subtree_control %s: %s", on, strerror(errno));
+      }
 
     sanitize_container_name(cfg->container_name, safe_name, sizeof(safe_name));
     snprintf(dir, sizeof(dir), "/sys/fs/cgroup/droidspaces/%s", safe_name);
@@ -79,11 +89,12 @@ void ds_cgroup_setup(struct ds_config *cfg) {
   ds_cgroup_apply_limits(cfg);
 }
 
-/* Move the caller into the container's cgroups: every v1 one it has (all of
+/* Move 'pid' into the container's cgroups: every v1 one it has (all of
  * them on a v1 container, the ones holding a limit on a cgroup2 one) and,
  * under 'leaf', its cgroup2 dir. */
-static int cgroup_join(const char *container_name, const char *leaf) {
-  v1_each(container_name, V1_JOIN);
+static int cgroup_join(const char *container_name, const char *leaf,
+                       pid_t pid) {
+  v1_each(container_name, V1_JOIN, pid);
 
   char safe_name[256], path[PATH_MAX], pid_s[32];
   sanitize_container_name(container_name, safe_name, sizeof(safe_name));
@@ -91,7 +102,7 @@ static int cgroup_join(const char *container_name, const char *leaf) {
   if (access(path, F_OK) != 0)
     return 0;
 
-  snprintf(pid_s, sizeof(pid_s), "%d", (int)getpid());
+  snprintf(pid_s, sizeof(pid_s), "%d", (int)pid);
   size_t base = strlen(path);
   /* The container can make our leaf refuse a process: controllers turned on
    * for cgroups of its own below it, then the next one takes it, as in LXC's
@@ -113,12 +124,24 @@ static int cgroup_join(const char *container_name, const char *leaf) {
   return write_file(path, pid_s);
 }
 
-/* The per-boot intermediate calls this before it unshares, so that init and
- * the cgroup namespace both start at the root of the container's cgroups. */
-void ds_cgroup_join(const char *container_name) {
-  if (cgroup_join(container_name, NULL) < 0)
+/* The monitor puts init in, which then unshares its cgroup namespace, so both
+ * start at the root of the container's cgroups. */
+void ds_cgroup_join(const char *container_name, pid_t pid) {
+  if (cgroup_join(container_name, NULL, pid) < 0)
     ds_warn("[CGROUP] Could not join the container's cgroup: %s",
             strerror(errno));
+}
+
+/* The process that waits for init calls this. With the monitor killed it is
+ * what still tells that the container runs, so it must not sit in the
+ * monitor's cgroup: that may be a terminal's, and go as a whole. LXC has a
+ * monitor cgroup as well. */
+void ds_cgroup_join_monitors(void) {
+  if (access("/sys/fs/cgroup/cgroup.procs", F_OK) != 0)
+    return;
+  mkdir("/sys/fs/cgroup/droidspaces.monitor", 0755);
+  if (write_file("/sys/fs/cgroup/droidspaces.monitor/cgroup.procs", "0") < 0)
+    ds_warn("[CGROUP] droidspaces.monitor: %s", strerror(errno));
 }
 
 /* Put the calling process inside the container's cgroups before it setns()es
@@ -134,7 +157,7 @@ void ds_cgroup_join(const char *container_name) {
  * cannot hold processes, so every session shares one leaf beside init.scope
  * (LXC's ".lxc"). It goes away with the container's tree at stop. */
 int ds_cgroup_attach(const char *container_name) {
-  return cgroup_join(container_name, "/ds-enter");
+  return cgroup_join(container_name, "/ds-enter", getpid());
 }
 
 /* Removes the cgroups in dir that nothing is left in, *removed says whether
@@ -235,7 +258,7 @@ void ds_cgroup_cleanup_container(const char *container_name) {
   if (!container_name || !container_name[0])
     return;
 
-  v1_each(container_name, V1_REMOVE);
+  v1_each(container_name, V1_REMOVE, 0);
 
   char dir[PATH_MAX];
   char safe_name[256];

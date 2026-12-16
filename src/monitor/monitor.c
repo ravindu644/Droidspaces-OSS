@@ -86,8 +86,8 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   /* The monitor takes new UTS and IPC namespaces now. The PID namespace is
    * NOT unshared here because unshare(CLONE_NEWPID) can only be called once
    * per process: each boot/reboot cycle forks an intermediate that creates a
-   * fresh one. The cgroup namespace belongs to that intermediate too, the
-   * monitor never enters the container's cgroups. */
+   * fresh one. The cgroup namespace is init's own to make: neither of us ever
+   * enters the container's cgroups. */
   int ns_flags = CLONE_NEWUTS | CLONE_NEWIPC;
 
   /* Not in unprivileged mode: a namespace belongs to the user namespace that
@@ -161,6 +161,13 @@ reboot_loop:;
   }
   fcntl(mid_sync_pipe[0], F_SETFD, FD_CLOEXEC);
   fcntl(mid_sync_pipe[1], F_SETFD, FD_CLOEXEC);
+
+  /* Holds init back until we have put it into the container's cgroups */
+  int joined[2];
+  if (pipe2(joined, O_CLOEXEC) < 0) {
+    ds_error("Failed to create the cgroup pipe: %s", strerror(errno));
+    _exit(EXIT_FAILURE);
+  }
   if (cfg->net_mode != DS_NET_HOST) {
     if (pipe(cfg->net_ready_pipe) < 0 || pipe(cfg->net_done_pipe) < 0) {
       ds_error("Failed to create NAT sync pipes: %s", strerror(errno));
@@ -214,13 +221,12 @@ reboot_loop:;
 
   if (mid_pid == 0) {
     /* INTERMEDIATE PROCESS
-     * Join the container's cgroups, then create a fresh PID namespace (and
-     * NET namespace for NAT/none modes) for this boot cycle.
-     *
-     * The cgroup namespace (Linux 4.6+) is unshared here, after the join: its
-     * root is wherever we sit at that moment, and from the root cgroup it
-     * would isolate nothing. */
-    ds_cgroup_join(cfg->container_name);
+     * Create a fresh PID namespace (and NET namespace for NAT/none modes) for
+     * this boot cycle. Only init goes into the container's cgroups: cgroup2
+     * turns no controller on in a cgroup that has a process in it, and the
+     * container cannot see us to move us out of the way. */
+    close(joined[1]);
+    ds_cgroup_join_monitors();
 
     /* Everything that needs the host's root happens now, in a mount namespace
      * of our own. After the unshare below we are nobody out here. */
@@ -230,15 +236,13 @@ reboot_loop:;
     int clone_flags = CLONE_NEWPID;
     if (cfg->net_mode != DS_NET_HOST)
       clone_flags |= CLONE_NEWNET;
-    if (access("/proc/self/ns/cgroup", F_OK) == 0)
-      clone_flags |= CLONE_NEWCGROUP;
     /* One call: the kernel makes the user namespace first, so it owns every
      * other namespace made with it. */
     if (cfg->unprivileged)
       clone_flags |= CLONE_NEWUSER | CLONE_NEWUTS | CLONE_NEWIPC;
 
     if (unshare(clone_flags) < 0) {
-      ds_error("unshare(PID|NET|CGROUP) failed: %s", strerror(errno));
+      ds_error("unshare(PID|NET) failed: %s", strerror(errno));
       _exit(EXIT_FAILURE);
     }
 
@@ -278,11 +282,26 @@ reboot_loop:;
         close(mid_sync_pipe[0]);
       if (mid_sync_pipe[1] >= 0)
         close(mid_sync_pipe[1]);
+
+      /* The cgroup namespace (Linux 4.6+) after the join, as LXC does it: its
+       * root is wherever we sit at that moment. End of file means that the
+       * monitor is gone. */
+      char c;
+      if (read(joined[0], &c, 1) != 1)
+        _exit(EXIT_FAILURE);
+      close(joined[0]);
+      if (access("/proc/self/ns/cgroup", F_OK) == 0 &&
+          unshare(CLONE_NEWCGROUP) < 0) {
+        ds_error("unshare(CGROUP) failed: %s", strerror(errno));
+        _exit(EXIT_FAILURE);
+      }
+
       /* Init keeps the sync pipe's write end, and it is close-on-exec. The
        * command that started us reads end of file on it when init execs, which
        * is how it knows the boot is over. Do not close it here. */
       _exit(internal_boot(cfg));
     }
+    close(joined[0]);
 
     /* Intermediate: redirect stdio to /dev/null NOW (after forking init).
      * It only exists to wait for init and has no business talking to the
@@ -377,10 +396,25 @@ reboot_loop:;
     close(userns_mapped[1]);
   }
 
+  /* init's pid, straight from the intermediate. It waits for us to put it
+   * into the container's cgroups: in unprivileged mode it may not itself. */
+  pid_t netns_pid = -1;
+  close(mid_sync_pipe[1]);
+  ssize_t nr = read(mid_sync_pipe[0], &netns_pid, sizeof(pid_t));
+  close(mid_sync_pipe[0]);
+  close(joined[0]);
+  if (nr == (ssize_t)sizeof(pid_t) && netns_pid > 0) {
+    cfg->container_pid = netns_pid;
+    ds_cgroup_join(cfg->container_name, netns_pid);
+    if (write(joined[1], "J", 1) != 1)
+      ds_warn("[CGROUP] init is gone: %s", strerror(errno));
+  }
+  close(joined[1]);
+
   /* Monitor: NAT networking handshake
    *
    * Sequence (all non-blocking after pipes are ready):
-   *   1. Read init_pid from mid_sync_pipe[0]
+   *   1. init_pid is known, from above
    *   2. Read "ready" byte from net_ready_pipe[0]  (init sent it)
    *   3. Call setup_veth_host_side → creates bridge/veth/rules
    *   4. Write ds_net_handshake to net_done_pipe[1] (init reads it)
@@ -388,23 +422,7 @@ reboot_loop:;
    * This handshake ensures the veth peer is moved into the container's
    * netns while the init process is alive and waiting, avoiding the race
    * where we try to open /proc/<pid>/ns/net before the process exists. */
-  /* HOST mode has no handshake, but its pid comes the same way, straight
-   * from the intermediate rather than from the pidfile. */
-  if (cfg->net_mode == DS_NET_HOST && mid_sync_pipe[0] >= 0) {
-    close(mid_sync_pipe[1]);
-    pid_t p = -1;
-    if (read(mid_sync_pipe[0], &p, sizeof(p)) == (ssize_t)sizeof(p) && p > 0)
-      cfg->container_pid = p;
-    close(mid_sync_pipe[0]);
-  }
-
-  if (cfg->net_mode != DS_NET_HOST && mid_sync_pipe[0] >= 0) {
-    close(mid_sync_pipe[1]); /* monitor is reader */
-
-    pid_t netns_pid = -1;
-    ssize_t nr = read(mid_sync_pipe[0], &netns_pid, sizeof(pid_t));
-    close(mid_sync_pipe[0]);
-
+  if (cfg->net_mode != DS_NET_HOST) {
     if (nr != sizeof(pid_t) || netns_pid <= 0) {
       ds_warn("[NET] Monitor: failed to read init_pid from mid_sync_pipe "
               "(nr=%zd pid=%d)",
@@ -412,7 +430,6 @@ reboot_loop:;
     } else {
       ds_log("[NET] Monitor: received init_pid=%d, waiting for READY...",
              (int)netns_pid);
-      cfg->container_pid = netns_pid;
 
       /* The intermediate rewrites the pidfile on a reboot cycle, but in
        * unprivileged mode it can no longer write out here. */
