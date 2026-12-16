@@ -50,12 +50,15 @@ void mkdir_fresh(const char *dir) {
 /* Apply 'op' to this container's cgroup in every v1 hierarchy mounted on the
  * host. Only V1_CREATE makes one; the rest act on those that exist, which for
  * a cgroup2 container is just the hierarchies holding a limit. 'pid' is who
- * V1_JOIN moves. */
-void v1_each(const char *container_name, int op, pid_t pid) {
+ * V1_JOIN moves. Returns -1 when that failed where a limit can be, with errno
+ * set. Elsewhere it does not matter: schedtune refuses for reasons of its
+ * own. */
+int v1_each(const char *container_name, int op, pid_t pid) {
   FILE *f = fopen("/proc/self/mountinfo", "re");
   if (!f)
-    return;
+    return op == V1_JOIN ? -1 : 0;
 
+  int err = 0;
   char safe_name[256], pid_s[32], line[2048];
   sanitize_container_name(container_name, safe_name, sizeof(safe_name));
   snprintf(pid_s, sizeof(pid_s), "%d", (int)pid);
@@ -93,9 +96,21 @@ void v1_each(const char *container_name, int op, pid_t pid) {
     }
     snprintf(path, sizeof(path), "%s/cgroup.procs", dir);
     if (write_file(path, pid_s) < 0) {
+      int e = errno;
+      for (char *c = dash; *c; c++)
+        if (*c == ',')
+          *c = ' ';
+      /* ENOSPC: every core of the pin is offline, and the kernel has moved the
+       * container out of it too */
+      if (ctrl_in_list(dash, "memory") || ctrl_in_list(dash, "cpu") ||
+          ctrl_in_list(dash, "pids") ||
+          (ctrl_in_list(dash, "cpuset") && e != ENOSPC))
+        err = e;
     }
   }
   fclose(f);
+  errno = err;
+  return err ? -1 : 0;
 }
 
 /* v1 only lets the initial cgroup namespace create a hierarchy, so whatever

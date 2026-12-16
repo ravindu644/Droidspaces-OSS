@@ -89,13 +89,8 @@ void ds_cgroup_setup(struct ds_config *cfg) {
   ds_cgroup_apply_limits(cfg);
 }
 
-/* Move 'pid' into the container's cgroups: every v1 one it has (all of
- * them on a v1 container, the ones holding a limit on a cgroup2 one) and,
- * under 'leaf', its cgroup2 dir. */
-static int cgroup_join(const char *container_name, const char *leaf,
-                       pid_t pid) {
-  v1_each(container_name, V1_JOIN, pid);
-
+/* Move 'pid' into the container's cgroup2 dir, or under 'leaf' in there. */
+static int v2_join(const char *container_name, const char *leaf, pid_t pid) {
   char safe_name[256], path[PATH_MAX], pid_s[32];
   sanitize_container_name(container_name, safe_name, sizeof(safe_name));
   snprintf(path, sizeof(path), "/sys/fs/cgroup/droidspaces/%s", safe_name);
@@ -122,6 +117,18 @@ static int cgroup_join(const char *container_name, const char *leaf,
   }
   snprintf(path + base, sizeof(path) - base, "/cgroup.procs");
   return write_file(path, pid_s);
+}
+
+/* Move 'pid' into the container's cgroups: every v1 one it has (all of them on
+ * a v1 container, the ones holding a limit on a cgroup2 one) and its cgroup2
+ * one, also when a v1 one failed. */
+static int cgroup_join(const char *container_name, const char *leaf,
+                       pid_t pid) {
+  int r = v1_each(container_name, V1_JOIN, pid), e = errno;
+  if (v2_join(container_name, leaf, pid) < 0)
+    return -1;
+  errno = e;
+  return r;
 }
 
 /* The monitor puts init in, which then unshares its cgroup namespace, so both
