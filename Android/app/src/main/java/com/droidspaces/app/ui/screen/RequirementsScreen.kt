@@ -116,25 +116,25 @@ fun RequirementsScreen(
                 // non-GKI Kernel Requirements Section
                 ExpandableKernelRequirementsSection(
                     title = context.getString(R.string.kernel_requirements_nongki),
-                    code = """# Kernel configurations for full DroidSpaces support for non-GKI
+                    code = """# Droidspaces kernel options for non-GKI kernels
 # Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
 
-# IPC mechanisms
+# IPC
 CONFIG_SYSCTL=y
 CONFIG_SYSVIPC=y
 CONFIG_POSIX_MQUEUE=y
 
-# Core namespace support
+# Namespaces
 CONFIG_NAMESPACES=y
 CONFIG_PID_NS=y
 CONFIG_UTS_NS=y
 CONFIG_IPC_NS=y
 
-# Seccomp support
+# System call filter
 CONFIG_SECCOMP=y
 CONFIG_SECCOMP_FILTER=y
 
-# Control groups support
+# Cgroups
 CONFIG_CGROUPS=y
 CONFIG_CGROUP_DEVICE=y
 CONFIG_CGROUP_SCHED=y
@@ -142,37 +142,30 @@ CONFIG_FAIR_GROUP_SCHED=y
 CONFIG_CGROUP_FREEZER=y
 CONFIG_CGROUP_NET_PRIO=y
 
-# Resource limits: --memory, --cpus, --pids-limit, --cpuset-cpus, in that
-# order, then the accounting that reports CPU usage on kernels before 4.15.
-# Optional: a limit whose option is missing is skipped with a warning
+# Optional: memory, swap, CPU and process limits, pinning to cores, CPU usage
 CONFIG_MEMCG=y
-# Keeps a memory-limited container out of swap. Before 6.1 only; before 5.8
-# also boot with swapaccount=1 unless CONFIG_MEMCG_SWAP_ENABLED=y
 CONFIG_MEMCG_SWAP=y
 CONFIG_CFS_BANDWIDTH=y
 CONFIG_CGROUP_PIDS=y
-# 6.12 and later also need CONFIG_CPUSETS_V1=y where cpuset is mounted as v1,
-# which on Android it always is
 CONFIG_CPUSETS=y
 CONFIG_CGROUP_CPUACCT=y
 
-# Device filesystem support
+# Hardware access
 CONFIG_DEVTMPFS=y
 
-# Overlay filesystem support (required for volatile mode)
+# Volatile mode
 CONFIG_OVERLAY_FS=y
 
-# Enable xattr, posix acl support on tmpfs
-# For NixOS support
+# NixOS
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Firmware loading support
+# Firmware loading
 CONFIG_FW_LOADER=y
 CONFIG_FW_LOADER_USER_HELPER=y
 CONFIG_FW_LOADER_COMPRESS=y
 
-# Droidspaces Network Isolation Support - NAT/none modes
+# Network isolation: the NAT, gateway and none modes
 CONFIG_NET_NS=y
 CONFIG_VETH=y
 CONFIG_BRIDGE=y
@@ -193,12 +186,12 @@ CONFIG_NF_NAT_REDIRECT=y
 CONFIG_IP_ADVANCED_ROUTER=y
 CONFIG_IP_MULTIPLE_TABLES=y
 
-# legacy compat
+# The same on older kernels, where these are separate options
 CONFIG_NF_CONNTRACK_IPV4=y
 CONFIG_NF_NAT_IPV4=y
 CONFIG_IP_NF_NAT=y
 
-# IPv6 in NAT mode (NAT66). Optional: without these, NAT containers are IPv4 only
+# Optional: IPv6 in NAT mode
 CONFIG_IPV6=y
 CONFIG_IPV6_MULTIPLE_TABLES=y
 CONFIG_IP6_NF_IPTABLES=y
@@ -207,27 +200,29 @@ CONFIG_IP6_NF_MANGLE=y
 CONFIG_IP6_NF_NAT=y
 CONFIG_IP6_NF_TARGET_MASQUERADE=y
 
-# legacy compat
+# The same on older kernels
 CONFIG_NF_CONNTRACK_IPV6=y
 CONFIG_NF_NAT_IPV6=y
 
-# Disable this on older kernels to make internet work
+# Optional: macvlan mode
+CONFIG_MACVLAN=y
+
+# Must be off, or containers have no internet
 CONFIG_ANDROID_PARANOID_NETWORK=n
 
-# Fix for docker unsafe procfs error
+# Unprivileged containers, Allow Sandboxing and Docker
 CONFIG_USER_NS=y""",
-                    guideUrl = "https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md#non-gki",
+                    guideUrl = "https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md#non-gki-kernels-318-to-419",
                     snackbarHostState = snackbarHostState
                 )
 
                 // GKI Kernel Requirements Section
                 ExpandableKernelRequirementsSection(
                     title = context.getString(R.string.kernel_requirements_gki),
-                    code = """# Kernel configurations for full DroidSpaces support for GKI
+                    code = """# Droidspaces kernel options for GKI kernels
 # Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
 
-# NOTE: enabling these configs are not enough, additional kernel patches needed for GKI.
-# Guide: https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md#configuring-gki-kernels
+# Only together with the kABI patches from the guide. Without them the phone bootloops.
 
 # IPC
 CONFIG_SYSVIPC=y
@@ -237,49 +232,45 @@ CONFIG_POSIX_MQUEUE=y
 CONFIG_IPC_NS=y
 CONFIG_PID_NS=y
 
-# HW Access Support
+# Hardware access
 CONFIG_DEVTMPFS=y
 
-# Networking (Enhanced NAT support)
+# NAT mode
 CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
 
-# --- Below configs are optional but recommended ---
+# Everything below is optional
 
-# Fix for docker unsafe procfs error
+# Unprivileged containers, Allow Sandboxing and Docker
 CONFIG_USER_NS=y
 
-# IPv6 in NAT mode (NAT66)
+# IPv6 in NAT mode
 CONFIG_IP6_NF_NAT=y
 CONFIG_IP6_NF_TARGET_MASQUERADE=y
 
-# UFW support
+# Macvlan mode
+CONFIG_MACVLAN=y
+
+# UFW
 CONFIG_IP_NF_TARGET_REJECT=y
 CONFIG_IP6_NF_TARGET_REJECT=y
 CONFIG_NETFILTER_XT_TARGET_LOG=y
 CONFIG_NETFILTER_XT_MATCH_RECENT=y
 
-# Fail2ban support
+# Fail2Ban
 CONFIG_IP_SET=y
 CONFIG_IP_SET_HASH_IP=y
 CONFIG_IP_SET_HASH_NET=y
 CONFIG_NETFILTER_XT_SET=y
 
-# Enable xattr, posix acl support on tmpfs
-# For NixOS support
+# NixOS
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG, and CONFIG_CPUSETS for
-# --cpuset-cpus, are already on in GKI.
-# These two BREAK the kABI and no patch covers them: they resize scheduler and
-# cgroup structures, which changes the CRC of thousands of exported symbols.
-# Stock vendor modules then refuse to load and the device bootloops.
-# Leave them commented out unless you rebuild EVERY kernel module from the
-# same source and flash vendor_boot, vendor_dlkm and system_dlkm together
-# with the new boot.img, all at once.
+# CPU and process limits. These two break the kABI and no patch covers that: leave them
+# off unless you also rebuild and flash every kernel module, or the phone bootloops.
 # CONFIG_CFS_BANDWIDTH=y
 # CONFIG_CGROUP_PIDS=y""",
-                    guideUrl = "https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md#configuring-gki-kernels",
+                    guideUrl = "https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md#gki-kernels-54-and-newer",
                     snackbarHostState = snackbarHostState
                 )
 

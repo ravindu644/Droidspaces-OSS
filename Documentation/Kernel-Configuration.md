@@ -23,25 +23,25 @@ These kernels take the options as they are, with no ABI to protect. Four steps.
 Add these to your device's defconfig, or keep them as a fragment and merge it at build time:
 
 ```makefile
-# Kernel configurations for full DroidSpaces support
+# Droidspaces kernel options for non-GKI kernels
 # Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
 
-# IPC mechanisms
+# IPC
 CONFIG_SYSCTL=y
 CONFIG_SYSVIPC=y
 CONFIG_POSIX_MQUEUE=y
 
-# Core namespace support
+# Namespaces
 CONFIG_NAMESPACES=y
 CONFIG_PID_NS=y
 CONFIG_UTS_NS=y
 CONFIG_IPC_NS=y
 
-# Seccomp support
+# System call filter
 CONFIG_SECCOMP=y
 CONFIG_SECCOMP_FILTER=y
 
-# Control groups support
+# Cgroups
 CONFIG_CGROUPS=y
 CONFIG_CGROUP_DEVICE=y
 CONFIG_CGROUP_SCHED=y
@@ -49,37 +49,30 @@ CONFIG_FAIR_GROUP_SCHED=y
 CONFIG_CGROUP_FREEZER=y
 CONFIG_CGROUP_NET_PRIO=y
 
-# Resource limits: --memory, --cpus, --pids-limit, --cpuset-cpus, in that
-# order, then the accounting that reports CPU usage on kernels before 4.15.
-# Optional: a limit whose option is missing is skipped with a warning
+# Optional: memory, swap, CPU and process limits, pinning to cores, CPU usage
 CONFIG_MEMCG=y
-# Keeps a memory-limited container out of swap. Before 6.1 only; before 5.8
-# also boot with swapaccount=1 unless CONFIG_MEMCG_SWAP_ENABLED=y
 CONFIG_MEMCG_SWAP=y
 CONFIG_CFS_BANDWIDTH=y
 CONFIG_CGROUP_PIDS=y
-# 6.12 and later also need CONFIG_CPUSETS_V1=y where cpuset is mounted as v1,
-# which on Android it always is
 CONFIG_CPUSETS=y
 CONFIG_CGROUP_CPUACCT=y
 
-# Device filesystem support
+# Hardware access
 CONFIG_DEVTMPFS=y
 
-# Overlay filesystem support (required for volatile mode)
+# Volatile mode
 CONFIG_OVERLAY_FS=y
 
-# Enable xattr, posix acl support on tmpfs
-# For NixOS support
+# NixOS
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Firmware loading support
+# Firmware loading
 CONFIG_FW_LOADER=y
 CONFIG_FW_LOADER_USER_HELPER=y
 CONFIG_FW_LOADER_COMPRESS=y
 
-# Droidspaces Network Isolation Support - NAT/none modes
+# Network isolation: the NAT, gateway and none modes
 CONFIG_NET_NS=y
 CONFIG_VETH=y
 CONFIG_BRIDGE=y
@@ -100,12 +93,12 @@ CONFIG_NF_NAT_REDIRECT=y
 CONFIG_IP_ADVANCED_ROUTER=y
 CONFIG_IP_MULTIPLE_TABLES=y
 
-# legacy compat
+# The same on older kernels, where these are separate options
 CONFIG_NF_CONNTRACK_IPV4=y
 CONFIG_NF_NAT_IPV4=y
 CONFIG_IP_NF_NAT=y
 
-# IPv6 in NAT mode (NAT66). Optional: without these, NAT containers are IPv4 only
+# Optional: IPv6 in NAT mode
 CONFIG_IPV6=y
 CONFIG_IPV6_MULTIPLE_TABLES=y
 CONFIG_IP6_NF_IPTABLES=y
@@ -114,19 +107,17 @@ CONFIG_IP6_NF_MANGLE=y
 CONFIG_IP6_NF_NAT=y
 CONFIG_IP6_NF_TARGET_MASQUERADE=y
 
-# legacy compat
+# The same on older kernels
 CONFIG_NF_CONNTRACK_IPV6=y
 CONFIG_NF_NAT_IPV6=y
 
-# Macvlan mode (--net=macvlan): a container straight on a wired LAN.
-# Optional: without it, macvlan mode is unavailable
+# Optional: macvlan mode
 CONFIG_MACVLAN=y
 
-# Disable this on older kernels to make internet work
+# Must be off, or containers have no internet
 CONFIG_ANDROID_PARANOID_NETWORK=n
 
-# Unprivileged containers, Allow Sandboxing, and the fix for Docker's unsafe
-# procfs error
+# Unprivileged containers, Allow Sandboxing and Docker
 CONFIG_USER_NS=y
 ```
 
@@ -135,7 +126,7 @@ CONFIG_USER_NS=y
 Only needed to run UFW or Fail2Ban inside a container, as in the [home server recipe](Cool-things-you-can-do.md#a-phone-as-a-home-server-reachable-from-anywhere):
 
 ```makefile
-# UFW & FAIL2BAN CORE
+# UFW and Fail2Ban
 CONFIG_NETFILTER_XT_MATCH_COMMENT=y
 CONFIG_NETFILTER_XT_MATCH_STATE=y
 CONFIG_NETFILTER_XT_MATCH_CONNTRACK=y
@@ -200,8 +191,10 @@ Edit `arch/arm64/configs/gki_defconfig` in place rather than adding a fragment. 
 > These options are ABI-safe together with the Step 1 patches. Do not turn on anything beyond them. The two resource limit options at the end are commented out on purpose; see [CPU and process limits on GKI](#cpu-and-process-limits-on-gki) before touching them.
 
 ```makefile
-# Kernel configurations for full DroidSpaces support for GKI
+# Droidspaces kernel options for GKI kernels
 # Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
+
+# Only together with the kABI patches from the guide. Without them the phone bootloops.
 
 # IPC
 CONFIG_SYSVIPC=y
@@ -211,51 +204,42 @@ CONFIG_POSIX_MQUEUE=y
 CONFIG_IPC_NS=y
 CONFIG_PID_NS=y
 
-# HW Access Support
+# Hardware access
 CONFIG_DEVTMPFS=y
 
-# Networking (Enhanced NAT support)
+# NAT mode
 CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
 
-# --- Below configs are optional but recommended ---
+# Everything below is optional
 
-# Unprivileged containers, Allow Sandboxing, and the fix for Docker's unsafe
-# procfs error
+# Unprivileged containers, Allow Sandboxing and Docker
 CONFIG_USER_NS=y
 
-# IPv6 in NAT mode (NAT66)
+# IPv6 in NAT mode
 CONFIG_IP6_NF_NAT=y
 CONFIG_IP6_NF_TARGET_MASQUERADE=y
 
-# Macvlan mode (--net=macvlan). kABI-safe: on a 5.15 GKI tree it changed none
-# of the 8423 exported symbols, and the driver is self-contained
+# Macvlan mode
 CONFIG_MACVLAN=y
 
-# UFW support
+# UFW
 CONFIG_IP_NF_TARGET_REJECT=y
 CONFIG_IP6_NF_TARGET_REJECT=y
 CONFIG_NETFILTER_XT_TARGET_LOG=y
 CONFIG_NETFILTER_XT_MATCH_RECENT=y
 
-# Fail2ban support
+# Fail2Ban
 CONFIG_IP_SET=y
 CONFIG_IP_SET_HASH_IP=y
 CONFIG_IP_SET_HASH_NET=y
 CONFIG_NETFILTER_XT_SET=y
 
-# Enable xattr, posix acl support on tmpfs
-# For NixOS support
+# NixOS
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_TMPFS_XATTR=y
 
-# Resource limits: --cpus and --pids-limit. CONFIG_MEMCG, and CONFIG_CPUSETS for
-# --cpuset-cpus, are already on in GKI.
-# These two BREAK the kABI and no patch covers them: they resize scheduler and
-# cgroup structures, which changes the CRC of thousands of exported symbols.
-# Stock vendor modules then refuse to load and the device bootloops.
-# Leave them commented out unless you rebuild EVERY kernel module from the
-# same source and flash vendor_boot, vendor_dlkm and system_dlkm together
-# with the new boot.img, all at once.
+# CPU and process limits. These two break the kABI and no patch covers that: leave them
+# off unless you also rebuild and flash every kernel module, or the phone bootloops.
 # CONFIG_CFS_BANDWIDTH=y
 # CONFIG_CGROUP_PIDS=y
 ```
@@ -270,7 +254,7 @@ Build with Bazel, the AOSP build scripts or plain `make`, whichever your tree us
 
 Turn them on only if you can rebuild every kernel module on the device from the same source tree and configuration, and flash them in `vendor_boot`, `vendor_dlkm` and `system_dlkm` together with the new `boot.img`, all at once. If any module is a prebuilt with no source, you cannot. Do not disable `CONFIG_MODVERSIONS` or force-load modules to get past the check; the structures really did change.
 
-Without these two options everything else works. `--cpus` and `--pids-limit` are skipped with a warning and the app greys out the two toggles. Memory limits need only `CONFIG_MEMCG`, which GKI already has. Keeping a limited container out of swap also needs `CONFIG_MEMCG_SWAP`, plus `swapaccount=1` on the kernel command line before 5.8 unless `CONFIG_MEMCG_SWAP_ENABLED` is set; without it the container can still spill into swap past its limit, the start log says so, and the app greys out **Allow swap**.
+Without these two options everything else works. `--cpus` and `--pids-limit` are skipped with a warning and the app greys out the two toggles. Memory limits and pinning to cores need `CONFIG_MEMCG` and `CONFIG_CPUSETS`, which GKI already has. Keeping a limited container out of swap also needs `CONFIG_MEMCG_SWAP`, plus `swapaccount=1` on the kernel command line before 5.8 unless `CONFIG_MEMCG_SWAP_ENABLED` is set; without it the container can still spill into swap past its limit, the start log says so, and the app greys out **Allow swap**.
 
 ## If you cannot flash a kernel
 
