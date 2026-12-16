@@ -79,7 +79,9 @@ object SparseImageInstaller {
 
             // 3b. Apply correct SELinux context to the image file
             logger.i("[SPARSE] Applying SELinux context (vold_data_file)...")
-            runRootCommand("chcon u:object_r:vold_data_file:s0 ${quote(imgPath)}", logger) ?: throw Exception("Failed to apply SELinux context to image")
+            // An SD card's exFAT keeps no labels, and from there Android mounts the image without one
+            runRootCommand("chcon u:object_r:vold_data_file:s0 ${quote(imgPath)}", logger)
+                ?: logger.w("[SPARSE] The image could not be labelled, trying without")
 
             // 4. Mount Image (Minimal options for Max compatibility)
             logger.i("[SPARSE] Mounting sparse image (Minimal loop,rw)...")
