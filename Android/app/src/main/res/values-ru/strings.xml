@@ -230,4 +230,22 @@
     <string name="requirements_check_completed_successfully">Проверка требований успешно завершена</string>
     <string name="requirements_check_completed_with_errors">Проверка требований завершена с ошибками</string>
     <string name="kernel_requirements_copied">Требования к ядру скопированы в буфер обмена</string>
+    <!-- NAT Ethernet modem passthrough -->
+    <string name="eth_modem_title">Ethernet модем (необязательно)</string>
+    <string name="eth_modem_intro">Переносит Ethernet-интерфейс хоста в NAT-контейнер с новым именем и возвращает его обратно в Android после остановки контейнера.</string>
+    <string name="eth_modem_enable">Подключить Ethernet модем</string>
+    <string name="eth_modem_enable_desc">Передать сетевой интерфейс хоста напрямую в контейнер</string>
+    <string name="eth_modem_iface">Интерфейс хоста</string>
+    <string name="eth_modem_iface_choose">Нажмите, чтобы выбрать интерфейс</string>
+    <string name="eth_modem_iface_hint">Ethernet-интерфейс на устройстве (например, eth0, usb0), который будет перенесён в контейнер и возвращён в Android после его остановки.</string>
+    <string name="eth_modem_name_label">Имя интерфейса в контейнере</string>
+    <string name="eth_modem_name_hint">Имя интерфейса внутри контейнера (по умолчанию: eth_modem). Не должно совпадать с существующими интерфейсами контейнера.</string>
+    <string name="error_eth_modem_iface_required">Выберите интерфейс хоста</string>
+    <string name="error_eth_modem_name_chars">Допустимы только буквы, цифры, _, - и .</string>
+    <string name="error_eth_modem_iface_reserved">Интерфейс \'%1$s\' нельзя использовать</string>
+    <string name="error_eth_modem_name_reserved">Интерфейс \'%1$s\' уже занят в контейнере</string>
+    <string name="error_eth_modem_name_gateway_clash">Интерфейс \'%1$s\' уже используется клиентом шлюза \'%2$s\'</string>
+    <string name="error_eth_modem_name_exists">Интерфейс \'%1$s\' уже существует в контейнере</string>
+    <string name="warning_eth_modem_shared">%1$s также указан в \'%2$s\'. Одновременно его может использовать только один контейнер.</string>
+    <string name="network_summary_eth_modem">%1$s → %2$s</string>
 </resources>

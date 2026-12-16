@@ -111,23 +111,30 @@ fun UpstreamPickerSheet(
 }
 
 /**
- * Pick the one host interface a macvlan sits on, or type its exact name. A
- * typed name keeps only interface-name characters, because it goes into the
- * config file as a key=value line.
+ * Pick one host Ethernet interface (for macvlan or NAT Ethernet modem), or
+ * type its exact name. A typed name keeps only interface-name characters,
+ * because it goes into the config file as a key=value line.
  */
 @Composable
-fun HostInterfaceSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+fun HostInterfaceSheet(
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+    title: String? = null,
+    hint: String? = null,
+    placeholder: String = "eth1",
+    excludeWireless: Boolean = false,
+) {
     val context = LocalContext.current
     var available by remember { mutableStateOf<List<String>?>(null) }
-    LaunchedEffect(Unit) { available = ContainerManager.listEthernetInterfaces() }
+    LaunchedEffect(excludeWireless) { available = ContainerManager.listEthernetInterfaces(excludeWireless) }
     var selected by rememberSaveable { mutableStateOf("") }
     var typed by rememberSaveable { mutableStateOf("") }
     val choice = typed.ifBlank { selected }
 
     DsBottomSheet(
         onDismiss = onDismiss,
-        title = context.getString(R.string.macvlan_parent),
-        titleAction = { DsRefreshButton(context.getString(R.string.refresh), { available = ContainerManager.listEthernetInterfaces() }) },
+        title = title ?: context.getString(R.string.macvlan_parent),
+        titleAction = { DsRefreshButton(context.getString(R.string.refresh), { available = ContainerManager.listEthernetInterfaces(excludeWireless) }) },
         footer = {
             DialogFooterRow(
                 dismissLabel = context.getString(R.string.cancel),
@@ -138,7 +145,7 @@ fun HostInterfaceSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
             )
         }
     ) {
-        Text(context.getString(R.string.macvlan_parent_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(hint ?: context.getString(R.string.macvlan_parent_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         PickList(available, Modifier.selectableGroup()) { iface ->
             val on = typed.isBlank() && selected == iface
             OptionRow(
@@ -150,7 +157,7 @@ fun HostInterfaceSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
             value = typed,
             onValueChange = { typed = ValidationUtils.ifaceNameInput(it) },
             label = context.getString(R.string.or_type_exact_name),
-            placeholder = "eth1"
+            placeholder = placeholder
         )
     }
 }

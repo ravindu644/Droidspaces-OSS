@@ -62,6 +62,8 @@ data class ContainerInfo(
     val gatewayBridge: String = "",
     val macvlanParent: String = "",
     val macvlanMode: String = "",
+    val ethModemIface: String = "",
+    val ethModemName: String = "",
     val privileged: String = "",
     val customInit: String = "",
     /** Bytes, cpu_quota microseconds per [ResourceLimits.CPU_PERIOD_US], process count. 0 is unlimited. */
@@ -120,6 +122,10 @@ data class ContainerInfo(
         appendLine("force_cgroupv1=${if (forceCgroupv1) "1" else "0"}")
         if (netMode == "nat" && staticNatIp.isNotEmpty()) {
             appendLine("static_nat_ip=$staticNatIp")
+        }
+        if (netMode == "nat" && ethModemIface.isNotBlank()) {
+            appendLine("eth_modem_iface=$ethModemIface")
+            if (ethModemName.isNotBlank()) appendLine("eth_modem_name=$ethModemName")
         }
         // Gateway-mode keys (the C runtime parses gateway_lan_ifname, not gateway_iface).
         // gateway_container is required in gateway mode; the rest are optional overrides.
@@ -410,6 +416,8 @@ object ContainerManager {
                 gatewayBridge = configMap["gateway_bridge"] ?: "",
                 macvlanParent = configMap["macvlan_parent"] ?: "",
                 macvlanMode = configMap["macvlan_mode"] ?: "",
+                ethModemIface = configMap["eth_modem_iface"] ?: "",
+                ethModemName = configMap["eth_modem_name"] ?: "",
                 privileged = configMap["privileged"] ?: "",
                 customInit = configMap["custom_init"] ?: "",
                 memoryLimit = configMap["memory_limit"]?.toLongOrNull() ?: 0,
@@ -497,17 +505,37 @@ object ContainerManager {
     }
 
     /**
-     * Host interfaces a macvlan can sit on: Ethernet-type links (type 1), minus
-     * our own, dummies and tunnels. Wi-Fi is listed too; whether a given access
-     * point carries a second MAC is for the user to find out.
+     * Host interfaces a macvlan (or NAT ethernet modem) can sit on: Ethernet-type
+     * links (type 1), minus our own, dummies and tunnels. Wi-Fi is listed for
+     * macvlan, and skipped when [excludeWireless] is true since nl80211 links
+     * cannot be moved across network namespaces with IFLA_NET_NS_FD.
      */
-    suspend fun listEthernetInterfaces(): List<String> = withContext(Dispatchers.IO) {
+    suspend fun listEthernetInterfaces(excludeWireless: Boolean = false): List<String> = withContext(Dispatchers.IO) {
         // One grep over every type file: a cat per interface cost about a second
         // on a phone with 45 of them, most of them rmnet.
         val busybox = Constants.BUSYBOX_BINARY_PATH
-        val result = Shell.cmd("$busybox grep -l '^1$' /sys/class/net/*/type; true").exec()
+        val cmd = if (excludeWireless) {
+            "for f in \$($busybox grep -l '^1$' /sys/class/net/*/type 2>/dev/null); do " +
+                "d=\"\${f%/type}\"; [ ! -e \"\$d/wireless\" ] && [ ! -e \"\$d/phy80211\" ] && echo \"\${d##*/}\"; done; true"
+        } else {
+            "$busybox grep -l '^1$' /sys/class/net/*/type; true"
+        }
+        val result = Shell.cmd(cmd).exec()
         result.out.mapNotNull { it.trim().removePrefix("/sys/class/net/").removeSuffix("/type").takeIf(String::isNotEmpty) }
             .filterNot { n -> ETHERNET_SKIP.any { n.startsWith(it) } }
+    }
+
+    /**
+     * Network interface names currently present inside a running container.
+     * Used to warn in the config UI when a chosen Ethernet modem name already
+     * exists in the container's netns; returns empty if stopped or unreachable.
+     */
+    suspend fun listContainerInterfaces(containerName: String): Set<String> = withContext(Dispatchers.IO) {
+        if (containerName.isBlank()) return@withContext emptySet()
+        val cmd = "\"${Constants.DROIDSPACES_BINARY_PATH}\" --name=${ContainerCommandBuilder.quote(containerName)} run -- ls -1 /sys/class/net 2>/dev/null"
+        val result = Root.read(cmd)
+        if (!result.isSuccess) return@withContext emptySet()
+        result.out.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     }
 
     /** Ours, dummies and tunnels: type 1 links a macvlan cannot usefully sit on. */

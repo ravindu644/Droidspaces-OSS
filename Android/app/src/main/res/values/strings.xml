@@ -326,6 +326,24 @@
     <string name="macvlan_mode_vepa">VEPA</string>
     <string name="macvlan_mode_passthru">Passthru</string>
 
+    <!-- NAT Ethernet modem passthrough -->
+    <string name="eth_modem_title">Ethernet Modem (Optional)</string>
+    <string name="eth_modem_intro">Move a host Ethernet modem into this NAT container under a new interface name, and return it to Android when the container stops.</string>
+    <string name="eth_modem_enable">Connect Ethernet Modem</string>
+    <string name="eth_modem_enable_desc">Attach a host Ethernet interface directly into the container</string>
+    <string name="eth_modem_iface">Host Interface</string>
+    <string name="eth_modem_iface_choose">Tap to choose an Ethernet interface</string>
+    <string name="eth_modem_iface_hint">The host Ethernet interface (e.g. eth0, usb0) to move into this container. It will return to Android after the container stops.</string>
+    <string name="eth_modem_name_label">Interface Name in Container</string>
+    <string name="eth_modem_name_hint">Name assigned inside the container (default: eth_modem). Must not conflict with existing container interfaces.</string>
+    <string name="error_eth_modem_iface_required">Choose the host interface</string>
+    <string name="error_eth_modem_name_chars">Use only letters, digits, _, - or .</string>
+    <string name="error_eth_modem_iface_reserved">Interface \'%1$s\' cannot be used</string>
+    <string name="error_eth_modem_name_reserved">Interface \'%1$s\' is reserved inside the container</string>
+    <string name="error_eth_modem_name_gateway_clash">Interface \'%1$s\' is already used by gateway client \'%2$s\'</string>
+    <string name="error_eth_modem_name_exists">Interface \'%1$s\' already exists in the container</string>
+    <string name="warning_eth_modem_shared">%1$s is also used by \'%2$s\'. Only one of them can use it at a time.</string>
+
     <!-- Gateway networking mode -->
     <string name="gateway_settings_description">Route this container through another container acting as a router (e.g. OpenWrt).</string>
     <string name="gateway_container">Gateway Container</string>
@@ -750,6 +768,7 @@
     </plurals>
     <string name="network_summary_gateway">Through %1$s</string>
     <string name="network_summary_macvlan">On %1$s</string>
+    <string name="network_summary_eth_modem">%1$s → %2$s</string>
     <string name="add_interfaces_lead">Tap them in the order they should be tried.</string>
     <string name="add_interfaces_manual_hint">Wildcards work. A typed name goes last, and you can reorder everything after adding.</string>
     <string name="or_type_a_name">Or type a name</string>

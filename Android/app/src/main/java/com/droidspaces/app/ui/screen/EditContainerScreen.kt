@@ -94,6 +94,16 @@ fun EditContainerScreen(
         context = context
     )
 
+    val ethModemErrors = ValidationUtils.validateEthModemConfig(
+        selfName = container.name,
+        netMode = state.netMode,
+        enabled = state.ethModemIface.isNotBlank(),
+        iface = state.ethModemIface,
+        name = state.ethModemName,
+        installed = containerViewModel.containerList,
+        context = context
+    )
+
     val collisionContainer = remember(state.netMode, state.staticNatIp, containerViewModel.containerList) {
         if (state.netMode != "nat" || state.staticNatIp.isEmpty()) null
         else containerViewModel.containerList.find { it.name != container.name && it.staticNatIp == state.staticNatIp }
@@ -163,7 +173,7 @@ fun EditContainerScreen(
 
     val isReadyToSave = !isSaving && !isSaved && hasChanges && hostnameError == null &&
         (state.netMode != "gateway" || gatewayErrors.isValid) &&
-        macvlanErrors.isValid && collisionContainer == null &&
+        macvlanErrors.isValid && ethModemErrors.isValid && collisionContainer == null &&
         ResourceLimits.isValidPidsLimit(state.pidsLimit)
 
     ContainerConfigHost(
@@ -186,6 +196,7 @@ fun EditContainerScreen(
         selfName = container.name,
         gatewayErrors = gatewayErrors,
         macvlanErrors = macvlanErrors,
+        ethModemErrors = ethModemErrors,
         collisionContainer = collisionContainer,
         unsaved = hasChanges && !isSaving,
         leadingContent = {

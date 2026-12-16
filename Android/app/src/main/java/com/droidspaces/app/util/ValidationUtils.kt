@@ -119,7 +119,8 @@ object ValidationUtils {
         val invalid = listOf(
             config.dnsServers, config.staticNatIp, config.customInit,
             config.tx11ExtraFlags, config.virglExtraFlags, config.privileged,
-            config.gatewayContainer, config.gatewayNet, config.gatewayIface, config.gatewayBridge
+            config.gatewayContainer, config.gatewayNet, config.gatewayIface, config.gatewayBridge,
+            config.macvlanParent, config.macvlanMode, config.ethModemIface, config.ethModemName
         ).any { hasControl(it) }
         return if (invalid) {
             ValidationResult.Error("Configuration values must not contain line breaks")
@@ -267,6 +268,87 @@ object ValidationUtils {
         )
     }
 
+    const val ETH_MODEM_DEFAULT_NAME = "eth_modem"
+    private val ETH_MODEM_IFNAME_REGEX = Regex("^[a-zA-Z0-9_.-]+$")
+
+    /** Effective container interface name for NAT Ethernet modem (empty -> "eth_modem"). */
+    fun effEthModemName(name: String): String = name.ifBlank { ETH_MODEM_DEFAULT_NAME }
+
+    /**
+     * Validates NAT Ethernet modem passthrough settings. Checks both the host
+     * interface and the target container name against NAT's reserved interfaces
+     * (lo, eth0, ds-p*), gateway LAN cables targeting this container, and any
+     * live interfaces reported from the running container.
+     */
+    fun validateEthModemConfig(
+        selfName: String,
+        netMode: String,
+        enabled: Boolean,
+        iface: String,
+        name: String,
+        installed: List<ContainerInfo>,
+        liveContainerInterfaces: Set<String> = emptySet(),
+        currentAttachedName: String? = null,
+        context: Context? = null
+    ): EthModemErrors {
+        if (netMode != "nat" || !enabled) return EthModemErrors()
+        val ifaceErr = when {
+            iface.isBlank() ->
+                context?.getString(R.string.error_eth_modem_iface_required) ?: "Choose the host interface"
+            iface.length > IFNAME_MAX ->
+                context?.getString(R.string.error_iface_too_long) ?: "Too long, max $IFNAME_MAX characters"
+            iface == "." || iface == ".." || !iface.matches(ETH_MODEM_IFNAME_REGEX) ->
+                context?.getString(R.string.error_eth_modem_name_chars) ?: "Use only letters, digits, _, - or ."
+            iface == "lo" || iface.startsWith("ds-") ->
+                context?.getString(R.string.error_eth_modem_iface_reserved, iface) ?: "Interface '$iface' cannot be used"
+            else -> null
+        }
+
+        val effName = effEthModemName(name)
+        var nameErr = when {
+            name.length > IFNAME_MAX ->
+                context?.getString(R.string.error_iface_too_long) ?: "Too long, max $IFNAME_MAX characters"
+            name.isNotBlank() && (name == "." || name == ".." || !name.matches(ETH_MODEM_IFNAME_REGEX)) ->
+                context?.getString(R.string.error_eth_modem_name_chars) ?: "Use only letters, digits, _, - or ."
+            effName == "lo" || effName == "eth0" || effName.startsWith("ds-p") ->
+                context?.getString(R.string.error_eth_modem_name_reserved, effName)
+                    ?: "Interface '$effName' already exists in the container"
+            else -> null
+        }
+
+        if (nameErr == null) {
+            val gwClash = installed.firstOrNull {
+                it.name != selfName && it.netMode == "gateway" && it.gatewayContainer == selfName &&
+                    effGatewayIface(it.gatewayIface) == effName
+            }
+            if (gwClash != null) {
+                nameErr = context?.getString(R.string.error_eth_modem_name_gateway_clash, effName, gwClash.name)
+                    ?: "Interface '$effName' is already used by '${gwClash.name}'"
+            } else if (effName in liveContainerInterfaces && effName != currentAttachedName) {
+                nameErr = context?.getString(R.string.error_eth_modem_name_exists, effName)
+                    ?: "Interface '$effName' already exists in the container"
+            }
+        }
+
+        val clash = if (ifaceErr == null) {
+            installed.firstOrNull {
+                it.name != selfName && (
+                    (it.netMode == "nat" && it.ethModemIface == iface) ||
+                    (it.netMode == "macvlan" && it.macvlanParent == iface)
+                )
+            }
+        } else null
+
+        return EthModemErrors(
+            iface = ifaceErr,
+            name = nameErr,
+            warning = clash?.let {
+                context?.getString(R.string.warning_eth_modem_shared, iface, it.name)
+                    ?: "$iface is also used by '${it.name}'. Only one of them can run with it at a time."
+            }
+        )
+    }
+
     /**
      * Validates a new port forward against the rules already in the list. Ports
      * are a single number or an `a-b` range, the container side defaults to the
@@ -343,6 +425,16 @@ data class MacvlanErrors(
 ) {
     val isValid: Boolean
         get() = parent == null
+}
+
+/** NAT Ethernet modem validation. [iface] and [name] block saving; [warning] does not. */
+data class EthModemErrors(
+    val iface: String? = null,
+    val name: String? = null,
+    val warning: String? = null
+) {
+    val isValid: Boolean
+        get() = iface == null && name == null
 }
 
 /**

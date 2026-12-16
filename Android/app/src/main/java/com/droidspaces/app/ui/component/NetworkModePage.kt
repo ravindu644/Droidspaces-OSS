@@ -57,10 +57,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
+import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.ui.util.FocusUtils
 import com.droidspaces.app.util.Constants
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.util.ContainerManager
+import com.droidspaces.app.util.EthModemErrors
 import com.droidspaces.app.util.GatewayErrors
 import com.droidspaces.app.util.HostCapabilities
 import com.droidspaces.app.util.MacvlanErrors
@@ -126,6 +129,16 @@ fun NetworkModePage(
     val supported = caps?.supportedNetModes() ?: HostCapabilities.ALL_NET_MODES
     var draft by remember { mutableStateOf(state) }
     val set: (ContainerConfigState) -> Unit = { draft = it }
+    var modemEnabled by rememberSaveable { mutableStateOf(state.ethModemIface.isNotBlank()) }
+    val selfRunning = remember(installedContainers, selfName) {
+        installedContainers.find { it.name == selfName }?.isRunning == true
+    }
+    var liveContainerIfaces by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(selfName, selfRunning, modemEnabled, draft.netMode) {
+        if (selfRunning && draft.netMode == "nat" && modemEnabled) {
+            liveContainerIfaces = ContainerManager.listContainerInterfaces(selfName)
+        }
+    }
 
     val gatewayErrors = ValidationUtils.validateGatewayConfig(
         selfName = selfName,
@@ -144,10 +157,24 @@ fun NetworkModePage(
         installed = installedContainers,
         context = context
     )
+    val currentAttachedModemName = if (state.netMode == "nat" && state.ethModemIface.isNotBlank()) {
+        ValidationUtils.effEthModemName(state.ethModemName)
+    } else null
+    val ethModemErrors = ValidationUtils.validateEthModemConfig(
+        selfName = selfName,
+        netMode = draft.netMode,
+        enabled = modemEnabled,
+        iface = draft.ethModemIface,
+        name = draft.ethModemName,
+        installed = installedContainers,
+        liveContainerInterfaces = liveContainerIfaces,
+        currentAttachedName = currentAttachedModemName,
+        context = context
+    )
     val collision = if (draft.netMode != "nat" || draft.staticNatIp.isEmpty()) null
         else installedContainers.find { it.name != selfName && it.staticNatIp == draft.staticNatIp }
     val canSave = when (draft.netMode) {
-        "nat" -> collision == null && natIpValid(draft.staticNatIp)
+        "nat" -> collision == null && natIpValid(draft.staticNatIp) && ethModemErrors.isValid
         "gateway" -> gatewayErrors.isValid
         "macvlan" -> macvlanErrors.isValid
         else -> true
@@ -155,7 +182,7 @@ fun NetworkModePage(
 
     DraftPageScaffold(
         title = context.getString(R.string.network_mode),
-        dirty = state.withNetworkOf(draft) != state,
+        dirty = state.withNetworkOf(draft) != state || (draft.netMode == "nat" && modemEnabled != state.ethModemIface.isNotBlank()),
         canSave = canSave,
         onSave = { onSave(draft) },
         onClose = onClose
@@ -174,7 +201,23 @@ fun NetworkModePage(
         }
 
         when (draft.netMode) {
-            "nat" -> NatSettings(draft, set, collision)
+            "nat" -> NatSettings(
+                state = draft,
+                onStateChange = set,
+                collisionContainer = collision,
+                modemEnabled = modemEnabled,
+                onModemEnabledChange = { on ->
+                    modemEnabled = on
+                    if (on) {
+                        if (draft.ethModemName.isBlank()) {
+                            set(draft.copy(ethModemName = ValidationUtils.ETH_MODEM_DEFAULT_NAME))
+                        }
+                    } else {
+                        set(draft.copy(ethModemIface = "", ethModemName = ""))
+                    }
+                },
+                ethModemErrors = ethModemErrors
+            )
             "gateway" -> GatewaySettings(draft, set, installedContainers, selfName, gatewayErrors)
             "macvlan" -> MacvlanSettings(draft, set, macvlanErrors)
         }
@@ -197,6 +240,8 @@ fun ContainerConfigState.withNetworkOf(page: ContainerConfigState) = copy(
     gatewayBridge = page.gatewayBridge,
     macvlanParent = page.macvlanParent,
     macvlanMode = page.macvlanMode,
+    ethModemIface = page.ethModemIface,
+    ethModemName = page.ethModemName,
 )
 
 /** An empty static IP auto-assigns; a set one needs both octets in range. */
@@ -213,10 +258,14 @@ private fun NatSettings(
     state: ContainerConfigState,
     onStateChange: (ContainerConfigState) -> Unit,
     collisionContainer: ContainerInfo?,
+    modemEnabled: Boolean,
+    onModemEnabledChange: (Boolean) -> Unit,
+    ethModemErrors: EthModemErrors,
 ) {
     val context = LocalContext.current
     var showUpstreamSheet by rememberSaveable { mutableStateOf(false) }
     var showPortSheet by rememberSaveable { mutableStateOf(false) }
+    var showModemPicker by rememberSaveable { mutableStateOf(false) }
 
     GroupHeader(context.getString(R.string.static_ip_address), sub = true)
     GroupIntro(context.getString(R.string.static_ip_description))
@@ -296,6 +345,52 @@ private fun NatSettings(
         GroupAddButton(context.getString(R.string.add_port_forward), count = state.portForwards.size) { showPortSheet = true }
     }
 
+    GroupHeader(context.getString(R.string.eth_modem_title), sub = true)
+    GroupIntro(context.getString(R.string.eth_modem_intro))
+    SettingsGroup {
+        SwitchItem(
+            icon = Icons.Default.Lan,
+            title = context.getString(R.string.eth_modem_enable),
+            summary = context.getString(R.string.eth_modem_enable_desc),
+            checked = modemEnabled,
+            onCheckedChange = onModemEnabledChange
+        )
+        AnimatedVisibility(visible = modemEnabled) {
+            Column {
+                GroupDivider()
+                NavRow(
+                    title = context.getString(R.string.eth_modem_iface),
+                    value = state.ethModemIface.ifBlank { null },
+                    summary = if (state.ethModemIface.isBlank()) context.getString(R.string.eth_modem_iface_choose) else null,
+                    valueFontFamily = JetBrainsMono,
+                    error = ethModemErrors.iface,
+                    chevron = false,
+                    onClick = { showModemPicker = true }
+                )
+                GroupDivider()
+                GroupField {
+                    MonoField(
+                        value = state.ethModemName,
+                        onValueChange = { onStateChange(state.copy(ethModemName = ValidationUtils.ifaceNameInput(it))) },
+                        label = context.getString(R.string.eth_modem_name_label),
+                        placeholder = ValidationUtils.ETH_MODEM_DEFAULT_NAME,
+                        supporting = ethModemErrors.name ?: context.getString(R.string.eth_modem_name_hint),
+                        isError = ethModemErrors.name != null,
+                        imeAction = ImeAction.Done
+                    )
+                }
+            }
+        }
+    }
+    if (modemEnabled && ethModemErrors.warning != null) {
+        Text(
+            ethModemErrors.warning,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.padding(start = screenGutter() + 16.dp, end = screenGutter() + 16.dp, top = 8.dp)
+        )
+    }
+
     if (showUpstreamSheet) {
         UpstreamPickerSheet(
             current = state.upstreamInterfaces,
@@ -314,6 +409,19 @@ private fun NatSettings(
             onAdd = {
                 onStateChange(state.copy(portForwards = state.portForwards + it))
                 showPortSheet = false
+            }
+        )
+    }
+    if (showModemPicker) {
+        HostInterfaceSheet(
+            title = context.getString(R.string.eth_modem_iface),
+            hint = context.getString(R.string.eth_modem_iface_hint),
+            placeholder = "eth0",
+            excludeWireless = true,
+            onDismiss = { showModemPicker = false },
+            onPick = {
+                onStateChange(state.copy(ethModemIface = it))
+                showModemPicker = false
             }
         )
     }

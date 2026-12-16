@@ -47,13 +47,23 @@ fun ContainerConfigScreen(
         context = context
     )
 
+    val ethModemErrors = ValidationUtils.validateEthModemConfig(
+        selfName = containerName,
+        netMode = state.netMode,
+        enabled = state.ethModemIface.isNotBlank(),
+        iface = state.ethModemIface,
+        name = state.ethModemName,
+        installed = installedContainers,
+        context = context
+    )
+
     val collisionContainer = remember(state.netMode, state.staticNatIp, installedContainers) {
         if (state.netMode != "nat" || state.staticNatIp.isEmpty()) null
         else installedContainers.find { it.name != containerName && it.staticNatIp == state.staticNatIp }
     }
 
     val canProceed = (state.netMode != "gateway" || gatewayErrors.isValid) &&
-        macvlanErrors.isValid && collisionContainer == null &&
+        macvlanErrors.isValid && ethModemErrors.isValid && collisionContainer == null &&
         ResourceLimits.isValidPidsLimit(state.pidsLimit)
 
     ContainerConfigHost(
@@ -74,6 +84,7 @@ fun ContainerConfigScreen(
         selfName = containerName,
         gatewayErrors = gatewayErrors,
         macvlanErrors = macvlanErrors,
+        ethModemErrors = ethModemErrors,
         collisionContainer = collisionContainer
     )
 }

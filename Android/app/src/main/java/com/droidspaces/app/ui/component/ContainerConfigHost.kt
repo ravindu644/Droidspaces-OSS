@@ -56,6 +56,7 @@ import com.droidspaces.app.R
 import com.droidspaces.app.ui.util.rememberClearFocus
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.util.EthModemErrors
 import com.droidspaces.app.util.GatewayErrors
 import com.droidspaces.app.util.MacvlanErrors
 
@@ -83,6 +84,7 @@ fun ContainerConfigHost(
     selfName: String,
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
+    ethModemErrors: EthModemErrors,
     collisionContainer: ContainerInfo?,
     unsaved: Boolean = false,
     leadingContent: @Composable ColumnScope.() -> Unit = {},
@@ -141,6 +143,7 @@ fun ContainerConfigHost(
                             onOpenPage = open,
                             gatewayErrors = gatewayErrors,
                             macvlanErrors = macvlanErrors,
+                            ethModemErrors = ethModemErrors,
                             collisionContainer = collisionContainer
                         )
                     }

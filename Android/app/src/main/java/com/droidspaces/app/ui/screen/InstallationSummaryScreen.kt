@@ -179,6 +179,17 @@ fun InstallationSummaryScreen(
                         Option(true, stringResource(R.string.port_forwarding), "${forward.hostPort} → ${forward.containerPort ?: forward.hostPort} (${forward.proto})", Icons.AutoMirrored.Filled.ArrowForward)
                     }
 
+                    Option(
+                        config.netMode == "nat" && config.ethModemIface.isNotBlank(),
+                        stringResource(R.string.eth_modem_enable),
+                        stringResource(
+                            R.string.network_summary_eth_modem,
+                            config.ethModemIface,
+                            com.droidspaces.app.util.ValidationUtils.effEthModemName(config.ethModemName)
+                        ),
+                        Icons.Default.Lan
+                    )
+
                     if (!anyOption) {
                         Text(
                             text = stringResource(R.string.no_options_enabled),

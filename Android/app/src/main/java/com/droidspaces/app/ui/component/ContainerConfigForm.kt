@@ -65,6 +65,7 @@ import com.droidspaces.app.ui.util.FocusUtils
 import com.droidspaces.app.ui.util.rememberClearFocus
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.util.EthModemErrors
 import com.droidspaces.app.util.GatewayErrors
 import com.droidspaces.app.util.HostCapabilities
 import com.droidspaces.app.util.MacvlanErrors
@@ -88,6 +89,7 @@ fun ContainerConfigForm(
     onOpenPage: (ConfigPage) -> Unit,
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
+    ethModemErrors: EthModemErrors,
     collisionContainer: ContainerInfo?,
 ) {
     val context = LocalContext.current
@@ -138,6 +140,7 @@ fun ContainerConfigForm(
                 "gateway" -> gatewayErrors.container ?: gatewayErrors.iface ?: gatewayErrors.net ?: gatewayErrors.bridge
                 "macvlan" -> macvlanErrors.parent
                 "nat" -> collisionContainer?.let { context.getString(R.string.error_ip_collision, it.name) }
+                    ?: ethModemErrors.iface ?: ethModemErrors.name
                 else -> null
             },
             onClick = { onOpenPage(ConfigPage.Network) }
@@ -539,6 +542,8 @@ private fun networkSummary(state: ContainerConfigState): String? {
                 add(res.getQuantityString(R.plurals.upstream_count, state.upstreamInterfaces.size, state.upstreamInterfaces.size))
             if (state.portForwards.isNotEmpty())
                 add(res.getQuantityString(R.plurals.port_rule_count, state.portForwards.size, state.portForwards.size))
+            if (state.ethModemIface.isNotEmpty())
+                add(context.getString(R.string.network_summary_eth_modem, state.ethModemIface, ValidationUtils.effEthModemName(state.ethModemName)))
         }.joinToString(", ").ifEmpty { null }
         "gateway" -> state.gatewayContainer.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.network_summary_gateway, it) }
         "macvlan" -> state.macvlanParent.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.network_summary_macvlan, it) }
