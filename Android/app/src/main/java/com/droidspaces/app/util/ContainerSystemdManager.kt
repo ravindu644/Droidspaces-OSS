@@ -16,17 +16,24 @@ object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command 
         val dependencies: List<String>
     )
 
+    // Started by something else, so there is nothing to enable or disable. enabled-runtime is
+    // a generator's doing (console-getty in a container), and comes back when disabled.
+    private val staticStates = setOf("static", "indirect", "generated", "transient", "enabled-runtime")
+
     suspend fun getAllServices(containerName: String): List<ServiceInfo> = coroutineScope {
-        val (running, enabled, disabled, masked, static) = listOf("--running", "--enabled", "--disabled", "--masked", "--static")
+        val (running, states) = listOf("--running", "--states")
             .map { async { runScript(containerName, it) } }.awaitAll()
             .map { (ok, lines) -> if (ok) pairs(lines) else emptyMap() }
-        val all = mutableMapOf<String, ServiceInfo>()
-        enabled.keys.forEach { all[it] = service(it, running[it] ?: "", enabled = true, running = it in running) }
-        static.keys.forEach { all[it] = service(it, running[it] ?: "", enabled = false, running = it in running, static = true) }
-        disabled.keys.forEach { all[it] = service(it, running[it] ?: "", enabled = false, running = it in running) }
-        masked.keys.forEach { all[it] = service(it, "", enabled = false, running = false, masked = true) }
-        running.forEach { (name, desc) -> all.getOrPut(name) { service(name, desc, enabled = false, running = true) } }
-        all.values.sortedBy { it.name }
+        (states.keys + running.keys).map { name ->
+            val state = states[name] ?: ""
+            service(
+                name, running[name] ?: "",
+                enabled = state == "enabled",
+                running = name in running,
+                masked = state == "masked" || state == "masked-runtime",
+                static = state in staticStates,
+            )
+        }.sortedBy { it.name }
     }
 
     private suspend fun systemctl(containerName: String, action: String, unit: String) =
@@ -38,7 +45,10 @@ object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command 
     suspend fun enableService(containerName: String, serviceName: String) = systemctl(containerName, "enable", serviceName)
     suspend fun disableService(containerName: String, serviceName: String) = systemctl(containerName, "disable", serviceName)
     suspend fun maskService(containerName: String, serviceName: String) = systemctl(containerName, "mask", serviceName)
-    suspend fun unmaskService(containerName: String, serviceName: String) = systemctl(containerName, "unmask", serviceName)
+
+    /** Both kinds: without --runtime systemctl leaves a mask for this boot alone, and reports success. */
+    suspend fun unmaskService(containerName: String, serviceName: String) =
+        action(containerName, serviceName) { "systemctl unmask $it && systemctl unmask --runtime $it" }
 
     /** Any systemctl query, as a read; the unit name is the caller's to validate. */
     suspend fun executeSystemctlCommand(containerName: String, command: String): CommandResult =
