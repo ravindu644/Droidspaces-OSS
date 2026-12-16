@@ -69,11 +69,15 @@ Picks a `.tar.xz` or `.tar.gz` rootfs archive from the phone's storage. A contai
 
 <p align="center">
   <img src="resources/gallery/16-wizard-name.png" width="30%">
-  <img src="resources/gallery/17-wizard-config.png" width="30%">
-  <img src="resources/gallery/18-wizard-network.png" width="30%">
+  <img src="resources/gallery/23-wizard-type-privileged.png" width="30%">
+  <img src="resources/gallery/24-wizard-type-unprivileged.png" width="30%">
 </p>
 <p align="center">
+  <img src="resources/gallery/17-wizard-config.png" width="30%">
+  <img src="resources/gallery/18-wizard-network.png" width="30%">
   <img src="resources/gallery/19-wizard-limits.png" width="30%">
+</p>
+<p align="center">
   <img src="resources/gallery/20-wizard-storage.png" width="30%">
   <img src="resources/gallery/21-wizard-summary.png" width="30%">
 </p>
