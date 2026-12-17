@@ -63,7 +63,7 @@ Both paths end in the same wizard.
 4. **Storage**: leave **Use Sparse Image** on. The rootfs then lives in a single ext4 image file, which is more reliable on Android's storage than a directory. The size you pick is the maximum; the file only grows as the container uses space. **Choose a folder** puts the image on an SD card or USB drive instead of internal storage.
 5. **Installation Summary**: check it and tap **Install Container**.
 
-The app validates the archive, extracts it and applies a set of fixes that every container needs on Android, such as the network groups Android requires for socket access and a journald configuration that does not fill the phone with kernel logs. Installing takes one to a few minutes depending on the distribution.
+The app validates the archive, extracts it and applies a set of fixes that every container needs on Android, such as the network groups Android requires for socket access and a journald configuration that does not fill the phone with kernel logs. A rootfs that is still on UTC gets the phone's timezone. Installing takes one to a few minutes depending on the distribution.
 
 ## Step 3: Start it and get a shell
 

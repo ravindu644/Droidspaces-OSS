@@ -317,7 +317,8 @@ object ContainerInstaller {
             val result = jailed(context) { jail ->
                 Root.change(
                     "$jail ${quote(rootfsPath)} ash -c \"\$($BUSYBOX_PATH cat ${quote(script.absolutePath)})\" " +
-                        "fixes / \"\$($BUSYBOX_PATH cat /proc/sys/kernel/random/uuid)\" 2>&1",
+                        "fixes / \"\$($BUSYBOX_PATH cat /proc/sys/kernel/random/uuid)\" " +
+                        "\"\$(getprop persist.sys.timezone)\" 2>&1",
                     BULK_TIMEOUT_MS
                 )
             }

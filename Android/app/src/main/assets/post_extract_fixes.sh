@@ -4,7 +4,7 @@
 # Applies generic fixes after rootfs tarball extraction
 # This script runs after extraction but before unmounting
 #
-# Usage: rootfs_jail.sh <rootfs> ash -c "$(cat post_extract_fixes.sh)" fixes / <machine-id>
+# Usage: rootfs_jail.sh <rootfs> ash -c "$(cat post_extract_fixes.sh)" fixes / <machine-id> <timezone>
 #
 # It runs inside rootfs_jail.sh, as our own BusyBox chrooted into the new
 # rootfs, so ROOTFS_PATH is "/" and every path below stays inside the tree.
@@ -56,7 +56,7 @@ fi
 # From outside: there is no /proc in here.
 MACHINE_ID=$($ECHO "$2" | $BB tr -d '-')
 if ! $ECHO "$MACHINE_ID" | $GREP -qxE '[0-9a-f]{32}'; then
-    warn "Usage: $0 <rootfs_path> <machine-id>"
+    warn "Usage: $0 <rootfs_path> <machine-id> <timezone>"
     exit 1
 fi
 
@@ -86,6 +86,35 @@ fi
 log "Generating machine-id..."
 $ECHO "$MACHINE_ID" > "$ROOTFS_PATH/etc/machine-id"
 $CHMOD 444 "$ROOTFS_PATH/etc/machine-id"
+
+# The phone's timezone, for a rootfs still on UTC: some sites stop working in a
+# browser whose clock is in another zone. Above the check below, because our own
+# images ship that marker. OpenWrt sets its zone from /etc/config/system.
+case "$3" in
+''|/*|*[!A-Za-z0-9_+/-]*)
+    warn "No usable timezone from the phone, leaving the container's as it is"
+    ;;
+*)
+    LOCALTIME="$ROOTFS_PATH/etc/localtime"
+    if $TEST -f "$ROOTFS_PATH/etc/rc.common"; then
+        log "OpenWrt detected, leaving its timezone as it is"
+    elif $TEST ! -f "$ROOTFS_PATH/usr/share/zoneinfo/$3"; then
+        warn "The rootfs has no zoneinfo for $3, leaving its timezone as it is"
+    # A missing file means UTC. Otherwise the last line of a zone file is its
+    # rule, which also tells for a copy that has no name.
+    elif { ! $TEST -e "$LOCALTIME" && ! $TEST -L "$LOCALTIME"; } ||
+        { $TEST -f "$LOCALTIME" && $BB tail -n 1 "$LOCALTIME" | $GREP -qx 'UTC0'; }; then
+        log "Setting the timezone to $3..."
+        $LN -sf "/usr/share/zoneinfo/$3" "$LOCALTIME"
+        # Debian 12 and older and Ubuntu keep the name here too
+        if $TEST -f "$ROOTFS_PATH/etc/timezone"; then
+            $ECHO "$3" > "$ROOTFS_PATH/etc/timezone"
+        fi
+    else
+        log "The rootfs already has a timezone, leaving it as it is"
+    fi
+    ;;
+esac
 
 # Check if fixes were already applied
 if $TEST -f "$ROOTFS_PATH/etc/droidspaces"; then
