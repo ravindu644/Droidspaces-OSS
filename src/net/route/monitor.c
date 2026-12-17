@@ -111,6 +111,20 @@ static void *route_monitor_loop(void *arg) {
           val[0] == '0') {
         ds_log("[NET] Route monitor: ip_forward was disabled - re-enabling...");
         write_file("/proc/sys/net/ipv4/ip_forward", "1\n");
+      } else if (is_android()) {
+        /* When netd and more than one monitor write ip_forward at the same
+         * moment, the kernel can leave it at 1 with every interface at 0.
+         * Writing 1 over 1 does nothing, so go through 0. */
+        char path[PATH_MAX];
+        snprintf(path, sizeof(path), "/proc/sys/net/ipv4/conf/%s/forwarding",
+                 host_filter_iface());
+        if (read_file(path, val, sizeof(val)) > 0 && val[0] == '0') {
+          ds_log("[NET] Route monitor: forwarding was off on %s - "
+                 "re-enabling...",
+                 host_filter_iface());
+          write_file("/proc/sys/net/ipv4/ip_forward", "0\n");
+          write_file("/proc/sys/net/ipv4/ip_forward", "1\n");
+        }
       }
     }
 
