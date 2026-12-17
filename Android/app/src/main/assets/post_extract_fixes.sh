@@ -229,6 +229,9 @@ if $TEST -f "$ROOTFS_PATH/usr/bin/systemctl" || $TEST -f "$ROOTFS_PATH/bin/syste
     $MKDIR -p "$ROOTFS_PATH/etc/systemd/system"
     # Mask systemd-networkd-wait-online.service
     $LN -sf /dev/null "$ROOTFS_PATH/etc/systemd/system/systemd-networkd-wait-online.service"
+    # It starts networkd on every network change. The guard in 06 skips that in
+    # host mode, until the socket fails. networkd opens its own without it.
+    $LN -sf /dev/null "$ROOTFS_PATH/etc/systemd/system/systemd-networkd.socket"
     # Mask systemd-journald-audit.socket to prevent deadlocks on Android kernels
     $LN -sf /dev/null "$ROOTFS_PATH/etc/systemd/system/systemd-journald-audit.socket"
 
