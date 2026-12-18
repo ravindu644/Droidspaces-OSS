@@ -179,6 +179,14 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Fix.** An OpenWrt container installed by the app has a boot script, `/etc/init.d/droidspaces-ujail`, that sets `ujail` aside when `mknod` is refused and puts it back when it works, so it follows a conversion either way. For an OpenWrt container installed before that script existed, run inside it `mv /sbin/ujail /sbin/ujail.droidspaces-off` and restart it; move it back before converting the container to privileged.
 
+## Crosses or empty boxes instead of icons in the terminal
+
+**Symptom.** `ls` from `eza --icons` or `lsd`, or a prompt such as Powerlevel10k or Starship, shows a cross or an empty box in front of each name.
+
+**Cause.** Those tools print Nerd Font glyphs from the Unicode private use area. A font draws them only if it contains them. Builds after 7.6.0 default to a font that does. An older build, or a custom font you imported that is not a Nerd Font, does not.
+
+**Fix.** Update the app, or open **Font family** in the terminal appearance settings and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
+
 ## Getting help
 
 1. Run `droidspaces check` and note anything marked missing.

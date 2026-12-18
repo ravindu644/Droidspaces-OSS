@@ -94,7 +94,7 @@ Questions and help go to the [Telegram discussion group](https://t.me/Droidspace
 - [LXC](https://github.com/lxc/lxc), the architectural inspiration.
 - [BusyBox](https://busybox.net/), the static binary the app uses for extraction and setup ([our build](https://github.com/Droidspaces/busybox-droidspaces), the `external/busybox` submodule).
 - [ReTerminal](https://github.com/RohitKushvaha01/ReTerminal), [Termux](https://github.com/termux/termux-app) and [LXC-Manager](https://github.com/Container-On-Android/LXC-Manager), the terminal emulator backend.
-- [JetBrains Mono](https://www.jetbrains.com/legalforms/fonts/), the monospace typeface in the app, under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL).
+- [JetBrains Mono](https://www.jetbrains.com/legalforms/fonts/), the monospace typeface in the app, and its patched [Nerd Fonts](https://www.nerdfonts.com/) build that gives the terminal its icon glyphs, both under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL).
 - [Anthropic](https://www.anthropic.com/), for six months of Claude Ultra through the [Claude for Open Source Program](https://claude.com/contact-sales/claude-for-oss).
 
 ## License
