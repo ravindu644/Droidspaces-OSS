@@ -413,15 +413,16 @@ private fun TerminalTabView(
     val prefsManager = remember { PreferencesManager.getInstance(context) }
     val fontSizePx = TerminalSessionService.globalSessionList[tab.id]?.fontSizePx ?: prefsManager.terminalFontSizePx
     // Read once at entry, re-enter to apply, same contract as terminalDarkTheme below.
-    // A missing or corrupt custom font falls back to bundled JetBrains Mono, and a
-    // null bundled font falls back to the system default.
+    // A missing or corrupt custom font falls back to the bundled JetBrains Mono Nerd
+    // Font Mono (the plain face has no icon glyphs, so eza/lsd icons showed as crosses),
+    // and a null bundled font falls back to the system default.
     val terminalTypeface = remember {
         prefsManager.terminalFontFile
             .takeIf { it.isNotEmpty() }
             ?.let { File(FontInfo.fontsDir(context), it) }
             ?.takeIf { it.isFile }
             ?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
-            ?: ResourcesCompat.getFont(context, R.font.jetbrains_mono)
+            ?: ResourcesCompat.getFont(context, R.font.jetbrains_mono_nerd_regular)
     }
 
     // Terminal-only dark mode: renders the terminal page dark even when the rest
@@ -463,7 +464,7 @@ private fun TerminalTabView(
                         TerminalView(ctx, null).apply {
                             TerminalScreenState.terminalView = WeakReference(this)
                             setTextSize(fontSizePx)      // must run first, initializes mRenderer
-                            setTypeface(terminalTypeface) // JetBrains Mono; null = system default
+                            setTypeface(terminalTypeface) // Nerd Font Mono; null = system default
                             keepScreenOn = true
                             isFocusableInTouchMode = true
                             // The renderer only paints cell backgrounds; the full-screen
