@@ -195,13 +195,28 @@ int generate_uuid(char *buf, size_t size) {
   return -1;
 }
 
-/* Grep file for a pattern (simple substring search) */
+/* Grep file for a pattern (substring search over the whole file) */
 
 int grep_file(const char *path, const char *pattern) {
-  char buf[16384];
-  if (read_file(path, buf, sizeof(buf)) < 0)
+  FILE *f = fopen(path, "re");
+  if (!f)
     return -1;
-  return strstr(buf, pattern) ? 1 : 0;
+
+  char *line = NULL;
+  size_t cap = 0;
+  int found = 0;
+
+  while (getline(&line, &cap, f) != -1) {
+    if (strstr(line, pattern)) {
+      found = 1;
+      break;
+    }
+  }
+
+  free(line);
+  int err = ferror(f);
+  fclose(f);
+  return err ? -1 : found;
 }
 
 /*
