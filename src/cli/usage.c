@@ -92,7 +92,10 @@ void print_usage(void) {
       "--hw-access\n"
       "      --gpu                 Enable GPU acceleration nodes\n"
       "      --anland              Embed the anland display daemon "
-      "(Android)\n\n");
+      "(Android)\n"
+      "      --zygone              Show the desktop on the phone's screen "
+      "with Zygone\n"
+      "                            (Android, needs the Zygone module)\n\n");
 
   printf(C_BOLD "Options (Resource Limits):" C_RESET "\n"
                 "      --memory=LIMIT        Memory limit (e.g. 512M, 2G)\n"

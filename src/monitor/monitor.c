@@ -228,6 +228,9 @@ reboot_loop:;
     close(joined[1]);
     ds_cgroup_join_monitors();
 
+    /* In this boot's copy of the config only, see there */
+    ds_zygone_add_bind(cfg);
+
     /* Everything that needs the host's root happens now, in a mount namespace
      * of our own. After the unshare below we are nobody out here. */
     if (cfg->unprivileged && boot_host_stage(cfg) < 0)

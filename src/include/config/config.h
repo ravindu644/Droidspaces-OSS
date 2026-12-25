@@ -118,6 +118,7 @@ struct ds_config {
   int hw_access;          /* --hw-access */
   int gpu_mode;           /* --gpu: mirror GPU nodes into isolated tmpfs /dev */
   int anland;             /* --anland: embed anland display daemon (Android) */
+  int zygone;             /* --zygone: bind Zygone's screen in (Android) */
   int volatile_mode;      /* --volatile */
   int unprivileged;       /* --unprivileged: run in a user namespace */
   int disable_ipv6;       /* --disable-ipv6 */

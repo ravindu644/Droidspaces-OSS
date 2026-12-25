@@ -221,6 +221,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
             "Skipping.");
   if (cfg->anland && !is_android())
     ds_warn("--anland is only applicable on Android. Skipping.");
+  if (cfg->zygone && !is_android())
+    ds_warn("--zygone is only applicable on Android. Skipping.");
 
   /* If no hostname specified, default to container name */
   if (cfg->hostname[0] == '\0') {
@@ -323,10 +325,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     }
   }
 
-  /* 2b. Android helper servers, before fork so their sockets exist when
-   * they are bind-mounted post-pivot. */
-  ds_android_helpers_sync(cfg);
-
   /* 3. Early pre-flight for volatile mode (before any host changes) */
   if (check_volatile_mode(cfg) < 0) {
     goto cleanup;
@@ -381,6 +379,12 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     ds_warn("Failed to mirror configuration to workspace for '%s': %s",
             cfg->container_name, strerror(errno));
   }
+
+  /* After the saves: which display this boot gets is about this phone at
+   * this moment, not for the file. Then the Android helper servers, before
+   * fork so their sockets exist when they are bind-mounted post-pivot. */
+  ds_zygone_resolve(cfg);
+  ds_android_helpers_sync(cfg);
 
   /* Parse environment file while host paths are reachable (before pivot_root)
    */

@@ -159,8 +159,10 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
                 cfg->hw_access ? "full" : (cfg->gpu_mode ? "GPU" : "none"),
                 &first);
 
-    if (is_android())
+    if (is_android()) {
       ds_json_int("anland", cfg->anland, &first);
+      ds_json_int("zygone", cfg->zygone, &first);
+    }
 
     if (access("/sys/fs/selinux/enforce", R_OK) == 0)
       ds_json_str("selinux",
@@ -321,6 +323,10 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     /* 7. Anland */
     if (is_android() && cfg->anland) {
       printf("  Anland: enabled\n");
+      feat_count++;
+    }
+    if (is_android() && cfg->zygone) {
+      printf("  Zygone: enabled\n");
       feat_count++;
     }
 

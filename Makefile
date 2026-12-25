@@ -130,6 +130,7 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/container/info.c \
        $(SRC_DIR)/container/restart.c \
        $(SRC_DIR)/android/helpers.c \
+       $(SRC_DIR)/android/zygone.c \
        $(SRC_DIR)/status/collect.c \
        $(SRC_DIR)/status/show.c \
        $(SRC_DIR)/cli/options.c \

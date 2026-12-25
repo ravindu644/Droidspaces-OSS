@@ -19,6 +19,17 @@ void ds_anland_daemon_stop(struct ds_config *cfg);
 int ds_setup_anland_socket(struct ds_config *cfg);
 void ds_anland_load_sock(struct ds_config *cfg);
 
+/* zygone.c. Zygone's own paths: ZG_DIR "/lock" in its src/session/session.c
+ * and its src/include/guest_files.h. */
+#define DS_ZYGONE_BIN "/data/local/zygone/bin/zygone"
+#define DS_ZYGONE_LOCK "/data/local/zygone/lock"
+#define DS_ZYGONE_HOST_DIR "/data/local/zygone/guest"
+#define DS_ZYGONE_GUEST_DIR "/run/zygone"
+int ds_zygone_installed(void);
+int ds_zygone_ready(void);
+void ds_zygone_resolve(struct ds_config *cfg);
+void ds_zygone_add_bind(struct ds_config *cfg);
+
 /* firmware.c */
 void firmware_path_add(const char *fw_path);
 void firmware_path_remove(const char *fw_path);

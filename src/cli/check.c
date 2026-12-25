@@ -431,6 +431,13 @@ int check_requirements_detailed(int json_output) {
   check_append("\n");
 
   if (json_mode) {
+    /* Not kernel features: what the app's Zygone Display switch goes by. It
+     * asks again each time its config form opens, since the daemon comes and
+     * goes within a boot. */
+    if (is_android()) {
+      ds_json_int("zygone", ds_zygone_installed(), &json_first);
+      ds_json_int("zygone_daemon", ds_zygone_ready(), &json_first);
+    }
     ds_json_str("version", DS_VERSION, &json_first);
     ds_json_int("requirements_met", missing_must == 0, &json_first);
     printf("}\n");
