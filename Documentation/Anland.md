@@ -12,13 +12,15 @@ Anland is an optional Wayland display path for Droidspaces. A Linux compositor p
 
 Anland is designed for Wayland compositors such as KDE Plasma Wayland. It handles the display path; Droidspaces still manages the container, rootfs, permissions, GPU access and startup.
 
+The other display path is [Zygone](Graphics-and-Audio.md), which puts an unpatched desktop on the phone's own screen. A container uses one of the two, never both.
+
 ## Requirements
 
 Before setting up Anland, make sure you have:
 
-1. **An Android device supported by Droidspaces.** Anland works with Droidspaces when **Anland Display** is enabled in the container configuration.
+1. **An Android device supported by Droidspaces, on Android 11 or newer.** The Anland 5.x app does not install below that. Anland works with Droidspaces when **Anland Display** is enabled in the container configuration.
 2. **A compositor backend patched for Anland.** KWin is the main supported backend. See the [Anland producers directory](https://github.com/SuperTurtleDev/anland/tree/legacy/producers) for available builds.
-3. **A compatible GPU.** Anland relies on the device sharing GPU buffers, and Qualcomm Snapdragon devices with Adreno GPUs are the recommended ones.
+3. **A compatible GPU, and its driver in the container.** Anland relies on the device sharing GPU buffers, and Qualcomm Snapdragon devices with Adreno GPUs are the recommended ones. Anland brings no GPU driver: on an Adreno, install [Mesa for Android Container](https://github.com/lfdevs/mesa-for-android-container) in the container.
 
 ## Step 1: Install an Anland backend
 
@@ -82,9 +84,7 @@ Edit the target container's configuration in Droidspaces.
 ### Required settings
 
 1. Turn on **GPU Access**. **Hardware Access** also satisfies this requirement, but GPU Access is sufficient, and it is the one an [unprivileged container](Features.md#unprivileged-container) can use.
-2. Turn on **Anland Display**.
-
-On the CLI, enable Anland with `--anland` or the `enable_anland` config key.
+2. Turn on **Anland Display**. This turns **Zygone Display** off, because a container uses one display path.
 
 ### Recommended settings
 

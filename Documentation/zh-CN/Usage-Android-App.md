@@ -32,7 +32,7 @@ keywords: droidspaces, android, app, guide, containers, panel, terminal, systemd
 
 长按卡片可打开菜单：
 
-- **编辑容器配置**：与安装时相同的表单。上面的每项设置都在[容器设置](./Features.md)中有说明。改动在下次启动时生效。
+- **编辑容器配置**：与安装时相同的表单。上面的每项设置都在[容器设置](./Features.md)中有说明。改动在下次启动时生效。集成与硬件下的 **Zygone 显示** 和 **Anland 显示** 是[在手机屏幕上显示桌面](./Graphics-and-Audio.md)的两种方式。
 - **迁移至稀疏镜像**：把目录形式的容器转换为 ext4 镜像文件。
 - **调整稀疏镜像容量**：修改镜像容器的上限。
 - **将容器导出为 tar 归档包**：把 rootfs 及其设置打包成可在另一台手机上安装的 `.tar.gz`。除非你选择包含环境变量，否则它们会被排除，因为其中常常含有敏感信息。
@@ -81,7 +81,7 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
   <img src="../resources/gallery/10-container-details.png" width="30%">
 </p>
 
-这里只显示运行中的容器，每个都带有运行时间、IP 地址、CPU 和内存。设置了内存或 CPU 限制时，用量会按限制显示。**终端** 可以直接从卡片打开 shell；开启了 [Anland 显示](./Anland.md)的容器，在桌面就绪后旁边会出现一个 **启动** 按钮。点卡片上的其他位置会打开容器详情。
+这里只显示运行中的容器，每个都带有运行时间、IP 地址、CPU 和内存。设置了内存或 CPU 限制时，用量会按限制显示。**终端** 可以直接从卡片打开 shell；开启了 [Anland 显示](./Anland.md)的容器，在桌面就绪后旁边会出现一个 **启动** 按钮。开启了 **Zygone 显示** 的容器没有按钮：它的桌面会自己占用手机屏幕，之后由 [Zygone 的应用](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app)把它带回来。点卡片上的其他位置会打开容器详情。
 
 ### 容器详情
 

@@ -12,6 +12,8 @@ Anland 是 Droidspaces 的可选 Wayland 显示方案。为 Anland 打过补丁�
 
 Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负责显示链路；容器、rootfs、权限、GPU 访问和启动流程仍由 Droidspaces 管理。
 
+另一条显示路径是 [Zygone](./Graphics-and-Audio.md)，它把未打补丁的桌面显示在手机自己的屏幕上。一个容器只用其中一条，不能两条同时用。
+
 推荐使用搭载 Adreno GPU 的高通 Snapdragon 设备。Anland 依赖设备侧的 GPU 缓冲区共享，高通设备通常兼容性更好。
 
 ## 更多 Anland 指南
@@ -34,9 +36,9 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 
 在配置 Anland 之前，请先确认满足以下条件：
 
-1. **支持 Droidspaces 的 Android 设备：** 在容器配置中启用 **Anland 显示** 后，Anland 即可与 Droidspaces 配合使用。
+1. **支持 Droidspaces 的 Android 设备，Android 11 或更新版本：** Anland 5.x 应用无法安装在更低的版本上。在容器配置中启用 **Anland 显示** 后，Anland 即可与 Droidspaces 配合使用。
 2. **打过 Anland 补丁的合成器后端：** 主要支持的后端是 KWin。可用的构建见 [Anland producers 目录](https://github.com/SuperTurtleDev/anland/tree/legacy/producers)。
-3. **兼容的 GPU：** 推荐使用搭载 Adreno GPU 的高通 Snapdragon 设备，兼容性更好。
+3. **兼容的 GPU，以及容器内的驱动：** 推荐使用搭载 Adreno GPU 的高通 Snapdragon 设备，兼容性更好。Anland 不提供 GPU 驱动：在 Adreno 上，请在容器内安装 [Mesa for Android Container](https://github.com/lfdevs/mesa-for-android-container)。
 
 <a id="backend"></a>
 
@@ -110,9 +112,7 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 ### 必需设置
 
 1. 打开 **GPU 访问**。**硬件访问** 也能满足这一要求，但 GPU 访问就足够了。
-2. 打开 **Anland 显示**。
-
-在 CLI 上，用 `--anland` 或配置键 `enable_anland` 启用 Anland。
+2. 打开 **Anland 显示**。这会关闭 **Zygone 显示**，因为一个容器只用一条显示路径。
 
 ### 推荐设置
 

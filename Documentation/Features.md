@@ -103,7 +103,30 @@ Hardware video codecs (`/dev/video*`) come along too. On a Linux host a privileg
 
 ### Anland Display
 
-`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone. The [Anland guide](Anland.md) walks through it.
+`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone, which needs Android 11 or newer. It cannot be on together with [Zygone Display](#zygone-display). The [Anland guide](Anland.md) walks through it.
+
+### Zygone Display
+
+`--zygone`, key `enable_zygone`. Android only. Shows the container's desktop on the phone's own screen, through [Zygone](https://github.com/ravindu644/zygone), a separate root module. When the container starts, Zygone's folder, `/data/local/zygone/guest`, is mounted at `/run/zygone` in it, with the Wayland socket a desktop connects to and a pipe for sound. [Display, audio and desktop](Graphics-and-Audio.md) has what the container needs next.
+
+In the app the switch can be turned on when all of this holds, and the row says which part does not:
+
+- The phone runs Android 10 or newer.
+- The Zygone module is installed. Without it, **How to install Zygone** under the switch opens Zygone's install guide.
+- Zygone's daemon is running.
+- No other installed container has the switch on, or a bind mount of Zygone's folder at `/run/zygone`.
+
+A switch that is on can always be turned off. Turning it on turns **Anland Display** off, and the other way round.
+
+The container boots even when it cannot have the screen, with a warning:
+
+- **No mount for that boot**: Zygone's folder is missing, another running container has the screen, or one of your own bind mounts puts something else at `/run/zygone`. The setting stays on.
+- **Zygone's daemon is not running**: the folder is mounted, and the desktop shows once the daemon is up.
+- **Anland Display is on too**, from the flags or an imported config: neither display starts until one is turned off.
+
+A bind mount of Zygone's folder at `/run/zygone` that you added yourself keeps working.
+
+With the switch on, `/run/droidspaces/container.config` inside the container has `enable_zygone=1` when this boot got the folder, and `0` when it did not.
 
 ## Resource limits
 
@@ -179,6 +202,8 @@ Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container w
 ### Environment Variables
 
 `--env=PATH`, key `env_file`. A file of `KEY=value` lines, one per line, `#` for comments. The variables are set for the container's init and for every `enter` and `run` session. The app edits the file for you.
+
+Inside, they are in `/run/droidspaces.env`, and login shells read them through `/etc/profile.d`. In `zsh`, `fish` or another shell that skips it, run `source /run/droidspaces.env` once after the container boots. Services that systemd starts do not get them.
 
 ### Bind Mounts
 

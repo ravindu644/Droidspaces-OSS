@@ -42,7 +42,7 @@ Open the **Containers** tab and tap **+**. You get two choices.
 
 ### From the repository
 
-**Repository** opens a list of distributions built for Droidspaces, filtered to your device's architecture. Ubuntu, Debian, Fedora, Arch, Alpine, OpenWrt and others are there, and some come with a desktop environment already wired up.
+**Repository** opens a list of distributions built for Droidspaces, filtered to your device's architecture. Ubuntu, Debian, Fedora, Arch, Alpine, OpenWrt and others are there, and the XFCE and bspwm images come with a desktop that is set up for [Zygone](#optional-a-desktop-on-the-phones-screen).
 
 1. Pick a distribution and tap **Download**. The file goes to your Downloads folder, and a notification tells you when it is done.
 2. Tap **Install** on the same card.
@@ -74,6 +74,10 @@ The app validates the archive, extracts it and applies a set of fixes that every
 The terminal keeps running in the background when you leave the screen, so you can come back to the same session later.
 
 If you prefer Termux or another terminal app, tap the container's card on the **Panel** tab to open its details, pick a user under **Available Users** and tap **Copy login**. Paste the command into a root shell.
+
+## Optional: a desktop on the phone's screen
+
+[Zygone](https://github.com/ravindu644/zygone), a separate root module for Android 10 and newer, puts a container's desktop on the phone's screen. [A desktop on the phone's screen](Cool-things-you-can-do.md#a-desktop-on-the-phones-screen) has the steps.
 
 ## Checking requirements later
 

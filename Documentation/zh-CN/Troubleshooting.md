@@ -3,7 +3,7 @@ title: 故障排查
 section: Reference
 order: 1
 desc: 常见 Droidspaces 问题的解决方法：现代发行版在旧内核上无法启动、容器内没有网络、DNS 解析失败、SELinux 损坏、稀疏镜像无法收缩，以及资源限制不生效。
-keywords: droidspaces, troubleshooting, systemd, hang, fix, network, dns, selinux, overlayfs, f2fs, container, errors, sparse, image, limits
+keywords: droidspaces, troubleshooting, systemd, hang, fix, network, dns, selinux, overlayfs, f2fs, container, errors, sparse, image, limits, desktop, termux, x11, zygone
 -->
 
 # 故障排查
@@ -121,6 +121,14 @@ dumpsys connectivity | sed 's/}}/\n/g' | grep 'InterfaceName: wlan0' | grep -o '
 **解决方法：** 移除该参数。它位于内核配置的 `CONFIG_CMDLINE`、启动镜像头部或引导程序中。容器仍会启动；只是对应的限制会被跳过。
 
 如果 `/proc/cgroups` 中根本没有该控制器的行，说明内核是 6.12 或更新版本，并且在构建时没有包含该控制器的 cgroup v1 代码。它在 cgroup v2 上仍然存在，Droidspaces 会从那里使用它。
+
+## 更新后桌面不再出现
+
+**症状：** 原本在 Termux:X11 应用里显示桌面的容器照常启动，但桌面没有出现，也没有声音。它的 Termux:X11、VirGL 和 PulseAudio 开关已不在配置里。
+
+**原因：** 通过 Termux 提供的 Termux:X11、VirGL 和 PulseAudio 支持已被移除。它们的旧设置仍留在容器的 `container.config` 中，但会被忽略。
+
+**解决方法：** 在 Android 10 或更新版本上改用 Zygone。它也能显示 XFCE 这类 X11 桌面：按[在手机屏幕上显示桌面](./Cool-things-you-can-do.md#desktop-on-screen)操作。
 
 ## 获取帮助
 

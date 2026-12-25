@@ -2,13 +2,13 @@
 title: 实用配方
 section: Recipes
 order: 1
-desc: 在手机上用 Droidspaces 搭建的东西：通过 Tailscale 让手机成为随处可访问的家庭服务器，并用 UFW 和 Fail2Ban 加固；在容器里运行 Docker；以及让 Wi-Fi 保持唤醒的看门狗。
-keywords: droidspaces, recipes, android, server, tailscale, ufw, fail2ban, docker, nested, container, wifi, power, save
+desc: 在手机上用 Droidspaces 搭建的东西：通过 Tailscale 让手机成为随处可访问的家庭服务器，并用 UFW 和 Fail2Ban 加固；在容器里运行 Docker；让 Wi-Fi 保持唤醒的看门狗；以及用 Zygone 在手机屏幕上显示桌面。
+keywords: droidspaces, recipes, android, server, tailscale, ufw, fail2ban, docker, nested, container, wifi, power, save, desktop, zygone, wayland
 -->
 
 # 实用配方
 
-三样人们会在手机上用 Droidspaces 搭建的东西。每一项都假设容器已经能启动并能上网，[安装指南](./Installation-Android.md)可以带你走到这一步。命令针对 Debian 和 Ubuntu；其他发行版也有相同的软件包，只是名称不同。
+四样人们会在手机上用 Droidspaces 搭建的东西。每一项都假设容器已经能启动并能上网，[安装指南](./Installation-Android.md)可以带你走到这一步。命令针对 Debian 和 Ubuntu；其他发行版也有相同的软件包，只是名称不同。
 
 ## 把手机变成随处可访问的家庭服务器
 
@@ -187,6 +187,26 @@ systemctl enable --now wifi-watchdog
 ```
 
 这个容器也要打开 **开机自启动**。
+
+<a id="desktop-on-screen"></a>
+
+## 在手机屏幕上显示桌面
+
+[Zygone](https://github.com/ravindu644/zygone) 把容器的桌面显示在手机自己的屏幕上，并带有触摸和声音。它是一个独立的 root 模块，需要 Android 10 或更新版本。
+
+**开始之前。** 你需要一个以 systemd 启动的容器。仓库中的 XFCE 和 bspwm 镜像已经配置好桌面：使用它们时，跳过第 3 步。
+
+**1. 安装 Zygone。** 在 KernelSU、Magisk 或 APatch 中把它的 zip 作为模块安装，然后重启。下载地址和对手机的测试见它的 [Getting started](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md) 页面。
+
+**2. 打开 Zygone 显示。** 长按容器的卡片，点 **编辑容器配置**，在集成与硬件下打开 **Zygone 显示**，然后保存。无法打开时，它下方的文字会[说明原因](./Features.md#zygone-display)。
+
+**3. 在容器中配置桌面：** [Plasma](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma/README.md)、[Plasma Mobile](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma-mobile/README.md) 或 [XFCE](https://github.com/ravindu644/zygone/blob/main/docs/desktops/xfce/README.md)。每个页面都有软件包、让桌面随容器启动的服务文件，以及声音的配置。
+
+**4. 启动容器，** 或者重启它。手机屏幕会切换到桌面，以后每次启动也是如此。
+
+按住音量下键 5 秒可回到 Android。[Zygone 的应用](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app)可以把桌面带回来。
+
+手机的 GPU，以及不以 root 运行的桌面，见[显示、音频与桌面](./Graphics-and-Audio.md)。
 
 ---
 

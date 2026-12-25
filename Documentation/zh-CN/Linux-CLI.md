@@ -77,6 +77,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 | `--allow-vts` | 配合 `--hw-access`，保留宿主机的 `tty1` 到 `tty6` 可见 | `allow_vts` |
 | `--gpu` | | `enable_gpu_mode` |
 | `--anland` | 仅 Android，通过 Anland 应用使用 Wayland 桌面 | `enable_anland` |
+| `--zygone` | 仅 Android，通过 Zygone 模块在手机屏幕上显示桌面 | `enable_zygone` |
 | `--enable-android-storage` | 仅 Android | `enable_android_storage` |
 
 **资源限制、安全与启动**

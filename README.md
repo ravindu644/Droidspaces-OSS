@@ -15,7 +15,7 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 
 - **A real Linux system, not a chroot, not PRoot, not a virtual machine.** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, `reboot` from inside the container, all of it works.
 - **Networking that works out of the box.** NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
-- **A desktop on your phone.** Anland for the display and Qualcomm's Turnip for the GPU. The display server starts with the container.
+- **A desktop on your phone.** With [Zygone](https://github.com/ravindu644/zygone), a separate root module, a container's desktop comes up on the phone's own screen, with touch, sound and the phone's GPU. [Anland](Documentation/Anland.md) is the other way, through its app.
 - **Containers inside containers.** Docker and Podman run inside a container, and **Allow Sandboxing** lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
 - **Root inside does not have to be root outside.** An [unprivileged container](Documentation/Features.md#unprivileged-container) runs in a user namespace, so its root is an ordinary user on the device. Pick it when you install, or convert a container later in the app.
 - **Hardware when you want it.** One toggle gives a container the real `/dev`: GPU, USB and block devices. The same binary runs on Linux for x86_64, aarch64, armhf, x86 and riscv64.
@@ -28,6 +28,7 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 - A rooted device. **KernelSU is recommended**. Magisk and APatch work too.
 - A kernel built with the options Droidspaces needs. Most stock kernels lack them. See the [kernel configuration guide](Documentation/Kernel-Configuration.md), or pick a phone from the [community-supported devices](Documentation/community-supported-devices.md) list, which links to ready-made kernels.
 - Kernel 3.10 or newer. For distributions with a current systemd, see [which kernel version to aim for](Documentation/Kernel-Configuration.md#which-kernel-version-to-aim-for).
+- Optional, for a desktop on the phone's screen: [Zygone](https://github.com/ravindu644/zygone), which needs Android 10 or newer.
 
 **Linux**
 
@@ -76,7 +77,7 @@ Everything below is also on the [documentation site](https://www.droidspaces.org
 | [Community-supported devices](Documentation/community-supported-devices.md) | Phones known to run Droidspaces, with kernel sources. |
 | [Container settings](Documentation/Features.md) | Each toggle and flag: what it does and when to use it. |
 | [Command line reference](Documentation/Linux-CLI.md) | Every command and option, the config file and JSON output. |
-| [Display, audio and desktop](Documentation/Graphics-and-Audio.md) | GPU acceleration on Android and Linux. |
+| [Display, audio and desktop](Documentation/Graphics-and-Audio.md) | A desktop on the phone's screen with Zygone, and where its guides for desktops, GPU drivers and sound are. |
 | [Anland](Documentation/Anland.md) | A Wayland desktop on Android through the Anland app, for KDE Plasma and other Wayland compositors. |
 | [Recipes](Documentation/Cool-things-you-can-do.md) | A phone as a home server with Tailscale, Docker inside a container, and more. |
 | [Troubleshooting](Documentation/Troubleshooting.md) | Symptoms, causes and fixes. |

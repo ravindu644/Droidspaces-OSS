@@ -2,13 +2,13 @@
 title: Recipes
 section: Recipes
 order: 1
-desc: Things to build with Droidspaces on a phone: a home server reachable through Tailscale and locked down with UFW and Fail2Ban, Docker inside a container, and a watchdog that keeps Wi-Fi awake.
-keywords: droidspaces, recipes, android, server, tailscale, ufw, fail2ban, docker, nested, container, wifi, power, save
+desc: Things to build with Droidspaces on a phone: a home server reachable through Tailscale and locked down with UFW and Fail2Ban, Docker inside a container, a watchdog that keeps Wi-Fi awake, and a desktop on the phone's screen with Zygone.
+keywords: droidspaces, recipes, android, server, tailscale, ufw, fail2ban, docker, nested, container, wifi, power, save, desktop, zygone, wayland
 -->
 
 # Recipes
 
-Three things people build with Droidspaces on a phone. Each one assumes a container that already starts and has internet, which the [installation guide](Installation-Android.md) gets you to. The commands are for Debian and Ubuntu; other distributions have the same packages under other names.
+Four things people build with Droidspaces on a phone. Each one assumes a container that already starts and has internet, which the [installation guide](Installation-Android.md) gets you to. The commands are for Debian and Ubuntu; other distributions have the same packages under other names.
 
 ## A phone as a home server, reachable from anywhere
 
@@ -191,6 +191,24 @@ systemctl enable --now wifi-watchdog
 ```
 
 Within a minute, `iw dev wlan0 get power_save` prints `Power save: off`. Turn on **Run at Boot** for this container too.
+
+## A desktop on the phone's screen
+
+[Zygone](https://github.com/ravindu644/zygone) puts a container's desktop on the phone's own screen, with touch and sound. It is a separate root module and needs Android 10 or newer.
+
+**Before you start.** You need a container that boots systemd. The XFCE and bspwm images from the repository have the desktop set up already: skip step 3 on those.
+
+**1. Install Zygone.** Add its zip as a module in KernelSU, Magisk or APatch, and reboot. Its [Getting started](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md) page has the download and a test of the phone.
+
+**2. Turn on Zygone Display.** Press and hold the container's card, tap **Edit Container Configuration**, turn on **Zygone Display** under Integration & Hardware, and save. When it cannot be turned on, the line under it [says why](Features.md#zygone-display).
+
+**3. Set up a desktop** in the container: [Plasma](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma/README.md), [Plasma Mobile](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma-mobile/README.md) or [XFCE](https://github.com/ravindu644/zygone/blob/main/docs/desktops/xfce/README.md). Each page has the packages, the service files that start the desktop with the container, and the sound.
+
+**4. Start the container,** or restart it. The phone's screen switches to the desktop, now and at every later start.
+
+Hold Volume Down for 5 seconds to go back to Android. [Zygone's app](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app) brings the desktop back.
+
+For the phone's GPU, and a desktop that does not run as root, see [Display, audio and desktop](Graphics-and-Audio.md).
 
 ---
 

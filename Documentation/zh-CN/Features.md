@@ -84,7 +84,32 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 ### Anland 显示
 
-`--anland`，键 `enable_anland`。仅限 Android。为容器启动 Anland 显示守护进程，这样为 Anland 打过补丁的 Wayland 合成器就能把桌面显示在 Anland 应用里。需要 GPU 访问、容器内打过补丁的合成器，以及手机上的 Anland 应用。[Anland 指南](./Anland.md)有完整步骤。
+`--anland`，键 `enable_anland`。仅限 Android。为容器启动 Anland 显示守护进程，这样为 Anland 打过补丁的 Wayland 合成器就能把桌面显示在 Anland 应用里。需要 GPU 访问、容器内打过补丁的合成器，以及手机上的 Anland 应用，该应用需要 Android 11 或更新版本。它不能与 [Zygone 显示](#zygone-display)同时开启。[Anland 指南](./Anland.md)有完整步骤。
+
+<a id="zygone-display"></a>
+
+### Zygone 显示
+
+`--zygone`，键 `enable_zygone`。仅限 Android。通过独立的 root 模块 [Zygone](https://github.com/ravindu644/zygone)，把容器的桌面显示在手机自己的屏幕上。容器启动时，Zygone 的文件夹 `/data/local/zygone/guest` 会挂载到容器内的 `/run/zygone`，里面有供桌面连接的 Wayland 套接字和声音管道。容器接下来需要什么，见[显示、音频与桌面](./Graphics-and-Audio.md)。
+
+在 App 中，只有满足以下全部条件才能打开这个开关，这一行会说明缺的是哪一项：
+
+- 手机运行 Android 10 或更新版本。
+- 已安装 Zygone 模块。没有安装时，开关下方的 **How to install Zygone** 会打开 Zygone 的安装指南。
+- Zygone 的守护进程正在运行。
+- 没有其他已安装的容器打开了这个开关，或把 Zygone 的文件夹绑定到 `/run/zygone`。
+
+已经打开的开关随时可以关闭。打开它会关闭 **Anland 显示**，反过来也一样。
+
+容器得不到屏幕时也会照常启动，并给出警告：
+
+- **这次启动不挂载**：Zygone 的文件夹不存在、另一个正在运行的容器拥有屏幕，或者你自己的某个 bind 挂载把别的东西放在了 `/run/zygone`。设置保持开启。
+- **Zygone 的守护进程没有运行**：文件夹照样挂载，守护进程起来后桌面就会显示。
+- **Anland 显示也开启了**（来自命令行参数或导入的配置）：两个显示都不启动，直到关闭其中一个。
+
+你自己添加的、把 Zygone 文件夹绑定到 `/run/zygone` 的挂载照常工作。
+
+开关打开时，如果这次启动得到了该文件夹，容器内的 `/run/droidspaces/container.config` 中有 `enable_zygone=1`，没有得到时则为 `0`。
 
 ## 资源限制
 
@@ -142,6 +167,8 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 ### 环境变量
 
 `--env=PATH`，键 `env_file`。一个由 `KEY=value` 行组成的文件，每行一个，`#` 开头为注释。这些变量会为容器的 init 以及每个 `enter` 和 `run` 会话设置。App 会替你编辑该文件。
+
+在容器内，它们位于 `/run/droidspaces.env`，登录 shell 通过 `/etc/profile.d` 读取。在 `zsh`、`fish` 或其他跳过它的 shell 中，容器启动后执行一次 `source /run/droidspaces.env`。由 systemd 启动的服务拿不到这些变量。
 
 ### Bind 挂载
 

@@ -40,7 +40,7 @@ Every installed container, with the buttons to run it. A card shows the name, **
 
 The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 
-- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. One row is only here: **Container Type**, under Security & Boot, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
+- **Edit Container Configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. **Zygone Display** and **Anland Display**, under Integration & Hardware, are the two ways to [a desktop on the phone's screen](Graphics-and-Audio.md). One row is only here: **Container Type**, under Security & Boot, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
 - **Migrate to a sparse image**: converts a directory container to an ext4 image file.
 - **Resize the sparse image**: changes the ceiling of an image container. It replaces Migrate on image containers.
 - **Export container as tarball**: packs the rootfs and its settings into a `.tar.gz` you can install on another phone. A container with environment variables gets a dialog first: leave **Include environment variables** off for archives you share, since they often hold secrets.
@@ -94,7 +94,7 @@ Name and hostname, then the container type ([privileged or unprivileged](Feature
 Live stats for the containers that are running: distribution, uptime, IP address, CPU and RAM. With a memory or CPU limit set, usage is shown against the limit.
 
 - **Terminal**: opens a shell in the container. It reads **Restore** when sessions are already open.
-- **Anland**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app. If the app is not installed, a message says so.
+- **Anland**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app. If the app is not installed, a message says so. A container with **Zygone Display** on has no button here: its desktop takes the phone's screen by itself, and [Zygone's app](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app) brings it back.
 - **Tap anywhere else on the card**: opens the container's details.
 
 ### Container details

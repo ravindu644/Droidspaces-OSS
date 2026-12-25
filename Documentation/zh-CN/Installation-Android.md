@@ -42,7 +42,7 @@ Android 上的一切都在应用内完成，从安装后端到在运行中的容
 
 ### 从仓库安装
 
-**仓库** 会打开一个为 Droidspaces 构建的发行版列表，并按你设备的架构过滤。里面有 Ubuntu、Debian、Fedora、Arch、Alpine、OpenWrt 等，部分还预配好了桌面环境。
+**仓库** 会打开一个为 Droidspaces 构建的发行版列表，并按你设备的架构过滤。里面有 Ubuntu、Debian、Fedora、Arch、Alpine、OpenWrt 等，其中的 XFCE 和 bspwm 镜像带有为 [Zygone](#zygone-desktop) 配置好的桌面。
 
 1. 选择一个发行版，点 **下载**。文件会保存到你的下载文件夹，完成后会有通知。
 2. 在同一张卡片上点 **安装**。
@@ -79,6 +79,12 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
 离开该界面后，终端会在后台继续运行，之后可以回到同一个会话。
 
 如果你更习惯 Termux 或其他终端应用，在 **面板** 标签页点容器卡片打开详情，在 **可用用户** 下选择一个用户，点 **复制登录命令**，然后把命令粘贴到 root shell 中。
+
+<a id="zygone-desktop"></a>
+
+## 可选：在手机屏幕上显示桌面
+
+[Zygone](https://github.com/ravindu644/zygone) 是一个独立的 root 模块，适用于 Android 10 及更新版本，把容器的桌面显示在手机屏幕上。步骤见[在手机屏幕上显示桌面](./Cool-things-you-can-do.md#desktop-on-screen)。
 
 ## 稍后检查要求
 

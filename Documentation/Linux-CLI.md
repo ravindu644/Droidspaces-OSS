@@ -214,6 +214,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 | `--allow-vts` | with `--hw-access`, leave the host's `tty1` to `tty6` visible | `allow_vts` |
 | `--gpu` | | `enable_gpu_mode` |
 | `--anland` | Android only, Wayland desktop through the Anland app | `enable_anland` |
+| `--zygone` | Android only, a desktop on the phone's screen through the Zygone module | `enable_zygone` |
 
 **Resource limits**
 
@@ -290,7 +291,7 @@ Every JSON output is one flat object on one line, with strings and integers only
 
 - `host_platform` (`Android` or `Linux`), `host_arch`, `ram_total_kb`.
 - `networking_mode` (`NAT`, `host`, `none`, `gateway` or `macvlan`), then by mode: `nat_ip` and `upstream_interfaces`; `gateway_container`, `gateway_net`, `gateway_bridge` and `gateway_iface`; or `macvlan_parent` and `macvlan_mode`.
-- `disable_ipv6`, `hw_access` (`full`, `GPU` or `none`), and on Android `android_storage` and `anland`.
+- `disable_ipv6`, `hw_access` (`full`, `GPU` or `none`), and on Android `android_storage`, `anland` and `zygone`. For a running container `zygone` is `1` only when that boot got Zygone's folder.
 - `selinux` (`Permissive` or `Enforcing`) on a host with SELinux.
 - `volatile_mode`, `unprivileged`, `force_cgroup_v1`, `memory_limit` (bytes), `cpu_quota`, `cpu_period`, `cpuset_cpus` (the CPUs a pinned container runs on, empty when it is not pinned), `pids_limit`, `sandboxing_allowed`, `vts_allowed`, `foreground_mode`, `dns_servers`, `port_forwards`, `privileged_mode` (when set), `bind_mount_count`, `env_var_count`.
 
@@ -302,7 +303,7 @@ Keys that do not apply are left out, and the limits are read from the container'
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
 ```
 
-One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed.
+One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed. On Android there are two more, which are not kernel probes: `zygone` is `1` with the Zygone module installed, and `zygone_daemon` is `1` while its daemon serves the screen.
 
 ## Examples
 

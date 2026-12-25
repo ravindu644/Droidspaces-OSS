@@ -3,7 +3,7 @@ title: Troubleshooting
 section: Reference
 order: 1
 desc: Fixes for common Droidspaces problems: a modern distribution that will not boot on an old kernel, no network inside the container, DNS failures, SELinux damage, sparse images that do not shrink, and resource limits that do not apply.
-keywords: droidspaces, troubleshooting, systemd, hang, fix, network, dns, selinux, overlayfs, f2fs, container, errors, sparse, image, limits
+keywords: droidspaces, troubleshooting, systemd, hang, fix, network, dns, selinux, overlayfs, f2fs, container, errors, sparse, image, limits, desktop, termux, x11, zygone
 -->
 
 # Troubleshooting
@@ -186,6 +186,14 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 **Cause.** Those tools print Nerd Font glyphs from the Unicode private use area. A font draws them only if it contains them. Builds after 7.6.0 default to a font that does. An older build, or a custom font you imported that is not a Nerd Font, does not.
 
 **Fix.** Update the app, or open **Font family** in the terminal appearance settings and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
+
+## The desktop no longer comes up after an update
+
+**Symptom.** A container that showed its desktop in the Termux:X11 app starts as before, but the desktop does not appear and there is no sound. Its Termux:X11, VirGL and PulseAudio switches are no longer in the configuration.
+
+**Cause.** Support for Termux:X11, VirGL and PulseAudio through Termux was removed. Their old settings stay in the container's `container.config`, and are ignored.
+
+**Fix.** Use Zygone, on Android 10 or newer. It shows X11 desktops such as XFCE too: follow [a desktop on the phone's screen](Cool-things-you-can-do.md#a-desktop-on-the-phones-screen).
 
 ## Getting help
 
