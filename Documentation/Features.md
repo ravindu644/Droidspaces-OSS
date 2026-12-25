@@ -120,7 +120,7 @@ A switch that is on can always be turned off. Turning it on turns **Anland Displ
 
 The container boots even when it cannot have the screen, with a warning:
 
-- **No mount for that boot**: Zygone's folder is missing, another running container has the screen, or one of your own bind mounts puts something else at `/run/zygone`. The setting stays on.
+- **No mount for that boot**: Zygone's folder is missing, or one of your own bind mounts puts something else at `/run/zygone`. The setting stays on.
 - **Zygone's daemon is not running**: the folder is mounted, and the desktop shows once the daemon is up.
 - **Anland Display is on too**, from the flags or an imported config: neither display starts until one is turned off.
 

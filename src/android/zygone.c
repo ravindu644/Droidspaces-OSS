@@ -7,8 +7,8 @@
 
 /* Zygone is a separate root module whose daemon turns the phone's screen into
  * a Wayland socket. It keeps the socket, with its sound and settings pipes,
- * in one folder, and a container has the screen once that folder is bound at
- * /run/zygone. --zygone makes that bind. Nothing of Zygone runs from here. */
+ * in one folder, and a container can reach the screen once that folder is
+ * bound at /run/zygone. --zygone makes that bind. Nothing of Zygone runs from here. */
 
 #include "droidspaces.h"
 
@@ -73,20 +73,7 @@ static int binds_zygone(const struct ds_config *cfg) {
   return 0;
 }
 
-struct zygone_holder {
-  const char *self;
-  char name[256];
-};
-
-static void find_holder(struct ds_config *booted, pid_t pid, void *arg) {
-  (void)pid;
-  struct zygone_holder *h = arg;
-  if (!h->name[0] && strcmp(booted->container_name, h->self) != 0 &&
-      (booted->zygone || binds_zygone(booted)))
-    safe_strncpy(h->name, booted->container_name, sizeof(h->name));
-}
-
-/* Whether this boot gets the screen. Called after the config is saved and
+/* Whether this boot gets the folder. Called after the config is saved and
  * before the Android helpers start: every reason below is about this phone at
  * this moment, so it turns a display off for this boot only, never in the
  * file. The monitor then tells the host, and
@@ -129,19 +116,12 @@ void ds_zygone_resolve(struct ds_config *cfg) {
     return;
   }
 
-  /* One container at a time. What the others booted with comes from their
-   * monitors, never from a file a guest can write. Two starts at the same
-   * moment can both pass: each holds only its own lock, and Zygone then
-   * shows the first desktop that connects. */
-  struct zygone_holder h = {.self = cfg->container_name};
-  ds_cmd_for_each(find_holder, &h);
-  if (h.name[0]) {
-    ds_warn("Zygone: '%s' has the screen, and one container at a time gets "
-            "it. Skipping.",
-            h.name);
-    return;
-  }
-
+  /* Other containers are not asked: any number of them can have the folder.
+   * Whose desktop is shown is the daemon's to say, at the socket, where the
+   * first guest to connect keeps the screen until it is gone (let_in() in
+   * Zygone's src/session/session.c). The sound and settings pipes beside it
+   * have no such rule, by Zygone's design: whoever has the folder can use
+   * them. */
   /* Not a reason to skip: the folder is what gets bound, and the daemon
    * makes its socket in there whenever it starts. */
   if (!ds_zygone_ready())
