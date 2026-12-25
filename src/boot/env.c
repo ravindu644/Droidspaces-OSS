@@ -76,15 +76,6 @@ void ds_env_boot_setup(struct ds_config *cfg) {
   for (int i = 0; i < cfg->env_var_count; i++) {
     setenv(cfg->env_vars[i].key, cfg->env_vars[i].value, 1);
   }
-
-  /* Inject DISPLAY for Termux-X11 containers (written to /run/droidspaces.env
-   * and sourced by /etc/profile.d/droidspaces_env.sh) */
-  if (is_android() && cfg->x11)
-    setenv("DISPLAY", TX11_DISPLAY_STR, 1);
-  if (is_android() && cfg->virgl)
-    setenv("GALLIUM_DRIVER", "virpipe", 1);
-  if (is_android() && cfg->pulseaudio)
-    setenv("PULSE_SERVER", "unix:" DS_PULSE_SOCKET, 1);
 }
 
 void ds_env_save(const char *path, struct ds_config *cfg) {
@@ -113,13 +104,6 @@ void ds_env_save(const char *path, struct ds_config *cfg) {
     fprintf(f, "'\n");
   }
 
-  /* Write DISPLAY for Termux-X11 containers so /etc/profile.d picks it up */
-  if (is_android() && cfg->x11)
-    fprintf(f, "export DISPLAY='" TX11_DISPLAY_STR "'\n");
-  if (is_android() && cfg->virgl)
-    fprintf(f, "export GALLIUM_DRIVER='virpipe'\n");
-  if (is_android() && cfg->pulseaudio)
-    fprintf(f, "export PULSE_SERVER='unix:" DS_PULSE_SOCKET "'\n");
   if (ds_mount_api_shim_wanted(cfg))
     fprintf(f, "export LIBMOUNT_FORCE_MOUNT2='always'\n");
 

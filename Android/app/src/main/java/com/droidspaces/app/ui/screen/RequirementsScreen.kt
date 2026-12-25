@@ -105,14 +105,6 @@ fun RequirementsScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Termux Requirements Section
-                ExpandableKernelRequirementsSection(
-                    title = context.getString(R.string.termux_requirements),
-                    code = "# Run this command inside Termux to install dependencies needed for Termux:X11, VirGL and PulseAudio\n\ncurl -fsSL https://github.com/ravindu644/Droidspaces-OSS/raw/refs/heads/dev/scripts/setup-termux.sh | bash",
-                    guideUrl = null,
-                    snackbarHostState = snackbarHostState
-                )
-
                 // non-GKI Kernel Requirements Section
                 ExpandableKernelRequirementsSection(
                     title = context.getString(R.string.kernel_requirements_nongki),
@@ -351,7 +343,7 @@ CONFIG_TMPFS_XATTR=y
 private fun ExpandableKernelRequirementsSection(
     title: String,
     code: String,
-    guideUrl: String? = null,
+    guideUrl: String,
     snackbarHostState: SnackbarHostState
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -417,7 +409,7 @@ private fun ExpandableKernelRequirementsSection(
 private fun CodeBox(
     code: String,
     modifier: Modifier = Modifier,
-    guideUrl: String? = null,
+    guideUrl: String,
     snackbarHostState: SnackbarHostState
 ) {
     val context = LocalContext.current
@@ -455,29 +447,27 @@ private fun CodeBox(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (guideUrl != null) {
-                    TextButton(
-                        onClick = {
-                            try {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(guideUrl))
-                                context.startActivity(intent)
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "Failed to open link", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.padding(end = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = context.getString(R.string.guide),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                TextButton(
+                    onClick = {
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(guideUrl))
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Failed to open link", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.padding(end = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = context.getString(R.string.guide),
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
 
                 CardButton(context.getString(R.string.copy), Icons.Default.ContentCopy) {

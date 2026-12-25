@@ -40,15 +40,14 @@ static void mount_pristine_proc_sys(void) {
     ds_warn("[SEC] pristine sysfs for sandboxing failed: %s", strerror(errno));
 }
 
-/* Park one of the host's sockets for init to bind to its place. It sits
- * behind directories only the host's root can search (Termux keeps its prefix
- * 0700), which root of the user namespace is not. */
+/* Park one of the host's sockets for init to bind to its place: by the time
+ * init does, the host's tree is gone from its namespace. */
 static void host_stage_socket(const char *src, const char *name,
                               const char *label) {
   char park[64];
   snprintf(park, sizeof(park), DS_PARK_DIR "/%s", name);
-  /* By descriptor, and a socket or nothing: /tmp/.X11-unix on a Linux host is
-   * everybody's to write in, and a link there must not pick what we bind. */
+  /* By descriptor, and a socket or nothing: a link must not pick what we
+   * bind. */
   struct stat st;
   int fd = open(src, O_PATH | O_NOFOLLOW | O_CLOEXEC);
   if (fd < 0 || fstat(fd, &st) < 0 || !S_ISSOCK(st.st_mode)) {
@@ -244,19 +243,9 @@ int boot_host_stage(struct ds_config *cfg) {
   }
   nftw("dev", shift_owner, 16, FTW_PHYS | FTW_MOUNT);
 
-  /* The servers were started before the monitor forked */
-  if (is_android()) {
-    if (cfg->x11)
-      host_stage_socket(TX11_SOCK_DIR "/" TX11_DISPLAY_SOCK, "x11", "X11");
-    if (cfg->virgl)
-      host_stage_socket(TX11_VIRGL_SOCKET, "virgl", "VirGL");
-    if (cfg->pulseaudio)
-      host_stage_socket(TX11_PULSE_SOCKET, "pulse", "PulseAudio");
-    if (cfg->anland && cfg->anland_sock[0])
-      host_stage_socket(cfg->anland_sock, "anland", "Anland");
-  } else if (cfg->x11) {
-    host_stage_socket(DS_X11_CONTAINER_DIR "/X0", "x11", "X11");
-  }
+  /* The broker was started before the monitor forked */
+  if (is_android() && cfg->anland && cfg->anland_sock[0])
+    host_stage_socket(cfg->anland_sock, "anland", "Anland");
 
   host_stage_binds(cfg);
   return 0;
@@ -274,7 +263,7 @@ int internal_boot(struct ds_config *cfg) {
 
   /* Pre-open the container log file before namespace isolation / pivot_root.
    * The FD survives mount namespace changes, ensuring all post-pivot logs
-   * (X11 bridge, bind mounts, init exec) are captured in the host log. */
+   * (socket bridge, bind mounts, init exec) are captured in the host log. */
   if (!cfg->unprivileged) /* boot_host_stage() opened it, we no longer can */
     ds_open_container_log(cfg);
 
@@ -554,8 +543,7 @@ int internal_boot(struct ds_config *cfg) {
     goto boot_fail;
   }
 
-  /* 13. Setup /tmp: always mount a fresh isolated tmpfs.
-   * The X11 socket is bind-mounted into it later at /tmp/.X11-unix. */
+  /* 13. Setup /tmp: always mount a fresh isolated tmpfs. */
   if (domount("tmpfs", "tmp", "tmpfs", MS_NOSUID | MS_NODEV, "mode=1777") < 0)
     ds_warn("Failed to mount tmpfs at /tmp: %s", strerror(errno));
 
@@ -671,8 +659,8 @@ int internal_boot(struct ds_config *cfg) {
   if (!cfg->unprivileged)
     fix_networking_rootfs(cfg);
 
-  /* 20. Setup GPU groups and X11 socket (AFTER pivot_root). It opens files of
-   * the rootfs, and a symlink there must not lead into .old_root: step 21b
+  /* 20. Setup GPU groups and Anland socket (AFTER pivot_root). It opens files
+   * of the rootfs, and a symlink there must not lead into .old_root: step 21b
    * for an unprivileged container. */
   if (!cfg->unprivileged)
     setup_hardware_access(cfg);
@@ -682,7 +670,7 @@ int internal_boot(struct ds_config *cfg) {
            cfg->custom_init[0] ? cfg->custom_init : DS_DEFAULT_INIT);
 
   /* 20b. The config this boot uses, for the guest to read: scripts inside
-   * check net_mode= or enable_x11= here. It is information only, read-only,
+   * check net_mode= here. It is information only, read-only,
    * and the host never reads it back. Root in here can rewrite it, so what
    * the container booted with comes from its monitor (container/command.c). */
   mkdir("run/droidspaces", 0755);

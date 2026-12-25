@@ -26,7 +26,7 @@ class Cli(DsTest):
         for cmd in ("start", "stop", "restart", "enter", "run", "info", "pid", "show", "scan", "check", "help", "version", "daemon", "mode"):
             self.assertRegex(out, re.compile(rf"^\s+{cmd}\b", re.M), f"{cmd} missing from help")
         for flag in ("--rootfs", "--rootfs-img", "--name", "--hostname", "--conf", "--net", "--gateway", "--macvlan-parent",
-                     "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu", "--x11",
+                     "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu",
                      "--memory", "--allow-swap", "--cpus", "--cpuset-cpus", "--pids-limit", "--privileged", "--allow-sandboxing",
                      "--allow-vts", "--foreground", "--init", "--user", "--stdin", "--env", "--bind", "--reset", "--json", "--version"):
             self.assertIn(flag, out, f"{flag} missing from help")
@@ -73,7 +73,7 @@ class Cli(DsTest):
     def test_option_mistakes_are_named(self):
         # Each case once printed "Unknown or incomplete option", --memory with
         # a raw byte where the letter should be
-        for args, msg in ((["--v"], "Ambiguous option: --v could be --volatile, --virgl"),
+        for args, msg in ((["--v"], "Ambiguous option: --v could be --volatile, --version"),
                           (["--memory"], "--memory needs a value"),
                           (["-n"], "--name (-n) needs a value"),
                           (["--json=1", "show"], "--json takes no value"),

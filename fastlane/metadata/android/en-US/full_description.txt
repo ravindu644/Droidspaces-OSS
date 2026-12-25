@@ -4,7 +4,7 @@ There is no emulation and no virtual machine, so programs run at native speed. O
 
 • <b>A real Linux system, not a chroot, not PRoot, not a virtual machine.</b> Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, reboot from inside the container, all of it works.
 • <b>Networking that works out of the box.</b> NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
-• <b>A desktop on your phone.</b> Anland or Termux:X11 for the display, VirGL or Qualcomm's Turnip for the GPU, and PulseAudio for sound.
+• <b>A desktop on your phone.</b> Anland for the display and Qualcomm's Turnip for the GPU.
 • <b>Containers inside containers.</b> Docker and Podman run inside a container, and Allow Sandboxing lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
 • <b>Hardware when you want it.</b> One toggle gives a container the real /dev: GPU, USB and block devices.
 • <b>Containers that stay up.</b> A container can start at boot, before you unlock the phone, and keeps running whether the app is open, closed or uninstalled.

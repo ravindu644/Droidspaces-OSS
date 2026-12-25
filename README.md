@@ -15,7 +15,7 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 
 - **A real Linux system, not a chroot, not PRoot, not a virtual machine.** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, `reboot` from inside the container, all of it works.
 - **Networking that works out of the box.** NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
-- **A desktop on your phone.** Anland or Termux:X11 for the display, VirGL or Qualcomm's Turnip for the GPU, and PulseAudio for sound. The display, VirGL and sound servers start with the container.
+- **A desktop on your phone.** Anland for the display and Qualcomm's Turnip for the GPU. The display server starts with the container.
 - **Containers inside containers.** Docker and Podman run inside a container, and **Allow Sandboxing** lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
 - **Root inside does not have to be root outside.** An [unprivileged container](Documentation/Features.md#unprivileged-container) runs in a user namespace, so its root is an ordinary user on the device. Pick it when you install, or convert a container later in the app.
 - **Hardware when you want it.** One toggle gives a container the real `/dev`: GPU, USB and block devices. The same binary runs on Linux for x86_64, aarch64, armhf, x86 and riscv64.
@@ -76,7 +76,7 @@ Everything below is also on the [documentation site](https://www.droidspaces.org
 | [Community-supported devices](Documentation/community-supported-devices.md) | Phones known to run Droidspaces, with kernel sources. |
 | [Container settings](Documentation/Features.md) | Each toggle and flag: what it does and when to use it. |
 | [Command line reference](Documentation/Linux-CLI.md) | Every command and option, the config file and JSON output. |
-| [Display, audio and desktop](Documentation/Graphics-and-Audio.md) | GPU acceleration, sound and a desktop environment on Android and Linux. |
+| [Display, audio and desktop](Documentation/Graphics-and-Audio.md) | GPU acceleration on Android and Linux. |
 | [Anland](Documentation/Anland.md) | A Wayland desktop on Android through the Anland app, for KDE Plasma and other Wayland compositors. |
 | [Recipes](Documentation/Cool-things-you-can-do.md) | A phone as a home server with Tailscale, Docker inside a container, and more. |
 | [Troubleshooting](Documentation/Troubleshooting.md) | Symptoms, causes and fixes. |

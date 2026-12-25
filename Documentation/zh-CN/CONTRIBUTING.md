@@ -474,7 +474,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `ds_open_container_log` / `ds_close_container_log` | | 把 `ds_log` 输出同时写进容器日志 |
 
 调试通道是方括号前缀，不是命令行开关。以 `[DEBUG]`、`[NET]`、`[CGROUP]`、`[SEC]`、`[IPT]`、
-`[VIRT]`、`[GPU]`、`[FW]`、`[DHCP]`、`[X11]`、`[VirGL]`、`[PulseAudio]` 或 `[Anland]` 开头的
+`[VIRT]`、`[GPU]`、`[FW]`、`[DHCP]` 或 `[Anland]` 开头的
 消息会写进日志文件但不打印到终端。请用它，不要新增 verbose 开关。
 
 ### C 后端：字符串
@@ -483,12 +483,10 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | --- | --- |
 | `safe_strncpy(dst, src, size)` | `strcpy` 和 `strncpy` 的替代。NULL 安全，总是补终止符，截断时告警 |
 | 带返回值检查的 `snprintf` | `sprintf` 和 `strcat` 的替代。没有封装，而 `-Wformat-truncation=2 -Werror` 意味着你必须处理截断 |
-| `ds_split_flags` / `ds_free_split_flags` | 切分用户传入的 flag 字符串，会拒绝 shell 元字符 |
 | `ds_parse_iface_csv` | 解析逗号分隔的网卡名列表 |
 | `ds_format_uptime`、`ds_parse_size`、`ds_format_size` | 运行时长字符串，以及 `1G`、`512M` 这类字节数 |
 | `sanitize_container_name`、`validate_container_name`、`reject_container_name`、`parse_and_validate_names` | 处理用户输入的容器名。`reject_container_name` 是参数解析时的一步到位版本 |
 | `validate_bind_destination` | 拒绝会覆盖容器内部结构的挂载目标 |
-| `ds_shell_metachars`（`src/core/string.c`） | 被拒绝元字符集合的唯一来源。引用它，不要重新敲一遍 |
 
 ### C 后端：文件与路径
 
@@ -515,13 +513,12 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | 符号 | 何时使用 |
 | --- | --- |
 | `run_command_quiet`、`run_command_log` | 执行外部程序。这是唯一被认可的方式。本仓库没有 `system()` |
-| `ds_spawn_daemon(child_fn, user_data, log_file, tag, label)` | fork 一个长期存活的辅助进程。通过 ready 管道确认 `execv` 成功，并挂上日志中继 |
+| `ds_spawn_daemon(child_fn, user_data, log_file, tag, label)` | fork 一个长期存活的辅助进程。等待 ready 管道确认其已启动，并挂上日志中继 |
 | `ds_daemon_child_preamble()` | 在这类子进程里第一个调用，此时还是 root |
 | `ds_oom_protect()` | 尽力而为的 OOM 分数保护 |
 | `ds_thread_create(tid, fn, arg)` | 在通过 signalfd 等待信号的进程中启动辅助线程。线程启动时屏蔽所有信号，因此不会抢走发给主线程的信号。不要在监视器中直接调用 `pthread_create` |
 | `ds_daemon_read_pid` / `write_pid` / `remove_pid` | pid 文件生命周期。读取时会检查进程是否存活 |
-| `ds_global_daemon_stop(...)` | 统一的 SIGTERM、轮询、SIGKILL、回收、删除文件流程 |
-| `wait_for_socket_or_death(pid, path, timeout_ms, interval_us)` | 等待套接字出现，服务端一死就提前返回。用它代替 sleep 轮询。仅限 `android/`，声明在它的 `internal.h` 中；其他目录需要时把原型移到 `android.h` |
+| `ds_daemon_stop(...)` | 统一的 SIGTERM、轮询、SIGKILL、回收、删除文件流程 |
 | `ds_send_fd` / `ds_recv_fd` | SCM_RIGHTS 文件描述符传递 |
 | `collect_pids`、`read_and_validate_pid` | 快照 `/proc`，以及读取 pid 文件并检查存活 |
 | `ds_container_lock(name, wait)` / `ds_container_unlock(fd)` | 每个容器的生命周期锁，基于 `flock`。**任何**修改容器磁盘状态（pidfile、挂载、cgroup）的操作都必须持有它，监视器也不例外。命令传入 `wait=0` 并在忙时报错；监视器传入 `wait=1`。持锁后根据实际状态决定要做什么 |
@@ -618,7 +615,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `ds_cmd_get_config(name, cfg, pid)`、`ds_cmd_get_pid(name)`、`ds_cmd_for_each(visit, arg)` | 运行中容器启动时使用的配置及其 init pid，取自它的 monitor 命令套接字 `@droidspaces/<name>/command`。这是两者唯一的来源：主机从不读取客体自己的那份副本 |
 | `ds_peer_in_pidns(peer_pid)` | 必须失败即拒绝。pid 为 0 表示对端无法映射进我们的命名空间，readlink 失败表示我们无法证明其归属，两种情况都拒绝。这里一旦失败即放行，调用方就能复用已死的 pid 逃逸到主机 root |
 | `ds_bind_mount_socket(src, dst, uid, label)` | 向容器可控目录写入时防软链接竞态的标准做法 |
-| `set_selinux_context`、`get_selinux_context`、`ds_selinux_dyntransition`、`ds_selinux_enter_domain`、`ds_drop_privileges`、`ds_resolve_termux_uid` | SELinux 与权限处理。`ds_selinux_dyntransition`、`ds_drop_privileges` 和 `ds_resolve_termux_uid` 仅限 `android/`，声明在它的 `internal.h` 中 |
+| `set_selinux_context`、`ds_selinux_enter_domain` | SELinux 与权限处理 |
 
 任何安全检查上写着"无法确定，那就放行"的注释都是 Bug。在信任边界上无法证明，就意味着拒绝。
 

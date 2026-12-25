@@ -8,48 +8,34 @@
 #include "droidspaces.h"
 #include <time.h>
 
-#include "internal.h"
-
 /* Daemon lifecycle helpers
  *
- * Shared building blocks for android/x11.c, android/virgl.c,
- * android/pulseaudio.c and android/anland/anland.c.  Generic (not
+ * Building blocks for android/anland/anland.c.  Generic (not
  * Android-specific). */
 
-/* A daemon pidfile is "<pid> <starttime>\n<flags>". Pids/ survives a device
- * reboot, and by then the pid can belong to any process, which a stop would
- * SIGKILL. The starttime ties it to the process that was spawned. A file
- * written before the starttime existed has none, so *legacy is set and the
- * pid is trusted as it always was. The file lands in buf for the flags. */
-static pid_t daemon_pidfile_load(const char *filename, char *buf, size_t size,
-                                 int *legacy) {
-  char path[PATH_MAX];
+/* A daemon pidfile is "<pid> <starttime>\n". Pids/ survives a device reboot,
+ * and by then the pid can belong to any process, which a stop would SIGKILL.
+ * The starttime ties it to the process that was spawned. A file written before
+ * the starttime existed has none, and its pid is trusted as it always was.
+ * Returns pid or -1. */
+pid_t ds_daemon_read_pid(const char *filename) {
+  char path[PATH_MAX], buf[64];
   snprintf(path, sizeof(path), "%s/%s", get_pids_dir(), filename);
-  if (read_file(path, buf, size) < 0)
+  if (read_file(path, buf, sizeof(buf)) < 0)
     return -1;
   char *end;
   pid_t pid = (pid_t)strtol(buf, &end, 10);
   unsigned long long start = *end == ' ' ? strtoull(end + 1, NULL, 10) : 0;
-  if (legacy)
-    *legacy = start == 0;
   if (pid <= 1 || kill(pid, 0) != 0)
     return -1;
   return (start == 0 || proc_starttime(pid) == start) ? pid : -1;
 }
 
-/* Read a daemon PID from <pids_dir>/<filename>; returns pid or -1. */
-pid_t ds_daemon_read_pid(const char *filename) {
-  char buf[4096];
-  return daemon_pidfile_load(filename, buf, sizeof(buf), NULL);
-}
-
-/* Write PID to <pids_dir>/<filename>, with the flags the server was spawned
- * with for ds_global_daemon_reuse() to compare. */
-void ds_daemon_write_pid(const char *filename, pid_t pid, const char *flags) {
-  char path[PATH_MAX], buf[4096];
+/* Write PID to <pids_dir>/<filename>. */
+void ds_daemon_write_pid(const char *filename, pid_t pid) {
+  char path[PATH_MAX], buf[64];
   snprintf(path, sizeof(path), "%s/%s", get_pids_dir(), filename);
-  snprintf(buf, sizeof(buf), "%d %llu\n%s", (int)pid, proc_starttime(pid),
-           flags ? flags : "");
+  snprintf(buf, sizeof(buf), "%d %llu\n", (int)pid, proc_starttime(pid));
   write_file_atomic(path, buf);
 }
 
@@ -60,13 +46,15 @@ void ds_daemon_remove_pid(const char *filename) {
   unlink(path);
 }
 
-/* Resolve a cached pid or fall back to the pidfile. */
-static pid_t ds_resolve_daemon_pid(pid_t cached, const char *pidfile) {
-  return cached > 0 ? cached : ds_daemon_read_pid(pidfile);
-}
+/* Stop a daemon and drop its pidfile and socket. *cached_pid is the pid if the
+ * caller knows it, otherwise the pidfile has it, and is zeroed. */
+void ds_daemon_stop(pid_t *cached_pid, const char *pidfile,
+                    const char *sock_path, const char *tag) {
+  if (!is_android())
+    return;
 
-static void daemon_kill(pid_t pid, const char *pidfile, const char *sock_path,
-                        const char *tag) {
+  pid_t pid = *cached_pid > 0 ? *cached_pid : ds_daemon_read_pid(pidfile);
+  *cached_pid = 0;
   if (pid > 0) {
     ds_log("%s terminating (PID %d)...", tag, (int)pid);
     kill(pid, SIGTERM);
@@ -80,64 +68,6 @@ static void daemon_kill(pid_t pid, const char *pidfile, const char *sock_path,
   ds_daemon_remove_pid(pidfile);
   if (sock_path)
     unlink(sock_path);
-}
-
-/*
- * ds_global_daemon_stop - unified teardown for X11/VirGL/PulseAudio daemons.
- *
- * check_fn    : feature-needs checker (returns 1 if still needed)
- * cached_pid  : cfg->x11_pid / cfg->virgl_pid / cfg->pulse_pid
- * pid_out     : pointer to that field (zeroed on stop)
- * pidfile     : e.g. "x11.xpid"
- * sock_path   : socket to unlink after stop
- * tag         : log prefix e.g. "[X11]"
- */
-void ds_global_daemon_stop(int (*check_fn)(void), pid_t cached_pid,
-                           pid_t *pid_out, const char *pidfile,
-                           const char *sock_path, const char *tag) {
-  if (!is_android())
-    return;
-
-  if (check_fn() == 1) {
-    ds_log("%s keeping global server running for other active containers", tag);
-    return;
-  }
-
-  pid_t pid = ds_resolve_daemon_pid(cached_pid, pidfile);
-  if (pid > 0 && pid_out)
-    *pid_out = 0;
-  daemon_kill(pid, pidfile, sock_path, tag);
-}
-
-/* A global server's flags are fixed when it spawns, and a restart keeps the
- * server alive for the next boot, so reusing it blindly meant edited extra
- * flags never reached it. Reuse it only while its flags match this config's.
- * A mismatched server is replaced unless another running container shares
- * it. A legacy pidfile records neither flags nor identity, so that server is
- * reused as before and the next full stop moves it to the new format.
- * Returns the pid to reuse, or -1 when the caller should spawn. */
-pid_t ds_global_daemon_reuse(int (*check_fn)(void), const char *pidfile,
-                             const char *flags, const char *sock_path,
-                             const char *tag) {
-  char buf[4096];
-  int legacy;
-  pid_t pid = daemon_pidfile_load(pidfile, buf, sizeof(buf), &legacy);
-  if (pid <= 0)
-    return -1;
-
-  const char *nl = strchr(buf, '\n');
-  if (legacy || strcmp(nl ? nl + 1 : "", flags ? flags : "") == 0)
-    return pid;
-
-  if (check_fn() == 1) {
-    ds_warn("%s shared with another running container, new extra flags apply "
-            "once it stops",
-            tag);
-    return pid;
-  }
-  ds_log("%s extra flags changed, restarting the server", tag);
-  daemon_kill(pid, pidfile, sock_path, tag);
-  return -1;
 }
 
 void ds_daemon_child_preamble(void) {
@@ -220,14 +150,14 @@ static void ds_spawn_log_relay(int pipe_read_fd, const char *log_file,
 }
 
 /*
- * Fork a daemon child, redirect stdout/stderr through a pipe, verify exec
- * via a ready-fd, then spawn a log relay.
+ * Fork a daemon child, redirect stdout/stderr through a pipe, wait on a
+ * ready-fd until it is up, then spawn a log relay.
  *
- * child_fn  : called in the child process (must exec or _exit)
+ * child_fn  : called in the child process (must not return)
  * user_data : passed through to child_fn
- * log_file  : filename for log relay (e.g. "x11.log")
- * tag       : log tag (e.g. "X11")
- * label     : human-readable label for error messages (e.g. "Termux:X11")
+ * log_file  : filename for log relay (e.g. "<name>/anland")
+ * tag       : log tag (e.g. "anland")
+ * label     : human-readable label for error messages (e.g. "Anland")
  *
  * Returns child PID on success, -1 on error.
  */
@@ -240,7 +170,7 @@ pid_t ds_spawn_daemon(ds_child_fn child_fn, void *user_data,
     return -1;
   }
 
-  /* ready pipe: EOF = execv succeeded (O_CLOEXEC), byte = execv failed */
+  /* ready pipe: EOF = the child is up and closed it, byte = it failed */
   int readyfd[2];
   if (pipe2(readyfd, O_CLOEXEC) < 0) {
     ds_warn("[%s] pipe2: %s", tag, strerror(errno));
@@ -266,7 +196,7 @@ pid_t ds_spawn_daemon(ds_child_fn child_fn, void *user_data,
     close(pipefd[1]);
     /* And not the caller's stdin: a helper outlives the command that started
      * it, and over adb or ssh the session cannot end while anything still
-     * holds its input, so a direct `start --x11` never came back. */
+     * holds its input, so a direct `start` that spawned one never came back. */
     int devnull = open("/dev/null", O_RDONLY);
     if (devnull >= 0) {
       dup2(devnull, STDIN_FILENO);
@@ -274,22 +204,21 @@ pid_t ds_spawn_daemon(ds_child_fn child_fn, void *user_data,
         close(devnull);
     }
     /* The daemon already runs from "/", but a direct start would hand the
-     * helper the caller's directory. ART dies at startup when that is gone or
-     * out of the Termux uid's reach, and it would keep the mount busy. */
+     * helper the caller's directory and keep its mount busy. */
     if (chdir("/") < 0) { /* ignore */
     }
     child_fn(readyfd[1], user_data);
-    /* unreachable if child_fn calls execv/_exit */
+    /* unreachable, child_fn calls _exit */
     _exit(1);
   }
 
   close(pipefd[1]);
   close(readyfd[1]);
 
-  /* EOF = exec succeeded; byte = exec failed */
+  /* EOF = up; byte = failed */
   char rdy;
   if (read(readyfd[0], &rdy, 1) > 0) {
-    ds_error("%s: execv failed -- daemon did not start", label);
+    ds_error("%s: daemon did not start", label);
     waitpid(child, NULL, 0);
     close(readyfd[0]);
     close(pipefd[0]);

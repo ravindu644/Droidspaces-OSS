@@ -11,10 +11,6 @@ void ds_config_free(struct ds_config *cfg) {
   free_config_binds(cfg);
   free_config_env_vars(cfg);
   free_config_unknown_lines(cfg);
-  free(cfg->tx11_extra_flags);
-  cfg->tx11_extra_flags = NULL;
-  free(cfg->virgl_extra_flags);
-  cfg->virgl_extra_flags = NULL;
 }
 
 /* An empty config: zeroed, which already means NAT networking, with the
@@ -51,10 +47,6 @@ void ds_config_reset_defaults(struct ds_config *cfg) {
 
   free_config_env_vars(cfg);
   free_config_binds(cfg);
-  free(cfg->tx11_extra_flags);
-  free(cfg->virgl_extra_flags);
-  cfg->tx11_extra_flags = NULL;
-  cfg->virgl_extra_flags = NULL;
   ds_config_init(cfg);
 
   safe_strncpy(cfg->container_name, save_name, sizeof(cfg->container_name));

@@ -90,7 +90,6 @@
     <string name="ipv6_option">IPv6 yok</string>
     <string name="storage_option">Depolama</string>
     <string name="hw_option">Donanım Erişimi</string>
-    <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Kurulum Özeti</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Dizin</string>
@@ -119,8 +118,6 @@
     <string name="hardware_access_description">Tam Donanım Erişimi</string>
     <string name="gpu_access">GPU Erişimi</string>
     <string name="gpu_access_description">GPU nodelarını izole edilmiş /dev dizinine yansıtın (tam hardware passthrough yok)</string>
-    <string name="termux_x11">Termux X11\'i yapılandırın</string>
-    <string name="termux_x11_description">Termux-X11 için X11 socket mountingi etkinleştir</string>
     <string name="selinux_permissive">SELinux Permissive</string>
     <string name="selinux_permissive_description">SELinux\'u permissive olarak ayarla</string>
     <string name="run_at_boot">Sistem açılışında çalıştır</string>

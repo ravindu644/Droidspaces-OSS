@@ -76,11 +76,6 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 | `-H`, `--hw-access` | | `enable_hw_access` |
 | `--allow-vts` | 配合 `--hw-access`，保留宿主机的 `tty1` 到 `tty6` 可见 | `allow_vts` |
 | `--gpu` | | `enable_gpu_mode` |
-| `-X`, `--x11` | | `enable_x11` |
-| `--tx11-flags` | Termux:X11 的额外参数 | `tx11_extra_flags` |
-| `--virgl` | 仅 Android | `enable_virgl` |
-| `--virgl-flags` | VirGL 服务的额外参数 | `virgl_extra_flags` |
-| `--pulse-audio` | 仅 Android | `enable_pulseaudio` |
 | `--anland` | 仅 Android，通过 Anland 应用使用 Wayland 桌面 | `enable_anland` |
 | `--enable-android-storage` | 仅 Android | `enable_android_storage` |
 

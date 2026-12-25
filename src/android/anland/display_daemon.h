@@ -7,7 +7,7 @@
  * The broker stashes the consumer's screen info and deposited fds and hands
  * them to the producer. All state lives in an opaque daemon_ctx. The library
  * installs no signal handlers and never returns from daemon_run: the hosting
- * process (anland.c) ends with the SIGTERM ds_global_daemon_stop sends.
+ * process (anland.c) ends with the SIGTERM ds_daemon_stop sends.
  *
  * Copyright (C) 2026 the Anland authors
  * SPDX-License-Identifier: GPL-3.0-or-later

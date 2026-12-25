@@ -56,7 +56,6 @@
     <string name="reinstall_backend_description">نصب مجدد فایل‌های اجرایی و ماژول بوت</string>
     <string name="requirements">الزامات</string>
     <string name="kernel_requirements">الزامات کرنل</string>
-    <string name="termux_requirements">الزامات ترماکس</string>
     <string name="kernel_requirements_nongki">الزامات کرنل غیر GKI (نسخه 4.19 و پایین‌تر)</string>
     <string name="kernel_requirements_gki">الزامات کرنل GKI (نسخه 5.4 و بالاتر)</string>
     <string name="copy">کپی</string>
@@ -111,7 +110,6 @@
     <string name="github">گیت‌هاب</string>
     <string name="install_container">نصب کانتینر</string>
     <string name="install_container_description">با استفاده از دکمه زیر، یک کانتینر نصب کنید</string>
-    <string name="virgl_option">VirGL</string>
     <string name="source_code">کد منبع</string>
     <string name="uninstall_container_title">کانتینر حذف شود؟</string>
     <string name="uninstall_container_message">این عمل باعث حذف دائمی کانتینر \"%1$s\" و تمام داده‌های آن می‌شود. این اقدام قابل بازگشت نیست.\n\nاگر کانتینر در حال اجرا باشد، ابتدا متوقف می‌شود.</string>
@@ -137,7 +135,6 @@
     <string name="cancel">لغو</string>
     <string name="file_picker_error_unknown">لطفاً یک فایل .tar.xz یا .tar.gz انتخاب کنید. نوع فایل قابل تشخیص نبود.</string>
     <string name="container_uninstalled_success">کانتینر %1$s با موفقیت حذف شد</string>
-    <string name="x11_option">X11</string>
     <string name="file_picker_error">لطفاً یک فایل .tar.xz یا .tar.gz انتخاب کنید. فایل انتخاب‌شده: %1$s</string>
     <string name="generate_bug_report_description">جمع‌آوری اطلاعات سیستم و لاگ‌ها برای عیب‌یابی</string>
     <string name="edit_container_configuration">ویرایش پیکربندی کانتینر</string>
@@ -147,7 +144,6 @@
     <string name="about_droidspaces">درباره Droidspaces</string>
     <string name="developers">توسعه دهنده(گان)</string>
     <string name="symlink_integration_description">یک symlink در مسیر \"/system/bin\" ایجاد می‌کند تا بتوانید به دستور \"droidspaces\" از طریق شل روت اندروید دسترسی داشته باشید. هشدار: فعال‌کردن این گزینه در صورت استفاده از سیستم مونت مبتنی بر متاماژول های OverlayFS باعث bootloop می‌شود. این گزینه را فقط در صورت استفاده از سیستم مونت مبتنی بر Magic Mount یا سیستم مونت nomount مبتنی بر کرنل فعال کنید (نیاز به راه‌اندازی مجدد دستگاه)</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="selinux_permissive_option">SELinux Permissive</string>
     <string name="volatile_option">Volatile</string>
     <string name="cgroup_v1_option">Cgroup نسخه اول</string>
@@ -188,18 +184,6 @@
     <string name="gpu_access">دسترسی به GPU</string>
     <string name="anland_option">Anland</string>
     <string name="gpu_access_description">گره‌های GPU را در مسیر ایزولهٔ /dev منعکس کنید (بدون واگذاری کامل سخت‌افزار به کانتینر)</string>
-    <string name="termux_x11">پیکربندی Termux:X11</string>
-    <string name="termux_x11_description">فعال‌سازی مونت سوکت X11 برای Termux:X11</string>
-    <string name="enable_pulseaudio">پیکربندی PulseAudio</string>
-    <string name="enable_pulseaudio_description">فعال‌سازی پشتیبانی صوتی از طریق PulseAudio</string>
-    <string name="tx11_extra_flags_label">پارامتر های افزون Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">برای نمونه : -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">پیکربندی شتاب‌دهی VirGL 3D</string>
-    <string name="enable_virgl_description">فعال‌سازی شتاب‌دهی سخت‌افزاری سه‌بعدی از طریق VirGL</string>
-    <string name="termux_not_installed">در دسترس نیست. ترماکس نصب نشده است.</string>
-    <string name="termux_x11_not_installed">در دسترس نیست. نیازمند نصب هر دو برنامه Termux و Termux:X11 است.</string>
-    <string name="virgl_extra_flags_label">پارامتر های افزون VirGL</string>
-    <string name="virgl_extra_flags_placeholder">برای نمونه: --multi-clients --angle-vulkan</string>
     <string name="selinux_permissive">SELinux Permissive</string>
     <string name="selinux_permissive_description">اعمال SELinux Permissive</string>
     <string name="allow_userns">اجازه دادن به سندباکسینگ</string>
@@ -212,8 +196,6 @@
     <string name="launch_anland_window">اجرا</string>
     <string name="anland_not_installed">در دسترس نیست. نیازمند نصب برنامه Anland 5.x است. Anland 6.x پشتیبانی نمی‌شود.</string>
     <string name="anland_needs_gpu">به دسترسی به GPU یا سخت‌افزار نیاز دارد.</string>
-    <string name="anland_replaces_x11">هنگام روشن‌بودن نمایشگر Anland، غیرفعال است. هر کانتینر از یک مسیر نمایش استفاده می‌کند.</string>
-    <string name="x11_replaces_anland">هنگام فعال‌بودن پیکربندی Termux:X11، غیرفعال است. هر کانتینر فقط از یک مسیر نمایش استفاده می‌کند.</string>
     <string name="auto_boot_priority">اولویت اجرای خودکار هنگام بوت</string>
     <string name="auto_boot_priority_description">ترتیب شروع کانتینرهای تنظیم‌شده برای اجرا هنگام بوت</string>
     <string name="auto_boot_priority_hint">برای تغییر ترتیب، بکشید و جابه‌جا کنید. کانتینرها از بالا به پایین اجرا می‌شوند؛ بنابراین یک Gateway (مثلاً OpenWrt) را در ابتدا قرار دهید تا پیش از کانتینرهایی که ترافیک خود را از طریق آن مسیریابی می‌کنند، بوت شود.</string>

@@ -42,7 +42,6 @@
     <string name="tap_to_fix_system">System configuration ঠিক করতে tap করুন</string>
     <string name="requirements">প্রয়োজনীয়তা</string>
     <string name="kernel_requirements">Kernel এর প্রয়োজনীয়তা</string>
-    <string name="termux_requirements">Termux এর প্রয়োজনীয়তা</string>
     <string name="kernel_requirements_nongki">GKI- বিহীন Kernel এর প্রয়োজনীয়তা (&lt;=4.19)</string>
     <string name="kernel_requirements_gki">GKI Kernel er প্রয়োজনীয়তা (&gt;=5.4)</string>
     <string name="appearance_section">চেহারা</string>

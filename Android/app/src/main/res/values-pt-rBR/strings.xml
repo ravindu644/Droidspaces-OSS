@@ -254,7 +254,6 @@
     <string name="easter_egg_reward">Você mereceu... 🎵</string>
     <string name="backend_attention_required">Backend: Ação necessária</string>
     <string name="tap_to_fix_system">Clique para corrigir a configuração do sistema</string>
-    <string name="termux_requirements">Requisitos Termux</string>
     <string name="kernel_requirements_nongki">Requisitos para Kernel não-GKI (&lt;=4.19)</string>
     <string name="kernel_requirements_gki">Requisitos para Kernel GKI (&gt;=5.4)</string>
     <string name="guide">Guia</string>
@@ -308,13 +307,9 @@
     <string name="daemon_mode">Modo Daemon</string>
     <string name="daemon_mode_description">Usar Droidspaces como um daemon a nível de sistema persistente, para burlar seccomps blocks do Magisk/APatch, GrapheneOS etc. Isso habilita operações mais avançadas ao buscar e executar comandos do userspace (Reinicio necessário.)</string>
     <string name="bug_report_title">Reportar Bugs</string>
-    <string name="x11_option">X11</string>
     <string name="uptime">Uptime</string>
-    <string name="termux_x11">Configurar Termux:X11</string>
     <string name="accent_color">Cor Accent</string>
     <string name="gpu_option">GPU</string>
-    <string name="virgl_option">Virgl</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="selinux_permissive_option">SELinux Permissivo</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="anland_option">Anland</string>
@@ -323,17 +318,6 @@
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="gpu_access_description">Espelhar nós da GPU para /dev isolado ( sem passagem completa do hardware )</string>
-    <string name="termux_x11_description">Habilitar montagem de socket para Termux:X11</string>
-    <string name="enable_pulseaudio">Configurar PulseAudio</string>
-    <string name="enable_pulseaudio_description">Habilitar suporte a áudio via PulseAudio</string>
-    <string name="tx11_extra_flags_label">Termux:X11 Flags Extras</string>
-    <string name="tx11_extra_flags_placeholder">e.g. -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">Configurar Aceleração do VirGL 3D</string>
-    <string name="enable_virgl_description">Habilite aceleração de hardware 3D via VirGL</string>
-    <string name="termux_not_installed">Não disponível. Termux não está instalado.</string>
-    <string name="termux_x11_not_installed">Não disponível. Necessita os apps Termux e Termux:X11 instalados.</string>
-    <string name="virgl_extra_flags_label">Flags extras Virgl</string>
-    <string name="virgl_extra_flags_placeholder">e.g. --multi-clients --angle-vulkan</string>
     <string name="allow_userns">Permitir Sandboxing</string>
     <string name="help_card_title">Novo no Droidspaces?</string>
     <string name="help_card_message">Clique aqui para aprender a configurar seu primeiro container Linux!</string>
@@ -345,8 +329,6 @@
     <string name="launch_anland_window">Executar</string>
     <string name="anland_not_installed">Não disponível. Necessita Anland app 5.x instalado. Anland 6.x não é suportado.</string>
     <string name="anland_needs_gpu">Necessita Acesso a GPU ou ao Hardware.</string>
-    <string name="anland_replaces_x11">Desligado enquanto o display Anland estiver ligado. Um container usa apenas um caminho de display.</string>
-    <string name="x11_replaces_anland">Desligado enquanto Configurar Termux:X11 estiver ligado. Um container usa apenas um caminho de display.</string>
     <string name="reorder_handle">Arraste para reodernar</string>
     <string name="force_cgroupv1">Forçar Cgroup V1</string>
     <string name="force_cgroupv1_description">Forçar uso da hierarquia legacy do Cgroup V1</string>

@@ -71,9 +71,6 @@ int is_container_running(struct ds_config *cfg, pid_t *pid_out);
 int is_container_init(pid_t pid);
 int count_running_containers(char *first_name, size_t size);
 int check_selinux_permissive_needs(void);
-int check_x11_needs(void);
-int check_virgl_needs(void);
-int check_pulse_needs(void);
 
 /*
  * ds_feature_needs - generic feature-needs scanner.

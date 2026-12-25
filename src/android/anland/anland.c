@@ -15,9 +15,8 @@
  * and a patched KWin ("producer") inside the container connects to
  * /run/display.sock; the daemon just brokers their handshake.
  *
- * Modeled on src/android/x11.c. Unlike X11 (a single global server) each
- * container gets its own daemon, so the pid / socket-path files are keyed by
- * container name.
+ * Each container gets its own daemon, so the pid / socket-path files are keyed
+ * by container name.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -30,7 +29,7 @@
  * like every other file there. The extensions are deliberately not
  * DS_EXT_PID: every Pids scanner treats <x>.pid as a container named x, so a
  * daemon pid file named <name>.anland.pid showed up as a phantom container and
- * left a .lock behind when the daemon died. Siblings use .xpid and .vpid. */
+ * left a .lock behind when the daemon died. */
 #define ANLAND_PID_EXT ".apid"
 #define ANLAND_SOCK_EXT ".asock"
 
@@ -41,15 +40,11 @@ static void anland_record_name(const struct ds_config *cfg, const char *ext,
   snprintf(buf, n, "%s%s", safe, ext);
 }
 
-/* anland is per-container, so a daemon is never shared between containers:
- * ds_global_daemon_stop's "keep alive for others" check is always false. */
-static int anland_never_needed(void) { return 0; }
-
 /*
  * ds_spawn_daemon's child. The vendored daemon is linked into this binary, so
- * there is no exec: bind the socket, then report readiness on ready_fd the way
- * an exec would, closed on success and written on failure. daemon_run blocks
- * until SIGTERM from ds_global_daemon_stop ends the process.
+ * there is no exec: bind the socket, then report readiness on ready_fd,
+ * closed on success and written on failure. daemon_run blocks
+ * until SIGTERM from ds_daemon_stop ends the process.
  */
 static void anland_child(int ready_fd, void *user_data) {
   const char *sock_path = user_data;
@@ -142,7 +137,7 @@ int ds_anland_daemon_start(struct ds_config *cfg) {
   chmod(cfg->anland_sock, 0666);
 
   cfg->anland_pid = child;
-  ds_daemon_write_pid(pidfile, child, NULL);
+  ds_daemon_write_pid(pidfile, child);
 
   /* Record the socket path so the app (and a later restart) can find it. */
   char rec[PATH_MAX];
@@ -159,13 +154,12 @@ void ds_anland_daemon_stop(struct ds_config *cfg) {
   anland_record_name(cfg, ANLAND_SOCK_EXT, sockfile, sizeof(sockfile));
 
   /* Recover the socket path from the Pids file if this cfg was loaded from disk
-   * (anland_sock is runtime-only), so ds_global_daemon_stop can unlink it. */
+   * (anland_sock is runtime-only), so ds_daemon_stop can unlink it. */
   if (cfg->anland_sock[0] == '\0')
     ds_anland_load_sock(cfg);
 
-  ds_global_daemon_stop(anland_never_needed, cfg->anland_pid, &cfg->anland_pid,
-                        pidfile, cfg->anland_sock[0] ? cfg->anland_sock : NULL,
-                        "[Anland]");
+  ds_daemon_stop(&cfg->anland_pid, pidfile,
+                 cfg->anland_sock[0] ? cfg->anland_sock : NULL, "[Anland]");
   ds_daemon_remove_pid(sockfile);
 }
 

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoDelete
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Code
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GppMaybe
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.NetworkCheck
@@ -53,7 +51,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -102,10 +99,8 @@ fun ContainerConfigForm(
     val caps by HostCapabilities.state.collectAsState()
     // Null until the first check --json lands or the cache loads; nothing is greyed out before then.
     fun ok(key: String) = caps?.has(key) ?: true
-    // The user leaves to install Termux from the store and comes straight back.
+    // The user leaves to install Anland and comes straight back.
     LifecycleResumeEffect(Unit) { HostCapabilities.refreshApps(context); onPauseOrDispose {} }
-    val termux = ok("termux")
-    val tx11 = termux && ok("termux_x11")
     val anland = ok("anland")
     val gpu = state.enableHwAccess || state.enableGpuMode
 
@@ -221,51 +216,16 @@ fun ContainerConfigForm(
         )
         GroupDivider()
         SwitchItem(
-            painter = painterResource(R.drawable.ic_x11),
-            title = context.getString(R.string.termux_x11),
-            summary = when {
-                !tx11 -> context.getString(R.string.termux_x11_not_installed)
-                state.enableAnland -> context.getString(R.string.anland_replaces_x11)
-                else -> context.getString(R.string.termux_x11_description)
-            },
-            checked = state.enableTermuxX11,
-            enabled = tx11 && !state.enableAnland,
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableTermuxX11 = it, enableAnland = state.enableAnland && !it)) }
-        )
-        GroupDivider()
-        SwitchItem(
             icon = Icons.Default.DesktopWindows,
             title = context.getString(R.string.enable_anland),
             summary = when {
                 !anland -> context.getString(R.string.anland_not_installed)
                 !gpu -> context.getString(R.string.anland_needs_gpu)
-                state.enableTermuxX11 -> context.getString(R.string.x11_replaces_anland)
                 else -> context.getString(R.string.enable_anland_description)
             },
             checked = state.enableAnland,
-            enabled = anland && gpu && !state.enableTermuxX11,
-            // The two display paths set conflicting services and variables.
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAnland = it, enableTermuxX11 = state.enableTermuxX11 && !it)) }
-        )
-        GroupDivider()
-        SwitchItem(
-            icon = Icons.Default.Layers,
-            title = context.getString(R.string.enable_virgl),
-            summary = if (termux) context.getString(R.string.enable_virgl_description)
-                else context.getString(R.string.termux_not_installed),
-            checked = state.enableVirgl,
-            enabled = termux,
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableVirgl = it)) }
-        )
-        GroupDivider()
-        SwitchItem(
-            icon = Icons.AutoMirrored.Filled.VolumeUp,
-            title = context.getString(R.string.enable_pulseaudio),
-            summary = if (termux) context.getString(R.string.enable_pulseaudio_description)
-                else context.getString(R.string.termux_not_installed),
-            checked = state.enablePulseaudio,
-            enabled = termux,
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enablePulseaudio = it)) }
+            enabled = anland && gpu,
+            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAnland = it)) }
         )
     }
 
@@ -534,22 +494,6 @@ fun ContainerConfigForm(
                     leadingIcon = Icons.Default.Terminal,
                     keyboardType = KeyboardType.Uri
                 )
-                AnimatedVisibility(visible = state.enableTermuxX11) {
-                    MonoField(
-                        value = state.tx11ExtraFlags,
-                        onValueChange = { onStateChange(state.copy(tx11ExtraFlags = it)) },
-                        label = context.getString(R.string.tx11_extra_flags_label),
-                        placeholder = context.getString(R.string.tx11_extra_flags_placeholder)
-                    )
-                }
-                AnimatedVisibility(visible = state.enableVirgl) {
-                    MonoField(
-                        value = state.virglExtraFlags,
-                        onValueChange = { onStateChange(state.copy(virglExtraFlags = it)) },
-                        label = context.getString(R.string.virgl_extra_flags_label),
-                        placeholder = context.getString(R.string.virgl_extra_flags_placeholder)
-                    )
-                }
             }
         }
     }

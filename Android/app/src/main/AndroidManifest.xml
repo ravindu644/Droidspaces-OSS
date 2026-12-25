@@ -13,11 +13,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Package visibility: the config form greys out the Termux-backed toggles when
-         those are missing, and the "Launch Anland Window" action starts the consumer app. -->
+    <!-- Package visibility: the config form greys out Anland Display when the consumer
+         app is missing, and the "Launch Anland Window" action starts it. -->
     <queries>
-        <package android:name="com.termux" />
-        <package android:name="com.termux.x11" />
         <package android:name="com.anland.consumer" />
     </queries>
 

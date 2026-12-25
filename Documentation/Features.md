@@ -101,21 +101,9 @@ On Android, a privileged container also gets `binder`, `hwbinder`, `vndbinder` a
 
 Hardware video codecs (`/dev/video*`) come along too. On a Linux host a privileged container gets every `/dev/video*` node, webcams and capture cards included; an unprivileged one gets only the codecs.
 
-### Configure Termux:X11
-
-`--x11`, key `enable_x11`. Android: starts the Termux:X11 server when the container starts, mounts its socket into the container, and sets `DISPLAY` for every login shell. Needs the Termux and Termux:X11 apps and the one-time setup in the [display guide](Graphics-and-Audio.md). Linux: mounts the host's X11 socket so GUI programs in the container open on your desktop.
-
 ### Anland Display
 
-`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone, and it replaces Termux:X11 rather than adding to it. The [Anland guide](Anland.md) walks through it.
-
-### Configure VirGL 3D Acceleration
-
-`--virgl`, key `enable_virgl`. Android only. Starts the VirGL server in Termux alongside Termux:X11 and sets `GALLIUM_DRIVER=virpipe` in the container, so OpenGL programs render on the phone's GPU instead of in software. The right choice on Mali and PowerVR GPUs. On Qualcomm, Turnip inside the container with GPU Access is faster; the [display guide](Graphics-and-Audio.md) compares them.
-
-### Configure PulseAudio
-
-`--pulse-audio`, key `enable_pulseaudio`. Android only. Starts a PulseAudio server in Termux, mounts its socket into the container and sets `PULSE_SERVER`, so anything that plays sound in the container comes out of the phone's speaker.
+`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone. The [Anland guide](Anland.md) walks through it.
 
 ## Resource limits
 
@@ -217,10 +205,6 @@ The first line lets the container's `jellyfin` in now; the second makes every fi
 ### Custom Init Binary
 
 `--init=PATH`, key `custom_init`. The program to run as PID 1 instead of `/sbin/init`. For a distribution that keeps its init elsewhere, or to start a shell as PID 1 when debugging a rootfs that will not boot.
-
-### Termux:X11 Extra Flags and VirGL Extra Flags
-
-`--tx11-flags="..."`, key `tx11_extra_flags`, and `--virgl-flags="..."`, key `virgl_extra_flags`. Extra arguments for the Termux:X11 and VirGL servers Droidspaces starts. Shown in the app only when the matching toggle is on.
 
 ## Storage
 

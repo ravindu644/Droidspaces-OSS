@@ -260,7 +260,6 @@
     <string name="generate_bug_report_description">Systeminformationen und Protokolle zur Fehlerbehebung erfassen</string>
     <string name="bug_report_title">Fehlerbericht</string>
     <string name="gpu_option">GPU</string>
-    <string name="x11_option">X11</string>
     <string name="selinux_permissive_option">SELinux Permissive</string>
     <string name="volatile_option">Flüchtig</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
@@ -276,8 +275,6 @@
     <string name="uptime">Laufzeit</string>
     <string name="gpu_access">GPU-Zugriff</string>
     <string name="gpu_access_description">GPU-Knoten in isolierte /dev-Partitionen spiegeln (kein vollständiger Hardware-Passthrough)</string>
-    <string name="termux_x11">Termux:X11 konfigurieren</string>
-    <string name="termux_x11_description">X11-Socket-Einbindung für Termux:X11 aktivieren</string>
     <string name="force_cgroupv1">Cgroup V1 erzwingen</string>
     <string name="force_cgroupv1_description">Verwendung der alten Cgroup-V1-Hierarchie erzwingen</string>
     <string name="cat_networking">Netzwerk</string>
@@ -418,17 +415,6 @@
     <string name="repo_custom_url_empty">URL darf nicht leer sein</string>
     <string name="repo_custom_url_invalid">URL muss mit https:// anfangen</string>
     <string name="read_only">Schreibgeschützt</string>
-    <string name="termux_requirements">Termux-Anforderungen</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
-    <string name="enable_pulseaudio">PulseAudio konfigurieren</string>
-    <string name="enable_pulseaudio_description">Aktiviert Audiounterstützung mittels PulseAudio</string>
-    <string name="tx11_extra_flags_label">Termux:X11 Parameter</string>
-    <string name="tx11_extra_flags_placeholder">z.B. -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">VirGL 3D-Beschleunigung konfigurieren</string>
-    <string name="enable_virgl_description">Aktiviert 3D-Hardwarebeschleunigung mittels VirGL</string>
-    <string name="virgl_extra_flags_label">VirGL Parameter</string>
-    <string name="virgl_extra_flags_placeholder">z.B. --multi-clients --angle-vulkan</string>
     <string name="auto_boot_priority">Autostart-Priorität</string>
     <string name="auto_boot_priority_description">Reihenfolge in der die Autostart Container starten</string>
     <string name="auto_boot_priority_hint">Ziehen zum Neuanordnen. Die Container werden von oben nach unten gestartet – ein Gateway (z. B. OpenWrt) an erster Stelle einfügen, damit es vor den Containern startet, die Daten über dieses Gateway weiterleiten.</string>

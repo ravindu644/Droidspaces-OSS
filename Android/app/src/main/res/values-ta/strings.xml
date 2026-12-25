@@ -20,7 +20,6 @@
     <string name="repo_custom_remove">அகற்று</string>
     <string name="backend_attention_required">பின்தளம்: நடவடிக்கை தேவை</string>
     <string name="unknown_legend">தெரியவில்லை</string>
-    <string name="virgl_extra_flags_label">VirGL கூடுதல் கொடிகள்</string>
     <string name="view_logs">பதிவுகளைப் பார்க்கவும்</string>
     <string name="hostname_placeholder">இயல்புநிலைக்கு காலியாக விடவும்</string>
     <string name="error_ip_collision">இந்த ஐபி ஏற்கனவே \"%1$s\"க்கு ஒதுக்கப்பட்டுள்ளது</string>
@@ -30,11 +29,9 @@
     <string name="use_sparse_image">அரிதான படத்தைப் பயன்படுத்தவும்</string>
     <string name="repo_custom_url_invalid">முகவரி கண்டிப்பாக https:// உடன் தொடங்க வேண்டும்</string>
     <string name="i_understand_caps">நான் எந்த பிழைகளையும் புகாரளிக்க மாட்டேன்</string>
-    <string name="enable_virgl">VirGL 3D முடுக்கத்தை உள்ளமைக்கவும்</string>
     <string name="force_cgroupv1">Force Cgroup V1</string>
     <string name="dynamic_color_description">ஆண்ட்ராய்டு 12+ Monet தீமிங்கைப் பயன்படுத்தவும் (மெட்டீரியல் யூ)</string>
     <string name="init_system">Init அமைப்பு</string>
-    <string name="termux_x11_description">Termux:X11க்கு X11 சாக்கெட் மவுண்டிங்கை இயக்கு</string>
     <string name="error_container_name_invalid">கொள்கலனில் எழுத்துக்கள், எண்கள், ஐபன்கள் (-), அடிக்கோடுகள் (_), புள்ளிகள் (.) மற்றும் இடைவெளிகள் மட்டுமே இருக்க வேண்டும்</string>
     <string name="backend_installed">பின்தளம்: நிறுவப்பட்டது</string>
     <string name="feat_hardware_title">முழு வன்பொருள்/சிபியு அணுகல்</string>
@@ -44,7 +41,6 @@
     <string name="cpu_usage_label">சிபியு பயன்பாடு</string>
     <string name="grant_root_message">டிராய்ச்பேச்களை தொடர்ந்து ஆய்வு செய்ய ரூட் அணுகலை வழங்கவும்!</string>
     <string name="feat_isolation_desc">தனிப்பட்ட PID மரம், மவுண்ட் டேபிள், ஓச்ட்பெயர், IPC மற்றும் ஒரு கொள்கலனுக்கு cgroup படிநிலை.</string>
-    <string name="virgl_extra_flags_placeholder">எ.கா. --மல்டி-கிளையண்ட்ச் --ஆங்கிள்-வல்கன்</string>
     <string name="error_port_must_be_number">துறைமுகம் ஒரு எண்ணாக இருக்க வேண்டும்</string>
     <string name="feat_containers_title">உண்மையான லினக்ச் கொள்கலன்கள்</string>
     <string name="sparse_images_description">ஒரு ச்பேர்ச் படமானது ஒரு பிரத்யேக ext4 கோப்பு முறைமை படக் கோப்பை உருவாக்குகிறது, அது ஒரு லூப் சாதனமாக ஏற்றப்பட்டு, சிறந்த தனிமைப்படுத்தல் மற்றும் இணக்கத்தன்மையை வழங்குகிறது.</string>
@@ -142,13 +138,11 @@
     <string name="available_users">கிடைக்கும் பயனர்கள்</string>
     <string name="port_forwarding">துறைமுகம் பகிர்தல்</string>
     <string name="openrc_services">OpenRC சேவைகள்</string>
-    <string name="virgl_option">விர்சிஎல்</string>
     <string name="update_available_message">பின்தளத்தில் புதுப்பிப்பு உள்ளது, புதுப்பிக்க இங்கே சொடுக்கு செய்யவும்</string>
     <string name="reboot_recommended">SELinux விதிகளைப் பயன்படுத்த மறுதொடக்கம் பரிந்துரைக்கப்படுகிறது மற்றும் துவக்கத்தில் டீமானைத் தொடங்கவும்.</string>
     <string name="gateway_bridge">புரவலன் பாலம்</string>
     <string name="ram">ரேம்:</string>
     <string name="repo_not_found_in_repo">%1$s களஞ்சியத்தில் இல்லை</string>
-    <string name="enable_pulseaudio">பல்ச் ஆடியோவை உள்ளமைக்கவும்</string>
     <string name="init_system_not_available_desc">இந்த கொள்கலனில் systemd, OpenWrt/procd அல்லது OpenRC நிறுவப்படவில்லை</string>
     <string name="octet_label">ஆக்டெட் %1$d</string>
     <string name="feat_containers_desc">LXC, Podman மற்றும் Docker போன்ற அதே கர்னல் பெயர்வெளி தொழில்நுட்பம். எமுலேசன் இல்லை, க்ரூட் இல்லை.</string>
@@ -251,7 +245,6 @@
     <string name="container_name_exists">இந்தப் பெயரில் ஒரு கொள்கலன் ஏற்கனவே உள்ளது</string>
     <string name="network_mode_none">எதுவும் இல்லை (காற்று இடைவெளி)</string>
     <string name="notification_channel_desc">செயலில் உள்ள கொள்கலன் முனைய அமர்வுகள்</string>
-    <string name="tx11_extra_flags_label">Termux:X11 கூடுதல் கொடிகள்</string>
     <string name="disable_service">முடக்கு</string>
     <string name="network_mode_gateway">கேட்வே (மெய்நிகர் திசைவி)</string>
     <string name="notification_wakelock_on">வேக் லாக்: ஆன்</string>
@@ -284,7 +277,6 @@
     <string name="symlink_integration">கணினி பாதையில் Droidspaces ஐ ஒருங்கிணைக்கவும்</string>
     <string name="operation_failed_title">ஆபரேசன் தோல்வியடைந்தது</string>
     <string name="repo_manager_subtitle">தனிப்பயன் rootfs.json ஊட்டங்களுக்கு குழுசேரவும்.</string>
-    <string name="enable_virgl_description">VirGL வழியாக 3D வன்பொருள் முடுக்கத்தை இயக்கவும்</string>
     <string name="dark_theme">இருண்ட கருப்பொருள்</string>
     <string name="cancel">ரத்துசெய்</string>
     <string name="unmask">முகமூடியை அவிழ்த்து விடுங்கள்</string>
@@ -293,7 +285,6 @@
     <string name="next_storage">அடுத்து: சேமிப்பு</string>
     <string name="kernel_requirements_nongki">GKI அல்லாத கர்னல் தேவைகள் (&lt;=4.19)</string>
     <string name="fetching_services">சேவைகளைப் பெறுகிறது...</string>
-    <string name="tx11_extra_flags_placeholder">எ.கா. -dpi 160 -force-sysvshm</string>
     <string name="copy_logs">பதிவுகளை நகலெடுக்கவும்</string>
     <string name="refresh">புதுப்பிப்பு</string>
     <string name="open">திற</string>
@@ -307,7 +298,6 @@
     <string name="panel">குழு</string>
     <string name="container_uninstalled_success">கொள்கலன் %1$s வெற்றிகரமாக நிறுவல் நீக்கப்பட்டது</string>
     <string name="selinux_status">SELinux நிலை</string>
-    <string name="x11_option">X11</string>
     <string name="error_no_gateway_candidates">நுழைவாயிலாக செயல்பட மற்றொரு கொள்கலனை நிறுவவும்</string>
     <string name="feat_overhead_desc">புரவலன் லினக்ச் கர்னலுடன் நேரடியாகப் பேசுகிறது. ஐப்பர்வைசர் இல்லை, மெய்நிகர் இயந்திர அடுக்கு இல்லை.</string>
     <string name="file_picker_error">தயவுசெய்து .tar.xz அல்லது .tar.gz கோப்பைத் தேர்ந்தெடுக்கவும். தேர்ந்தெடுக்கப்பட்டது: %1$s</string>
@@ -322,13 +312,10 @@
     <string name="installation_logs">நிறுவல் பதிவுகள்</string>
     <string name="systemd">Systemd</string>
     <string name="search">தேடல்</string>
-    <string name="termux_x11">Termux:X11ஐ உள்ளமைக்கவும்</string>
     <string name="feat_unkillable_desc">நேட்டிவ் init.rc ஒருங்கிணைப்பு மற்றும் 2-லேயர் யூசர்ச்பேச் டெமான்களை ஆதரிக்கிறது. முற்றிலும் அழிக்க முடியாதது.</string>
     <string name="backend_update_available">பின்தளம்: புதுப்பிப்பு உள்ளது</string>
     <string name="cpu">CPU:</string>
     <string name="architecture">கட்டிடக்கலை</string>
-    <string name="termux_requirements">Termux தேவைகள்</string>
-    <string name="pulseaudio_option">பல்ச் ஆடியோ</string>
     <string name="follow_system_theme">கணினி கருப்பொருள் பின்பற்றவும்</string>
     <string name="manage">நிர்வகிக்கவும்</string>
     <string name="run_at_boot_description">துவக்கத்தில் கொள்கலனைத் தொடங்கவும்</string>
@@ -417,7 +404,6 @@
     <string name="size_required">அளவு தேவை</string>
     <string name="error_container_name_empty">கொள்கலனின் பெயர் காலியாக இருக்கக்கூடாது</string>
     <string name="bind_mounts">பைண்ட் மவுண்ட்ச்</string>
-    <string name="enable_pulseaudio_description">PulseAudio வழியாக ஆடியோ ஆதரவை இயக்கவும்</string>
     <string name="error_unknown">பிழை: %1$s</string>
     <string name="terminal_card_desc">இந்த கொள்கலனுக்குள் ஒரு ஊடாடும் செல்லைத் திறக்கவும்</string>
     <string name="cat_advanced">மேம்பட்ட விருப்பங்கள்</string>

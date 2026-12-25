@@ -113,7 +113,6 @@
     <string name="storage_option">ការផ្ទុក</string>
     <string name="hw_option">ផ្នែករឹង</string>
     <string name="gpu_option">GPU</string>
-    <string name="x11_option">X11</string>
     <string name="selinux_permissive_option">SELinux របៀប Permissive</string>
     <string name="volatile_option">បណ្តោះអាសន្ន</string>
     <string name="cgroup_v1_option">Cgroup ជំនាន់ទី១ (V1)</string>
@@ -148,8 +147,6 @@
     <string name="hardware_access_description">ការចូលប្រើផ្នែករឹងពេញលេញ</string>
     <string name="gpu_access">ការចូលប្រើ GPU</string>
     <string name="gpu_access_description">GPU AccessMirror ណូត GPU ទៅក្នុង /dev ដាច់ដោយឡែក (គ្មានការឆ្លងកាត់ផ្នែករឹងពេញលេញ)</string>
-    <string name="termux_x11">កំណត់រចនាសម្ព័ន្ធ Termux:X11</string>
-    <string name="termux_x11_description">បើក​ការ​ម៉ោន​រន្ធ X11 សម្រាប់ Termux:X11</string>
     <string name="selinux_permissive">ការអនុញ្ញាត SELinux</string>
     <string name="selinux_permissive_description">កំណត់ការអនុញ្ញាត SELinux</string>
     <string name="run_at_boot">ដំណើរការនៅ Boot</string>
@@ -388,17 +385,6 @@
     <string name="repo_custom_name_empty">ឈ្មោះមិនអាចទទេបានទេ</string>
     <string name="repo_custom_url_empty">URL មិនអាចទទេបានទេ</string>
     <string name="repo_custom_url_invalid">URL ត្រូវតែចាប់ផ្តើមដោយ https://</string>
-    <string name="termux_requirements">តម្រូវការប្រព័ន្ធសម្រាប់ Termux</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
-    <string name="enable_pulseaudio">កំណត់រចនាសម្ព័ន្ធ PulseAudio</string>
-    <string name="enable_pulseaudio_description">បើកដំណើរការមុខងារសំឡេងតាមរយៈ PulseAudio</string>
-    <string name="tx11_extra_flags_label">ប៉ារ៉ាម៉ែត្របន្ថែមសម្រាប់ Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">ឧទាហរណ៍៖ -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">កំណត់រចនាសម្ព័ន្ធមុខងារបង្កើនល្បឿន VirGL 3D</string>
-    <string name="enable_virgl_description">បើកដំណើរការមុខងារបង្កើនល្បឿនផ្នែករឹង 3D តាមរយៈ VirGL</string>
-    <string name="virgl_extra_flags_label">ប៉ារ៉ាម៉ែត្របន្ថែមសម្រាប់ VirGL</string>
-    <string name="virgl_extra_flags_placeholder">ឧទាហរណ៍៖ --multi-clients --angle-vulkan</string>
     <string name="accent_color">ពណ៌សម្គាល់</string>
     <string name="type_container_name_to_confirm">វាយបញ្ចូលឈ្មោះកុងតែន័រឱ្យបានត្រឹមត្រូវដើម្បីបញ្ជាក់៖</string>
     <string name="userns_option">User Namespaces</string>

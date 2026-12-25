@@ -19,7 +19,6 @@
     <string name="use_sparse_image">使用稀疏映像檔</string>
     <string name="force_cgroupv1">強制Cgroup V1</string>
     <string name="dynamic_color_description">使用Android 12+ Monet動態色彩（Material You）</string>
-    <string name="termux_x11_description">為 Termux:X11 啟用 X11 插槽掛載</string>
     <string name="backend_installed">後端：已安裝</string>
     <string name="storage_option">儲存空間</string>
     <string name="grant_root_message">請授予Root 權限以繼續使用Droidspaces！</string>
@@ -170,14 +169,12 @@
     <string name="panel">面板</string>
     <string name="container_uninstalled_success">容器 %1$s 已成功卸載</string>
     <string name="selinux_status">SELinux 狀態</string>
-    <string name="x11_option">X11</string>
     <string name="file_picker_error">請選擇一個 .tar.xz 或 .tar.gz 檔案。已選擇：%1$s</string>
     <string name="amoled_mode">AMOLED模式</string>
     <string name="all_legend">全部</string>
     <string name="language">語言</string>
     <string name="systemd">Systemd</string>
     <string name="search">搜尋</string>
-    <string name="termux_x11">配置 Termux:X11</string>
     <string name="backend_update_available">後端：可升級</string>
     <string name="architecture">架構</string>
     <string name="follow_system_theme">遵循系統主題</string>
@@ -386,17 +383,6 @@
     <string name="repo_custom_url_empty">URL不可為空</string>
     <string name="repo_custom_url_invalid">網址必須以 https:// 開頭</string>
     <string name="read_only">唯讀</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
-    <string name="enable_pulseaudio">設定 PulseAudio</string>
-    <string name="enable_pulseaudio_description">透過 PulseAudio 啟用音訊支援</string>
-    <string name="tx11_extra_flags_label">Termux:X11 額外參數標記</string>
-    <string name="tx11_extra_flags_placeholder">例如： -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">配置 VirGL 3D 加速</string>
-    <string name="enable_virgl_description">透過 VirGL 啟用 3D 硬體加速</string>
-    <string name="virgl_extra_flags_label">VirGL 額外參數標記</string>
-    <string name="virgl_extra_flags_placeholder">例如： --multi-clients --angle-vulkan</string>
-    <string name="termux_requirements">Termux 需求</string>
     <string name="auto_boot_priority">自動啟動優先權</string>
     <string name="auto_boot_priority_description">容器啟動時的運行順序</string>
     <string name="auto_boot_priority_hint">拖曳即可重新排序。容器從上到下排列－首先放置網關（例如 OpenWrt），以便它在路由經過它的容器之前啟動。</string>
@@ -580,8 +566,6 @@
     <string name="fab_menu_expanded">擴展</string>
     <string name="fab_menu_collapsed">摺疊</string>
     <string name="close_menu">關閉選單</string>
-    <string name="termux_not_installed">不可用。Termux未安裝。</string>
-    <string name="termux_x11_not_installed">不可用。需要同時安裝 Termux 和 Termux:X11 應用。</string>
     <string name="network_mode_macvlan">Macvlan（有線區域網路）</string>
     <string name="network_mode_macvlan_short">Macvlan</string>
     <string name="macvlan_parent">主機介面</string>
@@ -662,8 +646,6 @@
     <string name="launch_anland_window">啟動</string>
     <string name="anland_not_installed">無法使用，需要Anland 5.x版本，不支援6.x版本。</string>
     <string name="anland_needs_gpu">需要「GPU 存取」或「硬體存取」。</string>
-    <string name="anland_replaces_x11">本選項已關閉（Anland已啟用，一個容器僅使用一個顯示途徑）。</string>
-    <string name="x11_replaces_anland">本選項已關閉（X11已啟用，一個容器僅使用一個顯示途徑）。</string>
     <string name="enable_anland_description">在 Anland 應用程式中顯示 Wayland 桌面</string>
     <string name="limit_swap">允許swap</string>
     <string name="limit_swap_on">可能會在超出記憶體限制時使用設備的交換空間</string>
@@ -672,8 +654,6 @@
     <string name="runit_services">Runit 服務</string>
     <string name="runit">runit</string>
     <string name="toggle_run_at_boot">切換 run-at-boot</string>
-    <string name="termux_x11_option">Termux:X11</string>
-    <string name="launch_x11_description">在Termux:X11 app中顯示X11桌面</string>
     <string name="limit_pin">釘選至核心</string>
     <string name="limit_pin_off">在任何核心上執行</string>
     <string name="limit_pin_value">核心 %1$s</string>

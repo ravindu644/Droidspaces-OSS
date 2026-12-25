@@ -89,7 +89,6 @@
     <string name="ipv6_option">Nonaktifkan IPv6</string>
     <string name="storage_option">Penyimpanan</string>
     <string name="hw_option">HW</string>
-    <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Ringkasan Instalasi</string>
     <string name="tarball_label">Bola tar</string>
     <string name="directory_label">Direktori</string>
@@ -117,8 +116,6 @@
     <string name="hardware_access_description">Akses Full Hardware</string>
     <string name="gpu_access">Akses GPU</string>
     <string name="gpu_access_description">Cerminkan node GPU ke /dev yang terisolasi (tanpa passthrough hardware penuh)</string>
-    <string name="termux_x11">Konfigurasikan Termux:X11</string>
-    <string name="termux_x11_description">Aktifkan pemasangan soket X11 untuk Termux:X11</string>
     <string name="selinux_permissive_description">Set SELinux ke permissive</string>
     <string name="run_at_boot">Berjalaan saat Boot</string>
     <string name="run_at_boot_description">Jalankan kontainer saat sistem dinyalakan</string>
@@ -384,17 +381,6 @@
     <string name="repo_custom_name_empty">Nama tidak boleh kosong</string>
     <string name="repo_custom_url_empty">URL tidak boleh kosong</string>
     <string name="repo_custom_url_invalid">URL harus diawali dengan https://</string>
-    <string name="termux_requirements">Persyaratan Termux</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
-    <string name="enable_pulseaudio">Konfigurasikan PulseAudio</string>
-    <string name="enable_pulseaudio_description">Aktifkan dukungan audio melalui PulseAudio</string>
-    <string name="tx11_extra_flags_label">Flag Tambahan Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">mis. -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">Konfigurasikan Akselerasi 3D VirGL</string>
-    <string name="enable_virgl_description">Aktifkan akselerasi perangkat keras 3D melalui VirGL</string>
-    <string name="virgl_extra_flags_label">Flag Tambahan VirGL</string>
-    <string name="virgl_extra_flags_placeholder">mis. --multi-clients --angle-vulkan</string>
     <string name="auto_boot_priority">Prioritas Boot Otomatis</string>
     <string name="auto_boot_priority_description">Urutan container yang dijalankan saat boot dimulai</string>
     <string name="auto_boot_priority_hint">Seret untuk menyusun ulang. Container dimulai dari atas ke bawah - letakkan gateway (mis. OpenWrt) di atas agar boot lebih dulu sebelum container yang merutekan lewatnya.</string>
@@ -592,8 +578,6 @@
     <string name="fab_menu_expanded">Diperluas</string>
     <string name="fab_menu_collapsed">Diciutkan</string>
     <string name="close_menu">Tutup menu</string>
-    <string name="termux_not_installed">Tidak tersedia. Termux belum terpasang.</string>
-    <string name="termux_x11_not_installed">Tidak tersedia. Aplikasi Termux dan Termux:X11 harus terpasang.</string>
     <string name="network_mode_macvlan">Macvlan (LAN Berkabel)</string>
     <string name="network_mode_macvlan_short">Macvlan</string>
     <string name="macvlan_parent">Antarmuka Host</string>

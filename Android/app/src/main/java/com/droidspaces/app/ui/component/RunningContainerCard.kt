@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,10 +33,8 @@ fun RunningContainerCard(
     container: ContainerInfo,
     onEnter: () -> Unit = {},
     onTerminalClick: () -> Unit = {},
-    // The display app this container booted with, Anland or Termux:X11. No label, no pill.
-    displayLabel: String? = null,
-    displayIcon: Painter? = null,
-    onLaunchDisplay: () -> Unit = {},
+    anlandEnabled: Boolean = false,
+    onLaunchAnland: () -> Unit = {},
     osInfo: ContainerOSInfoManager.OSInfo? = null,
     modifier: Modifier = Modifier
 ) {
@@ -79,11 +76,11 @@ fun RunningContainerCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                // Display app pill beside the terminal one, only once the heartbeat
-                // says the container booted with one, so a tap always has somewhere to go.
-                if (displayLabel != null && displayIcon != null) {
+                // Anland pill beside the terminal one, only once the heartbeat has
+                // reported the broker's socket, so a tap always has somewhere to go.
+                if (anlandEnabled) {
                     Surface(
-                        onClick = onLaunchDisplay,
+                        onClick = onLaunchAnland,
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -96,13 +93,13 @@ fun RunningContainerCard(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Icon(
-                                painter = displayIcon,
+                                imageVector = Icons.Default.DesktopWindows,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = displayLabel,
+                                text = context.getString(R.string.anland_option),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold
                             )

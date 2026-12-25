@@ -87,7 +87,6 @@
     <string name="ipv6_option">IPv6無効化</string>
     <string name="storage_option">保存領域</string>
     <string name="hw_option">ハードウェア</string>
-    <string name="x11_option">X11</string>
     <string name="installation_setup_summary">インストールの概要</string>
     <string name="tarball_label">Tar書庫</string>
     <string name="directory_label">ディレクトリ</string>
@@ -207,8 +206,6 @@
     <string name="developer_ravindu644_role">筆頭開発者</string>
     <string name="failure_in_operation">%2$sコンテナを%1$sできませんでした</string>
     <string name="uninstall_container_message">これより「%1$s」コンテナとそのデータの恒久的削除を実施します。この操作は取り消せませんぞ。\n\nもしコンテナが実行中だった場合には、先に停止されます。</string>
-    <string name="termux_x11">Termux X11を構成する</string>
-    <string name="termux_x11_description">Termux-X11の為に、X11ソケットのマウントを有効化します</string>
     <string name="selinux_permissive">SELinux 記録のみ</string>
     <string name="selinux_permissive_description">SELinuxを記録のみ(permissive)に設定する</string>
     <string name="force_cgroupv1_description">旧来のCgroup V1階層構造の利用を強制する</string>

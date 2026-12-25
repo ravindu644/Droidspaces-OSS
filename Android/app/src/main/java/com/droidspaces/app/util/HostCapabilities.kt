@@ -64,18 +64,14 @@ data class HostCapabilities(
             else -> "none"
         }
         val hwAccess = s.enableHwAccess && has("devtmpfs")
-        // Anland needs the GPU nodes and takes the display path Termux:X11 would use.
-        val anland = s.enableAnland && has("anland") && (hwAccess || s.enableGpuMode)
         return s.copy(
             netMode = mode,
             enableHwAccess = hwAccess,
             volatileMode = s.volatileMode && has("overlayfs"),
             allowSandboxing = s.allowSandboxing && has("user_ns"),
             forceCgroupv1 = s.forceCgroupv1 && has("cgroup2"),
-            enableAnland = anland,
-            enableTermuxX11 = s.enableTermuxX11 && !anland && has("termux") && has("termux_x11"),
-            enableVirgl = s.enableVirgl && has("termux"),
-            enablePulseaudio = s.enablePulseaudio && has("termux"),
+            // Anland needs the GPU nodes.
+            enableAnland = s.enableAnland && has("anland") && (hwAccess || s.enableGpuMode),
             disableIPv6 = s.disableIPv6 || (mode == "nat" && !has("ipv6_nat"))
         )
     }
@@ -152,20 +148,18 @@ data class HostCapabilities(
         private fun bootId(): String = appBootId().ifEmpty { rootBootId() }
 
         /**
-         * The backend never knows about these two apps, so the app folds them into the
-         * same flag map and the form, [coerce] and the installer gate on them like any
-         * kernel feature. Never cached: a store install must show up on the next look.
+         * The backend never knows about the Anland app, so the app folds it into the
+         * same flag map and the form, [coerce] and the installer gate on it like any
+         * kernel feature. Never cached: a new install must show up on the next look.
          */
         private fun appFlags(context: Context) = mapOf(
-            "termux" to installed(context, "com.termux"),
-            "termux_x11" to installed(context, "com.termux.x11"),
             "anland" to installed(context, "com.anland.consumer")
         )
 
         private fun installed(context: Context, pkg: String) =
             try { context.packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
 
-        /** Re-reads only the app flags. For a screen that resumes after the user visited the store. */
+        /** Re-reads only the app flags. For a screen that resumes after the user installed the app. */
         fun refreshApps(context: Context) {
             _state.value = _state.value?.let { it.copy(flags = it.flags + appFlags(context)) }
         }

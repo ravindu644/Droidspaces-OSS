@@ -8,22 +8,6 @@
 #include "droidspaces.h"
 #include <sys/xattr.h>
 
-int get_selinux_context(const char *path, char *buf, size_t size) {
-  if (!path || !buf || size == 0)
-    return -1;
-
-  ssize_t len = lgetxattr(path, "security.selinux", buf, size - 1);
-#ifdef SYS_lgetxattr
-  if (len < 0)
-    len = syscall(SYS_lgetxattr, path, "security.selinux", buf, size - 1);
-#endif
-  if (len < 0 || len >= (ssize_t)(size - 1))
-    return -1;
-
-  buf[len] = '\0';
-  return 0;
-}
-
 /* Transition self into u:r:droidspacesd:s0.
  * Best-effort: if the write fails (policy not loaded, permissive host),
  * the caller inherits whatever domain the root process already holds.

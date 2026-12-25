@@ -82,21 +82,9 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 已知支持的 GPU 系列：Intel、AMD 和多数 ARM SoC 上的 Mesa DRI 渲染节点，高通 Adreno（`kgsl`），ARM Mali，NVIDIA，PowerVR，以及这些驱动所需的 DMA heap。
 
-### 配置 Termux:X11
-
-`--x11`，键 `enable_x11`。Android：容器启动时启动 Termux:X11 服务，把它的 socket 挂载进容器，并为每个登录 shell 设置 `DISPLAY`。需要 Termux 和 Termux:X11 两个应用，以及[显示指南](./Graphics-and-Audio.md)里的一次性设置。Linux：挂载宿主机的 X11 socket，让容器内的图形程序显示在你的桌面上。
-
 ### Anland 显示
 
-`--anland`，键 `enable_anland`。仅限 Android。为容器启动 Anland 显示守护进程，这样为 Anland 打过补丁的 Wayland 合成器就能把桌面显示在 Anland 应用里。需要 GPU 访问、容器内打过补丁的合成器，以及手机上的 Anland 应用；它会取代 Termux:X11，而不是叠加。[Anland 指南](./Anland.md)有完整步骤。
-
-### 配置 VirGL 3D 加速
-
-`--virgl`，键 `enable_virgl`。仅限 Android。在 Termux 中与 Termux:X11 一起启动 VirGL 服务，并在容器内设置 `GALLIUM_DRIVER=virpipe`，让 OpenGL 程序在手机的 GPU 上渲染，而不是用软件渲染。这是 Mali 和 PowerVR GPU 上的正确选择。在高通设备上，容器内配合 GPU 访问使用 Turnip 更快；[显示指南](./Graphics-and-Audio.md)对两者做了对比。
-
-### 配置 PulseAudio
-
-`--pulse-audio`，键 `enable_pulseaudio`。仅限 Android。在 Termux 中启动 PulseAudio 服务，把它的 socket 挂载进容器并设置 `PULSE_SERVER`，让容器内任何播放声音的程序都从手机扬声器出声。
+`--anland`，键 `enable_anland`。仅限 Android。为容器启动 Anland 显示守护进程，这样为 Anland 打过补丁的 Wayland 合成器就能把桌面显示在 Anland 应用里。需要 GPU 访问、容器内打过补丁的合成器，以及手机上的 Anland 应用。[Anland 指南](./Anland.md)有完整步骤。
 
 ## 资源限制
 
@@ -162,10 +150,6 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 ### 自定义 init 二进制
 
 `--init=PATH`，键 `custom_init`。用来代替 `/sbin/init` 作为 PID 1 运行的程序。适用于 init 放在别处的发行版，或在调试无法启动的 rootfs 时以 shell 作为 PID 1 启动。
-
-### Termux:X11 额外参数与 VirGL 额外参数
-
-`--tx11-flags="..."`，键 `tx11_extra_flags`；`--virgl-flags="..."`，键 `virgl_extra_flags`。传给 Droidspaces 启动的 Termux:X11 和 VirGL 服务的额外参数。只有在对应开关打开时，App 才会显示它们。
 
 ## 存储
 

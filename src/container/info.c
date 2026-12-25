@@ -110,7 +110,6 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     safe_strncpy(st.hostname, cfg->hostname, sizeof(st.hostname));
     ds_anland_load_sock(cfg);
     safe_strncpy(st.anland_sock, cfg->anland_sock, sizeof(st.anland_sock));
-    st.x11 = cfg->x11;
     long ram_total = ds_collect_status(&st, 1);
 
     int first = 1;
@@ -160,15 +159,8 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
                 cfg->hw_access ? "full" : (cfg->gpu_mode ? "GPU" : "none"),
                 &first);
 
-    if (is_android()) {
-      if (cfg->tx11_extra_flags)
-        ds_json_str("tx11_flags", cfg->tx11_extra_flags, &first);
-      ds_json_int("virgl", cfg->virgl, &first);
-      if (cfg->virgl_extra_flags)
-        ds_json_str("virgl_flags", cfg->virgl_extra_flags, &first);
-      ds_json_int("pulseaudio", cfg->pulseaudio, &first);
+    if (is_android())
       ds_json_int("anland", cfg->anland, &first);
-    }
 
     if (access("/sys/fs/selinux/enforce", R_OK) == 0)
       ds_json_str("selinux",
@@ -326,25 +318,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
       feat_count++;
     }
 
-    /* 7. X11 */
-    if (cfg->x11) {
-      printf("  X11: enabled\n");
-      feat_count++;
-    }
-
-    /* 8. VirGL */
-    if (is_android() && cfg->virgl) {
-      printf("  VirGL: enabled\n");
-      feat_count++;
-    }
-
-    /* 9. PulseAudio */
-    if (is_android() && cfg->pulseaudio) {
-      printf("  PulseAudio: enabled\n");
-      feat_count++;
-    }
-
-    /* 9b. Anland */
+    /* 7. Anland */
     if (is_android() && cfg->anland) {
       printf("  Anland: enabled\n");
       feat_count++;

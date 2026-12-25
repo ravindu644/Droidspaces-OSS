@@ -6,7 +6,6 @@ import com.droidspaces.app.ui.component.ConfigPageScaffold
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -14,16 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.painterResource
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.theme.DsIcons
 import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.ResourceLimits
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.droidspaces.app.ui.component.netModeLabel
 
 @Composable
@@ -90,14 +86,7 @@ fun InstallationSummaryScreen(
                 // list of every flag.
                 var anyOption = false
                 @Composable
-                fun Option(shown: Boolean, label: String, value: String, icon: Painter) {
-                    if (!shown) return
-                    anyOption = true
-                    SummaryItem(label, value, icon)
-                }
-                @Composable
                 fun Option(shown: Boolean, label: String, value: String, icon: ImageVector) {
-                    // The painter is only built for a row that draws.
                     if (!shown) return
                     anyOption = true
                     SummaryItem(label, value, icon)
@@ -107,10 +96,7 @@ fun InstallationSummaryScreen(
                 Option(config.enableAndroidStorage, stringResource(R.string.android_storage), stringResource(R.string.enabled_legend), DsIcons.Logo)
                 Option(config.enableHwAccess, stringResource(R.string.hardware_access), stringResource(R.string.enabled_legend), Icons.Default.Devices)
                 Option(!config.enableHwAccess && config.enableGpuMode, stringResource(R.string.gpu_access), stringResource(R.string.enabled_legend), Icons.Default.DeveloperBoard)
-                Option(config.enableTermuxX11, stringResource(R.string.termux_x11), stringResource(R.string.enabled_legend), painterResource(id = R.drawable.ic_x11))
                 Option(config.enableAnland, stringResource(R.string.enable_anland), stringResource(R.string.enabled_legend), Icons.Default.DesktopWindows)
-                Option(config.enableVirgl, stringResource(R.string.enable_virgl), stringResource(R.string.enabled_legend), Icons.Default.Layers)
-                Option(config.enablePulseaudio, stringResource(R.string.enable_pulseaudio), stringResource(R.string.enabled_legend), Icons.AutoMirrored.Filled.VolumeUp)
                 Option(config.selinuxPermissive, stringResource(R.string.selinux_permissive), stringResource(R.string.enabled_legend), Icons.Default.Security)
                 Option(config.allowSandboxing, stringResource(R.string.allow_userns), stringResource(R.string.enabled_legend), Icons.Default.Groups)
                 Option(config.volatileMode, stringResource(R.string.volatile_mode), stringResource(R.string.enabled_legend), Icons.Default.AutoDelete)
@@ -154,10 +140,7 @@ fun InstallationSummaryScreen(
 }
 
 @Composable
-private fun SummaryItem(label: String, value: String, icon: ImageVector) = SummaryItem(label, value, rememberVectorPainter(icon))
-
-@Composable
-private fun SummaryItem(label: String, value: String, icon: Painter) {
+private fun SummaryItem(label: String, value: String, icon: ImageVector) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

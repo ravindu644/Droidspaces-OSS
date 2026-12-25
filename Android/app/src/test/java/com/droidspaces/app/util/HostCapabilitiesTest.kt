@@ -11,7 +11,7 @@ class HostCapabilitiesTest {
     fun `going unprivileged keeps what both types support`() {
         val before = ContainerConfigState(
             netMode = "macvlan", disableIPv6 = true, enableAndroidStorage = true, enableHwAccess = true,
-            enableAnland = true, enableVirgl = true, enablePulseaudio = true, selinuxPermissive = true,
+            enableAnland = true, selinuxPermissive = true,
             allowSandboxing = true, volatileMode = true, runAtBoot = true, forceCgroupv1 = true,
             privileged = "nocaps", allowSwap = true
         )
@@ -21,10 +21,10 @@ class HostCapabilitiesTest {
         )
         assertEquals(expected, host.coerce(before.copy(unprivileged = true)))
 
-        val x11 = before.copy(enableAnland = false, enableTermuxX11 = true)
+        // GPU Access only steps in for Anland.
         assertEquals(
-            expected.copy(enableAnland = false, enableTermuxX11 = true, enableGpuMode = false),
-            host.coerce(x11.copy(unprivileged = true))
+            expected.copy(enableAnland = false, enableGpuMode = false),
+            host.coerce(before.copy(enableAnland = false, unprivileged = true))
         )
     }
 }

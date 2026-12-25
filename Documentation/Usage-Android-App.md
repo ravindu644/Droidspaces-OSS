@@ -94,7 +94,7 @@ Name and hostname, then the container type ([privileged or unprivileged](Feature
 Live stats for the containers that are running: distribution, uptime, IP address, CPU and RAM. With a memory or CPU limit set, usage is shown against the limit.
 
 - **Terminal**: opens a shell in the container. It reads **Restore** when sessions are already open.
-- **Anland** or **Termux:X11**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app, or to open Termux:X11. If the app is not installed, a message says so.
+- **Anland**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app. If the app is not installed, a message says so.
 - **Tap anywhere else on the card**: opens the container's details.
 
 ### Container details
@@ -105,7 +105,7 @@ The cards below, top to bottom.
 - **Disk Usage**: image containers only. Space used out of the image's size.
 - **Available Users**: the user accounts in the rootfs. Pick one and tap **Copy login** to get a `droidspaces enter` command for that user on the clipboard, for use in Termux or any other terminal app.
 - **Terminal**: **Open** for a shell. When sessions are already running, the card says so and **Restore** brings them back.
-- **Anland** and **Termux:X11**: show only for a container booted with that display. **Launch** opens it, the same as the Panel button.
+- **Anland**: shows only for a container booted with that display. **Launch** opens it, the same as the Panel button.
 - **Systemd**, **OpenWrt**, **OpenRC** or **runit**: the init system found in the container. Tap **Manage** to control its services. **Not Available** means none of the four was found.
 
 ### Managing services

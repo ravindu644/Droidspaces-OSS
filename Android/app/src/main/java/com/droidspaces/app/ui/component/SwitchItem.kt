@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.semantics.Role
@@ -31,7 +29,6 @@ fun SwitchItem(
     checked: Boolean,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
-    painter: Painter? = null,
     titleFontFamily: FontFamily? = null,
     onCheckedChange: (Boolean) -> Unit,
 ) {
@@ -57,13 +54,9 @@ fun SwitchItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null || painter != null) {
+        if (icon != null) {
             // The title is read out already, so the icon stays silent.
-            if (icon != null) {
-                Icon(modifier = stateAlpha, imageVector = icon, contentDescription = null)
-            } else if (painter != null) {
-                Icon(modifier = stateAlpha.size(24.dp), painter = painter, contentDescription = null)
-            }
+            Icon(modifier = stateAlpha, imageVector = icon, contentDescription = null)
             Spacer(modifier = Modifier.width(16.dp))
         }
         Column(modifier = Modifier.weight(1f)) {

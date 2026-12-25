@@ -10,7 +10,7 @@ keywords: anland, wayland, droidspaces, android, kwin, weston, kde, plasma, gpu,
 
 Anland is an optional Wayland display path for Droidspaces. A Linux compositor patched for Anland, such as KWin or Weston, renders the desktop into GPU buffers. The Anland app displays those buffers on Android, while a small Droidspaces broker connects the container and the app over a Unix domain socket.
 
-Unlike Termux:X11, Anland is designed for Wayland compositors such as KDE Plasma Wayland. Anland handles the display path; Droidspaces still manages the container, rootfs, permissions, GPU access and startup.
+Anland is designed for Wayland compositors such as KDE Plasma Wayland. It handles the display path; Droidspaces still manages the container, rootfs, permissions, GPU access and startup.
 
 ## Requirements
 
@@ -82,14 +82,12 @@ Edit the target container's configuration in Droidspaces.
 ### Required settings
 
 1. Turn on **GPU Access**. **Hardware Access** also satisfies this requirement, but GPU Access is sufficient, and it is the one an [unprivileged container](Features.md#unprivileged-container) can use.
-2. Turn off **Configure Termux:X11**. A container uses one display path, so **Anland Display** stays greyed out while Termux:X11 is on.
-3. Turn on **Anland Display**.
+2. Turn on **Anland Display**.
 
-On the CLI, enable Anland with `--anland` or the `enable_anland` config key, and leave out `--x11`.
+On the CLI, enable Anland with `--anland` or the `enable_anland` config key.
 
 ### Recommended settings
 
-- **Configure PulseAudio:** Leave this off because Anland has its own audio path. If PulseAudio was previously enabled, remove any existing `PULSE_SERVER` environment variable from the container so applications do not connect to the old server.
 - **SELinux Permissive:** Leave this off and try Anland with SELinux enforcing first. If Anland cannot start or display anything on your device, you can temporarily enable this option to check for a compatibility issue.
 - **Allow Sandboxing:** Enable this for KDE Plasma and similar desktop environments. It allows user namespaces, which can improve Plasma Wayland responsiveness. This weakens container isolation, so enable it only for containers you trust. Anland does not require privileged mode, `noseccomp`, `nomask` or other privileged options.
 

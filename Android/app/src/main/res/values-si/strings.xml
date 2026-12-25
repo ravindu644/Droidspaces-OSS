@@ -88,7 +88,6 @@
     <string name="ipv6_option">IPv6 නැත</string>
     <string name="storage_option">ඇන්ඩ්‍රොයිඩ් ආචයනය</string>
     <string name="hw_option">දාඩාංග</string>
-    <string name="x11_option">X11</string>
     <string name="container_info">කන්ටේනරයේ විස්තර</string>
     <string name="distribution">මෙහෙයුම් පද්ධතිය</string>
     <string name="version">අනුවාදය</string>
@@ -109,8 +108,6 @@
     <string name="android_storage_description">ඇන්ඩ්‍රොයිඩ් ආචයනය මවුන්ට් කරන්න</string>
     <string name="hardware_access">දෘඩාංග ප්‍රවේශය</string>
     <string name="hardware_access_description">පූර්ණ දෘඩාංග ප්‍රවේශය</string>
-    <string name="termux_x11">Termux X11 සකස් කරන්න</string>
-    <string name="termux_x11_description">Termux-X11 සඳහා X11 සොකට් මවුන්ට් කිරීම සක්‍රීය කරන්න</string>
     <string name="selinux_permissive">SELinux Permissive</string>
     <string name="selinux_permissive_description">SELinux Permissive කරන්න</string>
     <string name="run_at_boot">පණගැන්වීමේදී ක්‍රියාත්මක කරන්න</string>

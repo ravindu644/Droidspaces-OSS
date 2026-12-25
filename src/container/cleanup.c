@@ -15,9 +15,6 @@ void cleanup_container_resources(struct ds_config *cfg, pid_t pid,
     sync();
 
   if (is_android() && !skip_unmount) {
-    ds_x11_daemon_stop(cfg);
-    ds_virgl_daemon_stop(cfg);
-    ds_pulse_daemon_stop(cfg);
     ds_anland_daemon_stop(cfg);
     if (count_running_containers(NULL, 0) == 0) {
       android_optimizations(0);

@@ -114,23 +114,17 @@ struct ds_config {
   char uuid[DS_UUID_LEN + 1];
 
   /* Flags */
-  int foreground; /* --foreground */
-  int hw_access;  /* --hw-access */
-  int gpu_mode;   /* --gpu: mirror GPU nodes into isolated tmpfs /dev */
-  int x11; /* -X, --x11: bridge host X11 socket (launches Termux:X11 on Android)
-            */
-  char *tx11_extra_flags;  /* --tx11-flags "..." (heap, NULL if unset) */
-  int virgl;               /* --virgl (Android only) */
-  char *virgl_extra_flags; /* --virgl-flags "..." (heap, NULL if unset) */
-  int pulseaudio;          /* --pulse-audio (Android only) */
-  int anland;              /* --anland: embed anland display daemon (Android) */
-  int volatile_mode;       /* --volatile */
-  int unprivileged;        /* --unprivileged: run in a user namespace */
-  int disable_ipv6;        /* --disable-ipv6 */
-  int android_storage;     /* --enable-android-storage */
-  int selinux_permissive;  /* --selinux-permissive */
-  int sandboxing_allowed;  /* --allow-sandboxing */
-  int allow_vts;           /* --allow-vts: leave host VTs unmasked in hw mode */
+  int foreground;         /* --foreground */
+  int hw_access;          /* --hw-access */
+  int gpu_mode;           /* --gpu: mirror GPU nodes into isolated tmpfs /dev */
+  int anland;             /* --anland: embed anland display daemon (Android) */
+  int volatile_mode;      /* --volatile */
+  int unprivileged;       /* --unprivileged: run in a user namespace */
+  int disable_ipv6;       /* --disable-ipv6 */
+  int android_storage;    /* --enable-android-storage */
+  int selinux_permissive; /* --selinux-permissive */
+  int sandboxing_allowed; /* --allow-sandboxing */
+  int allow_vts;          /* --allow-vts: leave host VTs unmasked in hw mode */
   int allow_swap;    /* --allow-swap: a memory-limited container may use swap */
   int swap_uncapped; /* runtime, never saved: no swap cap is in force */
   int net_bridgeless;  /* Probe result: no CONFIG_BRIDGE, use PTP NAT */
@@ -149,9 +143,6 @@ struct ds_config {
   /* Runtime state */
   char volatile_dir[PATH_MAX]; /* temporary overlay dir */
   pid_t container_pid;         /* PID 1 of the container (host view) */
-  pid_t x11_pid;               /* PID of the Termux-X11 server process */
-  pid_t virgl_pid;             /* PID of the VirGL server process */
-  pid_t pulse_pid;             /* PID of the PulseAudio daemon process */
   pid_t anland_pid;            /* PID of the anland display daemon process */
   char anland_sock[108]; /* host socket of the anland daemon, sun_path size */
   int is_img_mount;      /* 1 if rootfs was loop-mounted from .img */

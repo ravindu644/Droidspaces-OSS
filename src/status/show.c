@@ -63,7 +63,6 @@ int show_containers(struct ds_config *cfg) {
       ds_anland_load_sock(&booted);
       safe_strncpy(st->anland_sock, booted.anland_sock,
                    sizeof(st->anland_sock));
-      st->x11 = booted.x11;
     }
     ds_config_free(&booted);
     ds_config_free(&tmp_cfg);

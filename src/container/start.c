@@ -219,14 +219,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   if (cfg->android_storage && !is_android())
     ds_warn("--enable-android-storage is only supported on Android hosts. "
             "Skipping.");
-  if (cfg->tx11_extra_flags && !is_android())
-    ds_warn("--tx11-flags is only applicable on Android. Skipping.");
-  if (cfg->virgl && !is_android())
-    ds_warn("--virgl is only applicable on Android. Skipping.");
-  if (cfg->virgl_extra_flags && !is_android())
-    ds_warn("--virgl-flags is only applicable on Android. Skipping.");
-  if (cfg->pulseaudio && !is_android())
-    ds_warn("--pulse-audio is only applicable on Android. Skipping.");
   if (cfg->anland && !is_android())
     ds_warn("--anland is only applicable on Android. Skipping.");
 

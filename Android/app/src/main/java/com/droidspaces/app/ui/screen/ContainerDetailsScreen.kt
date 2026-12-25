@@ -27,7 +27,6 @@ import com.droidspaces.app.util.ContainerOSInfoManager
 import com.droidspaces.app.util.ContainerDiskUsageManager
 import com.droidspaces.app.util.ContainerUsersManager
 import com.droidspaces.app.util.AnlandUtils
-import com.droidspaces.app.util.TermuxX11Utils
 import com.droidspaces.app.ui.util.showError
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -43,7 +42,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.droidspaces.app.ui.component.CardButton
 import com.droidspaces.app.ui.component.DetailCard
@@ -254,27 +252,15 @@ fun ContainerDetailsScreen(
 
             osInfo?.anlandSocket?.let { socketPath ->
                 item(key = "anland_${container.name}") {
-                    DisplayAppCard(
+                    DetailCard(
                         icon = rememberVectorPainter(Icons.Default.DesktopWindows),
                         title = context.getString(R.string.anland_option),
                         description = context.getString(R.string.enable_anland_description),
-                        onLaunch = {
-                            if (!AnlandUtils.launchWindow(context, container.name, socketPath))
-                                scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
-                        }
-                    )
-                }
-            }
-
-            if (osInfo?.x11 == true) {
-                item(key = "x11_${container.name}") {
-                    DisplayAppCard(
-                        icon = painterResource(R.drawable.ic_x11),
-                        title = context.getString(R.string.termux_x11_option),
-                        description = context.getString(R.string.launch_x11_description),
-                        onLaunch = {
-                            if (!TermuxX11Utils.launch(context))
-                                scope.showError(snackbarHostState, context.getString(R.string.termux_x11_not_installed))
+                        action = {
+                            CardButton(context.getString(R.string.launch_anland_window)) {
+                                if (!AnlandUtils.launchWindow(context, container.name, socketPath))
+                                    scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
+                            }
                         }
                     )
                 }
@@ -488,14 +474,6 @@ private fun PremiumInitSystemCard(state: InitSystemCardState, onNavigateToServic
             }
         }
     )
-}
-
-@Composable
-private fun DisplayAppCard(icon: Painter, title: String, description: String, onLaunch: () -> Unit) {
-    val context = LocalContext.current
-    DetailCard(icon = icon, title = title, description = description, action = {
-        CardButton(context.getString(R.string.launch_anland_window), onClick = onLaunch)
-    })
 }
 
 /**

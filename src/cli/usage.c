@@ -91,12 +91,8 @@ void print_usage(void) {
       "      --allow-vts           Leave host VTs (tty1-6) visible with "
       "--hw-access\n"
       "      --gpu                 Enable GPU acceleration nodes\n"
-      "  -X, --x11                 Bridge host X11 display into the container\n"
       "      --anland              Embed the anland display daemon "
-      "(Android)\n"
-      "      --virgl               Configure VirGL 3D acceleration support\n"
-      "      --pulse-audio         Configure PulseAudio sound server "
-      "support\n\n");
+      "(Android)\n\n");
 
   printf(C_BOLD "Options (Resource Limits):" C_RESET "\n"
                 "      --memory=LIMIT        Memory limit (e.g. 512M, 2G)\n"
@@ -136,9 +132,6 @@ void print_usage(void) {
       "                            e.g. -B /data:/data -B /tmp:/tmp\n"
       "                            e.g. -B /data:/data,/tmp:/tmp\n"
       "      --init=PATH           Custom init binary (default: /sbin/init)\n"
-      "      --tx11-flags=\"FLAGS\"    Extra flags passed to termux-x11\n"
-      "      --virgl-flags=\"FLAGS\"   Extra flags passed to "
-      "virgl_test_server_android\n"
       "  -f, --foreground          Run in foreground (attach console)\n"
       "  -u, --user=USER           Run command as USER (for 'run' command "
       "only)\n"

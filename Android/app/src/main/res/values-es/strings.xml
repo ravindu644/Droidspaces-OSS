@@ -219,7 +219,6 @@
     <string name="feat_autoboot_desc">Inicio automático de contenedores al arranque, incluso si la pantalla está bloqueada y los datos están cifrados.</string>
     <string name="backend_attention_required">Segundo plano: acción requerida</string>
     <string name="tap_to_fix_system">Pulse para reparar configuración del sistema</string>
-    <string name="termux_requirements">Requerimientos de Temux</string>
     <string name="kernel_requirements_nongki">Requisitos del kernel sin GRI (≤4.19)</string>
     <string name="kernel_requirements_gki">Requisitos del kernel GRI (≥5.4)</string>
     <string name="guide">Guía</string>
@@ -234,9 +233,6 @@
     <string name="bug_report_title">Informe de fallo</string>
     <string name="type_container_name_to_confirm">Teclee el nombre del contenedor exactamente para confirmar:</string>
     <string name="gpu_option">GPU</string>
-    <string name="x11_option">X11</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="selinux_permissive_option">SELinux Permisivo</string>
     <string name="volatile_option">Volátil</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
@@ -256,10 +252,4 @@
     <string name="disk_usage_calculating">Calculando…</string>
     <string name="gpu_access">Acceso a GPU</string>
     <string name="gpu_access_description">Nodos de GPU del espejo interno al /dev aislado (traspaso de hardware incompleto)</string>
-    <string name="termux_x11">Configurar Termux:X11</string>
-    <string name="termux_x11_description">Habilita zócalo X11 montando en Termux:X11</string>
-    <string name="enable_pulseaudio">Configurar PulseAudio</string>
-    <string name="enable_pulseaudio_description">Habilita asistencia de sonido por PulseAudio</string>
-    <string name="tx11_extra_flags_label">Indicadores adicionales de Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">p. ej. -dpi 160 -fuerza-sysvshm</string>
 </resources>

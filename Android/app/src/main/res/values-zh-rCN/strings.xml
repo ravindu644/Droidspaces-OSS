@@ -36,7 +36,6 @@
     <string name="view_logs">查看日志</string>
     <string name="edit_container_configuration">编辑容器配置</string>
     <string name="uninstall_container_menu">卸载容器</string>
-    <string name="x11_option">X11</string>
     <string name="container_info">容器信息</string>
     <string name="version">版本</string>
     <string name="edit_container_title">编辑容器：%1$s</string>
@@ -192,7 +191,6 @@
     <string name="hostname_placeholder">留空以使用默认值</string>
     <string name="error_ip_collision">此 IP 已分配给“%1$s”</string>
     <string name="abnormal_legend">异常</string>
-    <string name="termux_x11_description">为 Termux:X11 启用 X11 套接字挂载</string>
     <string name="hw_option">硬件</string>
     <string name="masked_legend">已屏蔽</string>
     <string name="add_bind_mount">添加绑定挂载点</string>
@@ -249,7 +247,6 @@
     <string name="cat_security">安全与启动</string>
     <string name="selinux_status">SELinux 状态</string>
     <string name="all_legend">全部</string>
-    <string name="termux_x11">配置 Termux:X11</string>
     <string name="architecture">架构</string>
     <string name="no_containers_running">没有运行中的容器</string>
     <string name="no_abnormal_services">没有异常服务</string>
@@ -405,17 +402,6 @@
     <string name="repo_custom_url_empty">URL 不能为空</string>
     <string name="repo_add_custom">添加自定义仓库</string>
     <string name="read_only">只读</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
-    <string name="enable_pulseaudio">配置 PulseAudio</string>
-    <string name="enable_pulseaudio_description">通过 PulseAudio 启用音频支持</string>
-    <string name="tx11_extra_flags_label">Termux:X11 额外参数</string>
-    <string name="tx11_extra_flags_placeholder">例如：-dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">配置 VirGL 3D 加速功能</string>
-    <string name="enable_virgl_description">通过 VirGL 启用 3D 硬件加速</string>
-    <string name="virgl_extra_flags_label">VirGL 额外参数</string>
-    <string name="virgl_extra_flags_placeholder">例如：--multi-clients --angle-vulkan</string>
-    <string name="termux_requirements">Termux 要求</string>
     <string name="auto_boot_priority">自启动优先级</string>
     <string name="auto_boot_priority_description">系统启动时运行的容器的启动顺序</string>
     <string name="auto_boot_priority_hint">拖动即可重新排列顺序。容器从上到下排列——先放置网关（例如 OpenWrt），这样它会先启动，然后才是通过它的其他容器。</string>
@@ -538,8 +524,6 @@
     <string name="page_counter">%1$d / %2$d</string>
     <string name="root_access_title">Root 权限</string>
     <string name="easter_egg_warning">后端没问题，没必要频繁请求 🙂</string>
-    <string name="termux_not_installed">不可用：未安装 Termux。</string>
-    <string name="termux_x11_not_installed">不可用：需要同时安装 Termux 和 Termux:X11。</string>
     <string name="cat_resource_limits">资源限制</string>
     <string name="limit_memory">内存限制</string>
     <string name="limit_memory_off">无限制，共享全部 %1$s</string>
@@ -563,7 +547,6 @@
     <string name="enable_anland_description">在 Anland 应用中显示 Wayland 桌面</string>
     <string name="launch_anland_window">启动</string>
     <string name="anland_needs_gpu">需要 GPU 或硬件访问权限。</string>
-    <string name="anland_replaces_x11">当 Anland 显示开启时此选项禁用。一个容器只能使用一个显示通道。</string>
     <string name="limit_memory_on">上限低于设备总内存的 %1$s</string>
     <string name="limit_cpu_on">上限低于设备总量 %1$s</string>
     <string name="limit_cpu_off">无限制：共享所有 %1$s</string>
@@ -669,7 +652,6 @@
     <string name="add_interfaces_lead">按顺序点击尝试的接口。</string>
     <string name="upstream_max">最多可添加 %1$d 个接口。取消勾选一个即可添加另一个。</string>
     <string name="bind_path_separator">路径不能包含逗号“,”或冒号“:”</string>
-    <string name="x11_replaces_anland">当“配置 Termux:X11”开启时，此项关闭。一个容器只能使用一个显示通道。</string>
     <string name="limit_swap">允许交换空间（swap）</string>
     <string name="limit_swap_on">达到内存上限后可能会使用设备的交换空间</string>
     <string name="limit_swap_off">达到内存上限后，设备的交换空间将保持空闲</string>
@@ -677,8 +659,6 @@
     <string name="runit_services">Runit 服务</string>
     <string name="runit">runit</string>
     <string name="toggle_run_at_boot">切换开机自启动状态</string>
-    <string name="termux_x11_option">Termux:X11</string>
-    <string name="launch_x11_description">在 Termux:X11 应用中显示 X11 桌面</string>
     <string name="backend_updating">后端：正在更新</string>
     <string name="backend_updating_message">正在更新到 %1$s。容器仍在运行。</string>
     <string name="backend_updated_message">后端已更新为 %1$s</string>

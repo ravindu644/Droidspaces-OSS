@@ -141,19 +141,6 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
       cfg->hw_access = parse_bool(val);
     } else if (strcmp(key, "enable_gpu_mode") == 0) {
       cfg->gpu_mode = parse_bool(val);
-    } else if (strcmp(key, "enable_x11") == 0 ||
-               strcmp(key, "enable_termux_x11") == 0) { /* old key */
-      cfg->x11 = parse_bool(val);
-    } else if (strcmp(key, "tx11_extra_flags") == 0) {
-      free(cfg->tx11_extra_flags);
-      cfg->tx11_extra_flags = val[0] ? strdup(val) : NULL;
-    } else if (strcmp(key, "enable_virgl") == 0) {
-      cfg->virgl = parse_bool(val);
-    } else if (strcmp(key, "virgl_extra_flags") == 0) {
-      free(cfg->virgl_extra_flags);
-      cfg->virgl_extra_flags = val[0] ? strdup(val) : NULL;
-    } else if (strcmp(key, "enable_pulseaudio") == 0) {
-      cfg->pulseaudio = parse_bool(val);
     } else if (strcmp(key, "enable_anland") == 0) {
       cfg->anland = parse_bool(val);
     } else if (strcmp(key, "selinux_permissive") == 0) {

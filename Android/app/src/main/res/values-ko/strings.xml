@@ -57,7 +57,6 @@
     <string name="reinstall_backend_description">바이너리와 부팅 모듈 재설치</string>
     <string name="requirements">요구 사항</string>
     <string name="kernel_requirements">커널 요구 사항</string>
-    <string name="termux_requirements">Termux 요구 사항</string>
     <string name="kernel_requirements_nongki">비-GKI 커널 요구 사항 (&lt;=4.19)</string>
     <string name="kernel_requirements_gki">GKI 커널 요구 사항 (&gt;=5.4)</string>
     <string name="copy">복사</string>
@@ -126,9 +125,6 @@
     <string name="storage_option">저장소</string>
     <string name="hw_option">하드웨어</string>
     <string name="gpu_option">GPU</string>
-    <string name="x11_option">X11</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="selinux_permissive_option">SELinux 허용 모드</string>
     <string name="volatile_option">휘발성</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
@@ -170,16 +166,6 @@
     <string name="hardware_access_description">전체 하드웨어 액세스</string>
     <string name="gpu_access">GPU 액세스</string>
     <string name="gpu_access_description">GPU 노드를 격리된 /dev에 미러링(전체 하드웨어 패스스루 없음)</string>
-    <string name="termux_x11">Termux:X11 구성</string>
-    <string name="termux_x11_description">Termux:X11용 X11 소켓 마운트 활성화</string>
-    <string name="enable_pulseaudio">PulseAudio 구성</string>
-    <string name="enable_pulseaudio_description">PulseAudio를 통한 오디오 지원 활성화</string>
-    <string name="tx11_extra_flags_label">Termux:X11 추가 플래그</string>
-    <string name="tx11_extra_flags_placeholder">예: -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">VirGL 3D 가속 구성</string>
-    <string name="enable_virgl_description">VirGL을 통한 3D 하드웨어 가속 활성화</string>
-    <string name="virgl_extra_flags_label">VirGL 추가 플래그</string>
-    <string name="virgl_extra_flags_placeholder">예: --multi-clients --angle-vulkan</string>
     <string name="selinux_permissive">SELinux 허용 모드</string>
     <string name="selinux_permissive_description">SELinux를 허용 모드로 설정</string>
     <string name="allow_userns">사용자 네임스페이스 허용</string>

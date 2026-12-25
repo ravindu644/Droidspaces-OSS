@@ -100,7 +100,6 @@
     <string name="ipv6_option">Disabilita IPv6</string>
     <string name="storage_option">Archiviazione</string>
     <string name="hw_option">HW</string>
-    <string name="x11_option">X11</string>
     <string name="installation_setup_summary">Riepilogo installazione</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directory</string>
@@ -131,8 +130,6 @@
     <string name="hardware_access_description">Accesso hardware completo</string>
     <string name="gpu_access">Accesso GPU</string>
     <string name="gpu_access_description">Specchia i nodi GPU in /dev isolato (senza passthrough hardware completo)</string>
-    <string name="termux_x11">Configura Termux:X11</string>
-    <string name="termux_x11_description">Abilita il montaggio del socket X11 per Termux:X11</string>
     <string name="selinux_permissive">SELinux Permissivo</string>
     <string name="selinux_permissive_description">Imposta SELinux in modalità permissiva</string>
     <string name="run_at_boot">Avvia all\'avvio</string>
@@ -417,7 +414,6 @@
     <string name="root_access_body">Droidspaces richiede i privilegi di root per creare container. Il tuo gestore root ti chiederà di concedere l\'autorizzazione.</string>
     <string name="easter_egg_warning">Il backend è a posto, non c\'è bisogno di spammare 🙂</string>
     <string name="easter_egg_reward">Te la sei cercata 🎵</string>
-    <string name="termux_requirements">Requisiti Termux</string>
     <string name="terminal_dark_theme">Modalità Scura Terminale</string>
     <string name="terminal_dark_theme_description">Utilizza colori scuri solo per la pagina del terminale</string>
     <string name="terminal_appearance_summary">Modalità scura, dimensione font e caratteri personalizzati</string>
@@ -443,23 +439,11 @@
     <string name="terminal_close_tab_message">La shell in esecuzione in questa scheda terminerà.</string>
     <string name="accent_color">Colore Accent</string>
     <string name="type_container_name_to_confirm">Digita esattamente il nome del container per confermare:</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="userns_option">Sandboxing</string>
     <string name="disk_usage">Utilizzo Disco</string>
     <string name="disk_usage_used_of_total">%1$s / %2$s usato</string>
     <string name="disk_usage_calculating">Calcolo in corso…</string>
     <string name="disable_ipv6_description_isolated">Disabilita IPv6 in questo container.</string>
-    <string name="enable_pulseaudio">Configura PulseAudio</string>
-    <string name="enable_pulseaudio_description">Abilita il supporto audio tramite PulseAudio</string>
-    <string name="tx11_extra_flags_label">Flag aggiuntivi Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">es. -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">Configura Accelerazione 3D VirGL</string>
-    <string name="enable_virgl_description">Abilita accelerazione hardware 3D tramite VirGL</string>
-    <string name="termux_not_installed">Non disponibile. Termux non è installato.</string>
-    <string name="termux_x11_not_installed">Non disponibile. Richiede l\'installazione di entrambe le app Termux e Termux:X11.</string>
-    <string name="virgl_extra_flags_label">Flag aggiuntivi VirGL</string>
-    <string name="virgl_extra_flags_placeholder">es. --multi-clients --angle-vulkan</string>
     <string name="allow_userns">Consenti Sandboxing</string>
     <string name="allow_userns_description">Consente l\'esecuzione di Docker, Podman, Flatpak, bwrap e sandbox del browser senza privilegi all\'interno del container. Ciò riduce l\'isolamento; pertanto, abilita questa funzione solo per i container di cui ti fidi.</string>
     <string name="allow_userns_description_not_supported">Non disponibile. Questo kernel non supporta i namespace utente (CONFIG_USER_NS).</string>
@@ -709,7 +693,4 @@
     <string name="launch_anland_window">Lancia</string>
     <string name="anland_not_installed">Non disponibile. Richiede l\'installazione dell\'app Anland 5.x. Anland 6.x non è supportata.</string>
     <string name="anland_needs_gpu">Richiede Accesso GPU o Accesso Hardware.</string>
-    <string name="anland_replaces_x11">Disattivato mentre Anland Display è attivo. Un container utilizza un percorso di visualizzazione.</string>
-    <string name="x11_replaces_anland">Disattivato mentre Configure Termux:X11 è attivo. Un container utilizza un unico percorso di visualizzazione.</string>
-    <string name="launch_x11_description">Mostra il desktop X11 nell\'app Termux:X11</string>
 </resources>

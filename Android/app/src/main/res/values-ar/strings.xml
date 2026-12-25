@@ -56,7 +56,6 @@
     <string name="reinstall_backend_description">اعادة تثبيت الملفات الثنائية و وحدة الاقلاع</string>
     <string name="requirements">المتطلبات</string>
     <string name="kernel_requirements">المتطلبات النواة</string>
-    <string name="termux_requirements">المتطلبات لتيرمكس</string>
     <string name="copy">نسخ</string>
     <string name="guide">ارشاد</string>
     <string name="appearance_section">المظهر</string>
@@ -145,9 +144,6 @@
     <string name="storage_option">التخزين</string>
     <string name="hw_option">العتاد</string>
     <string name="gpu_option">GPU</string>
-    <string name="x11_option">X11</string>
-    <string name="virgl_option">VirGL</string>
-    <string name="pulseaudio_option">PulseAudio</string>
     <string name="selinux_permissive_option">SELinux متسامح</string>
     <string name="volatile_option">متطاير</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
@@ -186,16 +182,6 @@
     <string name="hardware_access_description">وصول كامل إلى العتاد</string>
     <string name="gpu_access">الوصول إلى GPU</string>
     <string name="gpu_access_description">نسخ عُقد GPU إلى /dev المعزول (دون تمرير كامل للعتاد)</string>
-    <string name="termux_x11">تكوين Termux:X11</string>
-    <string name="termux_x11_description">تفعيل تثبيت مقبس X11 لـ Termux:X11</string>
-    <string name="enable_pulseaudio">تكوين PulseAudio</string>
-    <string name="enable_pulseaudio_description">تفعيل دعم الصوت عبر PulseAudio</string>
-    <string name="tx11_extra_flags_label">أعلام إضافية لـ Termux:X11</string>
-    <string name="tx11_extra_flags_placeholder">مثال: -dpi 160 -force-sysvshm</string>
-    <string name="enable_virgl">تكوين تسريع VirGL ثلاثي الأبعاد</string>
-    <string name="enable_virgl_description">تفعيل تسريع العتاد ثلاثي الأبعاد عبر VirGL</string>
-    <string name="virgl_extra_flags_label">أعلام إضافية لـ VirGL</string>
-    <string name="virgl_extra_flags_placeholder">مثال: --multi-clients --angle-vulkan</string>
     <string name="selinux_permissive">SELinux متسامح</string>
     <string name="selinux_permissive_description">ضبط SELinux على الوضع المتسامح</string>
     <string name="allow_userns">السماح بالعزل</string>
@@ -585,8 +571,6 @@
     <string name="export_action">تصدير</string>
     <string name="export_env_include">تضمين متغيرات البيئة</string>
     <string name="export_env_include_desc">اترك هذا مغلقًا للأرشيفات التي تشاركها. فعّله لنسخك الاحتياطية الخاصة.</string>
-    <string name="termux_not_installed">غير متاح. Termux غير مثبّت.</string>
-    <string name="termux_x11_not_installed">غير متاح. يتطلب تثبيت تطبيقي Termux و Termux:X11 معًا.</string>
     <string name="network_mode_macvlan">Macvlan (شبكة سلكية)</string>
     <string name="network_mode_macvlan_short">Macvlan</string>
     <string name="macvlan_parent">واجهة المضيف</string>
@@ -647,8 +631,6 @@
     <string name="launch_anland_window">تشغيل</string>
     <string name="anland_not_installed">غير متاح. يتطلب تثبيت تطبيق Anland 5.x. لا يدعم Anland 6.x.</string>
     <string name="anland_needs_gpu">يتطلب الوصول إلى GPU أو الوصول إلى العتاد.</string>
-    <string name="anland_replaces_x11">معطّل أثناء تفعيل عرض Anland. تستخدم الحاوية مسار عرض واحدًا.</string>
-    <string name="x11_replaces_anland">معطّل أثناء تفعيل تكوين Termux:X11. تستخدم الحاوية مسار عرض واحدًا.</string>
     <string name="limit_swap">السماح بالتبديل</string>
     <string name="limit_swap_on">قد تستخدم مساحة التبديل في الجهاز بعد تجاوز حد الذاكرة</string>
     <string name="limit_swap_off">تتوقف عند حد الذاكرة، وتبقى مساحة التبديل في الجهاز حرة</string>
@@ -656,8 +638,6 @@
     <string name="runit_services">خدمات Runit</string>
     <string name="runit">runit</string>
     <string name="toggle_run_at_boot">تبديل التشغيل عند الإقلاع</string>
-    <string name="termux_x11_option">Termux:X11</string>
-    <string name="launch_x11_description">عرض سطح مكتب X11 في تطبيق Termux:X11</string>
     <string name="limit_pin">التثبيت على أنوية</string>
     <string name="limit_pin_off">يعمل على أي نواة</string>
     <string name="limit_pin_value">الأنوية %1$s</string>

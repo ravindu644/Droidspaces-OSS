@@ -546,12 +546,6 @@ class Symlinks(UnprivTest):
         self.assertNotIn("outside", c.sh("cat /etc/group 2>/dev/null; true"))
         self.assertEqual(c.sh("ls -d /.old_root 2>/dev/null; true"), "")
 
-    def test_the_x11_socket_still_gets_in(self):
-        if not os.path.exists("/tmp/.X11-unix/X0"):
-            self.skipTest("host has no X11 socket at /tmp/.X11-unix/X0")
-        c = self.container("unpriv-x11", "-X")
-        self.assertEqual(c.sh("[ -S /tmp/.X11-unix/X0 ] && stat -c %a /tmp/.X11-unix"), "1777")
-
 
 class Fallbacks(UnprivTest):
     def test_what_a_user_namespace_cannot_have_goes_back_to_the_default(self):

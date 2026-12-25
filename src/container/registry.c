@@ -255,7 +255,7 @@ int is_container_init(pid_t pid) {
  * ds_feature_needs - generic "is this feature still needed?" scanner.
  *
  * Reads the int field at cfg_flag_offset inside ds_config to decide
- * whether the associated global daemon/server should stay up.
+ * whether the host-wide state behind it should stay.
  *
  * Returns:
  *   1: at least one running container has the feature enabled
@@ -263,8 +263,7 @@ int is_container_init(pid_t pid) {
  *  -1: no containers with the feature are installed
  *
  * A new feature needs no change to this scanner, only a check_*_needs()
- * wrapper below that passes offsetof(struct ds_config, <flag>): the daemon
- * helpers take a callback with no arguments.
+ * wrapper below that passes offsetof(struct ds_config, <flag>).
  */
 int ds_feature_needs(size_t cfg_flag_offset) {
   /* Phase 1: any running container with the feature? */
@@ -322,15 +321,6 @@ int ds_feature_needs(size_t cfg_flag_offset) {
 /* Compat wrappers - thin shims over ds_feature_needs() */
 int check_selinux_permissive_needs(void) {
   return ds_feature_needs(offsetof(struct ds_config, selinux_permissive));
-}
-int check_x11_needs(void) {
-  return ds_feature_needs(offsetof(struct ds_config, x11));
-}
-int check_virgl_needs(void) {
-  return ds_feature_needs(offsetof(struct ds_config, virgl));
-}
-int check_pulse_needs(void) {
-  return ds_feature_needs(offsetof(struct ds_config, pulseaudio));
 }
 
 /* PID file helpers */

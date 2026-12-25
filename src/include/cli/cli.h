@@ -20,7 +20,7 @@ int parse_and_validate_names(const char *optarg, char *out_buf,
 
 /* Every short flag. A letter missing here is rejected as an unknown option
  * even though long_options maps it, so keep the two in sync. */
-#define DS_OPTSTRING "r:i:n:h:d:fHXPISVB:C:E:u:"
+#define DS_OPTSTRING "r:i:n:h:d:fHPISVB:C:E:u:"
 extern const struct option long_options[];
 
 /* A mistyped command line, so scripts can tell it from a failed command.

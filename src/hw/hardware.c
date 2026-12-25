@@ -92,7 +92,7 @@ static int setup_gpu_groups(void) {
  *
  * Top-level entry point called from boot/init.c AFTER pivot_root, for an
  * unprivileged container after .old_root is unmounted too.
- * Orchestrates GPU group creation and X11 socket mounting.
+ * Orchestrates GPU group creation and Anland socket mounting.
  *
  * All operations are non-fatal: failures produce warnings but don't
  * prevent the container from booting.
@@ -112,42 +112,18 @@ int setup_hardware_access(struct ds_config *cfg) {
   if (cfg->unprivileged)
     return 0;
 
-  /* 2. Bridge the host X11 socket when --x11 is set */
-  ds_setup_x11_socket(cfg);
-
-  /* 3. Setup VirGL socket (Android only) */
-  ds_setup_virgl_socket(cfg);
-
-  /* 4. Setup PulseAudio socket (Android only) */
-  ds_setup_pulse_socket(cfg);
-
-  /* 5. Setup anland display socket -> /run/display.sock (Android only) */
+  /* 2. Setup anland display socket -> /run/display.sock (Android only) */
   ds_setup_anland_socket(cfg);
 
   return 0;
 }
 
-/* The sockets boot_host_stage() parked, each bound to where the guest looks
- * for it. Made by the container's own root, so they are its mounts to take
- * down again at shutdown. */
+/* The Anland socket boot_host_stage() parked, bound to where the guest looks
+ * for it. Made by the container's own root, so it is its mount to take down
+ * again at shutdown. */
 void ds_setup_parked_sockets(struct ds_config *cfg) {
-  const struct {
-    int on;
-    const char *park, *dst, *label;
-  } socks[] = {
-      {cfg->x11, DS_PARK_DIR "/x11",
-       is_android() ? DS_X11_CONTAINER_DIR "/" TX11_DISPLAY_SOCK
-                    : DS_X11_CONTAINER_DIR "/X0",
-       "X11"},
-      {cfg->virgl, DS_PARK_DIR "/virgl", DS_VIRGL_SOCKET, "VirGL"},
-      {cfg->pulseaudio, DS_PARK_DIR "/pulse", DS_PULSE_SOCKET, "PulseAudio"},
-      {cfg->anland, DS_PARK_DIR "/anland", "/run/display.sock", "Anland"},
-  };
-  if (cfg->x11 && mkdir(DS_X11_CONTAINER_DIR, 01777) == 0)
-    chmod(DS_X11_CONTAINER_DIR, 01777);
-  for (size_t i = 0; i < sizeof(socks) / sizeof(socks[0]); i++)
-    if (socks[i].on && access(socks[i].park, F_OK) == 0 &&
-        ds_bind_mount_socket(socks[i].park, socks[i].dst, 0, socks[i].label) ==
-            0)
-      ds_log("[%s] socket bind-mounted into container", socks[i].label);
+  const char *park = DS_PARK_DIR "/anland";
+  if (cfg->anland && access(park, F_OK) == 0 &&
+      ds_bind_mount_socket(park, "/run/display.sock", 0, "Anland") == 0)
+    ds_log("[Anland] socket bind-mounted into container");
 }

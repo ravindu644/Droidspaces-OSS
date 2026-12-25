@@ -1,7 +1,6 @@
-"""Hardware access, GPU nodes, VT masking, X11 bridging, and the Android-only flags on a Linux host."""
+"""Hardware access, GPU nodes, VT masking, and the Android-only flags on a Linux host."""
 
 import glob
-import os
 import unittest
 
 from dstest import CAPS_DROPPED_ALWAYS, DsTest, cap_mask, require_daemon
@@ -55,35 +54,17 @@ class HardwareAccess(DsTest):
         self.assertEqual(c.info()["hw_access"], "GPU")
         self.assertEqual(c.saved_config()["enable_gpu_mode"], "1")
 
-    def test_x11_socket_is_bridged(self):
-        if not os.path.exists("/tmp/.X11-unix/X0"):
-            self.skipTest("host has no X11 socket at /tmp/.X11-unix/X0")
-        c = self.container("x11", "-X")
-        self.assertEqual(c.sh("[ -S /tmp/.X11-unix/X0 ] && echo sock"), "sock")
-        self.assertEqual(c.sh("stat -c %a /tmp/.X11-unix"), "1777")
-        self.assertEqual(c.info()["x11"], 1)
-        self.assertEqual(c.saved_config()["enable_x11"], "1")
-
-    def test_x11_is_off_by_default(self):
-        c = self.container("nox11")
-        self.assertEqual(c.sh("ls /tmp/.X11-unix 2>&1 | head -c 0; [ -e /tmp/.X11-unix/X0 ] || echo none"), "none")
-        self.assertEqual(c.info()["x11"], 0)
-
 
 class AndroidOnlyFlags(DsTest):
     def test_android_flags_warn_and_are_skipped_on_linux(self):
         c = self.container("android", start=False)
-        p = c.start("--enable-android-storage", "--tx11-flags=-xstartup", "--virgl", "--virgl-flags=-v",
-                    "--pulse-audio", "--anland")
+        p = c.start("--enable-android-storage", "--anland")
         out = p.stdout + p.stderr
         self.assertIn("--enable-android-storage is only supported on Android hosts", out)
-        for flag in ("--tx11-flags", "--virgl", "--pulse-audio", "--anland"):
-            self.assertIn(f"{flag} is only applicable on Android. Skipping.", out)
+        self.assertIn("--anland is only applicable on Android. Skipping.", out)
         self.assertIsNotNone(c.pid())
         self.assertEqual(c.sh("[ -d /sdcard ] || echo none"), "none")
-        saved = c.saved_config()
-        for key in ("enable_virgl", "enable_pulseaudio", "enable_anland", "tx11_extra_flags"):
-            self.assertNotIn(key, saved, f"{key} must not be saved on Linux")
+        self.assertNotIn("enable_anland", c.saved_config(), "must not be saved on Linux")
 
     def test_android_storage_short_flag(self):
         c = self.container("android-short", start=False)

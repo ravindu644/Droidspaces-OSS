@@ -125,9 +125,6 @@ const struct option long_options[] = {
     {"dns", required_argument, 0, 'd'},
     {"foreground", no_argument, 0, 'f'},
     {"hw-access", no_argument, 0, 'H'},
-    {"x11", no_argument, 0, 'X'},
-    {"termux-x11", no_argument, 0, 'X'}, /* old name, kept for scripts */
-    {"tx11-flags", required_argument, 0, 271},
     {"disable-ipv6", no_argument, 0, 'I'},
     {"enable-android-storage", no_argument, 0, 'S'},
     {"selinux-permissive", no_argument, 0, 'P'},
@@ -151,9 +148,6 @@ const struct option long_options[] = {
     {"privileged", required_argument, 0, 264},
     {"nat-ip", required_argument, 0, 262},
     {"gpu", no_argument, 0, 263},
-    {"virgl", no_argument, 0, 270},
-    {"virgl-flags", required_argument, 0, 272},
-    {"pulse-audio", no_argument, 0, 273},
     {"anland", no_argument, 0, 283},
     {"gateway", required_argument, 0, 274},
     {"gateway-container", required_argument, 0, 274},
@@ -378,23 +372,6 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       break;
     case 'H':
       cfg->hw_access = 1;
-      break;
-    case 'X':
-      cfg->x11 = 1;
-      break;
-    case 271:
-      free(cfg->tx11_extra_flags);
-      cfg->tx11_extra_flags = optarg[0] ? strdup(optarg) : NULL;
-      break;
-    case 270:
-      cfg->virgl = 1;
-      break;
-    case 272:
-      free(cfg->virgl_extra_flags);
-      cfg->virgl_extra_flags = optarg[0] ? strdup(optarg) : NULL;
-      break;
-    case 273:
-      cfg->pulseaudio = 1;
       break;
     case 283:
       cfg->anland = 1;
