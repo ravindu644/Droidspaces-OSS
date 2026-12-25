@@ -104,7 +104,9 @@ object ContainerConverter {
             }
 
             if (!toUnprivileged) {
-                logger.i("Updating container configuration...")
+                // Said with its reason: before the rootfs moves, this order reads as a bug.
+                logger.i("Updating container configuration first, so that")
+                logger.i("a half converted rootfs can never start...")
                 val cleared = ContainerManager.updateContainerConfig(context, container.name, container.copy(unprivileged = false))
                 if (cleared.isFailure) {
                     logger.e("Failed to update container.config: ${cleared.exceptionOrNull()?.message}. Nothing was changed.")
