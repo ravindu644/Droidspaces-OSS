@@ -56,6 +56,7 @@ import com.droidspaces.app.ui.viewmodel.InitServiceViewModel
 import com.droidspaces.app.util.CommandResult
 import com.droidspaces.app.util.ServiceStatus
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import com.droidspaces.app.ui.component.DsSearchBar
 import androidx.compose.material3.LocalContentColor
@@ -173,10 +174,15 @@ fun InitServiceScreen(
     LaunchedEffect(Unit) { viewModel.loadOnce(defaultFilterId, isAvailable, fetchRows, containerName) }
 
     val allRows = (screenState as? InitScreenState.Ready)?.rows ?: emptyList()
-    val selectedFilter = filters.firstOrNull { it.id == selectedFilterId } ?: filters.first()
-    val counts = remember(allRows) {
-        filters.associate { chip -> chip.id to allRows.count(chip.predicate) }
+    val matches = remember(allRows, searchQuery) {
+        if (searchQuery.isBlank()) allRows else allRows.filter { it.name.contains(searchQuery, ignoreCase = true) }
     }
+    val counts = remember(matches) {
+        filters.associate { chip -> chip.id to matches.count(chip.predicate) }
+    }
+    // A search leaves only the filters it has hits in. The last one is All, which stays for no hits.
+    val shownFilters = if (searchQuery.isBlank()) filters
+        else filters.filter { counts.getValue(it.id) > 0 }.ifEmpty { filters.takeLast(1) }
 
     val clearFocus = rememberClearFocus()
 
@@ -196,23 +202,28 @@ fun InitServiceScreen(
                 is InitScreenState.Loading -> FullScreenLoading(message = context.getString(R.string.fetching_services))
                 is InitScreenState.NotAvailable -> InitServiceNotAvailable()
                 is InitScreenState.Ready -> {
-                    val pagerState = rememberPagerState(
-                        initialPage = filters.indexOfFirst { it.id == selectedFilterId }.coerceAtLeast(0),
-                        pageCount = { filters.size }
-                    )
-                    // Swiping between filter pages keeps the chip row selection in sync.
-                    LaunchedEffect(pagerState.currentPage) {
-                        viewModel.selectedFilterId = filters[pagerState.currentPage].id
+                    // A page is an index into shownFilters, so a new set of filters needs a new pager.
+                    // It opens on the selected filter, or on All when the search has hidden that one.
+                    val pagerState = key(shownFilters.map { it.id }) {
+                        rememberPagerState(
+                            initialPage = shownFilters.indexOfFirst { it.id == selectedFilterId }.takeIf { it >= 0 } ?: shownFilters.lastIndex,
+                            pageCount = { shownFilters.size }
+                        )
+                    }
+                    // Only a page the user moved to is their choice. The one a pager opens on may be
+                    // the fallback above, and saving that would lose their filter after the search.
+                    LaunchedEffect(pagerState) {
+                        snapshotFlow { pagerState.currentPage }.drop(1).collect { viewModel.selectedFilterId = shownFilters[it].id }
                     }
                     Column(modifier = Modifier.fillMaxSize()) {
                         DsSearchBar(searchQuery, { viewModel.searchQuery = it }, context.getString(R.string.search_services), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceContainer)
                         InitServiceFilterChipsRow(
-                            filters = filters,
+                            filters = shownFilters,
                             counts = counts,
-                            selectedFilterId = selectedFilterId,
+                            selectedFilterId = shownFilters[pagerState.currentPage].id,
                             onFilterSelected = { id ->
                                 clearFocus()
-                                val idx = filters.indexOfFirst { it.id == id }
+                                val idx = shownFilters.indexOfFirst { it.id == id }
                                 if (idx >= 0) scope.launch {
                                     // Animate only for adjacent hops; jump directly for distant
                                     // ones so we don't flip through every page in between.
@@ -224,22 +235,10 @@ fun InitServiceScreen(
                                 }
                             }
                         )
-                        if (searchQuery.isNotBlank()) {
-                            // Search overrides the filter pages: one results list across all services.
-                            val results = allRows.filter { it.name.contains(searchQuery, ignoreCase = true) }
-                            if (results.isEmpty()) {
-                                InitServiceEmptyState(emptyRes = selectedFilter.emptyRes, modifier = Modifier.weight(1f))
-                            } else {
-                                LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    items(results, key = { it.name }) { row ->
-                                        InitServiceCard(row = row, onAction = { actionName, act -> executeAction(row.name, actionName, act) })
-                                    }
-                                }
-                            }
-                        } else {
+                        key(pagerState) {
                             HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
-                                val pageFilter = filters[page]
-                                val rows = allRows.filter(pageFilter.predicate)
+                                val pageFilter = shownFilters[page]
+                                val rows = matches.filter(pageFilter.predicate)
                                     .sortedWith(compareByDescending<InitServiceRow> { it.isRunning }.thenBy { it.name })
                                 if (rows.isEmpty()) {
                                     InitServiceEmptyState(emptyRes = pageFilter.emptyRes, modifier = Modifier.fillMaxSize())
@@ -271,8 +270,8 @@ private fun InitServiceFilterChipsRow(
 ) {
     val context = LocalContext.current
     val listState = rememberLazyListState()
-    // Keep the highlighted chip on-screen when the filter changes (swipe or tap).
-    LaunchedEffect(selectedFilterId) {
+    // Keep the highlighted chip on-screen when the filter changes (swipe or tap) or a search changes the row.
+    LaunchedEffect(selectedFilterId, filters.map { it.id }) {
         val idx = filters.indexOfFirst { it.id == selectedFilterId }
         if (idx >= 0) listState.animateScrollToItem(idx)
     }

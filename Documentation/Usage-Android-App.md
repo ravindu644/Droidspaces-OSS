@@ -114,7 +114,7 @@ The cards below, top to bottom.
   <img src="resources/gallery/11-systemd-services.png" width="30%">
 </p>
 
-The services in the container, filterable and searchable. Systemd has the filters **Running**, **Enabled**, **Disabled**, **Abnormal**, **Static**, **Masked** and **All**; swipe to move between them. The other init systems have fewer.
+The services in the container, filterable and searchable. Systemd has the filters **Running**, **Enabled**, **Disabled**, **Abnormal**, **Static**, **Masked** and **All**; swipe to move between them. The other init systems have fewer. A search leaves only the filters that have a match.
 
 - **Start** or **Stop**: starts or stops the service. A masked systemd unit shows **Unmask** instead, and a systemd template such as `getty@.service` has neither.
 - **Enable** or **Disable**: whether it starts with the container. Static systemd units have no such button.
