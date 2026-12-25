@@ -528,6 +528,7 @@
     <string name="masked_legend">Masked</string>
     <string name="all_legend">All</string>
     <string name="unmask">Unmask</string>
+    <string name="template_needs_instance">Template, needs an instance to start</string>
     <string name="enable_service">Enable</string>
     <string name="disable_service">Disable</string>
     <string name="restart_service">Restart service</string>

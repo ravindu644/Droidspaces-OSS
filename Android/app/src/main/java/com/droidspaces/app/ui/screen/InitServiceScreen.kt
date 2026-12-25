@@ -423,6 +423,14 @@ private fun InitServiceCard(
                                     (if (row.isRunning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer).copy(alpha = 0.4f),
                                     Modifier.weight(1f)
                                 ) { onAction(label, row.startStop) }
+                            } else if (row.isStatic) {
+                                // Nothing to enable either, so say why there are no buttons
+                                Text(
+                                    text = context.getString(R.string.template_needs_instance),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                    modifier = Modifier.weight(1f).align(Alignment.CenterVertically).padding(horizontal = 12.dp)
+                                )
                             }
                             if (!row.isStatic) {
                                 val toggle = context.getString(if (row.isEnabled) R.string.disable_service else R.string.enable_service)
