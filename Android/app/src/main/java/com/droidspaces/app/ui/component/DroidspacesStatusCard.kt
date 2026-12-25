@@ -76,16 +76,17 @@ fun DroidspacesStatusCard(
     var droidspacesVersion by remember {
         mutableStateOf(version ?: PreferencesManager.getInstance(context).cachedDroidspacesVersion)
     }
+    // Never cleared: the pill below decides when it shows. Cleared for the length of an
+    // update, the pill left the card when the update ended and came back in one frame,
+    // once the new backend had answered.
     var backendMode by remember {
-        mutableStateOf(if (isWorking) PreferencesManager.getInstance(context).cachedBackendMode else null)
+        mutableStateOf(PreferencesManager.getInstance(context).cachedBackendMode)
     }
 
     LaunchedEffect(status, backendUpdate, isRootAvailable, isKernelSupported, refreshTrigger) {
         if (isWorking) {
             droidspacesVersion = SystemInfoManager.getDroidspacesVersion(context)
-            backendMode = SystemInfoManager.getBackendMode(context)
-        } else {
-            backendMode = null
+            SystemInfoManager.getBackendMode(context)?.let { backendMode = it }
         }
     }
 
@@ -165,10 +166,13 @@ fun DroidspacesStatusCard(
                     )
                 }
 
-                // Right side: mode pill
-                val mode = if (isUpdating) PreferencesManager.getInstance(context).cachedBackendMode else backendMode
-                if ((isWorking || isUpdating) && mode != null) {
-                    StatusPill(label = mode.uppercase(), color = accentColor, busy = isUpdating)
+                // Right side: mode pill. Fades, so a failed update does not drop it in one frame.
+                AnimatedVisibility(
+                    visible = (isWorking || isUpdating) && backendMode != null,
+                    enter = fadeIn(motion.defaultEffectsSpec()),
+                    exit = fadeOut(motion.defaultEffectsSpec())
+                ) {
+                    StatusPill(label = backendMode.orEmpty().uppercase(), color = accentColor, busy = isUpdating)
                 }
             }
 
