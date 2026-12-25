@@ -175,6 +175,7 @@
     <string name="privileged_option">Privileged</string>
     <string name="unprivileged_option">Unprivileged</string>
     <string name="anland_option">Anland</string>
+    <string name="zygone_option">Zygone</string>
     <string name="userns_option">Sandboxing</string>
     <string name="installation_setup_summary">Installation Summary</string>
     <string name="tarball_label">Tarball</string>
@@ -229,6 +230,14 @@
     <string name="launch_anland_window">Launch</string>
     <string name="anland_not_installed">Not available. Needs the Anland 5.x app installed. Anland 6.x is not supported.</string>
     <string name="anland_needs_gpu">Needs GPU Access or Hardware Access.</string>
+    <string name="anland_needs_android_11">Not available. Anland needs Android 11 or newer.</string>
+    <string name="enable_zygone">Zygone Display</string>
+    <string name="enable_zygone_description">Show a Wayland desktop on the phone\'s screen</string>
+    <string name="zygone_not_installed">Not available. Needs the Zygone module.</string>
+    <string name="zygone_needs_android_10">Not available. Zygone needs Android 10 or newer.</string>
+    <string name="zygone_daemon_down">Not available. The Zygone daemon is not running.</string>
+    <string name="zygone_in_use">Not available. Zygone Display is already on in \"%1$s\", and only one container can have it.</string>
+    <string name="zygone_install_guide">How to install Zygone</string>
     <string name="auto_boot_priority">Auto Boot Priority</string>
     <string name="auto_boot_priority_description">Order in which run-at-boot containers start</string>
     <string name="auto_boot_priority_hint">Drag to reorder. Containers start top to bottom - put a gateway (e.g. OpenWrt) first so it boots before the containers that route through it.</string>

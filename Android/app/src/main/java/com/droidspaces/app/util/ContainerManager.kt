@@ -63,6 +63,7 @@ data class ContainerInfo(
     val runAtBoot: Boolean = false,
     val runAtBootPriority: Int = 0,
     val enableAnland: Boolean = false,
+    val enableZygone: Boolean = false,
     val status: ContainerStatus = ContainerStatus.STOPPED,
     val pid: Int? = null,
     val useSparseImage: Boolean = false,
@@ -92,6 +93,15 @@ data class ContainerInfo(
 ) {
     val isRunning: Boolean
         get() = status == ContainerStatus.RUNNING
+
+    /**
+     * Has the phone's screen: the switch, or a bind of Zygone's folder in the list, which
+     * Zygone's guide used to ask for and `zygone takeover -n` saves. The backend counts both.
+     */
+    val holdsZygone: Boolean
+        get() = enableZygone || bindMounts.any {
+            it.src.trimEnd('/') == Constants.ZYGONE_HOST_DIR && it.dest.trimEnd('/') == Constants.ZYGONE_GUEST_DIR
+        }
 
     fun toConfigContent(): String = buildString {
         appendLine("# Droidspaces Container Configuration")
@@ -129,6 +139,7 @@ data class ContainerInfo(
             appendLine("run_at_boot_priority=$runAtBootPriority")
         }
         appendLine("enable_anland=${if (enableAnland) "1" else "0"}")
+        appendLine("enable_zygone=${if (enableZygone) "1" else "0"}")
         appendLine("force_cgroupv1=${if (forceCgroupv1) "1" else "0"}")
         if (netMode == "nat" && staticNatIp.isNotEmpty()) {
             appendLine("static_nat_ip=$staticNatIp")
@@ -432,6 +443,7 @@ object ContainerManager {
                 runAtBoot = configMap["run_at_boot"] == "1",
                 runAtBootPriority = configMap["run_at_boot_priority"]?.toIntOrNull() ?: 0,
                 enableAnland = configMap["enable_anland"] == "1",
+                enableZygone = configMap["enable_zygone"] == "1",
                 status = ContainerStatus.STOPPED,
                 useSparseImage = useSparseImage,
                 sparseImageSizeGB = sparseImageSizeGB,

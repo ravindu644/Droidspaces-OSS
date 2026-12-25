@@ -1,6 +1,7 @@
 package com.droidspaces.app.util
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.droidspaces.app.R
 import com.topjohnwu.superuser.Shell
@@ -8,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -64,14 +66,20 @@ data class HostCapabilities(
             else -> "none"
         }
         val hwAccess = s.enableHwAccess && has("devtmpfs")
+        // The Android version is the one thing about Zygone that never changes on a phone.
+        // A missing module or a stopped daemon is left alone: the backend skips the mount then.
+        val zygone = s.enableZygone && has("zygone_os")
         return s.copy(
             netMode = mode,
             enableHwAccess = hwAccess,
             volatileMode = s.volatileMode && has("overlayfs"),
             allowSandboxing = s.allowSandboxing && has("user_ns"),
             forceCgroupv1 = s.forceCgroupv1 && has("cgroup2"),
-            // Anland needs the GPU nodes.
+            // Anland needs the GPU nodes. A config that came with Anland and Zygone both on
+            // keeps both: which one was meant is the user's to say, and the backend starts
+            // neither until they do.
             enableAnland = s.enableAnland && has("anland") && (hwAccess || s.enableGpuMode),
+            enableZygone = zygone,
             disableIPv6 = s.disableIPv6 || (mode == "nat" && !has("ipv6_nat"))
         )
     }
@@ -153,7 +161,10 @@ data class HostCapabilities(
          * kernel feature. Never cached: a new install must show up on the next look.
          */
         private fun appFlags(context: Context) = mapOf(
-            "anland" to installed(context, "com.anland.consumer")
+            // The Anland 5.x app has minSdk 30. Asked here, so the form and coerce() agree.
+            "anland" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && installed(context, "com.anland.consumer")),
+            // Zygone's daemon does not start below Android 10.
+            "zygone_os" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         )
 
         private fun installed(context: Context, pkg: String) =
@@ -161,7 +172,7 @@ data class HostCapabilities(
 
         /** Re-reads only the app flags. For a screen that resumes after the user installed the app. */
         fun refreshApps(context: Context) {
-            _state.value = _state.value?.let { it.copy(flags = it.flags + appFlags(context)) }
+            _state.update { it?.copy(flags = it.flags + appFlags(context)) }
         }
 
         private fun parse(context: Context, json: String): HostCapabilities? = try {

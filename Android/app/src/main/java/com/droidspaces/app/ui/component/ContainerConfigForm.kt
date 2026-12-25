@@ -1,5 +1,8 @@
 package com.droidspaces.app.ui.component
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoDelete
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Code
@@ -47,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +66,7 @@ import com.droidspaces.app.ui.theme.DsIcons
 import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.ui.util.FocusUtils
 import com.droidspaces.app.ui.util.rememberClearFocus
+import com.droidspaces.app.util.Constants
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.GatewayErrors
@@ -68,6 +74,7 @@ import com.droidspaces.app.util.HostCapabilities
 import com.droidspaces.app.util.MacvlanErrors
 import com.droidspaces.app.util.ResourceLimits
 import com.droidspaces.app.util.ValidationUtils
+import kotlinx.coroutines.launch
 
 /**
  * The root of the container config screen: one group per section, switches
@@ -77,7 +84,8 @@ import com.droidspaces.app.util.ValidationUtils
  * every edit through [onStateChange]. [gatewayErrors], [macvlanErrors] and
  * [collisionContainer] are worked out by the caller, which needs them to gate
  * its action button, and only shown here so the network row can say why Save
- * is blocked.
+ * is blocked. [zygoneHolder] is another installed container that has Zygone
+ * Display on, if any: one container at a time gets the screen.
  */
 private fun seccompOff(privileged: String) =
     privilegedTags(privileged).let { "noseccomp" in it || "full" in it }
@@ -91,6 +99,7 @@ fun ContainerConfigForm(
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
     collisionContainer: ContainerInfo?,
+    zygoneHolder: String? = null,
 ) {
     val context = LocalContext.current
     val clearFocus = rememberClearFocus()
@@ -99,10 +108,21 @@ fun ContainerConfigForm(
     val caps by HostCapabilities.state.collectAsState()
     // Null until the first check --json lands or the cache loads; nothing is greyed out before then.
     fun ok(key: String) = caps?.has(key) ?: true
-    // The user leaves to install Anland and comes straight back.
-    LifecycleResumeEffect(Unit) { HostCapabilities.refreshApps(context); onPauseOrDispose {} }
-    val anland = ok("anland")
+    // The user leaves to install Anland and comes straight back. Zygone's daemon can stop
+    // and start within a boot, which the cached check --json does not see, so it is run again.
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(Unit) {
+        HostCapabilities.refreshApps(context)
+        scope.launch { HostCapabilities.refresh(context) }
+        onPauseOrDispose {}
+    }
+    // The Anland 5.x app has minSdk 30, so below Android 11 there is nothing to install.
+    val anlandOs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    val anland = anlandOs && ok("anland")
     val gpu = state.enableHwAccess || state.enableGpuMode
+    val zygoneOs = ok("zygone_os")
+    val zygoneModule = ok("zygone")
+    val zygoneDaemon = ok("zygone_daemon")
 
     val isSeccompDisabled = seccompOff(state.privileged)
     val usernsSupported = ok("user_ns")
@@ -111,8 +131,11 @@ fun ContainerConfigForm(
     // single state write so the Edit screen sees one change, not several.
     // Keyed on gpu too, so turning GPU or Hardware Access off takes Anland
     // down with it instead of leaving it checked behind a greyed switch.
-    LaunchedEffect(caps, isSeccompDisabled, state.netMode, gpu) {
+    LaunchedEffect(caps, isSeccompDisabled, state.netMode, gpu, zygoneHolder) {
         var s = HostCapabilities.coerce(caps, state)
+        // A new container cannot take the screen from the one that has it, and a recommended
+        // config or an exported one may ask for it. An installed container's switch stays.
+        if (!showTypeRow && zygoneHolder != null) s = s.copy(enableZygone = false)
         // Asked of the corrected value: the pass above may just have cleared the flags.
         if (seccompOff(s.privileged) && usernsSupported) s = s.copy(allowSandboxing = true)
         if (s != state) onStateChange(s)
@@ -219,14 +242,51 @@ fun ContainerConfigForm(
             icon = Icons.Default.DesktopWindows,
             title = context.getString(R.string.enable_anland),
             summary = when {
+                !anlandOs -> context.getString(R.string.anland_needs_android_11)
                 !anland -> context.getString(R.string.anland_not_installed)
                 !gpu -> context.getString(R.string.anland_needs_gpu)
                 else -> context.getString(R.string.enable_anland_description)
             },
             checked = state.enableAnland,
             enabled = anland && gpu,
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAnland = it)) }
+            // A container has one display path, so each of the two switches turns the other off.
+            onCheckedChange = {
+                clearFocus()
+                onStateChange(state.copy(enableAnland = it, enableZygone = state.enableZygone && !it))
+            }
         )
+        GroupDivider()
+        SwitchItem(
+            icon = DsIcons.Zygone,
+            title = context.getString(R.string.enable_zygone),
+            summary = when {
+                !zygoneOs -> context.getString(R.string.zygone_needs_android_10)
+                !zygoneModule -> context.getString(R.string.zygone_not_installed)
+                !zygoneDaemon -> context.getString(R.string.zygone_daemon_down)
+                zygoneHolder != null -> context.getString(R.string.zygone_in_use, zygoneHolder)
+                else -> context.getString(R.string.enable_zygone_description)
+            },
+            checked = state.enableZygone,
+            // One that is on can always be turned off. A stopped daemon and another
+            // container's switch are not this config's to correct, so coerce() leaves it on.
+            enabled = state.enableZygone || (zygoneOs && zygoneModule && zygoneDaemon && zygoneHolder == null),
+            onCheckedChange = {
+                clearFocus()
+                onStateChange(state.copy(enableZygone = it, enableAnland = state.enableAnland && !it))
+            }
+        )
+        // A NavRow that leaves the app, where DESIGN.md has it open a page: the form has no
+        // link row, and the greyed switch above needs somewhere to send the user. It says so
+        // with the open-in-new mark and no chevron.
+        if (zygoneOs && !zygoneModule) {
+            NavRow(
+                icon = Icons.AutoMirrored.Filled.OpenInNew,
+                title = context.getString(R.string.zygone_install_guide),
+                chevron = false,
+                // No browser at all on a locked-down profile: the tap does nothing rather than crash.
+                onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.ZYGONE_INSTALL_DOC_URL))) } }
+            )
+        }
     }
 
     GroupHeader(context.getString(R.string.cat_resource_limits))

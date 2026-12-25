@@ -193,6 +193,7 @@ fun ContainerCard(
                     if (container.enableHwAccess) add(context.getString(R.string.hw_option))
                     if (container.enableGpuMode || container.enableHwAccess) add(context.getString(R.string.gpu_option))
                     if (container.enableAnland) add(context.getString(R.string.anland_option))
+                    if (container.enableZygone) add(context.getString(R.string.zygone_option))
                     if (container.selinuxPermissive) add(context.getString(R.string.selinux_permissive_option))
                     if (container.allowSandboxing) add(context.getString(R.string.userns_option))
                     if (container.volatileMode) add(context.getString(R.string.volatile_option))
