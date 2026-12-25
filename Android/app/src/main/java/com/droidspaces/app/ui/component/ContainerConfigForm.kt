@@ -84,8 +84,7 @@ import kotlinx.coroutines.launch
  * every edit through [onStateChange]. [gatewayErrors], [macvlanErrors] and
  * [collisionContainer] are worked out by the caller, which needs them to gate
  * its action button, and only shown here so the network row can say why Save
- * is blocked. [zygoneHolder] is another installed container that has Zygone
- * Display on, if any: one container at a time gets the screen.
+ * is blocked.
  */
 private fun seccompOff(privileged: String) =
     privilegedTags(privileged).let { "noseccomp" in it || "full" in it }
@@ -99,7 +98,6 @@ fun ContainerConfigForm(
     gatewayErrors: GatewayErrors,
     macvlanErrors: MacvlanErrors,
     collisionContainer: ContainerInfo?,
-    zygoneHolder: String? = null,
 ) {
     val context = LocalContext.current
     val clearFocus = rememberClearFocus()
@@ -131,11 +129,8 @@ fun ContainerConfigForm(
     // single state write so the Edit screen sees one change, not several.
     // Keyed on gpu too, so turning GPU or Hardware Access off takes Anland
     // down with it instead of leaving it checked behind a greyed switch.
-    LaunchedEffect(caps, isSeccompDisabled, state.netMode, gpu, zygoneHolder) {
+    LaunchedEffect(caps, isSeccompDisabled, state.netMode, gpu) {
         var s = HostCapabilities.coerce(caps, state)
-        // A new container cannot take the screen from the one that has it, and a recommended
-        // config or an exported one may ask for it. An installed container's switch stays.
-        if (!showTypeRow && zygoneHolder != null) s = s.copy(enableZygone = false)
         // Asked of the corrected value: the pass above may just have cleared the flags.
         if (seccompOff(s.privileged) && usernsSupported) s = s.copy(allowSandboxing = true)
         if (s != state) onStateChange(s)
@@ -263,13 +258,13 @@ fun ContainerConfigForm(
                 !zygoneOs -> context.getString(R.string.zygone_needs_android_10)
                 !zygoneModule -> context.getString(R.string.zygone_not_installed)
                 !zygoneDaemon -> context.getString(R.string.zygone_daemon_down)
-                zygoneHolder != null -> context.getString(R.string.zygone_in_use, zygoneHolder)
                 else -> context.getString(R.string.enable_zygone_description)
             },
             checked = state.enableZygone,
-            // One that is on can always be turned off. A stopped daemon and another
-            // container's switch are not this config's to correct, so coerce() leaves it on.
-            enabled = state.enableZygone || (zygoneOs && zygoneModule && zygoneDaemon && zygoneHolder == null),
+            // One that is on can always be turned off. A stopped daemon is not this
+            // config's to correct, so coerce() leaves it on. Other containers are not asked:
+            // any number can have the switch, and Zygone shows the first desktop that connects.
+            enabled = state.enableZygone || (zygoneOs && zygoneModule && zygoneDaemon),
             onCheckedChange = {
                 clearFocus()
                 onStateChange(state.copy(enableZygone = it, enableAnland = state.enableAnland && !it))

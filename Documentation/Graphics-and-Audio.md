@@ -16,7 +16,7 @@ keywords: zygone, wayland, desktop, display, gpu, access, turnip, adreno, mali, 
 
 Three [container settings](Features.md) matter for a desktop:
 
-- **[Zygone Display](Features.md#zygone-display)** gives the container the phone's screen and speaker. One container at a time can have it.
+- **[Zygone Display](Features.md#zygone-display)** gives the container the phone's screen and speaker. Several containers can have it on, and one desktop is shown at a time.
 - **[GPU Access](Features.md#gpu-access)** gives it the GPU's device nodes, for a driver that opens the GPU itself, such as Turnip on an Adreno. VirGL and drawing on the CPU do not need it. It works in privileged and [unprivileged](Features.md#unprivileged-container) containers alike. **Hardware Access** includes the GPU too, but an unprivileged container cannot use it.
 - **[Environment Variables](Features.md#environment-variables)** pick the desktop's user, with `DESKTOP_USER`: see [a desktop that is not root](https://github.com/ravindu644/zygone/blob/main/docs/DESKTOPS.md#a-desktop-that-is-not-root). A GPU driver's variables do not go here, because the desktop is a systemd service. Zygone's GPU pages have a file for them.
 

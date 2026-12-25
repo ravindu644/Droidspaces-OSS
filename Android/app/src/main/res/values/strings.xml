@@ -236,7 +236,6 @@
     <string name="zygone_not_installed">Not available. Needs the Zygone module.</string>
     <string name="zygone_needs_android_10">Not available. Zygone needs Android 10 or newer.</string>
     <string name="zygone_daemon_down">Not available. The Zygone daemon is not running.</string>
-    <string name="zygone_in_use">Not available. Zygone Display is already on in \"%1$s\", and only one container can have it.</string>
     <string name="zygone_install_guide">How to install Zygone</string>
     <string name="auto_boot_priority">Auto Boot Priority</string>
     <string name="auto_boot_priority_description">Order in which run-at-boot containers start</string>

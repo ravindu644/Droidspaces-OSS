@@ -32,10 +32,7 @@ object Constants {
 
     const val KERNEL_CONFIG_DOC_URL = "https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Kernel-Configuration.md"
 
-    // Zygone is a separate root module. The backend makes its mount; the app knows the two paths
-    // only to tell that a container already has the screen through a bind of its own.
-    const val ZYGONE_HOST_DIR = "/data/local/zygone/guest"
-    const val ZYGONE_GUEST_DIR = "/run/zygone"
+    // Zygone is a separate root module. The backend makes its mount.
     const val ZYGONE_INSTALL_DOC_URL = "https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md"
 
     // Minimum storage requirements

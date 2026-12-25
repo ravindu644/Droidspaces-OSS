@@ -94,15 +94,6 @@ data class ContainerInfo(
     val isRunning: Boolean
         get() = status == ContainerStatus.RUNNING
 
-    /**
-     * Has the phone's screen: the switch, or a bind of Zygone's folder in the list, which
-     * Zygone's guide used to ask for and `zygone takeover -n` saves. The backend counts both.
-     */
-    val holdsZygone: Boolean
-        get() = enableZygone || bindMounts.any {
-            it.src.trimEnd('/') == Constants.ZYGONE_HOST_DIR && it.dest.trimEnd('/') == Constants.ZYGONE_GUEST_DIR
-        }
-
     fun toConfigContent(): String = buildString {
         appendLine("# Droidspaces Container Configuration")
         appendLine("# Generated automatically")

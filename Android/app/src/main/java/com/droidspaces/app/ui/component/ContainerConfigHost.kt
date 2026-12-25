@@ -145,8 +145,7 @@ fun ContainerConfigHost(
                             showTypeRow = typePage != null,
                             gatewayErrors = gatewayErrors,
                             macvlanErrors = macvlanErrors,
-                            collisionContainer = collisionContainer,
-                            zygoneHolder = installedContainers.firstOrNull { it.name != selfName && it.holdsZygone }?.name
+                            collisionContainer = collisionContainer
                         )
                     }
                 }

@@ -114,9 +114,10 @@ In the app the switch can be turned on when all of this holds, and the row says 
 - The phone runs Android 10 or newer.
 - The Zygone module is installed. Without it, **How to install Zygone** under the switch opens Zygone's install guide.
 - Zygone's daemon is running.
-- No other installed container has the switch on, or a bind mount of Zygone's folder at `/run/zygone`.
 
 A switch that is on can always be turned off. Turning it on turns **Anland Display** off, and the other way round.
+
+Any number of containers can have the switch on. Zygone shows one desktop at a time: the first one to connect keeps the screen until it is gone, and a desktop from another container is refused until then. [How Zygone works](https://github.com/ravindu644/zygone/blob/main/docs/USAGE.md#how-it-works) has the rule, and its [troubleshooting](https://github.com/ravindu644/zygone/blob/main/docs/TROUBLESHOOTING.md#the-screen) the line a refused desktop leaves in the log.
 
 The container boots even when it cannot have the screen, with a warning:
 
