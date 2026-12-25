@@ -171,7 +171,11 @@ A custom bind whose source has other filesystems mounted underneath it logs a fa
 
 `--allow-sandboxing`, key `allow_sandboxing`. Off by default. Turn it on when something inside the container builds its own sandbox: rootless Docker or Podman, Flatpak, bwrap, Firefox, Chromium. They all create a user namespace and mount their own `/proc` inside it, and a stock container blocks both. It is also what lets Docker `exec` into, and run healthchecks in, a container whose process runs as a user other than root: root needs `CAP_SYS_PTRACE` to enter another user's process, and the container keeps it only with this toggle on. With the toggle on, user namespaces are allowed and the container gets the pristine `/proc` and read-only `/sys` instances the kernel requires for that, under `/run/droidspaces/`.
 
-The cost is that root in the container can reach the host's live sysctl tree through that pristine `/proc`, so this is a statement of trust in the container's root user. Needs `CONFIG_USER_NS`, reported by `droidspaces check` as **Sandboxing (user namespaces)**. [Docker inside a container](Cool-things-you-can-do.md#docker-inside-a-container) has the Docker setup.
+The cost is that root in the container can reach the host's live sysctl tree through that pristine `/proc`, so this is a statement of trust in the container's root user.
+
+On Android it is also a statement of trust in the container's first user. A privileged container shares the phone's user and group ids, and Android lets group `system`, id 1000, write to `/proc/sysrq-trigger`, which can reboot or crash the phone. 1000 is also the id most distributions give the first user you create, so a program running as that user, without root, can write to it as well: through `/run/droidspaces/proc`, or through a `/proc` it mounts in a user namespace of its own. An [unprivileged container](#unprivileged-container) has its own id range, so its user 1000 is not Android's `system`.
+
+Needs `CONFIG_USER_NS`, reported by `droidspaces check` as **Sandboxing (user namespaces)**. [Docker inside a container](Cool-things-you-can-do.md#docker-inside-a-container) has the Docker setup.
 
 ### Volatile Mode
 
