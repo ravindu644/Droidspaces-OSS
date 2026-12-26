@@ -64,8 +64,6 @@
     <string name="file_picker_error">Silakan pilih file .tar.xz atau .tar.gz. Terpilih: %1$s</string>
     <string name="file_picker_error_unknown">Silakan pilih file .tar.xz atau .tar.gz. Tipe file tidak dapat ditemukan.</string>
     <string name="uninstalling_container">Menghapus...</string>
-    <string name="failed_to_stop_container">Gagal menghentikan kontainer %1$s</string>
-    <string name="failed_to_uninstall_container">Gagal menghapus kontainer %1$s</string>
     <string name="stopping_container">Menghentikan kontainer...</string>
     <string name="container_uninstalled_success">Kontainer %1$s berhasil dihapus</string>
     <string name="operation_failed">Operasi Gagal!</string>
@@ -256,8 +254,6 @@
     <string name="resize_dialog_title">Ubah ukuran Sparse Image</string>
     <string name="migrate_dialog_message">Memindahkan “%1$s” ke sparse image akan membuat filesystem ext4 tersendiri. Operasi ini bersifat merusak jika terganggu. Harap cadangkan data Anda.</string>
     <string name="resize_dialog_message">Mengubah ukuran sparse image untuk “%1$s”. Memperbesar ukuran lebih aman daripada memperkecilnya. Harap buat cadangan data Anda.</string>
-    <string name="starting_migration">Memulai proses migrasi...</string>
-    <string name="starting_resizing">Memulai proses pengubahan ukuran...</string>
     <string name="help_card_title">Baru di Droidspaces?</string>
     <string name="help_card_message">Ketuk di sini untuk mempelajari cara menyiapkan kontainer Linux pertama Anda!</string>
     <string name="privileged_mode">Mode Istimewa</string>
@@ -305,7 +301,6 @@
     <string name="systemd">Systemd</string>
     <string name="selinux_permissive">SELinux Permisif</string>
     <string name="octet_label">Oktet %1$d</string>
-    <string name="installing_container">Memasang Container</string>
     <string name="done">Selesai</string>
     <string name="filter_absolute_path_hint">Saring atau ketik jalur absolut…</string>
     <string name="no_matches">Tidak ada hasil</string>
@@ -314,7 +309,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">Log Terminal</string>
-    <string name="installation_logs">Log Instalasi</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -331,8 +325,6 @@
     <string name="terminal">Terminal</string>
     <string name="restore">Pulihkan</string>
     <string name="export_container">Ekspor container sebagai tarball</string>
-    <string name="export_container_failed">Gagal mengekspor container %1$s</string>
-    <string name="starting_export">Memulai ekspor...</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="network_mode_nat_short">NAT</string>
     <string name="network_mode_none_short">Tidak ada</string>

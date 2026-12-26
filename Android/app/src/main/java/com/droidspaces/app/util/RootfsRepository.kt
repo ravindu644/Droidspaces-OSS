@@ -39,6 +39,12 @@ data class RootfsAsset(
             .joinToString("") { "%02x".format(it) }
         return "$sanitized-$architecture-$buildDate-$urlHash$ext"
     }
+
+    companion object {
+        /** Whether [name] is a [uniqueFilename], also with the "(1)" Android adds to a second copy. */
+        fun isFileName(name: String) = FILE_NAME.containsMatchIn(name)
+        private val FILE_NAME = Regex("-(aarch64|armhf|x86_64|x86)-.*-[0-9a-f]{8}( \\(\\d+\\))?\\.tar( \\(\\d+\\))?\\.[gx]z$")
+    }
 }
 
 sealed class RepoResult {

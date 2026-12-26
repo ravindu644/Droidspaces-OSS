@@ -81,9 +81,7 @@
     <string name="file_picker_error">请选择 .tar.xz 或 .tar.gz 文件。已选择：%1$s</string>
     <string name="file_picker_error_unknown">请选择 .tar.xz 或 .tar.gz 文件。无法识别文件类型。</string>
     <string name="uninstalling_container">卸载中…</string>
-    <string name="failed_to_uninstall_container">卸载容器 %1$s 失败</string>
     <string name="stopping_container">正在停止…</string>
-    <string name="failed_to_stop_container">停止容器 %1$s 失败</string>
     <string name="container_uninstalled_success">容器 %1$s 已成功卸载</string>
     <string name="operation_failed">操作失败！</string>
     <string name="operation_completed_success">操作成功！</string>
@@ -154,7 +152,6 @@
     <string name="select_user_to_enter">选择以该用户身份进入容器：</string>
     <string name="sparse_images_recommended">建议在加密存储、F2FS /data 分区或其他可能与直接目录挂载存在兼容性问题的文件系统上运行容器时，使用稀疏镜像。</string>
     <string name="requirements_check_completed_successfully">成功完成运行要求检查</string>
-    <string name="starting_migration">开始执行迁移操作…</string>
     <string name="container_name_placeholder" translatable="false">my-container</string>
     <string name="reboot_recommended">建议重启以应用 SELinux 策略并在开机时启动守护进程。</string>
     <string name="check_requirements">检查要求</string>
@@ -178,7 +175,6 @@
     <string name="enter_size_between_4_512_gb">请输入 4 至 512 GB 之间的数值</string>
     <string name="notification_permission_title">通知权限</string>
     <string name="use_sparse_image_description">在稀疏镜像文件中创建容器</string>
-    <string name="starting_resizing">开始执行容量调整…</string>
     <string name="comma">,</string>
     <string name="size_required">必须指定大小</string>
     <string name="terminal_card_desc">打开容器的交互式 Shell</string>
@@ -321,7 +317,6 @@
     <string name="privileged_option">特权</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="installing_container">正在安装容器</string>
     <string name="done">完成</string>
     <string name="filter_absolute_path_hint">筛选或输入绝对路径…</string>
     <string name="no_matches">没有匹配项</string>
@@ -330,7 +325,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">终端日志</string>
-    <string name="installation_logs">安装日志</string>
     <string name="terminal_label">终端</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -342,8 +336,6 @@
     <string name="please_wait_hint">正在处理您的请求，请稍候…</string>
     <string name="restore">恢复</string>
     <string name="export_container">将容器导出为 tar 归档包</string>
-    <string name="export_container_failed">导出容器失败 %1$s</string>
-    <string name="starting_export">开始导出…</string>
     <string name="export_container_title">导出 %1$s</string>
     <string name="export_action">导出</string>
     <plurals name="export_env_body">
@@ -715,10 +707,6 @@
     <string name="ctype_unfinished_summary">在转换完成之前，%1$s 不会启动。请再次转换以完成转换。</string>
     <string name="convert_to_unprivileged">转换为非特权模式</string>
     <string name="convert_to_privileged">转换为特权模式</string>
-    <string name="converting_container">正在转换 %1$s</string>
-    <string name="conversion_complete">转换完成</string>
-    <string name="conversion_failed">转换失败</string>
-    <string name="conversion_logs">转换日志</string>
     <string name="failed_to_load_override">无法读取覆盖配置，容器没有响应</string>
     <string name="bind_map_owner">为容器用户授予访问权限</string>
     <string name="bind_map_owner_description">让容器内的某个用户能够编辑这些文件，就如同在手机上拥有该文件夹一样。</string>

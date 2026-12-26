@@ -1,10 +1,11 @@
 package com.droidspaces.app.util
 
 import android.content.Context
+import com.droidspaces.app.R
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.delay
 import java.io.File
 import java.io.IOException
 
@@ -204,13 +205,13 @@ object ContainerManager {
      * The bulk deadline, small as the file is: sync flushes the whole device, and right
      * after an extraction that is the rootfs just written.
      */
-    suspend fun installFileDurably(src: String, dst: String, mode: String = "644"): RootResult {
+    suspend fun installFileDurably(src: String, dst: String, mode: String = "644", container: String = ""): RootResult {
         val q = ContainerCommandBuilder::quote
         val tmp = "$dst.new"
         return Root.change(
             "{ cp ${q(src)} ${q(tmp)} && chmod $mode ${q(tmp)} && sync && mv -f ${q(tmp)} ${q(dst)} && sync; } 2>&1" +
                 " || { rm -f ${q(tmp)}; false; }",
-            BULK_TIMEOUT_MS
+            BULK_TIMEOUT_MS, container
         )
     }
 
@@ -256,64 +257,16 @@ object ContainerManager {
         }
     }
 
-    /** Every non-blank line of a command's output to the logger, stdout as info, stderr as error. */
-    private suspend fun logResult(result: RootResult, logger: ViewModelLogger) {
-        result.out.forEach { line -> line.trim().takeIf { it.isNotEmpty() }?.let { logger.i(it) } }
-        result.err.forEach { line -> line.trim().takeIf { it.isNotEmpty() }?.let { logger.e(it) } }
-    }
-
-    /**
-     * Remove a rootfs stored outside the container directory, then the folder we made for
-     * it if nothing else is left in there.
-     *
-     * The path comes out of a config file, so this is an rm -rf whose target is not fully
-     * under our control. It therefore only ever deletes an entry named exactly "rootfs" or
-     * "rootfs.img", the two names the installer creates. A hand-edited config pointing at
-     * someone's existing image is reported and left alone rather than deleted, and a
-     * truncated or malicious value like "/" or "/data" cannot match at all.
-     *
-     * The parent is removed with a plain rmdir, which fails harmlessly when it still holds
-     * anything, so a shared destination folder never takes other containers down with it.
-     */
-    private suspend fun deleteExternalRootfs(rootfsPath: String, logger: ViewModelLogger) {
-        val name = rootfsPath.substringAfterLast('/')
-        if (name != "rootfs" && name != "rootfs.img") {
-            logger.w("Rootfs at $rootfsPath is not named rootfs or rootfs.img, so it was not")
-            logger.w("created by Droidspaces. Leaving it in place, remove it by hand if you")
-            logger.w("no longer need it.")
-            return
-        }
-
-        val result = Root.change(ContainerCommandBuilder.buildDeleteCommand(rootfsPath, name == "rootfs.img"), BULK_TIMEOUT_MS)
-        logResult(result, logger)
-        if (!result.isSuccess) {
-            // The volume may simply be unplugged. Say so and carry on: refusing to
-            // uninstall would leave the container listed with no way to remove it.
-            logger.w("Could not delete $rootfsPath (exit code: ${result.code}).")
-            logger.w("If its storage is disconnected, delete it by hand once reattached.")
-            return
-        }
-        logger.i("Rootfs deleted.")
-
-        val parent = rootfsPath.substringBeforeLast('/', "")
-        if (parent.isNotEmpty()) {
-            Root.change("rmdir ${ContainerCommandBuilder.quote(parent)} 2>/dev/null")
-        }
-    }
-
-    /**
-     * Where [ContainerConverter] notes the direction of a conversion while it runs.
-     * Beside container.config, on the host's side: nothing in the container can write it.
-     */
-    fun conversionMarkerPath(name: String) = "${getContainerDirectory(name)}/.converting"
-
     /**
      * The conversion that began on this container and did not finish: true for the way
      * to unprivileged, false for the way back, null when there is none. Such a container
      * does not start, and only the same conversion run again gets it out of that.
+     *
+     * convert_rootfs.sh notes the direction beside container.config, on the host's side:
+     * nothing in the container can write it.
      */
     suspend fun pendingConversion(name: String): Boolean? = withContext(Dispatchers.IO) {
-        val marker = Root.read("cat ${ContainerCommandBuilder.quote(conversionMarkerPath(name))} 2>/dev/null")
+        val marker = Root.read("cat ${ContainerCommandBuilder.quote("${getContainerDirectory(name)}/.converting")} 2>/dev/null")
         when (marker.out.firstOrNull()?.trim()) {
             "up" -> true
             "down" -> false
@@ -322,17 +275,11 @@ object ContainerManager {
     }
 
     /**
-     * The rootfs path as recorded in the container's own config, which is the only
-     * authoritative copy. A container installed to a custom location cannot be derived
-     * from its name, and the backend rewrites this file on every start, so an in-memory
-     * ContainerInfo can be stale by the time an operation runs.
-     *
-     * Returns null when the config is missing or carries no rootfs_path, so callers can
-     * refuse rather than guess.
+     * The config on disk as it is now, or null when it cannot be read. The backend rewrites that
+     * file on every start, so a [ContainerInfo] from the list can be out of date.
      */
-    suspend fun readRootfsPath(name: String): String? = withContext(Dispatchers.IO) {
-        val configPath = "${getContainerDirectory(name)}/${Constants.CONTAINER_CONFIG_FILE}"
-        loadContainerConfig(configPath, name)?.rootfsPath?.takeIf { it.isNotBlank() }
+    suspend fun readConfig(name: String): ContainerInfo? = withContext(Dispatchers.IO) {
+        loadContainerConfig("${getContainerDirectory(name)}/${Constants.CONTAINER_CONFIG_FILE}", name)
     }
 
     /**
@@ -591,11 +538,11 @@ object ContainerManager {
             // Handle .env file
             val envFilePath = "${getContainerDirectory(containerName)}/.env"
             if (newConfig.envFileContent.isNullOrBlank()) {
-                Root.change("rm -f ${ContainerCommandBuilder.quote(envFilePath)}")
+                Root.change("rm -f ${ContainerCommandBuilder.quote(envFilePath)}", container = containerName)
             } else {
                 val tempEnvFile = File("${context.cacheDir}/.env_${sanitizedName}")
                 tempEnvFile.writeText(newConfig.envFileContent + "\n")
-                val envResult = installFileDurably(tempEnvFile.absolutePath, envFilePath)
+                val envResult = installFileDurably(tempEnvFile.absolutePath, envFilePath, container = containerName)
                 tempEnvFile.delete()
                 if (!envResult.isSuccess) {
                     val errorMsg = (envResult.out + envResult.err).joinToString("\n").trim()
@@ -608,7 +555,7 @@ object ContainerManager {
             val tempConfigFile = File("${context.cacheDir}/container_${sanitizedName}.config")
             tempConfigFile.writeText(configContent)
 
-            val copyResult = installFileDurably(tempConfigFile.absolutePath, configPath)
+            val copyResult = installFileDurably(tempConfigFile.absolutePath, configPath, container = containerName)
             if (!copyResult.isSuccess) {
                 tempConfigFile.delete()
                 return@withContext Result.failure(Exception("Failed to update container config: ${copyResult.errorText()}"))
@@ -623,91 +570,31 @@ object ContainerManager {
         }
     }
 
+    /** How an uninstall went: [reason] is null when it worked, and [log] is what the script printed. */
+    data class UninstallResult(val reason: String?, val log: List<Pair<Int, String>>)
+
     /**
-     * Uninstall a container by stopping it (if running) and deleting its directory.
-     * This function logs all operations using the provided logger callback.
-     *
-     * @param container Container to uninstall
-     * @param logger Logger callback for logging operations
-     * @return Result.success on success, Result.failure on error
+     * Stops [container] if it runs and deletes it, with everything the app keeps about it. Once
+     * asked for it goes to its end, whatever happens to the screen that asked. [onStopped] is
+     * called once it no longer runs.
      */
-    suspend fun uninstallContainer(
-        container: ContainerInfo,
-        logger: ViewModelLogger
-    ): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun uninstall(
+        context: Context, container: ContainerInfo, onStopped: () -> Unit = {}
+    ): UninstallResult = withContext(Dispatchers.IO + NonCancellable) {
+        val log = mutableListOf<Pair<Int, String>>()
+        val output = ScriptOutput { level, message -> log.add(level to message) }
+        output.onStopped = onStopped
         try {
-            logger.i("Starting uninstallation of container: ${container.name}")
-            logger.i("")
-
-            // Step 1: Check if container is running
-            logger.i("Step 1: Checking container status...")
-            // No answer counts as running: the stop below then decides, and a stop that
-            // fails aborts the uninstall instead of deleting a rootfs that may be in use
-            val isRunning = checkContainerStatus(container.name)?.first ?: true
-
-            if (isRunning) {
-                logger.i("Container is currently running. Stopping it first...")
-                logger.i("")
-
-                // Stop the container using droidspaces command
-                val stopCommand = ContainerCommandBuilder.buildStopCommand(container)
-                logger.i("Executing: $stopCommand")
-
-                val stopResult = Root.change("$stopCommand 2>&1", LIFECYCLE_TIMEOUT_MS)
-                logResult(stopResult, logger)
-
-                if (!stopResult.isSuccess) {
-                    logger.e("Failed to stop container (exit code: ${stopResult.code})")
-                    logger.e("Uninstallation aborted.")
-                    return@withContext Result.failure(Exception("Failed to stop container before uninstallation"))
-                }
-
-                logger.i("Container stopped successfully.")
-                logger.i("")
-
-                // Wait a moment for the container to fully stop
-                kotlinx.coroutines.delay(500)
-            } else {
-                logger.i("Container is not running. Proceeding with deletion...")
-                logger.i("")
-            }
-
-            // Step 2: Delete the rootfs if it lives outside the container directory.
-            val containerPath = getContainerDirectory(container.name)
-            val rootfsPath = readRootfsPath(container.name) ?: container.rootfsPath
-
-            if (rootfsPath.isNotBlank() && !rootfsPath.startsWith("$containerPath/")) {
-                logger.i("Step 2: Deleting rootfs at custom location...")
-                logger.i("Rootfs path: $rootfsPath")
-                deleteExternalRootfs(rootfsPath, logger)
-                logger.i("")
-            }
-
-            // Step 3: Delete the container directory
-            logger.i("Step 3: Deleting container directory...")
-            // Delete the parent directory (which contains rootfs and config)
-            logger.i("Container path: $containerPath")
-
-            val deleteCommand = ContainerCommandBuilder.buildDeleteCommand(containerPath, container.useSparseImage)
-            logger.i("Executing: $deleteCommand")
-
-            val deleteResult = Root.change(deleteCommand, BULK_TIMEOUT_MS)
-            logResult(deleteResult, logger)
-
-            if (!deleteResult.isSuccess) {
-                logger.e("Failed to delete container directory (exit code: ${deleteResult.code})")
-                return@withContext Result.failure(Exception("Failed to delete container directory"))
-            }
-
-            logger.i("Container directory successfully deleted.")
-            logger.i("")
-            logger.i("Uninstallation completed successfully!")
-
-            Result.success(Unit)
-        } catch (e: Exception) {
-            logger.e("Exception during uninstallation: ${e.message}")
-            logger.e(e.stackTraceToString())
-            Result.failure(e)
+            ContainerScripts.run(context, container.name, "uninstall_container.sh", listOf(container.name, container.rootfsPath), output)
+        } catch (e: IOException) {
+            return@withContext UninstallResult(e.message ?: context.getString(R.string.operation_failed), log)
         }
+        if (!output.succeeded) {
+            return@withContext UninstallResult(output.reason ?: context.getString(R.string.operation_failed), log)
+        }
+        ContainerOSInfoManager.clearCache(container.name, context)
+        ContainerDiskUsageManager.forget(container.rootfsPath)
+        PreferencesManager.getInstance(context).forgetContainer(container.name)
+        UninstallResult(null, log)
     }
 }

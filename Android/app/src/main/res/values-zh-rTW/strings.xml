@@ -114,7 +114,6 @@
     <string name="next_configuration">下一步：配置</string>
     <string name="volatile_mode">揮發性模式</string>
     <string name="size_gb">容量（GB）</string>
-    <string name="failed_to_stop_container">停止容器失敗 %1$s</string>
     <string name="not_available">不可用</string>
     <string name="uninstall">解除安裝</string>
     <string name="options_label">選項：%1$s</string>
@@ -151,7 +150,6 @@
     <string name="enable_service">啟用</string>
     <string name="force_cgroupv1_description">強制使用舊版Cgroup V1 層級結構</string>
     <string name="android_version">Android 版本</string>
-    <string name="failed_to_uninstall_container">卸載容器失敗 %1$s</string>
     <string name="error_invalid_range_format">範圍格式無效（起始-結束）</string>
     <string name="symlink_integration">將 Droidspaces 整合到系統路徑中</string>
     <string name="operation_failed_title">操作失敗</string>
@@ -248,14 +246,12 @@
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="backend_attention_required">後端：需要執行操作</string>
     <string name="tap_to_fix_system">點擊修復系統配置</string>
-    <string name="installing_container">正在安裝容器</string>
     <string name="done">完成</string>
     <string name="filter_absolute_path_hint">篩選或輸入絕對路徑…</string>
     <string name="no_matches">沒有匹配項</string>
     <string name="empty_directory">空目錄</string>
     <string name="select_folder">選擇資料夾</string>
     <string name="terminal_logs">終端日誌</string>
-    <string name="installation_logs">安裝日誌</string>
     <string name="terminal_label">終端</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -287,14 +283,10 @@
     <string name="migrate_to_sparse_image">遷移至稀疏映像檔</string>
     <string name="resize_sparse_image">調整稀疏映像檔的大小</string>
     <string name="export_container">以 tarball 格式匯出容器</string>
-    <string name="export_container_failed">匯出容器失敗 %1$s</string>
-    <string name="starting_export">開始匯出...</string>
     <string name="migrate_dialog_title">遷移到稀疏映像檔</string>
     <string name="resize_dialog_title">調整稀疏映像檔大小</string>
     <string name="migrate_dialog_message">將“%1$s”遷移至備份映像檔會建立一個專用的 ext4 檔案系統。操作中斷將導致資料損壞，請務必備份您的資料。</string>
     <string name="resize_dialog_message">正在為“%1$s”調整稀疏映像檔容量。擴容操作比縮容更安全，請務必提前備份資料。</string>
-    <string name="starting_migration">開始執行遷移操作...</string>
-    <string name="starting_resizing">開始執行容量調整...</string>
     <string name="help_card_title">首次使用Droidspaces？</string>
     <string name="help_card_message">點擊此處，了解如何設定Linux 容器吧！</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

@@ -117,8 +117,6 @@
     <string name="file_picker_error">يرجى اختيار ملف .tar.xz أو .tar.gz. المحدد: %1$s</string>
     <string name="file_picker_error_unknown">يرجى اختيار ملف .tar.xz أو .tar.gz. تعذّر تحديد نوع الملف.</string>
     <string name="uninstalling_container">جارٍ إلغاء التثبيت...</string>
-    <string name="failed_to_stop_container">فشل إيقاف الحاوية %1$s</string>
-    <string name="failed_to_uninstall_container">فشل إلغاء تثبيت الحاوية %1$s</string>
     <string name="stopping_container">جارٍ إيقاف الحاوية...</string>
     <string name="container_uninstalled_success">تم إلغاء تثبيت الحاوية %1$s بنجاح</string>
     <string name="operation_failed">فشلت العملية!</string>
@@ -280,7 +278,6 @@
     <string name="next_storage">التالي: التخزين</string>
     <string name="next_summary">التالي: الملخص</string>
     <string name="storage_title">التخزين</string>
-    <string name="installing_container">جارٍ تثبيت الحاوية</string>
     <string name="installation_complete">اكتمل التثبيت</string>
     <string name="installation_failed">فشل التثبيت</string>
     <string name="done">تم</string>
@@ -295,7 +292,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">سجلات الطرفية</string>
-    <string name="installation_logs">سجلات التثبيت</string>
     <string name="terminal_label">الطرفية</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -450,14 +446,10 @@
     <string name="migrate_to_sparse_image">الترحيل إلى صورة متفرقة</string>
     <string name="resize_sparse_image">تغيير حجم الصورة المتفرقة</string>
     <string name="export_container">تصدير الحاوية كأرشيف مضغوط</string>
-    <string name="export_container_failed">فشل تصدير الحاوية %1$s</string>
-    <string name="starting_export">جارٍ بدء التصدير...</string>
     <string name="migrate_dialog_title">الترحيل إلى صورة متفرقة</string>
     <string name="resize_dialog_title">تغيير حجم الصورة المتفرقة</string>
     <string name="migrate_dialog_message">سيؤدي ترحيل \"%1$s\" إلى صورة متفرقة إلى إنشاء نظام ملفات ext4 مخصص. هذه العملية مدمّرة إذا انقطعت. يرجى نسخ بياناتك احتياطيًا.</string>
     <string name="resize_dialog_message">جارٍ تغيير حجم الصورة المتفرقة لـ \"%1$s\". زيادة الحجم أكثر أمانًا من تقليصه. يرجى نسخ بياناتك احتياطيًا.</string>
-    <string name="starting_migration">جارٍ بدء عملية الترحيل...</string>
-    <string name="starting_resizing">جارٍ بدء عملية تغيير الحجم...</string>
     <string name="help_card_title">جديد على Droidspaces؟</string>
     <string name="help_card_message">اضغط هنا لتتعلم كيفية إعداد أول حاوية لينكس لديك!</string>
     <string name="privileged_mode">الوضع بصلاحيات كاملة</string>

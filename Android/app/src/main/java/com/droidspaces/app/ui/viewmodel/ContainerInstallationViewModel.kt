@@ -128,18 +128,4 @@ class ContainerInstallationViewModel : ViewModel() {
             sparseImageSizeGB = if (useSparseImage) sparseImageSizeGB else null,
         ).withConfig(HostCapabilities.coerce(HostCapabilities.state.value, configState))
     }
-
-    fun reset() {
-        tarballUri = null
-        readingRecommendation = true
-        recommendationNotice = null
-        recommendationLoaded = false
-        containerName = ""
-        hostname = ""
-        useSparseImage = true
-        sparseImageSizeGB = 8
-        storageDir = null
-        configState = ContainerConfigState()
-    }
 }
-

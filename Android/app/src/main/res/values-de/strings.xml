@@ -66,8 +66,6 @@
     <string name="file_picker_error">Bitte eine .tar.xz- oder .tar.gz-Datei auswählen. Ausgewählt: %1$s</string>
     <string name="file_picker_error_unknown">Bitte eine .tar.xz- oder .tar.gz-Datei auswählen. Dateityp konnte nicht erkannt werden.</string>
     <string name="uninstalling_container">Deinstallation...</string>
-    <string name="failed_to_stop_container">Fehler beim Stoppen des Containers %1$s</string>
-    <string name="failed_to_uninstall_container">Fehler beim Deinstallieren des Containers %1$s</string>
     <string name="stopping_container">Container wird gestoppt...</string>
     <string name="container_uninstalled_success">Container %1$s wurde erfolgreich deinstalliert</string>
     <string name="operation_failed">Vorgang fehlgeschlagen!</string>
@@ -322,7 +320,6 @@
     <string name="custom_init_error_absolute">Pfad muss absolut sein (mit einem / beginnend)</string>
     <string name="custom_init_warning">Ändern Sie diese Einstellung nur, wenn Sie genau wissen, was Sie tun. Die Angabe einer falschen Init-Binärdatei verhindert, dass der Container startet.</string>
     <string name="custom_init_option">Benutzerdefinierte Init</string>
-    <string name="installing_container">Installiere Container</string>
     <string name="done">Fertig</string>
     <string name="filter_absolute_path_hint">Filtern oder absoluten Pfad eingeben…</string>
     <string name="no_matches">Keine Treffer</string>
@@ -331,7 +328,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">Terminalprotokolle</string>
-    <string name="installation_logs">Installationsprotokolle</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -359,14 +355,10 @@
     <string name="migrate_to_sparse_image">Zu einem Sparse-Image migrieren</string>
     <string name="resize_sparse_image">Größe des Sparse-Images ändern</string>
     <string name="export_container">Container als Tarball exportieren</string>
-    <string name="export_container_failed">Export von Container %1$s fehlgeschlagen</string>
-    <string name="starting_export">Export gestartet...</string>
     <string name="migrate_dialog_title">Zum Sparse-Image migrieren</string>
     <string name="resize_dialog_title">Größe des Sparse-Images ändern</string>
     <string name="migrate_dialog_message">Durch die Migration von \"%1$s“ auf ein Sparse-Image wird ein eigenes ext4-Dateisystem erstellt. Dieser Vorgang führt zu Datenverlust, wenn er unterbrochen wird. Bitte sichern Sie Ihre Daten.</string>
     <string name="resize_dialog_message">Die Größe des Sparse-Images für \"%1$s“ wird angepasst. Eine Vergrößerung ist sicherer als eine Verkleinerung. Bitte sichern Sie Ihre Daten.</string>
-    <string name="starting_migration">Migrationsvorgang wird gestartet...</string>
-    <string name="starting_resizing">Größenänderung wird gestartet...</string>
     <string name="help_card_title">Neu bei Droidspaces?</string>
     <string name="help_card_message">Hier tippen, um zu erfahren, wie Sie Ihren ersten Linux-Container einrichten!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

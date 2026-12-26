@@ -64,8 +64,6 @@
     <string name="file_picker_error">Пожалуйста, выберите файл .tar.xz или .tar.gz. Выбран: %1$s</string>
     <string name="file_picker_error_unknown">Пожалуйста, выберите файл .tar.xz или .tar.gz. Не удалось определить тип файла.</string>
     <string name="uninstalling_container">Удаление...</string>
-    <string name="failed_to_stop_container">Не удалось остановить контейнер %1$s</string>
-    <string name="failed_to_uninstall_container">Не удалось удалить контейнер %1$s</string>
     <string name="stopping_container">Остановка контейнера...</string>
     <string name="container_uninstalled_success">Контейнер %1$s успешно удалён</string>
     <string name="operation_failed">Операция не удалась!</string>

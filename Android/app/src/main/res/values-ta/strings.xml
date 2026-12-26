@@ -118,7 +118,6 @@
     <string name="feat_init_desc">முழு init கணினி உதவி. உண்மையான பணி மேலாண்மை, உருவகப்படுத்தப்பட்ட சூழல் அல்ல.</string>
     <string name="sessions_running_plural">%1$d sessions running · tap பெறுநர் restore</string>
     <string name="disabled_legend">முடக்கப்பட்டது</string>
-    <string name="starting_migration">இடம்பெயர்வு செயல்பாட்டைத் தொடங்குகிறது...</string>
     <string name="volatile_option">வெடிமையுடைய</string>
     <string name="auto_boot_priority_empty">எந்த கொள்கலன்களும் ரன் அட் பூட்டில் இயக்கப்படவில்லை.</string>
     <string name="gateway_container">நுழைவாயில் கொள்கலன்</string>
@@ -206,7 +205,6 @@
     <string name="error_gateway_bridge_taken">பாலம் ஏற்கனவே \'%1$s\' ஆல் பயன்படுத்தப்பட்டது. வேறு LAN பெயரைப் பயன்படுத்தவும்.</string>
     <string name="volatile_mode">ஆவியாகும் முறை</string>
     <string name="size_gb">அளவு (சிபி)</string>
-    <string name="failed_to_stop_container">%1$s கண்டெய்னரை நிறுத்த முடியவில்லை</string>
     <string name="not_available">கிடைக்கவில்லை</string>
     <string name="uninstall">நிறுவல் நீக்கவும்</string>
     <string name="privileged_option">சிறப்புரிமை பெற்றது</string>
@@ -248,7 +246,6 @@
     <string name="disable_service">முடக்கு</string>
     <string name="network_mode_gateway">கேட்வே (மெய்நிகர் திசைவி)</string>
     <string name="notification_wakelock_on">வேக் லாக்: ஆன்</string>
-    <string name="starting_export">ஏற்றுமதியைத் தொடங்குகிறது...</string>
     <string name="dynamic_color">கணினியின் இயல்புநிலை வண்ணத் தட்டுகளைப் பயன்படுத்தவும்</string>
     <string name="custom_init_placeholder">/sbin/init (இயல்புநிலை)</string>
     <string name="root_access_not_available_description">ரூட் அணுகல் இல்லாததால் இந்தப் பக்கம் முடக்கப்பட்டுள்ளது</string>
@@ -271,7 +268,6 @@
     <string name="notification_channel_name">டெர்மினல் அமர்வுகள்</string>
     <string name="force_cgroupv1_description">மரபு Cgroup V1 படிநிலையின் கட்டாயப் பயன்பாடு</string>
     <string name="android_version">ஆண்ட்ராய்டு பதிப்பு</string>
-    <string name="failed_to_uninstall_container">%1$s கண்டெய்னரை நிறுவல் நீக்குவதில் தோல்வி</string>
     <string name="error_invalid_range_format">தவறான வரம்பு வடிவம் (START-END)</string>
     <string name="terminal">முனையத்தில்</string>
     <string name="symlink_integration">கணினி பாதையில் Droidspaces ஐ ஒருங்கிணைக்கவும்</string>
@@ -309,7 +305,6 @@
     <string name="repo_download">பதிவிறக்கம்</string>
     <string name="repo_status_downloading">பதிவிறக்கம்</string>
     <string name="language">மொழி</string>
-    <string name="installation_logs">நிறுவல் பதிவுகள்</string>
     <string name="systemd">Systemd</string>
     <string name="search">தேடல்</string>
     <string name="feat_unkillable_desc">நேட்டிவ் init.rc ஒருங்கிணைப்பு மற்றும் 2-லேயர் யூசர்ச்பேச் டெமான்களை ஆதரிக்கிறது. முற்றிலும் அழிக்க முடியாதது.</string>
@@ -359,7 +354,6 @@
     <string name="port_forward_examples">எடுத்துக்காட்டுகள்: 8080 (ஒற்றை), 8000-8010 (வரம்பு). சமச்சீர் மேப்பிங்கிற்கு இலக்கை காலியாக விடவும்.</string>
     <string name="repo_status_ready">ஆயத்தம்</string>
     <string name="error_iface_too_long">மிக நீளமானது - அதிகபட்சம் 15 எழுத்துகள்</string>
-    <string name="export_container_failed">%1$s கண்டெய்னரை ஏற்றுமதி செய்ய முடியவில்லை</string>
     <string name="use_sparse_image_description">ஒரு சிறிய படக் கோப்பில் கொள்கலனை உருவாக்கவும்</string>
     <string name="notification_action_exit">வெளியேறு</string>
     <string name="hostname_hint">காலியாக இருந்தால், கொள்கலன் பெயரை ஓச்ட்பெயராகப் பயன்படுத்தும்</string>
@@ -367,7 +361,6 @@
     <string name="failed_to_update_config">உள்ளமைவைப் புதுப்பிக்க முடியவில்லை</string>
     <string name="about_droidspaces">Droidspaces பற்றி</string>
     <string name="disk_usage">வட்டு பயன்பாடு</string>
-    <string name="installing_container">கொள்கலனை நிறுவுதல்</string>
     <string name="repo_add_custom">தனிப்பயன் களஞ்சியத்தைச் சேர்க்கவும்</string>
     <string name="error_octet_range">வரம்பு: 1-254</string>
     <string name="feat_autoboot_title">பவர் அப் ஆன் ஆட்டோ பூட்</string>
@@ -375,7 +368,6 @@
     <string name="android_storage_description">ஆண்ட்ராய்டு சேமிப்பகத்தை ஏற்றவும்</string>
     <string name="default_size_gb_hint">8</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="starting_resizing">அளவை மாற்றும் செயல்பாட்டைத் தொடங்குகிறது...</string>
     <string name="developers">டெவலப்பர்(கள்)</string>
     <string name="android_storage">ஆண்ட்ராய்டு சேமிப்பிடம்</string>
     <string name="comma">,</string>

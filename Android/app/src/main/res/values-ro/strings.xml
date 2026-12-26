@@ -59,8 +59,6 @@
     <string name="file_picker_error">Alege un fișier .tar.xz sau .tar.gz. Ales: %1$s</string>
     <string name="file_picker_error_unknown">Alege un fișier .tar.xz sau .tar.gz. Nu s-a putut determina tipul de fișier ales.</string>
     <string name="uninstalling_container">Se dezinstalează...</string>
-    <string name="failed_to_stop_container">Nu s-a putut opri container-ul %1$s</string>
-    <string name="failed_to_uninstall_container">Nu s-a putut dezinstala container-ul %1$s</string>
     <string name="stopping_container">Se oprește container-ul...</string>
     <string name="container_uninstalled_success">Container-ul %1$s a fost dezinstalat cu succes</string>
     <string name="operation_failed">Operațiunea a eșuat!</string>
@@ -243,8 +241,6 @@
     <string name="resize_dialog_title">Redimensionarea la o imagine sparse</string>
     <string name="migrate_dialog_message">Migrarea \"%1$s\" către o imagine sparse va crea un sistem de fișiere ext4 dedicat. Acest proces este destructiv dacă este întrerupt. Fă-ți backup la date înainte de a-l executa.</string>
     <string name="resize_dialog_message">Redimensionarea imaginii sparse pentru \"%1$s\". Crescutul dimensiunii este mai sigur decât scăzutul. Fă-ți backup la date înainte de a-l executa.</string>
-    <string name="starting_migration">Se pornește procesul de migrare...</string>
-    <string name="starting_resizing">Se pornește procesul de redimensionare...</string>
     <string name="help_card_title">Ești nou în Droidspaces?</string>
     <string name="help_card_message">Apasă aici pentru a învăța cum să configurezi primul tău container Linux!</string>
     <string name="reboot_recommended">Un restart este recomandat pentru a aplica regulile SELinux și a porni daemonul la boot.</string>
@@ -294,14 +290,12 @@
     <string name="custom_init_error_absolute">Calea trebuie să fie absolută (să înceapă cu /)</string>
     <string name="custom_init_warning">Nu schimba asta dacă nu știi exact ce faci. Setarea unei executabile init incorecte va face container-ul să nu pornească.</string>
     <string name="custom_init_option">Init customizat</string>
-    <string name="installing_container">Se instalează container-ul</string>
     <string name="done">Gata</string>
     <string name="filter_absolute_path_hint">Filtrează sau scrie o cale absolută (absolute path)…</string>
     <string name="no_matches">Niciun rezultat</string>
     <string name="empty_directory">Directoriu gol</string>
     <string name="select_folder">Selectează un folder</string>
     <string name="terminal_logs">Log-uri de la terminal</string>
-    <string name="installation_logs">Log-uri de la instalare</string>
     <string name="cpu_usage_label">Utilizarea CPU-ului</string>
     <string name="ram_usage_label">Utilizarea RAM-ului</string>
     <string name="sessions_running_plural">%1$d sesiuni în execuție · apasă pentru a restaura</string>
@@ -309,8 +303,6 @@
     <string name="please_wait_hint">Vă rugăm să așteptați cât timp vă procesăm cererea...</string>
     <string name="restore">Restaurează</string>
     <string name="export_container">Exportă container-ul ca tarball</string>
-    <string name="export_container_failed">Nu s-a putut exporta container-ul %1$s</string>
-    <string name="starting_export">Export-ul a pornit...</string>
     <string name="privileged_mode">Modul privilegiat</string>
     <string name="privileged_nomask_desc">Dezactivează jail masks-urile pentru a permite scrierea către /proc și /sys. Notă: /sys rămâne read-only dacă Accesul la Hardware nu este activat.</string>
     <string name="privileged_nocaps_desc">Nu dezactiva nicio capacitate Linux (putere completă de root).</string>

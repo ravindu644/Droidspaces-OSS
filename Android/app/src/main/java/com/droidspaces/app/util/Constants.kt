@@ -21,11 +21,6 @@ object Constants {
     const val DAEMON_MODE_FILE = "/data/local/Droidspaces/.daemon_mode"
     const val DAEMON_PID_FILE = "/data/local/Droidspaces/droidspacesd.pid"
     const val CONTAINER_CONFIG_FILE = "container.config"
-    /**
-     * Where an unprivileged container's ids start on the host: the backend's
-     * DS_IDMAP_BASE (src/include/config/config.h). A rootfs is shifted by this much.
-     */
-    const val IDMAP_BASE = 1024000000L
     // Default network mode, the single source of truth for both the ContainerInfo
     // model default and the config parser default (they used to disagree).
     const val DEFAULT_NET_MODE = "nat"
@@ -34,9 +29,6 @@ object Constants {
 
     // Zygone is a separate root module. The backend makes its mount.
     const val ZYGONE_INSTALL_DOC_URL = "https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md"
-
-    // Minimum storage requirements
-    const val MIN_STORAGE_GB = 4
 
     // NAT Networking constants
     const val NAT_IP_PREFIX = "172.28"

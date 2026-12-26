@@ -86,8 +86,6 @@
     <string name="file_picker_error">Vyberte soubor .tar.xz nebo .tar.gz. Vybráno: %1$s</string>
     <string name="file_picker_error_unknown">Vyberte soubor .tar.xz nebo .tar.gz. Typ souboru se nepodařilo zjistit.</string>
     <string name="uninstalling_container">Odinstalovává se...</string>
-    <string name="failed_to_stop_container">Kontejner %1$s se nepodařilo zastavit</string>
-    <string name="failed_to_uninstall_container">Kontejner %1$s se nepodařilo odinstalovat</string>
     <string name="stopping_container">Zastavuje se kontejner...</string>
     <string name="container_uninstalled_success">Kontejner %1$s byl úspěšně odinstalován</string>
     <string name="operation_failed">Operace se nezdařila!</string>
@@ -246,7 +244,6 @@
     <string name="next_configuration">Další: konfigurace</string>
     <string name="configuration_title">Konfigurace</string>
     <string name="next_storage">Další: úložiště</string>
-    <string name="installing_container">Instaluje se kontejner</string>
     <string name="installation_complete">Instalace byla dokončena</string>
     <string name="installation_failed">Instalace se nezdařila</string>
     <string name="done">Hotovo</string>
@@ -261,7 +258,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">Protokoly terminálu</string>
-    <string name="installation_logs">Protokoly instalace</string>
     <string name="terminal_label">Terminál</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -370,14 +366,10 @@
     <string name="migrate_to_sparse_image">Převést na řídký obraz</string>
     <string name="resize_sparse_image">Změnit velikost řídkého obrazu</string>
     <string name="export_container">Exportovat kontejner jako archiv tar</string>
-    <string name="export_container_failed">Kontejner %1$s se nepodařilo exportovat</string>
-    <string name="starting_export">Spouští se export...</string>
     <string name="migrate_dialog_title">Převést na řídký obraz</string>
     <string name="resize_dialog_title">Změnit velikost řídkého obrazu</string>
     <string name="migrate_dialog_message">Převodem kontejneru „%1$s“ na řídký obraz se vytvoří vyhrazený souborový systém ext4. Přerušení této operace může poškodit data. Zálohujte si data.</string>
     <string name="resize_dialog_message">Mění se velikost řídkého obrazu kontejneru „%1$s“. Zvětšení je bezpečnější než zmenšení. Zálohujte si data.</string>
-    <string name="starting_migration">Spouští se převod...</string>
-    <string name="starting_resizing">Spouští se změna velikosti...</string>
     <string name="help_card_title">Začínáte s Droidspaces?</string>
     <string name="help_card_message">Klepnutím sem se dozvíte, jak nastavit svůj první linuxový kontejner!</string>
     <string name="privileged_mode">Privilegovaný režim</string>

@@ -57,8 +57,6 @@
     <string name="file_picker_error">Piliem ti .tar.xz wenno .tar.gz file. Napili: %1$s</string>
     <string name="file_picker_error_unknown">Piliem ti .tar.xz wenno .tar.gz file. Saan a mailasin ti kita ti file.</string>
     <string name="uninstalling_container">I-un-uninstall...</string>
-    <string name="failed_to_stop_container">Napaay a pasardengen ti container %1$s</string>
-    <string name="failed_to_uninstall_container">Napaay nga i-uninstall ti container %1$s</string>
     <string name="stopping_container">Pasasardengen ti container...</string>
     <string name="container_uninstalled_success">Balligi a na-uninstall ti container %1$s</string>
     <string name="operation_failed">Napaay ti operasyon!</string>

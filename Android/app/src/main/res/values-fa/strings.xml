@@ -122,7 +122,6 @@
     <string name="gpu_option">GPU</string>
     <string name="stop">توقف</string>
     <string name="pid_label">PID: %1$d</string>
-    <string name="failed_to_stop_container">توقف کانتینر %1$s با شکست مواجه شد</string>
     <string name="uninstall">حذف نصب</string>
     <string name="options_label">گزینه‌ها: %1$s</string>
     <string name="contributors">مشارکت کنندگان</string>
@@ -130,7 +129,6 @@
     <string name="restart">راه‌اندازی مجدد</string>
     <string name="failure_in_operation">خطا در %1$s کردن کانتینر %2$s</string>
     <string name="status_running">درحال اجرا</string>
-    <string name="failed_to_uninstall_container">حذف کانتینر %1$s با شکست مواجه شد</string>
     <string name="symlink_integration">افزودن DroidSpaces به مسیر اجرایی سیستم</string>
     <string name="cancel">لغو</string>
     <string name="file_picker_error_unknown">لطفاً یک فایل .tar.xz یا .tar.gz انتخاب کنید. نوع فایل قابل تشخیص نبود.</string>

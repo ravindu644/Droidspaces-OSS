@@ -57,8 +57,6 @@
     <string name="file_picker_error">Pumili ng .tar.xz o .tar.gz file. Napili: %1$s</string>
     <string name="file_picker_error_unknown">Pumili ng .tar.xz o .tar.gz file. Hindi matukoy ang uri ng file.</string>
     <string name="uninstalling_container">Ina-uninstall...</string>
-    <string name="failed_to_stop_container">Nabigong ihinto ang container %1$s</string>
-    <string name="failed_to_uninstall_container">Nabigong i-uninstall ang container %1$s</string>
     <string name="stopping_container">Pinitigil ang container...</string>
     <string name="container_uninstalled_success">Matagumpay na na-uninstall ang container %1$s</string>
     <string name="operation_failed">Nabigo ang operasyon!</string>

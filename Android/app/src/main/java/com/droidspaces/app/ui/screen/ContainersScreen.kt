@@ -54,6 +54,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droidspaces.app.ui.viewmodel.SystemStatsViewModel
+import com.droidspaces.app.service.LongOperation
+import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.FilePickerUtils
@@ -118,9 +120,7 @@ fun ContainersScreen(
         val includeEnv = pendingExportEnv
         pendingExportContainer = null
         if (uri != null && container != null) {
-            scope.launch {
-                opsViewModel.executeExport(container, uri, includeEnv, onError = { msg -> scope.showError(snackbarHostState, msg) })
-            }
+            LongOperationService.start(context, LongOperation.Export(container.name, uri, includeEnv))
         }
     }
 
@@ -393,7 +393,6 @@ fun ContainersScreen(
                     scope.launch {
                         opsViewModel.executeUninstall(
                             container,
-                            onError = { msg -> scope.showError(snackbarHostState, msg) },
                             onSuccess = { msg -> scope.showSuccess(snackbarHostState, msg) },
                             onRefresh = { containerViewModel.refresh() }
                         )
@@ -438,9 +437,11 @@ fun ContainersScreen(
                 currentSize = if (op == SparseOp.RESIZE) container.sparseImageSizeGB else null,
                 onConfirm = { size ->
                     pendingSparseOperation = null
-                    scope.launch {
-                        opsViewModel.executeSparseOperation(container, op, size, onRefresh = { containerViewModel.refresh() })
-                    }
+                    LongOperationService.start(
+                        context,
+                        if (op == SparseOp.MIGRATE) LongOperation.Migrate(container.name, size)
+                        else LongOperation.Resize(container.name, size)
+                    )
                 },
                 onDismiss = { pendingSparseOperation = null }
             )

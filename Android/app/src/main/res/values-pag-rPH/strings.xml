@@ -57,8 +57,6 @@
     <string name="file_picker_error">Mambuyok na .tar.xz o .tar.gz ya file. Apili: %1$s</string>
     <string name="file_picker_error_unknown">Mambuyok na .tar.xz o .tar.gz ya file. Ag abirbir so klase na file.</string>
     <string name="uninstalling_container">I-a-uninstall...</string>
-    <string name="failed_to_stop_container">Ag apatunda so container %1$s</string>
-    <string name="failed_to_uninstall_container">Ag a-uninstall so container %1$s</string>
     <string name="stopping_container">Papatundaen so container...</string>
     <string name="container_uninstalled_success">Maong ya a-uninstall so container %1$s</string>
     <string name="operation_failed">Ag agawa so operasyon!</string>

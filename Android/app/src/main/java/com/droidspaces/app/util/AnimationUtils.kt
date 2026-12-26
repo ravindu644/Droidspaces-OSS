@@ -1,6 +1,9 @@
 package com.droidspaces.app.util
 
 import androidx.compose.animation.core.*
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 
 /**
@@ -31,5 +34,7 @@ object AnimationUtils {
         durationMillis = DURATION_SLOW,
         easing = STANDARD_EASING
     )
-}
 
+    /** The log button's slow blink while its container changes. The motion scheme has no loops. */
+    fun blinkSpec(): InfiniteRepeatableSpec<Float> = infiniteRepeatable(tween(700), RepeatMode.Reverse)
+}

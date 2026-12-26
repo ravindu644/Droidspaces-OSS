@@ -57,8 +57,6 @@
     <string name="file_picker_error">Por favor escoge un .tar.xz o .tar.gz file. Ya escoge: %1$s</string>
     <string name="file_picker_error_unknown">Por favor escoge un .tar.xz o .tar.gz file. Hende puede determina el clase de file.</string>
     <string name="uninstalling_container">Ta hace uninstall...</string>
-    <string name="failed_to_stop_container">No hay puede para el container %1$s</string>
-    <string name="failed_to_uninstall_container">No hay puede hace uninstall el container %1$s</string>
     <string name="stopping_container">Ta para el container...</string>
     <string name="container_uninstalled_success">Ya puede hace uninstall el container %1$s con exito</string>
     <string name="operation_failed">Fallo el operacion!</string>

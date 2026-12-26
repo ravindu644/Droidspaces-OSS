@@ -141,8 +141,6 @@
     <string name="file_picker_error">Please select a .tar.xz or .tar.gz file. Selected: %1$s</string>
     <string name="file_picker_error_unknown">Please select a .tar.xz or .tar.gz file. Could not determine file type.</string>
     <string name="uninstalling_container">Uninstalling...</string>
-    <string name="failed_to_stop_container">Failed to stop container %1$s</string>
-    <string name="failed_to_uninstall_container">Failed to uninstall container %1$s</string>
     <string name="stopping_container">Stopping container...</string>
     <string name="container_uninstalled_success">Container %1$s uninstalled successfully</string>
     <string name="operation_failed">Operation failed!</string>
@@ -444,17 +442,12 @@
     <string name="ctype_unfinished_summary">%1$s will not start until it does. Convert again to finish it.</string>
     <string name="convert_to_unprivileged">Convert to unprivileged</string>
     <string name="convert_to_privileged">Convert to privileged</string>
-    <string name="converting_container">Converting %1$s</string>
-    <string name="conversion_complete">Conversion Complete</string>
-    <string name="conversion_failed">Conversion Failed</string>
-    <string name="conversion_logs">Conversion Logs</string>
 
     <!-- Container Config Screen -->
     <string name="configuration_title">Configuration</string>
     <string name="next_storage">Next: storage</string>
     <string name="next_summary">Next: summary</string>
     <string name="storage_title">Storage</string>
-    <string name="installing_container">Installing Container</string>
 
     <!-- Installation Screen -->
     <string name="installation_complete">Installation complete</string>
@@ -468,6 +461,29 @@
     <string name="binary_installation_failed">Binary installation failed</string>
 
     <!-- Long operations: install, convert, export, migrate, resize -->
+    <string name="operation_installing">Installing</string>
+    <string name="operation_installed">Installed</string>
+    <string name="operation_install_failed">Couldn\'t install</string>
+    <string name="operation_converting">Converting</string>
+    <string name="operation_converted">Converted</string>
+    <string name="operation_convert_failed">Couldn\'t convert</string>
+    <string name="operation_exporting">Exporting</string>
+    <string name="operation_exported">Exported</string>
+    <string name="operation_export_failed">Couldn\'t export</string>
+    <string name="operation_migrating">Migrating</string>
+    <string name="operation_migrated">Migrated</string>
+    <string name="operation_migrate_failed">Couldn\'t migrate</string>
+    <string name="operation_resizing">Resizing</string>
+    <string name="operation_resized">Resized</string>
+    <string name="operation_resize_failed">Couldn\'t resize</string>
+    <string name="operation_container_stopped">%1$s, stopped</string>
+    <string name="operation_keep_open">Keep Droidspaces open until this ends</string>
+    <string name="operation_channel_name">Long operations</string>
+    <string name="operation_cut_off">This was cut off before it was done. What it left unfinished is cleaned up, so you can start it again.</string>
+    <string name="operation_not_started">This could not be started: %1$s</string>
+    <string name="operation_archive_unreadable">The archive could not be read from the app that has it. Save it on this phone and pick it there.</string>
+    <string name="operation_handover_failed">The archive was made, but it could not be written to the place you picked.</string>
+    <string name="operation_config_unreadable">The configuration of this container could not be read.</string>
 
     <!-- File Picker Screen -->
     <string name="filter_absolute_path_hint">Filter or type absolute path…</string>
@@ -480,7 +496,6 @@
     <!-- Protocols -->
 
     <string name="terminal_logs">Terminal Logs</string>
-    <string name="installation_logs">Installation Logs</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -641,6 +656,7 @@
     <string name="storage_location_fs_only">%1$s</string>
     <string name="storage_location_image_forced">Sparse image required here</string>
     <string name="sparse_image_section">Sparse image</string>
+    <string name="storage_location_unchecked">This folder could not be checked.</string>
     <string name="storage_location_needs_space">At least %1$d GB of free space is required here.</string>
 
     <!-- Container Log Viewer -->
@@ -689,8 +705,6 @@
     <string name="migrate_to_sparse_image">Migrate to a sparse image</string>
     <string name="resize_sparse_image">Resize the sparse image</string>
     <string name="export_container">Export container as tarball</string>
-    <string name="export_container_failed">Failed to export container %1$s</string>
-    <string name="starting_export">Starting export...</string>
 
     <!-- Sparse Image Management -->
     <string name="export_container_title">Export %1$s</string>
@@ -705,8 +719,6 @@
     <string name="resize_dialog_title">Resize sparse image</string>
     <string name="migrate_dialog_message">Migrating \"%1$s\" to a sparse image will create a dedicated ext4 filesystem. This operation is destructive if interrupted. Please backup your data.</string>
     <string name="resize_dialog_message">Resizing the sparse image for \"%1$s\". Increasing size is safer than shrinking. Please backup your data.</string>
-    <string name="starting_migration">Starting migration operation...</string>
-    <string name="starting_resizing">Starting resizing operation...</string>
     <string name="help_card_title">New to Droidspaces?</string>
     <string name="help_card_message">Tap here to learn how to setup your first Linux container!</string>
     <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

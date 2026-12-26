@@ -97,8 +97,6 @@
     <string name="file_picker_error">.tar.xz 또는 .tar.gz 파일을 선택하세요. 선택됨: %1$s</string>
     <string name="file_picker_error_unknown">.tar.xz 또는 .tar.gz 파일을 선택하세요. 파일 형식을 확인할 수 없습니다.</string>
     <string name="uninstalling_container">제거 중...</string>
-    <string name="failed_to_stop_container">컨테이너 %1$s 중지 실패</string>
-    <string name="failed_to_uninstall_container">컨테이너 %1$s 제거 실패</string>
     <string name="stopping_container">컨테이너 중지 중...</string>
     <string name="container_uninstalled_success">컨테이너 %1$s가 성공적으로 제거되었습니다</string>
     <string name="operation_failed">작업 실패!</string>
@@ -267,7 +265,6 @@
     <!-- Container Config Screen -->
     <string name="configuration_title">구성</string>
     <string name="next_storage">다음: 저장소</string>
-    <string name="installing_container">컨테이너 설치 중</string>
     <!-- Installation Screen -->
     <string name="installation_complete">설치 완료</string>
     <string name="installation_failed">설치 실패</string>
@@ -285,7 +282,6 @@
     <string name="ram">RAM:</string>
     <!-- Protocols -->
     <string name="terminal_logs">터미널 로그</string>
-    <string name="installation_logs">설치 로그</string>
     <string name="terminal_label">터미널</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -442,15 +438,11 @@
     <string name="migrate_to_sparse_image">스파스 이미지로 마이그레이션</string>
     <string name="resize_sparse_image">스파스 이미지 크기 조정</string>
     <string name="export_container">컨테이너를 tarball로 내보내기</string>
-    <string name="export_container_failed">컨테이너 %1$s 내보내기 실패</string>
-    <string name="starting_export">내보내기 시작 중...</string>
     <!-- Sparse Image Management -->
     <string name="migrate_dialog_title">스파스 이미지로 마이그레이션</string>
     <string name="resize_dialog_title">스파스 이미지 크기 조정</string>
     <string name="migrate_dialog_message">\"%1$s\"를 스파스 이미지로 마이그레이션하면 전용 ext4 파일 시스템이 생성됩니다. 이 작업은 중단될 경우 파괴적입니다. 데이터를 백업하세요.</string>
     <string name="resize_dialog_message">\"%1$s\"의 스파스 이미지 크기를 조정합니다. 크기를 늘리는 것이 줄이는 것보다 안전합니다. 데이터를 백업하세요.</string>
-    <string name="starting_migration">마이그레이션 작업 시작 중...</string>
-    <string name="starting_resizing">크기 조정 작업 시작 중...</string>
     <string name="help_card_title">Droidspaces가 처음이신가요?</string>
     <string name="help_card_message">첫 번째 리눅스 컨테이너를 설정하는 방법을 알아보려면 여기를 누르세요!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

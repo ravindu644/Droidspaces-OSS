@@ -91,6 +91,13 @@ object ContainerOSInfoManager {
         }
     }
 
+    /** What the installer learned about a new container, so that its card has the icon before the first start. */
+    fun saveDistro(containerName: String, distro: String, appContext: Context) {
+        val info = OSInfo(null, distro, null, null, null, null, null)
+        PreferencesManager.getInstance(appContext).saveContainerOSInfo(containerName, info)
+        iconCacheVersion.intValue++
+    }
+
     /**
      * One `show --json` round trip: live status of every running container, keyed by
      * name. A container missing from the result is not running. Null when `show` failed

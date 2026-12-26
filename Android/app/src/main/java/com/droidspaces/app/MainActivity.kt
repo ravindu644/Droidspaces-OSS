@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.service.RootfsDownloadService
 import com.droidspaces.app.ui.component.rememberPermissionRequest
 import androidx.compose.runtime.Composable
@@ -58,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             handleIntent(intent)
         }
+
+        // An operation that outlived the app, or ended without it, comes back as its page
+        LongOperationService.resume(this)
 
         // Render UI immediately - no blocking operations
         setContent {

@@ -58,12 +58,10 @@
     <string name="stopping_container">កំពុងបញ្ឈប់ Container...</string>
     <string name="ok">យល់ព្រម</string>
     <string name="operation_completed_success">ប្រតិបត្តិការបានបញ្ចប់ដោយជោគជ័យ!</string>
-    <string name="failed_to_stop_container">មិនអាចបញ្ឈប់ Container %1$s បានទេ</string>
     <string name="contributors">អ្នកចូលរួមចំណែក</string>
     <string name="operation_failed">ប្រតិបត្តិការបានបរាជ័យ!</string>
     <string name="dynamic_color">អនុវត្តតាមក្ដារពណ៌លំនាំដើមរបស់ប្រព័ន្ធ</string>
     <string name="failure_in_operation">ការបរាជ័យក្នុង %1$s container %2$s</string>
-    <string name="failed_to_uninstall_container">មិនអាចលុបការដំឡើង Container %1$s បានទេ</string>
     <string name="file_picker_error_unknown">សូមជ្រើសរើសឯកសារ .tar.xz ឬ .tar.gz។ មិនអាចកំណត់ប្រភេទឯកសារបានទេ។</string>
     <string name="container_uninstalled_success">បានលុបការដំឡើង Container %1$s ដោយជោគជ័យ</string>
     <string name="file_picker_error">សូមជ្រើសរើសឯកសារ .tar.xz ឬ .tar.gz។ បានជ្រើសរើស៖ %1$s</string>
@@ -211,7 +209,6 @@
     <string name="next_configuration">បន្ទាប់៖ ការកំណត់រចនាសម្ព័ន្ធ</string>
     <string name="configuration_title">ការកំណត់រចនាសម្ព័ន្ធ</string>
     <string name="next_storage">បន្ទាប់៖ កន្លែងផ្ទុក</string>
-    <string name="installing_container">កំពុងដំឡើងកុងតឺន័រ</string>
     <string name="installation_complete">ការដំឡើងបានបញ្ចប់</string>
     <string name="installation_failed">ការដំឡើងបរាជ័យ</string>
     <string name="done">រួចរាល់</string>
@@ -226,7 +223,6 @@
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">កំណត់ហេតុស្ថានីយ</string>
-    <string name="installation_logs">កំណត់ហេតុដំឡើង</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
@@ -329,14 +325,10 @@
     <string name="migrate_to_sparse_image">ប្តូរទៅប្រើប្រាស់ទម្រង់ថាសផ្ទុកទិន្នន័យវៃឆ្លាត (Sparse Image)</string>
     <string name="resize_sparse_image">ផ្លាស់ប្តូរទំហំនៃឯកសារ Sparse Image</string>
     <string name="export_container">នាំចេញកុងតឺន័រជាឯកសារ Tarball</string>
-    <string name="export_container_failed">មិនអាចនាំចេញកុងតឺន័រ %1$s បានទេ</string>
-    <string name="starting_export">កំពុងចាប់ផ្តើមនាំចេញ...</string>
     <string name="migrate_dialog_title">ផ្លាស់ទីទៅកាន់ Sparse Image</string>
     <string name="resize_dialog_title">ប្តូរទំហំ Sparse Image</string>
     <string name="migrate_dialog_message">ការផ្លាស់ទី \"%1$s\" ទៅកាន់ Sparse Image នឹងបង្កើតប្រព័ន្ធឯកសារ (Filesystem) ext4 ដាច់ដោយឡែកមួយ។ ដំណើរការនេះនឹងបង្កឱ្យខូចខាតទិន្នន័យ ប្រសិនបើត្រូវបានកាត់ផ្តាច់។ សូមចម្លងទុកទិន្នន័យ (Backup) របស់អ្នកជាមុន។</string>
     <string name="resize_dialog_message">កំពុងប្តូរទំហំ Sparse Image សម្រាប់ \"%1$s\"។ ការបង្កើនទំហំគឺមានសុវត្ថិភាពជាងការបង្រួមទំហំ។ សូមចម្លងទុកទិន្នន័យ (Backup) របស់អ្នកជាមុន។</string>
-    <string name="starting_migration">កំពុងចាប់ផ្តើមដំណើរការផ្លាស់ទី...</string>
-    <string name="starting_resizing">កំពុងចាប់ផ្តើមដំណើរការប្តូរទំហំ...</string>
     <string name="help_card_title">ទើបតែប្រើប្រាស់ Droidspaces មែនទេ?</string>
     <string name="help_card_message">ចុចទីនេះ ដើម្បីស្វែងយល់ពីរបៀបដំឡើងកុងតឺន័រ Linux ដំបូងរបស់អ្នក!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

@@ -57,8 +57,6 @@
     <string name="file_picker_error">Por favor, selecciona un archivo .tar.xz o .tar.gz. Seleccionado: %1$s</string>
     <string name="file_picker_error_unknown">Por favor, selecciona un archivo .tar.xz o .tar.gz. No se pudo determinar el tipo de archivo.</string>
     <string name="uninstalling_container">Desinstalando…</string>
-    <string name="failed_to_stop_container">Error al detener el contenedor %1$s</string>
-    <string name="failed_to_uninstall_container">Error al desinstalar el contenedor %1$s</string>
     <string name="stopping_container">Deteniendo contenedor…</string>
     <string name="container_uninstalled_success">Contenedor %1$s desinstalado con éxito</string>
     <string name="operation_failed">¡La operación falló!</string>

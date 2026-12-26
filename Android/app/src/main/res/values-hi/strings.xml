@@ -64,8 +64,6 @@
     <string name="file_picker_error">कृपया .tar.xz या .tar.gz फ़ाइल चुनें। चयनित: %1$s</string>
     <string name="file_picker_error_unknown">कृपया .tar.xz या .tar.gz फ़ाइल चुनें। फ़ाइल प्रकार निर्धारित नहीं किया जा सका।</string>
     <string name="uninstalling_container">अनइंस्टॉल किया जा रहा है...</string>
-    <string name="failed_to_stop_container">कंटेनर %1$s को रोकने में विफल</string>
-    <string name="failed_to_uninstall_container">कंटेनर %1$s को अनइंस्टॉल करने में विफल</string>
     <string name="stopping_container">कंटेनर रोका जा रहा है...</string>
     <string name="container_uninstalled_success">कंटेनर %1$s सफलतापूर्वक अनइंस्टॉल किया गया</string>
     <string name="operation_failed">क्रिया विफल!</string>

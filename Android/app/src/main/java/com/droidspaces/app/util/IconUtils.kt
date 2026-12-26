@@ -43,6 +43,21 @@ object IconUtils {
         }
     }
 
+    // Names a distro goes by in a file name
+    private val distros = listOf(
+        "Ubuntu", "Debian", "Alpine", "Artix", "Arch", "Fedora", "NixOS", "OpenWrt", "Gentoo", "Devuan", "Kali", "openSUSE",
+        "SUSE", "CentOS", "Rocky", "Alma", "RedHat", "RHEL", "Void", "Manjaro", "SteamOS", "Raspberry", "Raspbian",
+        "BusyBox", "FreeBSD", "Slackware", "Mint", "Azure", "Mariner"
+    )
+
+    /**
+     * The distro a file name speaks of, or null: "Arch" for archlinux-2026.tar.gz. Only as a word
+     * of its own, because [getDistroIconRes] would find Red Hat in "restored.tar.gz".
+     */
+    fun distroInFileName(name: String): String? = distros.firstOrNull {
+        Regex("(?<![a-z])(linux)?$it(linux)?(os|arm)?(?![a-z])", RegexOption.IGNORE_CASE).containsMatchIn(name)
+    }
+
     @Composable
     fun getDistroIcon(name: String?): Painter {
         val res = getDistroIconRes(name)

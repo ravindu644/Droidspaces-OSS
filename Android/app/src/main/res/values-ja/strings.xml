@@ -67,8 +67,6 @@
     <string name="source_code">ソースコード</string>
     <string name="generate_bug_report">バグ報告を生成</string>
     <string name="uninstalling_container">アンインストール中…</string>
-    <string name="failed_to_stop_container">「 %1$s」コンテナの停止に失敗しました</string>
-    <string name="failed_to_uninstall_container">「%1$s」コンテナのアンインストールに失敗しました</string>
     <string name="stopping_container">コンテナを停止中…</string>
     <string name="container_uninstalled_success">「 %1$s 」コンテナのアンインストールは成功しました</string>
     <string name="operation_failed">操作は失敗しました！</string>
@@ -254,8 +252,6 @@
     <string name="resize_dialog_title">スパース・イメージの容量を変更する</string>
     <string name="migrate_dialog_message">「%1$s」をスパース・イメージに移行すると専用の ext4 ファイルシステムが作成されます。中断された場合、この操作は破壊的です。データをバックアップしてくださいね。</string>
     <string name="resize_dialog_message">「%1$s」のスパース・イメージ容量を変更しています。増量は縮小より安全です。データはバックアップしましょうね。</string>
-    <string name="starting_migration">移行作業を開始しています…</string>
-    <string name="starting_resizing">容量変更作業を開始しています…</string>
     <string name="help_card_title">ドロイドスペースは初めてですか？</string>
     <string name="help_card_message">初めてのLinuxコンテナをセットアップする方法を学ぶには、こちらをタップしてくだされ！</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
@@ -286,7 +282,6 @@
     <string name="gpu_option">画像処理装置</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="installing_container">コンテナをインストールしています</string>
     <string name="done">完了</string>
     <string name="feat_hardware_title">ハードウェア/GPUを全て利用</string>
     <string name="feat_hardware_desc">コンテナにホスト側のハードウェア(GPU、センサ、USB、ブロックデバイス)を露出させます。</string>
@@ -312,7 +307,6 @@
     <string name="cpu">中央演算処理装置 (CPU):</string>
     <string name="ram">RAM:</string>
     <string name="terminal_logs">ターミナルの記録</string>
-    <string name="installation_logs">インストールの記録</string>
     <string name="terminal_label">ターミナル</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4〜512</string>
@@ -329,8 +323,6 @@
     <string name="notification_wakelock_off">画面起動ロック: 無効</string>
     <string name="notification_channel_name">ターミナルのセッション一覧</string>
     <string name="export_container">コンテナをTAR書庫としてエクスポート</string>
-    <string name="export_container_failed">「%1$s」コンテナのエクスポートに失敗しました</string>
-    <string name="starting_export">エクスポートを開始しています…</string>
     <string name="privileged_nocaps_desc">Linuxの機能を一切制限しない。(完全なroot権限)</string>
     <string name="privileged_warning_title">危険領域</string>
     <string name="repo_title">Rootfs リポジトリ</string>

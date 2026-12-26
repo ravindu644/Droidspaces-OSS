@@ -63,8 +63,6 @@
     <string name="file_picker_error">කරුණාකර .tar.xz හෝ .tar.gz ගොනුවක් තෝරන්න. තෝරාගෙන ඇත්තේ: %1$s</string>
     <string name="file_picker_error_unknown">කරුණාකර .tar.xz හෝ .tar.gz ගොනුවක් තෝරන්න. ගොනු වර්ගය හඳුනාගත නොහැකි විය.</string>
     <string name="uninstalling_container">අස්ථාපනය කරමින්...</string>
-    <string name="failed_to_stop_container">%1$s කන්ටේනරය නැවතීමට අපොහොසත් විය</string>
-    <string name="failed_to_uninstall_container">%1$s කන්ටේනරය නැවතීමට අපොහොසත් විය</string>
     <string name="stopping_container">කන්ටේනරය නවත්වමින්...</string>
     <string name="container_uninstalled_success">%1$s කන්ටේනරය සාර්ථකව අස්ථාපනය කරන ලදී</string>
     <string name="operation_failed">ක්‍රියාව අසාර්ථක විය!</string>
@@ -260,8 +258,6 @@
     <string name="resize_dialog_title">Sparse image එකේ ප්‍රමාණය වෙනස් කරන්න</string>
     <string name="migrate_dialog_message">මෙහිදී, ඔබගේ \"%1$s\" කන්ටේනරය, ඇන්ඩ්‍රොයිහි /data ෆෝල්ඩරයේ සෘජුවම ගබඩා කරනවා වෙනුවට, තනි img ගොනුවක් තුළ ගබඩා කෙරේ. ක්‍රියාවලිය සිදුවන අතරතුර බාධා කළහොත් විනාශකාරී විය හැක.</string>
     <string name="resize_dialog_message">මෙහිදී, \"%1$s\" කන්ටේනරයේ sparse image එකෙහි ප්‍රමාණය වෙනස් කෙරේ. ප්‍රමාණය වැඩි කිරීම හැකිලීමට වඩා ආරක්ෂිත වේ. මෙය සිදු කිරීමට පෙර, කරුණාකර ඔබගේ දත්ත backup කර ගන්න.</string>
-    <string name="starting_migration">Migrate ක්‍රියාවලිය ආරම්භ කරමින්...</string>
-    <string name="starting_resizing">ප්‍රමාණය වෙනස් කිරීමේ ක්‍රියාවලිය ආරම්භ කරමින්...</string>
     <string name="help_card_title">Droidspaces වලට අලුත් ද?</string>
     <string name="help_card_message">ඔබේ පළමු Linux කන්ටේනරය සකසන්නේ කෙසේදැයි ඉගෙන ගැනීමට මෙතන ක්ලික් කරන්න!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

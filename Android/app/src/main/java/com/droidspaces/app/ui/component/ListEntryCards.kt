@@ -16,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.droidspaces.app.util.AnimationUtils
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -124,10 +123,11 @@ fun AnimatedRemoval(onRemoved: () -> Unit, content: @Composable (remove: () -> U
     LaunchedEffect(visible.isIdle, visible.targetState) {
         if (!visible.targetState && visible.isIdle) removed()
     }
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visibleState = visible,
-        enter = expandVertically(AnimationUtils.fastSpec()) + fadeIn(AnimationUtils.fastSpec()),
-        exit = shrinkVertically(AnimationUtils.fastSpec()) + fadeOut(AnimationUtils.fastSpec())
+        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec())
     ) {
         content { visible.targetState = false }
     }

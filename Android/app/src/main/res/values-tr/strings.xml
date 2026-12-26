@@ -66,8 +66,6 @@
     <string name="file_picker_error">Lütfen bir .tar.xz veya .tar.gz dosyası seçin. Seçilen: %1$s</string>
     <string name="file_picker_error_unknown">Dosya türü belirlenemedi. Lütfen bir .tar.xz veya .tar.gz dosyası seçin.</string>
     <string name="uninstalling_container">Kaldırılıyor...</string>
-    <string name="failed_to_stop_container">Konteyner durdurulamadı %1$s</string>
-    <string name="failed_to_uninstall_container">Konteyner kaldırılamadı %1$s</string>
     <string name="stopping_container">Konteyner durduruluyor...</string>
     <string name="container_uninstalled_success">Konteyner %1$s başarıyla kaldırıldı</string>
     <string name="operation_failed">İşlem başarısız oldu!</string>
@@ -270,8 +268,6 @@
     <string name="resize_dialog_title">Sparse imageyi yeniden boyutlandırın</string>
     <string name="migrate_dialog_message">“%1$s” dosyasını sparse imageye taşıma işlemi, özel bir ext4 dosya sistemi oluşturacaktır. Bu işlem, kesintiye uğradığı takdirde verileri kalıcı olarak silebilir. Lütfen verilerinizi yedekleyin.</string>
     <string name="resize_dialog_message">“%1$s” için sparse image boyutu değiştiriliyor. Boyutu büyütmek, küçültmekten daha güvenlidir. Lütfen verilerinizi yedekleyin.</string>
-    <string name="starting_migration">Taşıma işlemi başlatılıyor...</string>
-    <string name="starting_resizing">Boyut değiştirme işlemi başlatılıyor...</string>
     <string name="help_card_title">Droidspaces\'e yeni misiniz?</string>
     <string name="help_card_message">İlk Linux konteynerinizi nasıl kuracağınızı öğrenmek için buraya dokunun!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>

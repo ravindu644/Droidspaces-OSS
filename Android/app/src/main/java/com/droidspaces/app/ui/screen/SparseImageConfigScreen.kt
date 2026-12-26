@@ -60,7 +60,7 @@ fun SparseImageConfigScreen(
     // destination currently is, including the default one.
     LaunchedEffect(storageDir) {
         probing = true
-        target = StorageChecker.probe(storageDir ?: Constants.CONTAINERS_BASE_PATH, unprivileged)
+        target = StorageChecker.probe(context, storageDir ?: Constants.CONTAINERS_BASE_PATH, unprivileged)
         probing = false
         // A directory rootfs cannot live on a filesystem without the permission model.
         if (target?.support == StorageSupport.IMAGE_ONLY) useSparseImage = true
@@ -75,8 +75,7 @@ fun SparseImageConfigScreen(
     // A volume too small to hold a container is as much a blocker as one that cannot
     // represent it, so it gates Next the same way. Unknown free space is not treated as
     // insufficient; the installer warns and lets the extraction report the real error.
-    val freeGB = target?.freeGB
-    val spaceShort = freeGB != null && freeGB < Constants.MIN_STORAGE_GB
+    val spaceShort = target?.run { freeGB != null && freeGB < neededGB } == true
 
     val isNextEnabled = !probing && destinationUsable && sizeValid && !spaceShort
 
@@ -160,7 +159,7 @@ fun SparseImageConfigScreen(
                         icon = Icons.Default.Error,
                         headline = headline,
                         detail = context.getString(
-                            R.string.storage_location_needs_space, Constants.MIN_STORAGE_GB
+                            R.string.storage_location_needs_space, probed.neededGB
                         ),
                         accent = MaterialTheme.colorScheme.error,
                         container = MaterialTheme.colorScheme.errorContainer
