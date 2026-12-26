@@ -114,7 +114,7 @@ fun OverrideEditorScreen(
                             Icon(Icons.Default.Delete, context.getString(R.string.delete_override))
                         }
                     }
-                    IconButton(onClick = { save() }, enabled = !isSaving) {
+                    IconButton(onClick = { save() }, enabled = !isLoading && !isSaving) {
                         Icon(Icons.Default.Save, context.getString(R.string.save_override))
                     }
                 },

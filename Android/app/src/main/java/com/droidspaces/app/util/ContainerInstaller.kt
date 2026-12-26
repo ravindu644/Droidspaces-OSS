@@ -37,6 +37,7 @@ object ContainerInstaller {
         val configFilePath = "$containerPath/${Constants.CONTAINER_CONFIG_FILE}"
         var createdPaths = mutableListOf<String>()
         var tempTarball: File? = null
+        var document: FilePickerUtils.OpenDocument? = null
 
         try {
             // Reject control chars in single-line config values.
@@ -100,18 +101,21 @@ object ContainerInstaller {
                 createdPaths.add(rootfsParent)
             }
 
-            // Step 4: Read the tarball where it lies. Only a provider that hands out a
-            // pipe (cloud storage) still costs a full copy through cacheDir.
-            val archive = FilePickerUtils.realPath(context, tarballUri) ?: run {
+            // Step 4: Read the tarball where it lies. Only a provider that hands out a pipe still
+            // costs a full copy through cacheDir, or one whose own file has another ending,
+            // because that is what picks the decompressor.
+            val extension = getTarballExtension(context, tarballUri)
+            document = FilePickerUtils.openInPlace(context, tarballUri)
+            val archive = document?.path?.takeIf { it.endsWith(".xz", ignoreCase = true) == (extension == ".xz") } ?: run {
                 logger.i("Copying tarball to temporary location...")
-                val copy = File("${context.cacheDir}/container_${sanitizedName}.tar${getTarballExtension(context, tarballUri)}")
+                val copy = File("${context.cacheDir}/container_${sanitizedName}.tar$extension")
                 tempTarball = copy
                 context.contentResolver.openInputStream(tarballUri)?.use { input ->
                     FileOutputStream(copy).use { input.copyTo(it) }
                 } ?: throw Exception("Failed to open tarball input stream")
                 copy.absolutePath
             }
-            logger.i("Tarball: $archive")
+            logger.i("Tarball: ${if (FilePickerUtils.isPrivate(archive)) FilePickerUtils.getFileName(context, tarballUri) else archive}")
 
             // Step 4.5: Verify the tarball is actually a Linux rootfs before we
             // extract anything, so users can't install arbitrary archives.
@@ -216,6 +220,7 @@ object ContainerInstaller {
 
             Result.failure(e)
         } finally {
+            document?.close()
             // Clean up temp tarball, never the user's own file
             try {
                 tempTarball?.delete()

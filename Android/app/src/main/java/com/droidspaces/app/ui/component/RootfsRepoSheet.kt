@@ -597,7 +597,7 @@ private fun RepoManagerDialog(
         urlError = when {
             u.isEmpty()               -> context.getString(R.string.repo_custom_url_empty)
             !u.startsWith("https://") -> context.getString(R.string.repo_custom_url_invalid)
-            repos.any { it.second == u } -> context.getString(R.string.repo_custom_url_invalid)
+            repos.any { it.second == u } -> context.getString(R.string.repo_custom_url_duplicate)
             else -> ""
         }
         if (nameError.isEmpty() && urlError.isEmpty()) {

@@ -156,8 +156,8 @@ if [ "$MODE" = "sparse" ]; then
 
     # Filesystem check before mounting
     log "Checking filesystem integrity..."
-    FSCK_OUT=$(e2fsck -f -y "$ROOTFS_IMG" 2>&1) || true
-    FSCK_EXIT=$?
+    FSCK_EXIT=0
+    FSCK_OUT=$(e2fsck -f -y "$ROOTFS_IMG" 2>&1) || FSCK_EXIT=$?
 
     if [ "$FSCK_EXIT" -ge 4 ]; then
         error "Filesystem check failed (exit: $FSCK_EXIT)"

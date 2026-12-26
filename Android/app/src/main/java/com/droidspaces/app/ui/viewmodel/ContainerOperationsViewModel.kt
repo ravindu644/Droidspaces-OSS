@@ -127,10 +127,16 @@ class ContainerOperationsViewModel(app: Application) : AndroidViewModel(app) {
         logs.clear()
         prefsManager.clearContainerLogs(container.name)
 
-        val logger = ViewModelLogger { level, message -> logs.add(level to message) }
-
         var scriptFile: File? = null
         var tempArchive: File? = null
+        var document: FilePickerUtils.OpenDocument? = null
+        var error: String? = "The export failed"
+        val name = FilePickerUtils.getFileName(appContext, outputUri) ?: "the archive"
+        // Never a private path, because people share these logs
+        val logger = ViewModelLogger { level, message ->
+            logs.add(level to (document?.takeIf { it.isLent }?.let { message.replace(it.path, name) } ?: message))
+        }
+
         try {
             if (!stopIfRunning(container, logger)) {
                 onError(string(R.string.failed_to_stop_container, container.name))
@@ -146,8 +152,9 @@ class ContainerOperationsViewModel(app: Application) : AndroidViewModel(app) {
             scriptFile = deployed
 
             // Write straight into the picked document when its provider exposes a file.
-            // Only a pipe-backed one (cloud storage) still goes through cacheDir.
-            val output = FilePickerUtils.realPath(appContext, outputUri, "w")
+            // Only a pipe-backed one still goes through cacheDir.
+            document = FilePickerUtils.openInPlace(appContext, outputUri, "w")
+            val output = document?.path
                 ?: File("${appContext.cacheDir}/${container.name}_export_tmp.tar.gz")
                     .also { it.delete(); tempArchive = it }.absolutePath
 
@@ -177,11 +184,14 @@ class ContainerOperationsViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 logger.i("Done! Archive written successfully.")
             }
+            if (success) error = null
+            if (success && document?.isLent == true) logger.i("Handed over. The app you picked may still be uploading it.")
         } catch (e: Exception) {
             logger.e("Export error: ${e.message}")
             logger.e(e.stackTraceToString())
             onError(string(R.string.export_container_failed, container.name))
         } finally {
+            document?.close(error)
             scriptFile?.delete()
             tempArchive?.delete()
             prefsManager.saveContainerLogs(container.name, logs.toList())

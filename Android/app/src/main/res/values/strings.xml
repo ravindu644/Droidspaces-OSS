@@ -762,6 +762,7 @@
     <string name="repo_custom_name_empty">Name cannot be empty</string>
     <string name="repo_custom_url_empty">URL cannot be empty</string>
     <string name="repo_custom_url_invalid">URL must start with https://</string>
+    <string name="repo_custom_url_duplicate">This URL is already in the list</string>
     <string name="debugging_section">Debugging</string>
     <string name="experimental_section">Experimental</string>
     <string name="treat_as_64bit">Use the 64-bit backend</string>
