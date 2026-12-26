@@ -54,7 +54,6 @@ fun ContainerTypeChoice(
             enabled = only != true,
             onClick = { onPick(false) }
         )
-        GroupDivider()
         RadioRow(
             title = context.getString(R.string.unprivileged_option),
             description = context.getString(blocker ?: R.string.ctype_unpriv_description),
@@ -85,7 +84,6 @@ fun ContainerTypeFacts(unprivileged: Boolean, converting: Boolean = false) {
                 s(if (converting) R.string.ctype_priv_gain_options_again else R.string.ctype_priv_gain_options),
                 s(R.string.ctype_priv_gain_options_summary)
             )
-            GroupDivider()
             FactRow(Icons.Default.Folder, s(R.string.ctype_priv_gain_files), s(R.string.ctype_priv_gain_files_summary))
         }
     }
@@ -111,17 +109,13 @@ fun ContainerTypeFacts(unprivileged: Boolean, converting: Boolean = false) {
         SettingsGroup {
             // The labels and icons the app uses for these settings, so the list reads as their rows.
             FactRow(Icons.Default.Devices, s(R.string.hardware_access), s(R.string.ctype_off_hardware_access))
-            GroupDivider()
             FactRow(DsIcons.Logo, s(R.string.android_storage), s(R.string.ctype_off_android_storage))
-            GroupDivider()
             FactRow(
                 Icons.Default.Public,
                 s(R.string.ctype_host_network_mode),
                 s(if (hostBecomesNat) R.string.ctype_off_host_network else R.string.ctype_off_host_network_no_nat)
             )
-            GroupDivider()
             FactRow(Icons.Default.Layers, s(R.string.force_cgroupv1), s(R.string.ctype_off_cgroupv1))
-            GroupDivider()
             FactRow(Icons.Default.GppMaybe, s(R.string.privileged_mode), s(R.string.ctype_off_privileged_mode))
         }
     }

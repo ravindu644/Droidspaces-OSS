@@ -58,10 +58,10 @@ fun BugReportDialog(
         }
     }
 
-    TerminalDialog(
+    LogSheet(
         title = stringResource(R.string.bug_report_title),
         logs = logs,
         onDismiss = onDismiss,
-        isBlocking = isProcessing
+        locked = isProcessing
     )
 }

@@ -39,18 +39,19 @@ fun ExportContainerDialog(
     ) {
         Text(
             text = stringResource(R.string.export_container_title, containerName),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleLarge
         )
         Text(
             text = pluralStringResource(R.plurals.export_env_body, envCount, envCount),
             style = MaterialTheme.typography.bodyMedium
         )
-        ToggleCard(
-            title = stringResource(R.string.export_env_include),
-            description = stringResource(R.string.export_env_include_desc),
-            checked = includeEnv,
-            onCheckedChange = { includeEnv = it }
-        )
+        RowGroup {
+            SwitchItem(
+                title = stringResource(R.string.export_env_include),
+                summary = stringResource(R.string.export_env_include_desc),
+                checked = includeEnv,
+                onCheckedChange = { includeEnv = it }
+            )
+        }
     }
 }

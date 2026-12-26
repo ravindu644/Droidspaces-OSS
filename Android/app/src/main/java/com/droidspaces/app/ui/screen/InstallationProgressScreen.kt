@@ -196,8 +196,7 @@ private fun OperationProgressScreen(
             // The console grows with its lines up to whatever the buttons below leave it.
             TerminalConsole(
                 logs = logs,
-                isProcessing = installationState == InstallationState.INSTALLING,
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
 
             when (installationState) {

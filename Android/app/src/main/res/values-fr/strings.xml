@@ -21,11 +21,11 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">Conteneur</string>
     <string name="running">En cours</string>
-    <!-- Droidspaces Status Card -->
     <string name="backend_checking">Backend : Vérification…</string>
     <string name="backend_installed">Backend : Installé</string>
     <string name="backend_update_available">Backend : Mise à jour disponible</string>
     <string name="backend_not_installed">Backend : Pas installé</string>
+    <!-- Droidspaces Status Card -->
     <string name="root_unavailable">L\'accès root n\'est pas disponible.</string>
     <string name="grant_root_message">Accordez l\'accès root pour continuer à explorer Droidspaces !</string>
     <string name="unknown">Inconnu</string>
@@ -56,7 +56,6 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Chaîne Telegram</string>
     <string name="contributors">Contributeurs</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <!-- Containers Screen -->
     <string name="no_containers_installed">Aucun conteneur installé</string>
@@ -64,10 +63,10 @@
     <string name="install_container">Installer un conteneur</string>
     <string name="file_picker_error">Veuillez sélectionner un fichier .tar.xz ou .tar.gz. Sélectionné : %1$s</string>
     <string name="file_picker_error_unknown">Veuillez sélectionner un fichier .tar.xz ou .tar.gz. Impossible de déterminer le type de fichier.</string>
-    <string name="stopping_container">Arrêt du conteneur...</string>
     <string name="uninstalling_container">Désinstallation en cours...</string>
     <string name="failed_to_stop_container">Échec de l\'arrêt du conteneur %1$s</string>
     <string name="failed_to_uninstall_container">Échec de la désinstallation du conteneur %1$s</string>
+    <string name="stopping_container">Arrêt du conteneur...</string>
     <string name="container_uninstalled_success">Conteneur %1$s désinstallé avec succès</string>
     <string name="operation_failed">Opération échouée !</string>
     <string name="operation_completed_success">Opération terminée avec succès !</string>
@@ -80,8 +79,8 @@
     <string name="edit_container_configuration">Modifier la configuration du conteneur</string>
     <string name="uninstall_container_menu">Désinstaller le conteneur</string>
     <!-- Container Card -->
-    <string name="status_running">EN COURS</string>
-    <string name="status_stopped">ARRÊTÉ</string>
+    <string name="status_running">En cours</string>
+    <string name="status_stopped">Arrêté</string>
     <string name="pid_label">PID : %1$d</string>
     <string name="options_label">Options : %1$s</string>
     <string name="start">Démarrer</string>
@@ -90,10 +89,10 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">Stockage</string>
     <string name="hw_option">HW</string>
-    <!-- Container Details Screen -->
     <string name="container_info">Infos du conteneur</string>
     <string name="distribution">Distribution</string>
     <string name="version">Version</string>
+    <!-- Container Details Screen -->
     <string name="hostname">Nom d\'hôte</string>
     <string name="ip_address">Adresse IP</string>
     <string name="unable_to_read_container_info">Impossible de lire les informations du conteneur</string>
@@ -148,7 +147,7 @@
     <string name="init_system_not_available">Systemd/OpenRC non disponible</string>
     <string name="init_system_not_available_desc">Ce conteneur n\'a pas systemd ou OpenRC installé</string>
     <string name="fetching_services">Récupération des services...</string>
-    <string name="search_services">Rechercher des services...</string>
+    <string name="search_services">Rechercher des services</string>
     <string name="enabled_legend">Activé</string>
     <string name="disabled_legend">Désactivé</string>
     <string name="static_legend">Anormal</string>
@@ -187,8 +186,8 @@
     <string name="operation_failed_title">Opération échouée</string>
     <string name="no_output_available">Aucune sortie disponible</string>
     <string name="dismiss">Fermer</string>
-    <!-- Container Users Card -->
     <string name="available_users">Utilisateurs disponibles</string>
+    <!-- Container Users Card -->
     <string name="login_command_copied">Commande de connexion copiée pour l\'utilisateur %1$s</string>
     <string name="refresh_users">Actualiser les utilisateurs</string>
     <string name="no_local_users_found">Aucun utilisateur local trouvé</string>
@@ -214,7 +213,6 @@
     <string name="enter_size_between_4_512_gb">Entrez une taille entre 4 et 512 GB</string>
     <!-- Container Log Viewer -->
     <string name="logs_title">Logs : %1$s</string>
-    <string name="clear_logs">Effacer les logs</string>
     <string name="copy_logs">Copier les logs</string>
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">Le nom du conteneur ne peut pas être vide</string>

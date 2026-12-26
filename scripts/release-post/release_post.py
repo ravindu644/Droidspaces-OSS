@@ -101,37 +101,6 @@ def hexc(c):
     return "#" + "".join("%02X" % int(v * 255 + 0.5) for v in c)
 
 
-def blend(a, b, ratio):
-    """Theme.kt's Color.blend: ratio 0 gives a, 1 gives b."""
-    return tuple(x * (1 - ratio) + y * ratio for x, y in zip(a, b))
-
-
-def derive_dark(p, s):
-    """darkColorSchemeFor() in Theme.kt, for the roles the poster uses. Keep it in step."""
-    k = lambda v: rgb("FF" + v)
-    return {
-        "background": blend(k("121212"), p, 0.15),
-        "onSurface": k("E2E2E6"),
-        "onSurfaceVariant": k("C6C6CA"),
-        "primary": p,
-        "onPrimary": blend(p, (0, 0, 0), 0.70),
-        "secondary": s,
-        "surfaceContainer": blend(k("1E1E22"), p, 0.20),
-        "surfaceContainerHighest": blend(k("333338"), p, 0.25),
-        "outlineVariant": blend(k("46464A"), p, 0.30),
-    }
-
-
-def derive_light(p, t):
-    """lightColorSchemeFor() in Theme.kt, for the roles the poster uses. Keep it in step."""
-    return {
-        "primary": p,
-        "primaryContainer": blend(p, (1, 1, 1), 0.55),
-        "onPrimaryContainer": blend(p, (0, 0, 0), 0.55),
-        "tertiary": t,
-    }
-
-
 def palettes():
     """ThemePalette's entries in app order: key -> (display name, {role: '#RRGGBB'})."""
     src = read(COLOR_KT)
@@ -144,18 +113,12 @@ def palettes():
     for i, m in enumerate(entries):
         block = body[m.end():entries[i + 1].start() if i + 1 < len(entries) else len(body)]
         name = re.search(r'displayName = "([^"]+)"', block)
-        seeds = dict(re.findall(r"(\w+(?:Dark|Light)) = Color\(0x([0-9A-Fa-f]{8})\)", block))
 
-        def scheme(kind, roles, derive, seed_names):
-            # a palette read off a real Material You scheme carries every role itself; the
-            # others are blended from their seeds the way Theme.kt does it
-            fixed = re.search(rf"fixed{kind} = {kind.lower()}ColorScheme\((.*?)\n\s*\),", block, re.S)
-            if fixed:
-                have = {k: rgb(v) for k, v in re.findall(r"(\w+) = Color\(0x([0-9A-Fa-f]{8})\)", fixed.group(1))}
-            elif all(n in seeds for n in seed_names):
-                have = derive(*(rgb(seeds[n]) for n in seed_names))
-            else:
-                die(f"{m.group(1)} in {COLOR_KT} has neither fixed{kind} nor {kind.lower()} seeds")
+        def scheme(kind, roles):
+            found = re.search(rf"fixed{kind} = {kind.lower()}ColorScheme\((.*?)\n\s*\),", block, re.S)
+            if not found:
+                die(f"{m.group(1)} in {COLOR_KT} has no fixed{kind}")
+            have = {k: rgb(v) for k, v in re.findall(r"(\w+) = Color\(0x([0-9A-Fa-f]{8})\)", found.group(1))}
             missing = [r for r in roles if r not in have]
             if missing:
                 die(f"cannot read {m.group(1)}'s {kind.lower()} scheme from {COLOR_KT}: missing {missing}")
@@ -163,8 +126,8 @@ def palettes():
 
         if not name:
             die(f"cannot read {m.group(1)}'s displayName from {COLOR_KT}")
-        colors = scheme("Dark", ROLES, derive_dark, ("primaryDark", "secondaryDark"))
-        light = scheme("Light", LIGHT_ROLES, derive_light, ("primaryLight", "tertiaryLight"))
+        colors = scheme("Dark", ROLES)
+        light = scheme("Light", LIGHT_ROLES)
         colors.update({"light-" + r: c for r, c in light.items()})
         out[m.group(1).lower()] = (name.group(1), colors)
     if not out:

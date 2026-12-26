@@ -50,17 +50,16 @@
     <string name="developer_ravindu644_role">Mantenedor</string>
     <string name="telegram_channel">Canal de Telegram</string>
     <string name="contributors">Colaboradores</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="no_containers_installed">No hay contenedores instalados</string>
     <string name="install_container_description">Instala un contenedor usando el botón de abajo</string>
     <string name="install_container">Instalar contenedor</string>
     <string name="file_picker_error">Por favor, selecciona un archivo .tar.xz o .tar.gz. Seleccionado: %1$s</string>
     <string name="file_picker_error_unknown">Por favor, selecciona un archivo .tar.xz o .tar.gz. No se pudo determinar el tipo de archivo.</string>
-    <string name="stopping_container">Deteniendo contenedor…</string>
     <string name="uninstalling_container">Desinstalando…</string>
     <string name="failed_to_stop_container">Error al detener el contenedor %1$s</string>
     <string name="failed_to_uninstall_container">Error al desinstalar el contenedor %1$s</string>
+    <string name="stopping_container">Deteniendo contenedor…</string>
     <string name="container_uninstalled_success">Contenedor %1$s desinstalado con éxito</string>
     <string name="operation_failed">¡La operación falló!</string>
     <string name="operation_completed_success">¡Operación completada con éxito!</string>
@@ -72,8 +71,8 @@
     <string name="view_logs">Ver logs</string>
     <string name="edit_container_configuration">Editar configuración del contenedor</string>
     <string name="uninstall_container_menu">Desinstalar contenedor</string>
-    <string name="status_running">EN EJECUCIÓN</string>
-    <string name="status_stopped">DETENIDO</string>
+    <string name="status_running">En ejecución</string>
+    <string name="status_stopped">Detenido</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Opciones: %1$s</string>
     <string name="start">Iniciar</string>
@@ -133,7 +132,7 @@
     <string name="init_system_not_available">Systemd/OpenRC no disponible</string>
     <string name="init_system_not_available_desc">Este contenedor no tiene systemd ni OpenRC instalado</string>
     <string name="fetching_services">Obteniendo servicios…</string>
-    <string name="search_services">Buscar servicios…</string>
+    <string name="search_services">Buscar servicios</string>
     <string name="enabled_legend">Habilitado</string>
     <string name="disabled_legend">Deshabilitado</string>
     <string name="static_legend">Anormal</string>
@@ -190,7 +189,6 @@
     <string name="size_gb">Tamaño (GB)</string>
     <string name="enter_size_between_4_512_gb">Introduce un tamaño entre 4 y 512 GB</string>
     <string name="logs_title">Logs: %1$s</string>
-    <string name="clear_logs">Limpiar logs</string>
     <string name="copy_logs">Copiar logs</string>
     <string name="error_container_name_empty">El nombre no puede estar vacío</string>
     <string name="error_container_name_invalid">El nombre solo puede contener letras, números, guiones (-), guiones bajos (_), puntos (.) y espacios</string>

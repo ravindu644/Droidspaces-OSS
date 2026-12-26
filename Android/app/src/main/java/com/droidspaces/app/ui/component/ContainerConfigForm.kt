@@ -161,7 +161,6 @@ fun ContainerConfigForm(
             },
             onClick = { onOpenPage(ConfigPage.Network) }
         )
-        GroupDivider()
         // NAT without IPv6 NAT is IPv4 only anyway, so the switch is held on.
         val ipv6Forced = state.netMode == "nat" && !ok("ipv6_nat")
         SwitchItem(
@@ -178,7 +177,6 @@ fun ContainerConfigForm(
             enabled = !ipv6Forced,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(disableIPv6 = it)) }
         )
-        GroupDivider()
         val isDnsError = state.dnsServers.isNotEmpty() &&
             !state.dnsServers.all { it.isDigit() || it == '.' || it == ':' || it == ',' }
         GroupField {
@@ -206,7 +204,6 @@ fun ContainerConfigForm(
             enabled = !state.unprivileged,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAndroidStorage = it)) }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.Devices,
             title = context.getString(R.string.hardware_access),
@@ -222,7 +219,6 @@ fun ContainerConfigForm(
                 if (on) showHwAccessDialog = true else onStateChange(state.copy(enableHwAccess = false))
             }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.DeveloperBoard,
             title = context.getString(R.string.gpu_access),
@@ -232,7 +228,6 @@ fun ContainerConfigForm(
             enabled = !state.enableHwAccess,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(enableGpuMode = it)) }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.DesktopWindows,
             title = context.getString(R.string.enable_anland),
@@ -250,7 +245,6 @@ fun ContainerConfigForm(
                 onStateChange(state.copy(enableAnland = it, enableZygone = state.enableZygone && !it))
             }
         )
-        GroupDivider()
         SwitchItem(
             icon = DsIcons.Zygone,
             title = context.getString(R.string.enable_zygone),
@@ -277,7 +271,6 @@ fun ContainerConfigForm(
             NavRow(
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 title = context.getString(R.string.zygone_install_guide),
-                chevron = false,
                 // No browser at all on a locked-down profile: the tap does nothing rather than crash.
                 onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.ZYGONE_INSTALL_DOC_URL))) } }
             )
@@ -338,7 +331,6 @@ fun ContainerConfigForm(
                 onCheckedChange = { clearFocus(); onStateChange(state.copy(allowSwap = it)) }
             )
         }
-        GroupDivider()
 
         // Its own flag, not pidsLimit > 0: emptying the field while retyping a
         // number must not flip the switch off and fold the field away mid-edit.
@@ -381,13 +373,11 @@ fun ContainerConfigForm(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
-                    colors = DsTextFieldDefaults.colors(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     keyboardActions = FocusUtils.clearFocusKeyboardActions()
                 )
             }
         }
-        GroupDivider()
 
         val cpuLimit = state.cpuQuota.toFloat() / ResourceLimits.CPU_PERIOD_US
         val shownCpu = rememberWhileOn(cpuLimit, cpuLimit > 0)
@@ -422,7 +412,6 @@ fun ContainerConfigForm(
                 }
             )
         }
-        GroupDivider()
         NavRow(
             icon = Icons.Default.PushPin,
             title = context.getString(R.string.limit_pin),
@@ -446,7 +435,6 @@ fun ContainerConfigForm(
                 value = context.getString(if (state.unprivileged) R.string.unprivileged_option else R.string.privileged_option),
                 onClick = { onOpenPage(ConfigPage.Unprivileged) }
             )
-            GroupDivider()
         }
         SwitchItem(
             icon = Icons.Default.Security,
@@ -455,7 +443,6 @@ fun ContainerConfigForm(
             checked = state.selinuxPermissive,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(selinuxPermissive = it)) }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.Groups,
             title = context.getString(R.string.allow_userns),
@@ -465,7 +452,6 @@ fun ContainerConfigForm(
             enabled = !isSeccompDisabled && usernsSupported,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(allowSandboxing = it)) }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.AutoDelete,
             title = context.getString(R.string.volatile_mode),
@@ -475,7 +461,6 @@ fun ContainerConfigForm(
             enabled = ok("overlayfs"),
             onCheckedChange = { clearFocus(); onStateChange(state.copy(volatileMode = it)) }
         )
-        GroupDivider()
         SwitchItem(
             icon = Icons.Default.Cyclone,
             title = context.getString(R.string.force_cgroupv1),
@@ -488,7 +473,6 @@ fun ContainerConfigForm(
             enabled = ok("cgroup2") && !state.unprivileged,
             onCheckedChange = { clearFocus(); onStateChange(state.copy(forceCgroupv1 = it)) }
         )
-        GroupDivider()
         // Not offered for an unprivileged container: its flags loosen what holds a normal
         // one, and there the user namespace is what holds it. coerce() clears a value
         // that came from the command line.
@@ -498,10 +482,9 @@ fun ContainerConfigForm(
                 title = context.getString(R.string.privileged_mode),
                 value = state.privileged.ifEmpty { null },
                 summary = if (state.privileged.isEmpty()) context.getString(R.string.not_configured) else null,
-                valueFontFamily = JetBrainsMono,
+                mono = true,
                 onClick = { onOpenPage(ConfigPage.Privileged) }
             )
-            GroupDivider()
         }
         SwitchItem(
             icon = Icons.Default.PowerSettingsNew,
@@ -522,7 +505,6 @@ fun ContainerConfigForm(
             summary = if (envCount > 0) null else context.getString(R.string.not_configured),
             onClick = { onOpenPage(ConfigPage.Env) }
         )
-        GroupDivider()
         NavRow(
             icon = Icons.Default.FolderOpen,
             title = context.getString(R.string.bind_mounts),
@@ -532,11 +514,10 @@ fun ContainerConfigForm(
             summary = if (state.bindMounts.isEmpty()) context.getString(R.string.not_configured) else null,
             onClick = { onOpenPage(ConfigPage.Mounts) }
         )
-        GroupDivider()
         GroupField {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AnimatedVisibility(visible = state.customInit.isNotEmpty()) {
-                    InlineWarning(context.getString(R.string.custom_init_warning))
+                    WarningBlock(BlockMeaning.Caution, context.getString(R.string.custom_init_warning))
                 }
                 val initError = state.customInit.isNotEmpty() && !state.customInit.startsWith("/")
                 MonoField(
@@ -570,39 +551,6 @@ private fun networkSummary(state: ContainerConfigState): String? {
         "gateway" -> state.gatewayContainer.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.network_summary_gateway, it) }
         "macvlan" -> state.macvlanParent.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.network_summary_macvlan, it) }
         else -> null
-    }
-}
-
-/** A field inside a [SettingsGroup], padded like the rows around it. */
-@Composable
-fun GroupField(top: androidx.compose.ui.unit.Dp = 16.dp, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = top, bottom = 16.dp)) { content() }
-}
-
-/** An error-tinted note inside a group, for settings that can stop a container booting. */
-@Composable
-fun InlineWarning(text: String, modifier: Modifier = Modifier, title: String? = null) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f)),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
-            Column(Modifier.weight(1f)) {
-                // With a title the note is a heads-up (a running container), so the body reads quieter.
-                if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                Text(
-                    text,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (title != null) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f) else MaterialTheme.colorScheme.error
-                )
-            }
-        }
     }
 }
 

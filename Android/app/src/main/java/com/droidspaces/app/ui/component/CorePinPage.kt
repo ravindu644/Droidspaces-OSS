@@ -69,7 +69,6 @@ fun CorePinPage(initial: String, cores: List<Core>, onSave: (String) -> Unit, on
         if (cores.isNotEmpty()) {
             SettingsGroup {
                 cores.forEachIndexed { i, core ->
-                    if (i > 0) GroupDivider()
                     SwitchItem(
                         title = context.getString(R.string.limit_pin_core, core.id),
                         summary = core.maxKhz.takeIf { it > 0 }?.let {

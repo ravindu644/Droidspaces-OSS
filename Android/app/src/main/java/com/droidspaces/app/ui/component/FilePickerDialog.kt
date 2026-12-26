@@ -214,7 +214,6 @@ fun FilePickerDialog(
                         fontFamily = JetBrainsMono
                     ),
                     shape = RoundedCornerShape(16.dp),
-                    colors = DsTextFieldDefaults.surfaceColors()
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -229,7 +228,7 @@ fun FilePickerDialog(
                         .lazyListVerticalScrollbar(listState, scrollbarColor)
                 ) {
                     if (isLoading) {
-                        FullScreenLoading(size = LoadingSize.Medium)
+                        FullScreenLoading(size = LoadingSize.Small)
                     } else {
                         LazyColumn(
                             state = listState,

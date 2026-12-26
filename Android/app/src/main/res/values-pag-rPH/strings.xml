@@ -50,17 +50,16 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Saray Contributor</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="no_containers_installed">Anggapoy aka-install ya container</string>
     <string name="install_container_description">Mang-install na container gamit so buton ed leksab</string>
     <string name="install_container">Mang-install na Container</string>
     <string name="file_picker_error">Mambuyok na .tar.xz o .tar.gz ya file. Apili: %1$s</string>
     <string name="file_picker_error_unknown">Mambuyok na .tar.xz o .tar.gz ya file. Ag abirbir so klase na file.</string>
-    <string name="stopping_container">Papatundaen so container...</string>
     <string name="uninstalling_container">I-a-uninstall...</string>
     <string name="failed_to_stop_container">Ag apatunda so container %1$s</string>
     <string name="failed_to_uninstall_container">Ag a-uninstall so container %1$s</string>
+    <string name="stopping_container">Papatundaen so container...</string>
     <string name="container_uninstalled_success">Maong ya a-uninstall so container %1$s</string>
     <string name="operation_failed">Ag agawa so operasyon!</string>
     <string name="operation_completed_success">Maong ya asumpal so operasyon!</string>
@@ -72,8 +71,8 @@
     <string name="view_logs">Nengnengen iray log</string>
     <string name="edit_container_configuration">I-edit so Container Configuration</string>
     <string name="uninstall_container_menu">I-uninstall so Container</string>
-    <string name="status_running">AANDAR</string>
-    <string name="status_stopped">TINMUNDA</string>
+    <string name="status_running">Aandar</string>
+    <string name="status_stopped">Tinmunda</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Saray Opsyon: %1$s</string>
     <string name="start">Igapo</string>
@@ -133,7 +132,7 @@
     <string name="init_system_not_available">Ag Available so Systemd/OpenRC</string>
     <string name="init_system_not_available_desc">Sayan container et anggapoy aka-install o aandar ya systemd o OpenRC</string>
     <string name="fetching_services">Aalaen iray serbisyo...</string>
-    <string name="search_services">Anapen iray serbisyo...</string>
+    <string name="search_services">Anapen iray serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
     <string name="disabled_legend">Naka-disable</string>
     <string name="static_legend">Static</string>
@@ -190,7 +189,6 @@
     <string name="size_gb">Kabaleg (GB)</string>
     <string name="enter_size_between_4_512_gb">I-enter so kabaleg ed nanleletan na 4 tan 512 GB</string>
     <string name="logs_title">Saray Log: %1$s</string>
-    <string name="clear_logs">Buraen iray log</string>
     <string name="copy_logs">Kopyaen iray log</string>
     <string name="error_container_name_empty">Ag nayarin anggapoy karga so ngaran na container</string>
     <string name="error_container_name_invalid">Say ngaran na container et nayari labat ya walaay letra, numero, gitling (-), underscores (_), tuldok (.), tan espasyo</string>

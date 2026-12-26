@@ -1,5 +1,6 @@
 package com.droidspaces.app.ui.component
 
+import androidx.compose.foundation.selection.selectableGroup
 import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -123,16 +124,18 @@ fun TerminalFontDialog(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            DsRadioRow(
-                label = context.getString(R.string.terminal_font_default),
+        RowGroup(Modifier.selectableGroup()) {
+            RadioRow(
+                title = context.getString(R.string.terminal_font_default),
+                description = null,
                 fontFamily = JetBrainsMono,
                 selected = effectiveSelection.isEmpty(),
                 onClick = { selected = "" }
             )
             importedFonts.forEach { file ->
-                DsRadioRow(
-                    label = fontNames[file.name] ?: file.nameWithoutExtension,
+                RadioRow(
+                    title = fontNames[file.name] ?: file.nameWithoutExtension,
+                    description = null,
                     fontFamily = fontFamilies[file.name] ?: JetBrainsMono,
                     selected = effectiveSelection == file.name,
                     onClick = { selected = file.name },

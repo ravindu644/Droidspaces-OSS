@@ -97,7 +97,7 @@ fun ContainerUsersCard(
                     .heightIn(min = 40.dp),
                 contentAlignment = Alignment.Center
             ) {
-                LoadingIndicator(size = LoadingSize.Medium)
+                LoadingIndicator(size = LoadingSize.Small)
             }
         } else if (users.isNullOrEmpty()) {
             Text(

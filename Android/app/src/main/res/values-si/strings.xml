@@ -52,7 +52,6 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Telegram චැනලය</string>
     <string name="contributors">දායකත්වය ලබා දුන් අය</string>
-    <string name="github">GitHub</string>
     <string name="source_code">මූලාශ්‍ර කේතය</string>
     <string name="generate_bug_report">දෝෂ වාර්තාවක් සකසන්න</string>
     <string name="generate_bug_report_description">දෝෂ නිරාකරණය සඳහා පද්ධති තොරතුරු සහ ලොග් සටහන් රැස් කරන්න</string>
@@ -63,10 +62,10 @@
     <string name="install_container">කන්ටේනරය ස්ථාපනය කරන්න</string>
     <string name="file_picker_error">කරුණාකර .tar.xz හෝ .tar.gz ගොනුවක් තෝරන්න. තෝරාගෙන ඇත්තේ: %1$s</string>
     <string name="file_picker_error_unknown">කරුණාකර .tar.xz හෝ .tar.gz ගොනුවක් තෝරන්න. ගොනු වර්ගය හඳුනාගත නොහැකි විය.</string>
-    <string name="stopping_container">කන්ටේනරය නවත්වමින්...</string>
     <string name="uninstalling_container">අස්ථාපනය කරමින්...</string>
     <string name="failed_to_stop_container">%1$s කන්ටේනරය නැවතීමට අපොහොසත් විය</string>
     <string name="failed_to_uninstall_container">%1$s කන්ටේනරය නැවතීමට අපොහොසත් විය</string>
+    <string name="stopping_container">කන්ටේනරය නවත්වමින්...</string>
     <string name="container_uninstalled_success">%1$s කන්ටේනරය සාර්ථකව අස්ථාපනය කරන ලදී</string>
     <string name="operation_failed">ක්‍රියාව අසාර්ථක විය!</string>
     <string name="operation_completed_success">ක්‍රියාව සාර්ථකයි !</string>
@@ -180,7 +179,7 @@
     <string name="init_system_not_available">Systemd/OpenRC නොමැත</string>
     <string name="init_system_not_available_desc">මෙම කන්ටේනරයේ systemd හෝ OpenRC ස්ථාපනය වී නොමැත</string>
     <string name="fetching_services">සේවා විස්තර ලබා ගනිමින්...</string>
-    <string name="search_services">සේවා සොයන්න...</string>
+    <string name="search_services">සේවා සොයන්න</string>
     <string name="enabled_legend">සක්‍රීය කළ</string>
     <string name="disabled_legend">අක්‍රීය කළ</string>
     <string name="static_legend">ස්ථිතික</string>
@@ -237,7 +236,6 @@
     <string name="size_gb">විශාලත්වය (GB)</string>
     <string name="enter_size_between_4_512_gb">4 සහ 512 GB අතර විශාලත්වයක් ඇතුළත් කරන්න</string>
     <string name="logs_title">ලොග්: %1$s</string>
-    <string name="clear_logs">මකා දමන්න</string>
     <string name="copy_logs">පිටපත් කරන්න</string>
     <string name="error_container_name_empty">කන්ටේනරයේ නම හිස් විය නොහැක</string>
     <string name="error_container_name_invalid">කන්ටේනර නාමයේ අඩංගු විය හැක්කේ අකුරු, අංක, කෙටි ඉරි (-), යටි ඉරි (_), තිත් (.) සහ හිස්තැන් පමණි</string>

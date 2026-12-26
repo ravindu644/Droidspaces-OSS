@@ -47,15 +47,9 @@ import com.droidspaces.app.util.RootfsAsset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.text.TextAutoSize
 
-/** The sheet arrives on the standard motion, like every sheet; see [StandardMotion]. */
-@Composable
-fun RootfsRepoSheet(onDismiss: () -> Unit, onInstall: (Uri) -> Unit) {
-    StandardMotion { RootfsRepoSheetContent(onDismiss, onInstall) }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RootfsRepoSheetContent(
+fun RootfsRepoSheet(
     onDismiss: () -> Unit,
     onInstall: (Uri) -> Unit
 ) {
@@ -589,7 +583,6 @@ private fun RepoManagerDialog(
     var urlError  by remember { mutableStateOf("") }
 
     val fieldShape  = RoundedCornerShape(16.dp)
-    val fieldColors = DsTextFieldDefaults.surfaceColors()
 
     fun tryAdd() {
         val n = newName.trim(); val u = newUrl.trim()
@@ -715,7 +708,6 @@ private fun RepoManagerDialog(
                 isError = nameError.isNotEmpty(),
                 supportingText = if (nameError.isNotEmpty()) { { Text(nameError) } } else null,
                 shape = fieldShape,
-                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -727,7 +719,6 @@ private fun RepoManagerDialog(
                 isError = urlError.isNotEmpty(),
                 supportingText = if (urlError.isNotEmpty()) { { Text(urlError) } } else null,
                 shape = fieldShape,
-                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )

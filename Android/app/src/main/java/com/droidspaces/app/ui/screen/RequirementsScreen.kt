@@ -1,5 +1,6 @@
 package com.droidspaces.app.ui.screen
 
+import com.droidspaces.app.ui.component.LogSheet
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -34,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.DsSnackbarHost
-import com.droidspaces.app.ui.component.TerminalDialog
 import com.droidspaces.app.ui.viewmodel.AppStateViewModel
 import com.droidspaces.app.util.Constants
 import com.droidspaces.app.util.DroidspacesBackendStatus
@@ -325,13 +325,13 @@ CONFIG_TMPFS_XATTR=y
 
     // Console viewer dialog
     if (showLogViewer) {
-        TerminalDialog(
+        LogSheet(
             title = context.getString(R.string.requirements_check_title),
             logs = checkLogs.toList(),
             onDismiss = {
                 showLogViewer = false
             },
-            isBlocking = isCheckRunning
+            locked = isCheckRunning
         )
     }
 }

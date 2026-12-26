@@ -64,7 +64,6 @@
     <string name="sparse_images_recommended">建議在加密儲存、F2FS /data 分割區或其他可能與直接目錄掛載有相容性問題的檔案系統上執行容器時，請使用稀疏映像檔。</string>
     <string name="binary_installation_failed">二進位檔安裝失敗</string>
     <string name="hardware_access_description">完整的硬體存取權限</string>
-    <string name="github">GitHub</string>
     <string name="disabled_legend">已禁用</string>
     <string name="kernel_requirements">系統核心需求檢測</string>
     <string name="copy">複製</string>
@@ -85,6 +84,7 @@
     <string name="uninstall_container_message">這將永久刪除容器“%1$s ”及其所有資料。此操作無法撤銷。\n\n如果容器正在運行，則會先將其停止。</string>
     <string name="hostname">主機名稱</string>
     <string name="uninstalling_container">正在卸載…</string>
+    <string name="stopping_container">正在停止容器…</string>
     <string name="hardware_access">硬體存取</string>
     <string name="back">返回</string>
     <string name="start_container_first">請先啟動容器以便在此處查看</string>
@@ -134,7 +134,7 @@
     <string name="add_port_forward">新增連接埠轉發</string>
     <string name="restart">重啟</string>
     <string name="options">選項</string>
-    <string name="search_services">搜尋服務...</string>
+    <string name="search_services">搜尋服務</string>
     <string name="root_access_not_available">無法取得Root 權限</string>
     <string name="container_name_exists">已存在同名容器</string>
     <string name="network_mode_none">無（完全隔離）</string>
@@ -202,7 +202,6 @@
     <string name="installation_complete">安裝完成</string>
     <string name="static_legend">靜態</string>
     <string name="settings">設定</string>
-    <string name="stopping_container">正在停止容器…</string>
     <string name="loading">載入中...</string>
     <string name="enter_size_between_4_512_gb">請輸入4 至512 GB 之間的數值</string>
     <string name="port_forward_examples">例如：8080（單一連接埠），8000-8010（範圍）。留空表示對稱映射。</string>
@@ -266,7 +265,6 @@
     <string name="sessions_running_plural">%1$d 個 會話正在運行· 點擊恢復</string>
     <string name="session_running_singular">1個會話正在運行· 點擊恢復</string>
     <string name="logs_title">日誌: %1$s</string>
-    <string name="clear_logs">清除日誌</string>
     <string name="copy_logs">複製日誌</string>
     <string name="error_container_name_empty">容器名稱不能為空</string>
     <string name="error_container_name_invalid">容器名稱只能包含字母、數字、連字號（-）、底線（_）、點（.）和空格</string>

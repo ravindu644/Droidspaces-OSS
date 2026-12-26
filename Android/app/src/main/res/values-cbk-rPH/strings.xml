@@ -50,17 +50,16 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Maga Contributor</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="no_containers_installed">No hay maga container instalao</string>
     <string name="install_container_description">Instala un container usando el boton abajo</string>
     <string name="install_container">Instala Container</string>
     <string name="file_picker_error">Por favor escoge un .tar.xz o .tar.gz file. Ya escoge: %1$s</string>
     <string name="file_picker_error_unknown">Por favor escoge un .tar.xz o .tar.gz file. Hende puede determina el clase de file.</string>
-    <string name="stopping_container">Ta para el container...</string>
     <string name="uninstalling_container">Ta hace uninstall...</string>
     <string name="failed_to_stop_container">No hay puede para el container %1$s</string>
     <string name="failed_to_uninstall_container">No hay puede hace uninstall el container %1$s</string>
+    <string name="stopping_container">Ta para el container...</string>
     <string name="container_uninstalled_success">Ya puede hace uninstall el container %1$s con exito</string>
     <string name="operation_failed">Fallo el operacion!</string>
     <string name="operation_completed_success">Ya completa el operacion con exito!</string>
@@ -72,8 +71,8 @@
     <string name="view_logs">Mira el maga log</string>
     <string name="edit_container_configuration">Revisa el Container Configuration</string>
     <string name="uninstall_container_menu">Hace Uninstall el Container</string>
-    <string name="status_running">TA ANDA</string>
-    <string name="status_stopped">PARAO</string>
+    <string name="status_running">Ta anda</string>
+    <string name="status_stopped">Parao</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Maga Opcion: %1$s</string>
     <string name="start">Empeza</string>
@@ -133,7 +132,7 @@
     <string name="init_system_not_available">Hende Disponible el Systemd/OpenRC</string>
     <string name="init_system_not_available_desc">Este container no hay systemd o OpenRC instalao o no hay ta anda</string>
     <string name="fetching_services">Ta saca el maga servicio...</string>
-    <string name="search_services">Busca maga servicio...</string>
+    <string name="search_services">Busca maga servicio</string>
     <string name="enabled_legend">Habilitao</string>
     <string name="disabled_legend">Deshabilitao</string>
     <string name="static_legend">Static</string>
@@ -190,7 +189,6 @@
     <string name="size_gb">Tamaño (GB)</string>
     <string name="enter_size_between_4_512_gb">Pone tamaño entre 4 y 512 GB</string>
     <string name="logs_title">Maga Log: %1$s</string>
-    <string name="clear_logs">Bura maga log</string>
     <string name="copy_logs">Copia maga log</string>
     <string name="error_container_name_empty">El nombre del container hende puede vacio</string>
     <string name="error_container_name_invalid">El nombre del container puede lang tene maga letra, numero, hyphen (-), underscore (_), punto (.), y espacio</string>

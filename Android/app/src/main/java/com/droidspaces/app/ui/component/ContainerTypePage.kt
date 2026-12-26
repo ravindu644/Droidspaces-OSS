@@ -68,7 +68,8 @@ fun ContainerTypePage(
     ) {
         Spacer(Modifier.height(8.dp))
         if (pendingTo != null) {
-            InlineWarning(
+            WarningBlock(
+                BlockMeaning.Caution,
                 context.getString(R.string.ctype_unfinished_summary, containerName),
                 Modifier.padding(start = screenGutter(), end = screenGutter(), bottom = 12.dp),
                 title = s(R.string.ctype_unfinished)
@@ -91,10 +92,8 @@ fun ContainerTypePage(
             GroupHeader(s(R.string.ctype_what_happens))
             SettingsGroup {
                 FactRow(Icons.Default.Stop, s(R.string.ctype_happens_stopped), s(R.string.ctype_happens_stopped_summary))
-                GroupDivider()
                 if (toUnprivileged) {
                     FactRow(Icons.Default.Person, s(R.string.ctype_happens_shift), s(R.string.ctype_happens_shift_summary))
-                    GroupDivider()
                     FactRow(Icons.Default.Replay, s(R.string.ctype_happens_back), s(R.string.ctype_happens_back_summary))
                 } else {
                     FactRow(Icons.Default.Person, s(R.string.ctype_happens_unshift), s(R.string.ctype_happens_unshift_summary))

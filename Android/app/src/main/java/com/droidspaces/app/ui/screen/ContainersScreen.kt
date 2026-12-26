@@ -1,8 +1,8 @@
 package com.droidspaces.app.ui.screen
 
+import com.droidspaces.app.ui.component.LogSheet
 import com.droidspaces.app.ui.component.DsDialog
 import com.droidspaces.app.ui.component.ConfirmPhraseField
-import com.droidspaces.app.ui.component.DsTextFieldDefaults
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -60,7 +60,6 @@ import com.droidspaces.app.util.FilePickerUtils
 import com.droidspaces.app.ui.component.ContainerCard
 import com.droidspaces.app.ui.component.ContainerCardActions
 import com.droidspaces.app.ui.component.DialogFooterRow
-import com.droidspaces.app.ui.component.TerminalDialog
 import com.droidspaces.app.ui.component.ExportContainerDialog
 import com.droidspaces.app.util.ValidationUtils
 import com.droidspaces.app.ui.component.EmptyState
@@ -356,7 +355,7 @@ fun ContainersScreen(
             }
             val logs = memoryLogs.ifEmpty { cachedLogs }
             val isBlocking = opsViewModel.runningOperationContainer == containerName // Blocking when operation is running
-            TerminalDialog(
+            LogSheet(
                 title = context.getString(R.string.logs_title, containerName),
                 logs = logs,
                 onDismiss = {
@@ -367,7 +366,7 @@ fun ContainersScreen(
                 onClear = {
                     opsViewModel.clearLogsBuffer(containerName)
                 },
-                isBlocking = isBlocking // Block dismissal when operation is running
+                locked = isBlocking
             )
         }
 
@@ -496,7 +495,6 @@ private fun SparseSizeDialog(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
-                colors = DsTextFieldDefaults.colors(),
                 isError = !isValid && sizeText.isNotEmpty(),
                 supportingText = {
                     if (sizeText.isNotEmpty()) {
@@ -527,7 +525,6 @@ private fun UninstallConfirmationDialog(
 
     DsDialog(
         onDismiss = onDismiss,
-        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f),
         footer = {
             DialogFooterRow(
                 dismissLabel = context.getString(R.string.cancel),
@@ -567,7 +564,6 @@ private fun UninstallConfirmationDialog(
             ConfirmPhraseField(
                 value = confirmText,
                 onValueChange = { confirmText = it },
-                isError = confirmText.isNotEmpty() && !isConfirmed,
                 instruction = context.getString(R.string.type_container_name_to_confirm),
                 phrase = containerName,
                 // A container name is case-sensitive; the keyboard must not upper-case it.

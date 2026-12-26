@@ -55,7 +55,6 @@
     <string name="developer_ravindu644_role">Backend, Arayüz</string>
     <string name="telegram_channel">Telegram Kanalı</string>
     <string name="contributors">Katkıda Bulunanlar</string>
-    <string name="github">GitHub</string>
     <string name="source_code">Kaynak Kodu</string>
     <string name="generate_bug_report">Hata raporu oluştur</string>
     <string name="generate_bug_report_description">Hata ayıklama amacıyla sistem bilgilerini ve logları topla</string>
@@ -66,10 +65,10 @@
     <string name="install_container">Konteyner Kur</string>
     <string name="file_picker_error">Lütfen bir .tar.xz veya .tar.gz dosyası seçin. Seçilen: %1$s</string>
     <string name="file_picker_error_unknown">Dosya türü belirlenemedi. Lütfen bir .tar.xz veya .tar.gz dosyası seçin.</string>
-    <string name="stopping_container">Konteyner durduruluyor...</string>
     <string name="uninstalling_container">Kaldırılıyor...</string>
     <string name="failed_to_stop_container">Konteyner durdurulamadı %1$s</string>
     <string name="failed_to_uninstall_container">Konteyner kaldırılamadı %1$s</string>
+    <string name="stopping_container">Konteyner durduruluyor...</string>
     <string name="container_uninstalled_success">Konteyner %1$s başarıyla kaldırıldı</string>
     <string name="operation_failed">İşlem başarısız oldu!</string>
     <string name="operation_completed_success">İşlem başarıyla tamamlandı!</string>
@@ -190,7 +189,7 @@
     <string name="init_system_not_available">Systemd/OpenRC mevcut değil</string>
     <string name="init_system_not_available_desc">Bu konteynerde systemd veya OpenRC yüklü değil</string>
     <string name="fetching_services">Hizmetler yükleniyor...</string>
-    <string name="search_services">Servisleri Ara...</string>
+    <string name="search_services">Servisleri Ara</string>
     <string name="enabled_legend">Etkin</string>
     <string name="disabled_legend">Devre Dışı</string>
     <string name="static_legend">Statik</string>
@@ -247,7 +246,6 @@
     <string name="size_gb">Boyut (GB)</string>
     <string name="enter_size_between_4_512_gb">4 ile 512 GB arasında bir boyut girin</string>
     <string name="logs_title">Loglar: %1$s</string>
-    <string name="clear_logs">Logları temizle</string>
     <string name="copy_logs">Logları kopyala</string>
     <string name="error_container_name_empty">Konteyner adı boş bırakılamaz</string>
     <string name="error_container_name_invalid">Konteyner adı yalnızca harfler, rakamlar, tireler (-), alt çizgiler (_), noktalar (.) ve boşluklar içerebilir</string>

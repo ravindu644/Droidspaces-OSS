@@ -1,5 +1,8 @@
 package com.droidspaces.app.ui.screen
 
+import com.droidspaces.app.ui.component.RadioRow
+import com.droidspaces.app.ui.component.RowGroup
+import androidx.compose.foundation.selection.selectableGroup
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
@@ -66,7 +69,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.content.res.ResourcesCompat
 import com.droidspaces.app.R
-import com.droidspaces.app.ui.component.DsRadioRow
 
 private data class TerminalTab(
     val id: String,
@@ -379,7 +381,7 @@ fun ContainerTerminalScreen(
                 .background(if (terminalDarkTheme) Color.Black else MaterialTheme.colorScheme.surface)
         ) {
             if (binder == null || tabs.isEmpty()) {
-                FullScreenLoading(size = LoadingSize.Medium)
+                FullScreenLoading(size = LoadingSize.Small)
             } else {
                 tabs.forEach { tab ->
                     key(tab.id) {
@@ -653,12 +655,9 @@ private fun UserPickerDialog(
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
             )
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+            RowGroup(Modifier.selectableGroup()) {
                 users.forEach { user ->
-                    DsRadioRow(label = user, selected = user == selected, onClick = { selected = user })
+                    RadioRow(title = user, description = null, selected = user == selected, onClick = { selected = user })
                 }
             }
     }

@@ -1,5 +1,6 @@
 package com.droidspaces.app.ui.component
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 /**
  * The app's snackbar host: the stock material3 snackbar, but swipeable off the
@@ -33,7 +35,8 @@ fun DsSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) 
                 state = dismissState,
                 backgroundContent = {},
             ) {
-                Snackbar(data)
+                // Material's snackbar has 12 of its own around it
+                Snackbar(data, Modifier.padding(horizontal = (screenGutter() - 12.dp).coerceAtLeast(0.dp), vertical = 4.dp))
             }
         }
     }

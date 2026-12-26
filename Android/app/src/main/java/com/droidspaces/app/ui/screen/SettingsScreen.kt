@@ -41,10 +41,8 @@ import com.droidspaces.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.droidspaces.app.ui.component.DialogCloseButton
 import com.droidspaces.app.ui.component.DialogFooterRow
-import com.droidspaces.app.ui.component.SectionHeader
 import com.droidspaces.app.ui.component.AccentColorPicker
 import com.droidspaces.app.ui.component.BugReportDialog
-import com.droidspaces.app.ui.component.GroupDivider
 import com.droidspaces.app.ui.component.GroupHeader
 import com.droidspaces.app.ui.component.NavRow
 import com.droidspaces.app.ui.component.SettingsGroup
@@ -175,7 +173,6 @@ fun SettingsScreen(
                     onClick = onNavigateToInstallation
                 )
 
-                GroupDivider()
 
                 // Daemon Mode Toggle
                 SwitchItem(
@@ -189,7 +186,6 @@ fun SettingsScreen(
                     }
                 )
 
-                GroupDivider()
 
                 val isBackendAvailable = appStateViewModel.isBackendAvailable
                 SwitchItem(
@@ -210,7 +206,6 @@ fun SettingsScreen(
                     }
                 )
 
-                GroupDivider()
 
                 // Auto Boot Priority - clickable to navigate to the boot-order screen
                 NavRow(
@@ -221,7 +216,6 @@ fun SettingsScreen(
                     onClick = onNavigateToAutoBootPriority
                 )
 
-                GroupDivider()
 
                 NavRow(
                     icon = Icons.Default.Code,
@@ -253,10 +247,8 @@ fun SettingsScreen(
                     title = context.getString(R.string.language),
                     value = currentLanguageDisplay,
                     onClick = { showLanguageDialog = true },
-                    chevron = false
                 )
 
-                GroupDivider()
 
                 // Follow System Theme
                 SwitchItem(
@@ -271,7 +263,6 @@ fun SettingsScreen(
 
                 // Dark Theme (only shown when not following system)
                 if (!followSystemTheme) {
-                    GroupDivider()
                     SwitchItem(
                         icon = Icons.Default.DarkMode,
                         title = context.getString(R.string.dark_theme),
@@ -285,7 +276,6 @@ fun SettingsScreen(
 
                 // AMOLED Mode (shown when followSystemTheme is true OR manual darkTheme is true)
                 if (followSystemTheme || darkTheme) {
-                    GroupDivider()
                     SwitchItem(
                         icon = Icons.Default.RadioButtonUnchecked,
                         title = context.getString(R.string.amoled_mode),
@@ -301,7 +291,6 @@ fun SettingsScreen(
 
                 // Use Dynamic Color (Monet theming) - Only show on Android 12+
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    GroupDivider()
                     SwitchItem(
                         icon = Icons.Default.ColorLens,
                         title = context.getString(R.string.dynamic_color),
@@ -317,10 +306,8 @@ fun SettingsScreen(
                 // Accent Color Picker - show when dynamic color is off,
                 // or always show on devices below Android 12 (no dynamic color support)
                 if (!useDynamicColor || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
-                    GroupDivider()
                     AccentColorPicker(
                         selectedPalette = themeState.themePalette,
-                        isDarkTheme = darkTheme,
                         onPaletteSelected = { palette ->
                             prefsManager.themePalette = palette.name
                         }
@@ -328,7 +315,6 @@ fun SettingsScreen(
                 }
 
                 // Terminal customization lives on its own page (dark mode, font size, ...)
-                GroupDivider()
                 NavRow(
                     icon = Icons.Default.Terminal,
                     title = context.getString(R.string.terminal),
@@ -366,7 +352,6 @@ fun SettingsScreen(
                     summary = context.getString(R.string.generate_bug_report_description),
                     enabled = isRootAvailable,
                     onClick = { showBugReportDialog = true },
-                    chevron = false
                 )
             }
 
@@ -400,7 +385,6 @@ fun SettingsScreen(
                     title = context.getString(R.string.about_droidspaces),
                     summary = getAppVersion(context),
                     onClick = { showAboutDialog = true },
-                    chevron = false
                 )
             }
 
@@ -471,7 +455,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            SectionHeader(text = context.getString(R.string.developers))
+            GroupHeader(text = context.getString(R.string.developers))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -482,18 +466,16 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                     LinkRow("https://github.com/ravindu644", context.getString(R.string.developer_ravindu644), context.getString(R.string.developer_ravindu644_role)) {
                         Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    GroupDivider()
                     LinkRow("https://t.me/Droidspaces", context.getString(R.string.telegram_channel)) {
                         Icon(painterResource(R.drawable.ic_telegram), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
                     }
-                    GroupDivider()
                     LinkRow("https://github.com/ravindu644/Droidspaces-OSS", context.getString(R.string.source_code)) {
                         Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
 
-            SectionHeader(text = context.getString(R.string.contributors))
+            GroupHeader(text = context.getString(R.string.contributors))
             val contributors = remember { ContributorManager.load(context) }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -503,7 +485,6 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             ) {
                 Column {
                     contributors.forEachIndexed { index, contributor ->
-                        if (index > 0) GroupDivider()
                         val avatar = remember(contributor.avatarB64) {
                             if (contributor.avatarB64.isNotEmpty()) runCatching {
                                 val bytes = Base64.decode(contributor.avatarB64, Base64.DEFAULT)

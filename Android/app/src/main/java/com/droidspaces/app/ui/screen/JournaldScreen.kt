@@ -1,5 +1,7 @@
 package com.droidspaces.app.ui.screen
 
+import com.droidspaces.app.ui.component.DsMenuItem
+import com.droidspaces.app.ui.component.DsMenu
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,10 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.DialogFooterRow
 import com.droidspaces.app.ui.component.DsDialog
-import com.droidspaces.app.ui.component.DsMenuTheme
-import com.droidspaces.app.ui.component.DsTextFieldDefaults
 import com.droidspaces.app.ui.component.ErrorState
-import com.droidspaces.app.ui.component.dsMenuBorder
 import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.ui.util.FullScreenLoading
 import com.droidspaces.app.ui.viewmodel.JournaldState
@@ -176,30 +175,12 @@ private fun LineCountSelector(
             )
         }
 
-        DsMenuTheme {
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                modifier = Modifier.dsMenuBorder()
-            ) {
-                LINE_COUNT_OPTIONS.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option.toString()) },
-                        onClick = {
-                            onSelected(option)
-                            expanded = false
-                        }
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(context.getString(R.string.journal_line_count_custom)) },
-                    onClick = {
-                        expanded = false
-                        showCustomDialog = true
-                    }
-                )
-            }
-        }
+        DsMenu(
+            expanded,
+            { expanded = false },
+            LINE_COUNT_OPTIONS.map { option -> DsMenuItem(option.toString(), null) { onSelected(option) } } +
+                DsMenuItem(context.getString(R.string.journal_line_count_custom), null) { showCustomDialog = true }
+        )
     }
 
     if (showCustomDialog) {
@@ -232,7 +213,6 @@ private fun LineCountSelector(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 shape = RoundedCornerShape(16.dp),
-                colors = DsTextFieldDefaults.surfaceColors(),
                 modifier = Modifier.fillMaxWidth()
             )
         }

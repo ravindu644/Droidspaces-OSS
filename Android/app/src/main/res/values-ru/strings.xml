@@ -21,11 +21,11 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">Контейнер</string>
     <string name="running">Запущено</string>
-    <!-- Droidspaces Status Card -->
     <string name="backend_checking">Backend: Проверка...</string>
     <string name="backend_installed">Backend: Установлен</string>
     <string name="backend_update_available">Backend: Доступно обновление</string>
     <string name="backend_not_installed">Backend: Не установлен</string>
+    <!-- Droidspaces Status Card -->
     <string name="root_unavailable">Root-доступ недоступен.</string>
     <string name="grant_root_message">Предоставьте root-доступ для продолжения работы с Droidspaces!</string>
     <string name="unknown">Неизвестно</string>
@@ -56,7 +56,6 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Telegram-канал</string>
     <string name="contributors">Участники</string>
-    <string name="github">GitHub</string>
     <string name="ok">ОК</string>
     <!-- Containers Screen -->
     <string name="no_containers_installed">Контейнеры не установлены</string>
@@ -64,10 +63,10 @@
     <string name="install_container">Установить контейнер</string>
     <string name="file_picker_error">Пожалуйста, выберите файл .tar.xz или .tar.gz. Выбран: %1$s</string>
     <string name="file_picker_error_unknown">Пожалуйста, выберите файл .tar.xz или .tar.gz. Не удалось определить тип файла.</string>
-    <string name="stopping_container">Остановка контейнера...</string>
     <string name="uninstalling_container">Удаление...</string>
     <string name="failed_to_stop_container">Не удалось остановить контейнер %1$s</string>
     <string name="failed_to_uninstall_container">Не удалось удалить контейнер %1$s</string>
+    <string name="stopping_container">Остановка контейнера...</string>
     <string name="container_uninstalled_success">Контейнер %1$s успешно удалён</string>
     <string name="operation_failed">Операция не удалась!</string>
     <string name="operation_completed_success">Операция успешно завершена!</string>
@@ -80,8 +79,8 @@
     <string name="edit_container_configuration">Редактировать конфигурацию контейнера</string>
     <string name="uninstall_container_menu">Удалить контейнер</string>
     <!-- Container Card -->
-    <string name="status_running">ЗАПУЩЕН</string>
-    <string name="status_stopped">ОСТАНОВЛЕН</string>
+    <string name="status_running">Запущен</string>
+    <string name="status_stopped">Остановлен</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Опции: %1$s</string>
     <string name="start">Запустить</string>
@@ -90,10 +89,10 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">Хранилище</string>
     <string name="hw_option">HW</string>
-    <!-- Container Details Screen -->
     <string name="container_info">Информация о контейнере</string>
     <string name="distribution">Дистрибутив</string>
     <string name="version">Версия</string>
+    <!-- Container Details Screen -->
     <string name="hostname">Имя хоста</string>
     <string name="ip_address">IP-адрес</string>
     <string name="unable_to_read_container_info">Не удалось прочитать информацию о контейнере</string>
@@ -148,7 +147,7 @@
     <string name="init_system_not_available">Systemd/OpenRC недоступен</string>
     <string name="init_system_not_available_desc">В этом контейнере не установлен systemd или OpenRC</string>
     <string name="fetching_services">Получение служб...</string>
-    <string name="search_services">Поиск служб...</string>
+    <string name="search_services">Поиск служб</string>
     <string name="enabled_legend">Включено</string>
     <string name="disabled_legend">Отключено</string>
     <string name="static_legend">Аномальное</string>
@@ -187,8 +186,8 @@
     <string name="operation_failed_title">Операция не удалась</string>
     <string name="no_output_available">Нет доступного вывода</string>
     <string name="dismiss">Закрыть</string>
-    <!-- Container Users Card -->
     <string name="available_users">Доступные пользователи</string>
+    <!-- Container Users Card -->
     <string name="login_command_copied">Команда входа скопирована для пользователя %1$s</string>
     <string name="refresh_users">Обновить пользователей</string>
     <string name="no_local_users_found">Локальные пользователи не найдены</string>
@@ -214,7 +213,6 @@
     <string name="enter_size_between_4_512_gb">Введите размер от 4 до 512 ГБ</string>
     <!-- Container Log Viewer -->
     <string name="logs_title">Логи: %1$s</string>
-    <string name="clear_logs">Очистить логи</string>
     <string name="copy_logs">Копировать логи</string>
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">Имя контейнера не может быть пустым</string>

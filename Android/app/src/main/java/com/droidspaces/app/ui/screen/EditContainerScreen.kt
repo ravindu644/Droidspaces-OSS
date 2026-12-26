@@ -1,5 +1,7 @@
 package com.droidspaces.app.ui.screen
 
+import com.droidspaces.app.ui.component.BlockMeaning
+import com.droidspaces.app.ui.component.WarningBlock
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.ContainerConfigHost
-import com.droidspaces.app.ui.component.DsTextFieldDefaults
 import com.droidspaces.app.ui.component.GroupField
 import com.droidspaces.app.ui.component.GroupHeader
 import com.droidspaces.app.ui.component.SaveActionBottomBar
@@ -46,7 +47,6 @@ import com.droidspaces.app.util.withConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.droidspaces.app.ui.component.InlineWarning
 import com.droidspaces.app.ui.component.ContainerTypePage
 import androidx.compose.material3.Icon
 
@@ -206,10 +206,10 @@ fun EditContainerScreen(
         },
         leadingContent = {
             val gutter = Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp)
-            errorMessage?.let { InlineWarning(it, gutter) }
+            errorMessage?.let { WarningBlock(BlockMeaning.Danger, it, gutter) }
 
             if (container.isRunning) {
-                InlineWarning(context.getString(R.string.changes_take_effect_after_restart), gutter, title = context.getString(R.string.container_is_running))
+                WarningBlock(BlockMeaning.Info, context.getString(R.string.changes_take_effect_after_restart), gutter, title = context.getString(R.string.container_is_running))
             }
 
             GroupHeader(context.getString(R.string.config_general))
@@ -225,7 +225,6 @@ fun EditContainerScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
-                        colors = DsTextFieldDefaults.colors(),
                         leadingIcon = { Icon(Icons.Default.Computer, contentDescription = null) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done, autoCorrectEnabled = false),
                         keyboardActions = FocusUtils.clearFocusKeyboardActions()

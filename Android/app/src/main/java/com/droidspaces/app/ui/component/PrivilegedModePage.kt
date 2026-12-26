@@ -58,7 +58,8 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
         onClose = onClose,
         confirmLabel = context.getString(R.string.done)
     ) {
-        DangerousWarningCard(
+        WarningBlock(
+            BlockMeaning.Danger,
             title = context.getString(R.string.privileged_warning_title),
             text = context.getString(R.string.privileged_disclaimer),
             modifier = Modifier.padding(horizontal = screenGutter(), vertical = 8.dp)
@@ -67,7 +68,7 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
         SettingsGroup {
             SwitchItem(
                 title = "full",
-                titleFontFamily = JetBrainsMono,
+                mono = true,
                 summary = context.getString(R.string.privileged_full_desc),
                 checked = full,
                 onCheckedChange = { on = if (it) PRIVILEGED_FLAGS else emptyList() }
@@ -76,10 +77,9 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
         Spacer(Modifier.height(8.dp))
         SettingsGroup {
             PRIVILEGED_FLAGS.forEachIndexed { i, flag ->
-                if (i > 0) GroupDivider()
                 SwitchItem(
                     title = flag,
-                    titleFontFamily = JetBrainsMono,
+                    mono = true,
                     summary = context.getString(flagDescription(flag)),
                     checked = flag in on,
                     onCheckedChange = { checked -> on = if (checked) on + flag else on - flag }
@@ -90,8 +90,6 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
             ConfirmPhraseField(
                 value = phrase,
                 onValueChange = { phrase = it },
-                isError = phrase.isNotEmpty() && !confirmed,
-                colors = DsTextFieldDefaults.colors(),
                 modifier = Modifier.padding(start = screenGutter() + 4.dp, end = screenGutter() + 4.dp, top = 24.dp)
             )
         }

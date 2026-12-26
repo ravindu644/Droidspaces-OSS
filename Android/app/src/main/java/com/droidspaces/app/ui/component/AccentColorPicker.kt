@@ -25,7 +25,6 @@ import com.droidspaces.app.ui.theme.ThemePalette
 @Composable
 fun AccentColorPicker(
     selectedPalette: ThemePalette,
-    isDarkTheme: Boolean,
     onPaletteSelected: (ThemePalette) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -72,7 +71,6 @@ fun AccentColorPicker(
                 ColorPaletteSwatch(
                     palette = palette,
                     selected = palette == selectedPalette,
-                    isDarkTheme = isDarkTheme,
                     onClick = { onPaletteSelected(palette) }
                 )
             }

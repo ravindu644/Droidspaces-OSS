@@ -538,7 +538,7 @@ fun DroidspacesNavigation(
             }
 
             if (isLoading) {
-                FullScreenLoading(size = LoadingSize.Medium)
+                FullScreenLoading(size = LoadingSize.Small)
             } else {
                 containerInfo?.let { container ->
                     EditContainerScreen(

@@ -21,11 +21,11 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">कंटेनर</string>
     <string name="running">चल रहा है</string>
-    <!-- Droidspaces Status Card -->
     <string name="backend_checking">Backend: जांच हो रही है...</string>
     <string name="backend_installed">Backend: स्थापित</string>
     <string name="backend_update_available">Backend: अपडेट उपलब्ध है</string>
     <string name="backend_not_installed">Backend: स्थापित नहीं है</string>
+    <!-- Droidspaces Status Card -->
     <string name="root_unavailable">रूट एक्सेस उपलब्ध नहीं है।</string>
     <string name="grant_root_message">Droidspaces का उपयोग जारी रखने के लिए रूट एक्सेस दें!</string>
     <string name="unknown">अज्ञात</string>
@@ -56,7 +56,6 @@
     <string name="developer_ravindu644_role">बैकएंड, UI</string>
     <string name="telegram_channel">टेलीग्राम चैनल</string>
     <string name="contributors">योगदानकर्ता</string>
-    <string name="github">GitHub</string>
     <string name="ok">ठीक है</string>
     <!-- Containers Screen -->
     <string name="no_containers_installed">कोई कंटेनर इंस्टॉल नहीं है</string>
@@ -64,10 +63,10 @@
     <string name="install_container">कंटेनर इंस्टॉल करें</string>
     <string name="file_picker_error">कृपया .tar.xz या .tar.gz फ़ाइल चुनें। चयनित: %1$s</string>
     <string name="file_picker_error_unknown">कृपया .tar.xz या .tar.gz फ़ाइल चुनें। फ़ाइल प्रकार निर्धारित नहीं किया जा सका।</string>
-    <string name="stopping_container">कंटेनर रोका जा रहा है...</string>
     <string name="uninstalling_container">अनइंस्टॉल किया जा रहा है...</string>
     <string name="failed_to_stop_container">कंटेनर %1$s को रोकने में विफल</string>
     <string name="failed_to_uninstall_container">कंटेनर %1$s को अनइंस्टॉल करने में विफल</string>
+    <string name="stopping_container">कंटेनर रोका जा रहा है...</string>
     <string name="container_uninstalled_success">कंटेनर %1$s सफलतापूर्वक अनइंस्टॉल किया गया</string>
     <string name="operation_failed">क्रिया विफल!</string>
     <string name="operation_completed_success">क्रिया सफलतापूर्वक पूर्ण हुई!</string>
@@ -90,10 +89,10 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">स्टोरेज</string>
     <string name="hw_option">HW</string>
-    <!-- Container Details Screen -->
     <string name="container_info">कंटेनर जानकारी</string>
     <string name="distribution">डिस्ट्रिब्यूशन</string>
     <string name="version">संस्करण</string>
+    <!-- Container Details Screen -->
     <string name="hostname">होस्टनेम</string>
     <string name="ip_address">IP पता</string>
     <string name="unable_to_read_container_info">कंटेनर जानकारी पढ़ने में असमर्थ</string>
@@ -148,7 +147,7 @@
     <string name="init_system_not_available">Systemd/OpenRC उपलब्ध नहीं</string>
     <string name="init_system_not_available_desc">इस कंटेनर में systemd या OpenRC स्थापित नहीं है</string>
     <string name="fetching_services">सेवाएँ प्राप्त की जा रही हैं...</string>
-    <string name="search_services">सेवाएँ खोजें...</string>
+    <string name="search_services">सेवाएँ खोजें</string>
     <string name="enabled_legend">सक्रिय</string>
     <string name="disabled_legend">निष्क्रिय</string>
     <string name="static_legend">असामान्य</string>
@@ -187,8 +186,8 @@
     <string name="operation_failed_title">क्रिया विफल</string>
     <string name="no_output_available">कोई आउटपुट उपलब्ध नहीं</string>
     <string name="dismiss">बंद करें</string>
-    <!-- Container Users Card -->
     <string name="available_users">उपलब्ध उपयोगकर्ता</string>
+    <!-- Container Users Card -->
     <string name="login_command_copied">उपयोगकर्ता %1$s के लिए लॉगिन कमांड कॉपी किया गया</string>
     <string name="refresh_users">उपयोगकर्ता रीफ्रेश करें</string>
     <string name="no_local_users_found">कोई स्थानीय उपयोगकर्ता नहीं मिला</string>
@@ -214,7 +213,6 @@
     <string name="enter_size_between_4_512_gb">4 और 512 GB के बीच आकार दर्ज करें</string>
     <!-- Container Log Viewer -->
     <string name="logs_title">लॉग्स: %1$s</string>
-    <string name="clear_logs">लॉग साफ करें</string>
     <string name="copy_logs">लॉग कॉपी करें</string>
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">कंटेनर नाम खाली नहीं हो सकता</string>

@@ -106,7 +106,6 @@
     <string name="developer_ravindu644_role">المشرف</string>
     <string name="telegram_channel">قناة Telegram</string>
     <string name="contributors">المساهمون</string>
-    <string name="github">GitHub</string>
     <string name="source_code">الشيفرة المصدرية</string>
     <string name="generate_bug_report">إنشاء تقرير خطأ</string>
     <string name="generate_bug_report_description">جمع معلومات النظام والسجلات لتصحيح الأخطاء</string>
@@ -117,10 +116,10 @@
     <string name="install_container">تثبيت حاوية</string>
     <string name="file_picker_error">يرجى اختيار ملف .tar.xz أو .tar.gz. المحدد: %1$s</string>
     <string name="file_picker_error_unknown">يرجى اختيار ملف .tar.xz أو .tar.gz. تعذّر تحديد نوع الملف.</string>
-    <string name="stopping_container">جارٍ إيقاف الحاوية...</string>
     <string name="uninstalling_container">جارٍ إلغاء التثبيت...</string>
     <string name="failed_to_stop_container">فشل إيقاف الحاوية %1$s</string>
     <string name="failed_to_uninstall_container">فشل إلغاء تثبيت الحاوية %1$s</string>
+    <string name="stopping_container">جارٍ إيقاف الحاوية...</string>
     <string name="container_uninstalled_success">تم إلغاء تثبيت الحاوية %1$s بنجاح</string>
     <string name="operation_failed">فشلت العملية!</string>
     <string name="operation_completed_success">اكتملت العملية بنجاح!</string>
@@ -317,7 +316,7 @@
     <string name="init_system_not_available_desc">لا تحتوي هذه الحاوية على systemd أو OpenWrt/procd أو runit أو OpenRC مثبّتًا</string>
     <string name="fetching_services">جارٍ جلب الخدمات...</string>
     <string name="fetching_distros">جارٍ جلب التوزيعات من مستودع rootfs...</string>
-    <string name="search_services">البحث في الخدمات...</string>
+    <string name="search_services">البحث في الخدمات</string>
     <string name="enabled_legend">مفعّلة</string>
     <string name="disabled_legend">معطّلة</string>
     <string name="static_legend">ثابتة</string>
@@ -421,7 +420,6 @@
     <string name="sparse_image_section">صورة متفرقة</string>
     <string name="storage_location_needs_space">مطلوب هنا مساحة حرة لا تقل عن %1$d GB.</string>
     <string name="logs_title">السجلات: %1$s</string>
-    <string name="clear_logs">مسح السجلات</string>
     <string name="copy_logs">نسخ السجلات</string>
     <string name="error_container_name_empty">لا يمكن أن يكون اسم الحاوية فارغًا</string>
     <string name="error_container_name_invalid">يمكن أن يحتوي اسم الحاوية على الأحرف والأرقام والشرطات (-) والشرطات السفلية (_) والنقاط (.) والمسافات فقط</string>

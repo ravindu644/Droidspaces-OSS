@@ -1,5 +1,8 @@
 package com.droidspaces.app.ui.screen
 
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.droidspaces.app.ui.component.DsMenuItem
+import com.droidspaces.app.ui.component.DsMenu
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.BorderStroke
@@ -46,8 +49,6 @@ import com.droidspaces.app.ui.component.CardHeaderHeight
 import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.DsSnackbarHost
-import com.droidspaces.app.ui.component.dsMenuBorder
-import com.droidspaces.app.ui.component.DsMenuTheme
 import com.droidspaces.app.ui.component.StatusPill
 import com.droidspaces.app.ui.util.*
 import com.droidspaces.app.util.AnimationUtils
@@ -216,7 +217,7 @@ fun InitServiceScreen(
                         snapshotFlow { pagerState.currentPage }.drop(1).collect { viewModel.selectedFilterId = shownFilters[it].id }
                     }
                     Column(modifier = Modifier.fillMaxSize()) {
-                        DsSearchBar(searchQuery, { viewModel.searchQuery = it }, context.getString(R.string.search_services), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceContainer)
+                        DsSearchBar(searchQuery, { viewModel.searchQuery = it }, context.getString(R.string.search_services), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                         InitServiceFilterChipsRow(
                             filters = shownFilters,
                             counts = counts,
@@ -441,27 +442,14 @@ private fun InitServiceCard(
                                     Surface(onClick = { showMenu = true }, modifier = Modifier.size(48.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))) {
                                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                                     }
-                                    DsMenuTheme {
-                                        DropdownMenu(
-                                            expanded = showMenu,
-                                            onDismissRequest = { showMenu = false },
-                                            modifier = Modifier.dsMenuBorder()
-                                        ) {
-                                            row.menu.forEach { item ->
-                                                DropdownMenuItem(
-                                                    text = { Text(context.getString(item.labelRes)) },
-                                                    leadingIcon = { Icon(item.icon, null) },
-                                                    onClick = {
-                                                        showMenu = false
-                                                        when (item) {
-                                                            is InitServiceMenuAction.Command -> onAction(context.getString(item.labelRes), item.run)
-                                                            is InitServiceMenuAction.Navigate -> item.onClick()
-                                                        }
-                                                    }
-                                                )
+                                    DsMenu(showMenu, { showMenu = false }, row.menu.map { item ->
+                                        DsMenuItem(context.getString(item.labelRes), rememberVectorPainter(item.icon)) {
+                                            when (item) {
+                                                is InitServiceMenuAction.Command -> onAction(context.getString(item.labelRes), item.run)
+                                                is InitServiceMenuAction.Navigate -> item.onClick()
                                             }
                                         }
-                                    }
+                                    })
                                 }
                             }
                         }

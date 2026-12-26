@@ -194,7 +194,6 @@ fun AddPortForwardSheet(existing: List<PortForward>, onDismiss: () -> Unit, onAd
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = JetBrainsMono),
                 shape = RoundedCornerShape(16.dp),
-                colors = DsTextFieldDefaults.colors(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (last) ImeAction.Done else ImeAction.Next),
                 keyboardActions = if (last) FocusUtils.clearFocusKeyboardActions() else androidx.compose.foundation.text.KeyboardActions.Default,
                 modifier = modifier
@@ -253,7 +252,6 @@ private fun PickList(items: List<String>?, modifier: Modifier = Modifier, row: @
     ) {
         Column {
             items.forEachIndexed { i, iface ->
-                if (i > 0) GroupDivider()
                 row(iface)
             }
         }

@@ -64,13 +64,12 @@
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="telegram_channel">テレグラムのチャンネル</string>
     <string name="contributors">協力者</string>
-    <string name="github">GitHub</string>
     <string name="source_code">ソースコード</string>
     <string name="generate_bug_report">バグ報告を生成</string>
-    <string name="stopping_container">コンテナを停止中…</string>
     <string name="uninstalling_container">アンインストール中…</string>
     <string name="failed_to_stop_container">「 %1$s」コンテナの停止に失敗しました</string>
     <string name="failed_to_uninstall_container">「%1$s」コンテナのアンインストールに失敗しました</string>
+    <string name="stopping_container">コンテナを停止中…</string>
     <string name="container_uninstalled_success">「 %1$s 」コンテナのアンインストールは成功しました</string>
     <string name="operation_failed">操作は失敗しました！</string>
     <string name="operation_completed_success">操作は正常に完了しました</string>
@@ -161,7 +160,6 @@
     <string name="comma">、</string>
     <string name="gb_size">%1$dGB</string>
     <string name="storage_configuration">ストレージ構成</string>
-    <string name="clear_logs">記録を一掃する</string>
     <string name="copy_logs">記録をコピー</string>
     <string name="error_container_name_empty">コンテナは無名ではいけません</string>
     <string name="failed_to_action">「%2$s」を「%1$s」できませんでした</string>
@@ -241,7 +239,7 @@
     <string name="hostname_hint">空欄の場合は、コンテナ名がホスト名として流用される</string>
     <string name="next_configuration">次へ: 構築</string>
     <string name="next_storage">次へ: 保存領域</string>
-    <string name="search_services">サービスを検索…</string>
+    <string name="search_services">サービスを検索</string>
     <string name="action_successful">%1$sの%2$sに成功せり</string>
     <string name="no_local_users_found">ローカル・ユーザーは見つかりませんでした</string>
     <string name="about_sparse_images">スパース・イメージとは</string>

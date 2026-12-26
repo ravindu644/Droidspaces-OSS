@@ -1,6 +1,5 @@
 package com.droidspaces.app.ui.screen
 
-import com.droidspaces.app.ui.component.DsTextFieldDefaults
 import com.droidspaces.app.ui.component.FilePickerDialog
 import com.droidspaces.app.ui.util.LoadingIndicator
 import com.droidspaces.app.ui.util.LoadingSize
@@ -16,7 +15,6 @@ import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.RadioRow
 import com.droidspaces.app.ui.component.GroupHeader
 import com.droidspaces.app.ui.component.GroupField
-import com.droidspaces.app.ui.component.GroupDivider
 import com.droidspaces.app.ui.component.ConfigPageScaffold
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -69,7 +67,6 @@ fun SparseImageConfigScreen(
     }
 
     val fieldShape = RoundedCornerShape(16.dp)
-    val fieldColors = DsTextFieldDefaults.colors()
 
     val destinationUsable = target != null && target?.support != StorageSupport.UNUSABLE
     val directoryModeAllowed = target?.support == StorageSupport.FULL
@@ -122,7 +119,6 @@ fun SparseImageConfigScreen(
                 selected = storageDir == null,
                 onClick = { storageDir = null }
             )
-            GroupDivider()
             RadioRow(
                 title = storageDir ?: context.getString(R.string.storage_location_custom),
                 description = context.getString(
@@ -243,7 +239,6 @@ fun SparseImageConfigScreen(
                 onCheckedChange = { useSparseImage = it }
             )
             if (useSparseImage) {
-                GroupDivider()
                 GroupField {
                     OutlinedTextField(
                         value = sizeGB,
@@ -267,7 +262,6 @@ fun SparseImageConfigScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = fieldShape,
-                        colors = fieldColors,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         leadingIcon = {
                             Icon(Icons.Default.Settings, contentDescription = null)
@@ -315,7 +309,7 @@ private fun StorageNoticeCard(
                     tint = accent
                 )
             } else {
-                LoadingIndicator(LoadingSize.Medium, color = accent)
+                LoadingIndicator(LoadingSize.Small, color = accent)
             }
             Column {
                 Text(

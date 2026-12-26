@@ -74,7 +74,6 @@ fun EnvironmentVariablesPage(initial: String, onSave: (String) -> Unit, onClose:
             },
             visualTransformation = syntax,
             shape = RoundedCornerShape(20.dp),
-            colors = DsTextFieldDefaults.colors(),
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Ascii,

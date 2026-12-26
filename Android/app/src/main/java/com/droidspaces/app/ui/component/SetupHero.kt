@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -35,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.ui.util.LoadingIndicator
@@ -126,7 +124,6 @@ fun SetupFrame(
                 Text(
                     text = current,
                     style = titleStyle,
-                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -187,10 +184,7 @@ fun SetupHero(
 }
 
 /**
- * The setup flow's primary button. DESIGN.md's 20dp bar button with a divider is for
- * screens with content scrolling under it; here the button sits alone on the background
- * under a hero, so it is a full pill with no bar surface, the Expressive button shape the
- * welcome pages are built around. Disabled keeps the enabled colours: a setup button is
+ * The setup flow's primary button. Disabled keeps the enabled colours: a setup button is
  * only disabled for the beat a check or install is in flight, and greying it reads as a
  * flicker. This is a decided deviation, listed in DESIGN.md.
  */
@@ -209,10 +203,7 @@ fun SetupActionBar(
         modifier = modifier,
         enabled = enabled,
         disabledContainerColor = MaterialTheme.colorScheme.primary,
-        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-        barColor = Color.Transparent,
-        dividerAlpha = 0f,
-        shape = CircleShape
+        disabledContentColor = MaterialTheme.colorScheme.onPrimary
     )
 }
 

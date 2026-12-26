@@ -116,7 +116,6 @@
     <string name="hardware_access_description">முழு வன்பொருள் அணுகல்</string>
     <string name="repo_refresh">புதுப்பிப்பு</string>
     <string name="feat_init_desc">முழு init கணினி உதவி. உண்மையான பணி மேலாண்மை, உருவகப்படுத்தப்பட்ட சூழல் அல்ல.</string>
-    <string name="github">அறிவிலிமையம்</string>
     <string name="sessions_running_plural">%1$d sessions running · tap பெறுநர் restore</string>
     <string name="disabled_legend">முடக்கப்பட்டது</string>
     <string name="starting_migration">இடம்பெயர்வு செயல்பாட்டைத் தொடங்குகிறது...</string>
@@ -162,6 +161,8 @@
     <string name="repo_failed_to_load">களஞ்சியத்தை ஏற்ற முடியவில்லை</string>
     <string name="hostname">புரவலன்பெயர்</string>
     <string name="uninstalling_container">நிறுவல் நீக்குகிறது...</string>
+    <string name="stopping_container">கொள்கலனை நிறுத்துகிறது...</string>
+    <string name="session_running_singular">1 அமர்வு இயங்குகிறது · மீட்டமைக்க தட்டவும்</string>
     <string name="hardware_access">வன்பொருள் அணுகல்</string>
     <string name="back">பின்</string>
     <string name="start_container_first">அதை இங்கே பார்க்க முதலில் ஒரு கொள்கலனைத் தொடங்கவும்</string>
@@ -230,7 +231,6 @@
     <string name="notification_wakelock_off">வேக் லாக்: ஆஃப்</string>
     <string name="empty_directory">வெற்று அடைவு</string>
     <string name="no_static_services">நிலையான சேவைகள் இல்லை</string>
-    <string name="clear_logs">பதிவுகளை அழிக்கவும்</string>
     <string name="contributors">பங்களிப்பாளர்கள்</string>
     <string name="dark_theme_description">இருண்ட கருப்பொருள் இயக்கவும்</string>
     <string name="operation_failed">ஆபரேசன் தோல்வி!</string>
@@ -239,7 +239,7 @@
     <string name="custom_init_hint">இயல்புநிலை init (/sbin/init) பயன்படுத்த காலியாக விடவும்</string>
     <string name="restart">மறுதொடக்கம்</string>
     <string name="options">விருப்பங்கள்</string>
-    <string name="search_services">தேடல் சேவைகள்...</string>
+    <string name="search_services">தேடல் சேவைகள்</string>
     <string name="root_access_not_available">ரூட் அணுகல் இல்லை</string>
     <string name="openrc">OpenRC</string>
     <string name="container_name_exists">இந்தப் பெயரில் ஒரு கொள்கலன் ஏற்கனவே உள்ளது</string>
@@ -353,8 +353,6 @@
     <string name="static_legend">நிலையான</string>
     <string name="repo_custom_url_empty">முகவரி காலியாக இருக்கக்கூடாது</string>
     <string name="settings">அமைப்புகள்</string>
-    <string name="stopping_container">கொள்கலனை நிறுத்துகிறது...</string>
-    <string name="session_running_singular">1 அமர்வு இயங்குகிறது · மீட்டமைக்க தட்டவும்</string>
     <string name="loading">ஏற்றுகிறது...</string>
     <string name="enter_size_between_4_512_gb">4 முதல் 512 சிபி வரை அளவை உள்ளிடவும்</string>
     <string name="notification_permission_title">அறிவிப்பு இசைவு</string>

@@ -24,13 +24,11 @@
     <string name="language">语言</string>
     <string name="error_container_name_empty">容器名称不能为空</string>
     <string name="copy_logs">复制日志</string>
-    <string name="clear_logs">清除日志</string>
     <string name="restart_service">重启服务</string>
     <string name="about_section">关于</string>
     <string name="about_droidspaces">关于 Droidspaces</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="telegram_channel">Telegram 频道</string>
-    <string name="github">GitHub</string>
     <string name="uninstall">卸载</string>
     <string name="cancel">取消</string>
     <string name="view_logs">查看日志</string>
@@ -82,10 +80,10 @@
     <string name="install_container">安装容器</string>
     <string name="file_picker_error">请选择 .tar.xz 或 .tar.gz 文件。已选择：%1$s</string>
     <string name="file_picker_error_unknown">请选择 .tar.xz 或 .tar.gz 文件。无法识别文件类型。</string>
-    <string name="stopping_container">正在停止…</string>
-    <string name="failed_to_stop_container">停止容器 %1$s 失败</string>
     <string name="uninstalling_container">卸载中…</string>
     <string name="failed_to_uninstall_container">卸载容器 %1$s 失败</string>
+    <string name="stopping_container">正在停止…</string>
+    <string name="failed_to_stop_container">停止容器 %1$s 失败</string>
     <string name="container_uninstalled_success">容器 %1$s 已成功卸载</string>
     <string name="operation_failed">操作失败！</string>
     <string name="operation_completed_success">操作成功！</string>
@@ -231,7 +229,7 @@
     <string name="installation_failed">安装失败</string>
     <string name="environment_variables">环境变量</string>
     <string name="no_static_services">没有静态服务</string>
-    <string name="search_services">搜索服务…</string>
+    <string name="search_services">搜索服务</string>
     <string name="root_access_not_available">无法获取 Root 权限</string>
     <string name="container_name_exists">已存在同名容器</string>
     <string name="disable_service">禁用</string>

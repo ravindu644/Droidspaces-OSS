@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.Computer
 import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.GroupIntro
 import com.droidspaces.app.ui.component.GroupField
-import com.droidspaces.app.ui.component.DsTextFieldDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -155,7 +154,6 @@ fun ContainerNameScreen(
                                 .focusRequester(nameFocusRequester),
                             singleLine = true,
                             shape = RoundedCornerShape(16.dp),
-                            colors = DsTextFieldDefaults.colors(),
                             leadingIcon = { Icon(DsIcons.Logo, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(
                                 imeAction = ImeAction.Next,
@@ -188,7 +186,6 @@ fun ContainerNameScreen(
                                 .focusRequester(hostnameFocusRequester),
                             singleLine = true,
                             shape = RoundedCornerShape(16.dp),
-                            colors = DsTextFieldDefaults.colors(),
                             leadingIcon = { Icon(Icons.Default.Computer, contentDescription = null) },
                             keyboardOptions = FocusUtils.doneKeyboardOptions,
                             keyboardActions = FocusUtils.clearFocusKeyboardActions()

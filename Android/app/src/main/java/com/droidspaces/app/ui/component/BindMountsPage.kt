@@ -50,14 +50,13 @@ fun BindMountsPage(mounts: List<BindMount>, unprivileged: Boolean, onSave: (List
         onSave = { onSave(draft) },
         onClose = onClose
     ) {
-        GroupHeader(context.getString(R.string.bind_mounts), sub = true)
+        GroupHeader(context.getString(R.string.bind_mounts))
         GroupIntro(context.getString(R.string.bind_mounts_intro))
         EntryGroup(visible = draft.isNotEmpty()) {
             draft.forEachIndexed { i, mount ->
                 key(mount) {
                     AnimatedRemoval(onRemoved = { draft = draft - mount }) { remove ->
                         Column {
-                            if (i > 0) GroupDivider()
                             EntryRow(
                                 text = mount.dest,
                                 supporting = context.getString(R.string.mount_from, mount.src),
@@ -131,12 +130,12 @@ private fun AddBindMountSheet(existing: List<BindMount>, unprivileged: Boolean, 
             )
         }
     ) {
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        RowGroup {
             NavRow(
                 icon = Icons.Default.FolderOpen,
                 title = context.getString(R.string.folder_on_phone),
                 value = src.ifEmpty { context.getString(R.string.choose_folder) },
-                valueFontFamily = if (src.isEmpty()) null else JetBrainsMono,
+                mono = src.isNotEmpty(),
                 error = if (srcOk) null else context.getString(R.string.bind_path_separator),
                 onClick = { picking = true }
             )

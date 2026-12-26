@@ -46,17 +46,16 @@
     <string name="developers">Programador(es)</string>
     <string name="telegram_channel">Canal no Telegram</string>
     <string name="contributors">Colaboradores</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="no_containers_installed">Nenhum contentor instalado</string>
     <string name="install_container_description">Instale um contentor usando o botão abaixo</string>
     <string name="install_container">Instalar Contentor</string>
     <string name="file_picker_error">Selecione um ficheiro .tar.xz ou .tar.gz. Selecionado: %1$s</string>
     <string name="file_picker_error_unknown">Selecione um ficheiro .tar.xz ou .tar.gz. Não foi possível determinar o tipo do ficheiro.</string>
-    <string name="stopping_container">A parar o contentor...</string>
     <string name="uninstalling_container">A desinstalar...</string>
     <string name="failed_to_stop_container">Falha ao parar o conntentor %1$s</string>
     <string name="failed_to_uninstall_container">Falha ao desinstalar o contentor %1$s</string>
+    <string name="stopping_container">A parar o contentor...</string>
     <string name="container_uninstalled_success">Contentor %1$s desinstalado com sucesso</string>
     <string name="operation_failed">Operação falhou!</string>
     <string name="operation_completed_success">Operação concluída com sucesso!</string>
@@ -68,8 +67,8 @@
     <string name="view_logs">Ver logs</string>
     <string name="edit_container_configuration">Editar Configuração do Contentor</string>
     <string name="uninstall_container_menu">Desinstalar Contentor</string>
-    <string name="status_running">EM EXECUÇÃO</string>
-    <string name="status_stopped">PARADO</string>
+    <string name="status_running">Em execução</string>
+    <string name="status_stopped">Parado</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Opções: %1$s</string>
     <string name="start">Iniciar</string>
@@ -126,7 +125,7 @@
     <string name="init_system_not_available">Systemd/OpenRC indisponível</string>
     <string name="init_system_not_available_desc">Este contêner não tem systemd ou OpenRC instalado</string>
     <string name="fetching_services">A buscar serviços...</string>
-    <string name="search_services">Pesquisar serviços...</string>
+    <string name="search_services">Pesquisar serviços</string>
     <string name="enabled_legend">Ativado</string>
     <string name="disabled_legend">Desativado</string>
     <string name="static_legend">Anormal</string>
@@ -181,7 +180,6 @@
     <string name="maximum_size_512gb">O tamanho máximo é 512 GB</string>
     <string name="size_gb">Tamanho (GB)</string>
     <string name="enter_size_between_4_512_gb">Digite um tamanho entre 4 e 512 GB</string>
-    <string name="clear_logs">Limpar logs</string>
     <string name="error_container_name_empty">O nome do contentor não pode estar vazio</string>
     <string name="error_container_name_invalid">O nome do contentor pode conter apenas letras, números, hífens (-), sublinhados (_), pontos (.) e espaços</string>
     <string name="error_hostname_invalid">O hostname pode conter apenas letras, números e hífens (-)</string>

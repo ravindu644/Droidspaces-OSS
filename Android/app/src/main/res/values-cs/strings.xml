@@ -75,7 +75,6 @@
     <string name="developer_ravindu644_role">Správce projektu</string>
     <string name="telegram_channel">Kanál na Telegramu</string>
     <string name="contributors">Přispěvatelé</string>
-    <string name="github">GitHub</string>
     <string name="source_code">Zdrojový kód</string>
     <string name="generate_bug_report">Vytvořit hlášení chyby</string>
     <string name="generate_bug_report_description">Shromáždí systémové informace a protokoly pro ladění</string>
@@ -86,10 +85,10 @@
     <string name="install_container">Nainstalovat kontejner</string>
     <string name="file_picker_error">Vyberte soubor .tar.xz nebo .tar.gz. Vybráno: %1$s</string>
     <string name="file_picker_error_unknown">Vyberte soubor .tar.xz nebo .tar.gz. Typ souboru se nepodařilo zjistit.</string>
-    <string name="stopping_container">Zastavuje se kontejner...</string>
     <string name="uninstalling_container">Odinstalovává se...</string>
     <string name="failed_to_stop_container">Kontejner %1$s se nepodařilo zastavit</string>
     <string name="failed_to_uninstall_container">Kontejner %1$s se nepodařilo odinstalovat</string>
+    <string name="stopping_container">Zastavuje se kontejner...</string>
     <string name="container_uninstalled_success">Kontejner %1$s byl úspěšně odinstalován</string>
     <string name="operation_failed">Operace se nezdařila!</string>
     <string name="operation_completed_success">Operace byla úspěšně dokončena!</string>
@@ -102,8 +101,8 @@
     <string name="view_logs">Zobrazit protokoly</string>
     <string name="edit_container_configuration">Upravit konfiguraci kontejneru</string>
     <string name="uninstall_container_menu">Odinstalovat kontejner</string>
-    <string name="status_running">SPUŠTĚNO</string>
-    <string name="status_stopped">ZASTAVENO</string>
+    <string name="status_running">Spuštěno</string>
+    <string name="status_stopped">Zastaveno</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Možnosti: %1$s</string>
     <string name="start">Spustit</string>
@@ -282,7 +281,7 @@
     <string name="init_system_not_available">systemd/OpenWrt/OpenRC/runit není dostupný</string>
     <string name="init_system_not_available_desc">V tomto kontejneru není nainstalován systemd, OpenWrt/procd, runit ani OpenRC</string>
     <string name="fetching_services">Načítají se služby...</string>
-    <string name="search_services">Hledat služby...</string>
+    <string name="search_services">Hledat služby</string>
     <string name="enabled_legend">Povolené</string>
     <string name="disabled_legend">Zakázané</string>
     <string name="static_legend">Statické</string>
@@ -343,7 +342,6 @@
     <string name="size_gb">Velikost (GB)</string>
     <string name="enter_size_between_4_512_gb">Zadejte velikost od 4 do 512 GB</string>
     <string name="logs_title">Protokoly: %1$s</string>
-    <string name="clear_logs">Vymazat protokoly</string>
     <string name="copy_logs">Kopírovat protokoly</string>
     <string name="error_container_name_empty">Název kontejneru nesmí být prázdný</string>
     <string name="error_container_name_invalid">Název kontejneru smí obsahovat pouze písmena, číslice, spojovníky (-), podtržítka (_), tečky (.) a mezery</string>
@@ -411,7 +409,7 @@
     <string name="repo_dl_error_not_found">Soubor nebyl nalezen (404)</string>
     <string name="repo_dl_error_code">Kód chyby %1$d</string>
     <string name="repo_status_ready">PŘIPRAVENO</string>
-    <string name="repo_status_downloading">STAHUJE SE</string>
+    <string name="repo_status_downloading">Stahuje se</string>
     <string name="repo_status_failed">SELHALO</string>
     <string name="repo_add_custom">Přidat vlastní repozitář</string>
     <string name="repo_manage_custom">Spravovat repozitáře</string>

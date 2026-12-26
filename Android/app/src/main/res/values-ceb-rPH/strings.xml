@@ -50,17 +50,16 @@
     <string name="developer_ravindu644_role">Backend, UI</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Mga Contributor</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="no_containers_installed">Walay na-install nga mga container</string>
     <string name="install_container_description">Pag-install og container gamit ang button sa ubos</string>
     <string name="install_container">Pag-install og Container</string>
     <string name="file_picker_error">Palihug pagpili og .tar.xz o .tar.gz nga file. Napili: %1$s</string>
     <string name="file_picker_error_unknown">Palihug pagpili og .tar.xz o .tar.gz nga file. Dili matino ang tipo sa file.</string>
-    <string name="stopping_container">Gipahunong ang container...</string>
     <string name="uninstalling_container">Gi-uninstall...</string>
     <string name="failed_to_stop_container">Napakyas sa pagpahunong sa container %1$s</string>
     <string name="failed_to_uninstall_container">Napakyas sa pag-uninstall sa container %1$s</string>
+    <string name="stopping_container">Gipahunong ang container...</string>
     <string name="container_uninstalled_success">Nagmalampuson ang pag-uninstall sa container %1$s</string>
     <string name="operation_failed">Napakyas ang operasyon!</string>
     <string name="operation_completed_success">Nagmalampuson ang operasyon!</string>
@@ -72,8 +71,8 @@
     <string name="view_logs">Tan-awa ang mga log</string>
     <string name="edit_container_configuration">I-edit ang Container Configuration</string>
     <string name="uninstall_container_menu">I-uninstall ang Container</string>
-    <string name="status_running">NAGDAGAN</string>
-    <string name="status_stopped">MIHUNONG</string>
+    <string name="status_running">Nagdagan</string>
+    <string name="status_stopped">Mihunong</string>
     <string name="pid_label">PID: %1$d</string>
     <string name="options_label">Mga Opsyon: %1$s</string>
     <string name="start">Sugdi</string>
@@ -133,7 +132,7 @@
     <string name="init_system_not_available">Dili Magamit ang Systemd/OpenRC</string>
     <string name="init_system_not_available_desc">Kini nga container walay na-install o nagdagan nga systemd o OpenRC</string>
     <string name="fetching_services">Gikuha ang mga serbisyo...</string>
-    <string name="search_services">Pangitaa ang mga serbisyo...</string>
+    <string name="search_services">Pangitaa ang mga serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
     <string name="disabled_legend">Naka-disable</string>
     <string name="static_legend">Static</string>
@@ -190,7 +189,6 @@
     <string name="size_gb">Gidak-on (GB)</string>
     <string name="enter_size_between_4_512_gb">Isulod ang gidak-on tali sa 4 ug 512 GB</string>
     <string name="logs_title">Mga Log: %1$s</string>
-    <string name="clear_logs">Papasa ang mga log</string>
     <string name="copy_logs">Kopyaha ang mga log</string>
     <string name="error_container_name_empty">Dili mahimong walay sulod ang ngalan sa container</string>
     <string name="error_container_name_invalid">Ang ngalan sa container mahimo lang maglangkob og mga letra, numero, hyphen (-), underscore (_), tuldok (.), ug space</string>

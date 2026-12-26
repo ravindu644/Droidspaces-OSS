@@ -47,15 +47,15 @@ fun HardwareAccessDialog(
             fontWeight = FontWeight.Bold
         )
 
-        DangerousWarningCard(
+        WarningBlock(
+            BlockMeaning.Danger,
             title = context.getString(R.string.privileged_warning_title),
             text = context.getString(R.string.hw_access_disclaimer)
         )
 
         ConfirmPhraseField(
             value = confirmText,
-            onValueChange = { confirmText = it },
-            isError = confirmText.isNotEmpty() && !isConfirmed
+            onValueChange = { confirmText = it }
         )
     
     }

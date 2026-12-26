@@ -164,7 +164,6 @@ fun NetworkModePage(
         Spacer(Modifier.height(16.dp))
         SettingsGroup(Modifier.selectableGroup()) {
             MODE_ORDER.filter { it in supported }.forEachIndexed { i, mode ->
-                if (i > 0) GroupDivider()
                 RadioRow(
                     title = context.getString(netModeLabel(mode)),
                     description = context.getString(netModeDescription(mode)),
@@ -219,7 +218,7 @@ private fun NatSettings(
     var showUpstreamSheet by rememberSaveable { mutableStateOf(false) }
     var showPortSheet by rememberSaveable { mutableStateOf(false) }
 
-    GroupHeader(context.getString(R.string.static_ip_address), sub = true)
+    GroupHeader(context.getString(R.string.static_ip_address))
     GroupIntro(context.getString(R.string.static_ip_description))
     SettingsGroup {
         GroupField {
@@ -235,7 +234,7 @@ private fun NatSettings(
         }
     }
 
-    GroupHeader(context.getString(R.string.upstream_interface_title), sub = true)
+    GroupHeader(context.getString(R.string.upstream_interface_title))
     GroupIntro(context.getString(R.string.upstream_interface_hint))
     EntryGroup(visible = state.upstreamInterfaces.isNotEmpty()) {
         ReorderableColumn(
@@ -248,7 +247,6 @@ private fun NatSettings(
                 ReorderableItem {
                     AnimatedRemoval(onRemoved = { onStateChange(state.copy(upstreamInterfaces = state.upstreamInterfaces - iface)) }) { remove ->
                         Column {
-                            if (index > 0) GroupDivider()
                             EntryRow(
                                 text = iface,
                                 deleteDescription = context.getString(R.string.delete_item, iface),
@@ -272,14 +270,13 @@ private fun NatSettings(
         GroupAddButton(context.getString(R.string.add_upstream_interface), count = state.upstreamInterfaces.size) { showUpstreamSheet = true }
     }
 
-    GroupHeader(context.getString(R.string.port_forwarding), sub = true)
+    GroupHeader(context.getString(R.string.port_forwarding))
     GroupIntro(context.getString(R.string.port_forwarding_intro))
     EntryGroup(visible = state.portForwards.isNotEmpty()) {
         state.portForwards.forEachIndexed { i, pf ->
             key(pf) {
                 AnimatedRemoval(onRemoved = { onStateChange(state.copy(portForwards = state.portForwards - pf)) }) { remove ->
                     Column {
-                        if (i > 0) GroupDivider()
                         val proto = pf.proto.uppercase()
                         EntryRow(
                             text = if (pf.containerPort != null) "${pf.hostPort} → ${pf.containerPort}" else pf.hostPort,
@@ -348,7 +345,6 @@ private fun StaticIpFields(state: ContainerConfigState, onStateChange: (Containe
             modifier = Modifier.weight(1f),
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
-            colors = DsTextFieldDefaults.colors(),
             isError = !valid(value),
             supportingText = { if (!valid(value)) Text(context.getString(R.string.error_octet_range)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (last) ImeAction.Done else ImeAction.Next),
@@ -379,7 +375,7 @@ private fun GatewaySettings(
     val context = LocalContext.current
     val candidates = remember(installedContainers, selfName) { installedContainers.map { it.name }.filter { it != selfName } }
 
-    GroupHeader(context.getString(R.string.gateway_container), sub = true)
+    GroupHeader(context.getString(R.string.gateway_container))
     GroupIntro(context.getString(R.string.gateway_settings_description))
     SettingsGroup {
         GroupField {
@@ -397,7 +393,7 @@ private fun GatewaySettings(
         }
     }
 
-    GroupHeader(context.getString(R.string.gateway_lan), sub = true)
+    GroupHeader(context.getString(R.string.gateway_lan))
     GroupIntro(context.getString(R.string.gateway_configure_intro))
     SettingsGroup {
         GroupField {
@@ -461,7 +457,7 @@ private fun MacvlanSettings(
     val context = LocalContext.current
     var showPicker by rememberSaveable { mutableStateOf(false) }
 
-    GroupHeader(context.getString(R.string.macvlan_parent), sub = true)
+    GroupHeader(context.getString(R.string.macvlan_parent))
     GroupIntro(context.getString(R.string.macvlan_parent_hint))
     // Swapping the interface card for the choose button crossfades and eases the
     // height between them, instead of the section snapping to its new size.
@@ -494,11 +490,10 @@ private fun MacvlanSettings(
         )
     }
 
-    GroupHeader(context.getString(R.string.macvlan_mode), sub = true)
+    GroupHeader(context.getString(R.string.macvlan_mode))
     val selected = state.macvlanMode.ifBlank { "bridge" }
     SettingsGroup(Modifier.selectableGroup()) {
         MACVLAN_MODES.forEachIndexed { i, mode ->
-            if (i > 0) GroupDivider()
             RadioRow(
                 title = context.getString(macvlanModeName(mode)),
                 description = context.getString(macvlanModeDescription(mode)),
@@ -516,37 +511,6 @@ private fun MacvlanSettings(
                 showPicker = false
             }
         )
-    }
-}
-
-/** One option of a radio list inside a [SettingsGroup]; the whole row is the target. */
-@Composable
-fun RadioRow(title: String, description: String?, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.5f)
-            .heightIn(min = if (description != null) 72.dp else 56.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // A 24dp box for the 20dp radio, so the text starts where an icon row's does.
-        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            RadioButton(selected = selected, onClick = null)
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
-            if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
     }
 }
 

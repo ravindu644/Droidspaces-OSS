@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.DsSlider
-import com.droidspaces.app.ui.component.GroupDivider
 import com.droidspaces.app.ui.component.GroupHeader
 import com.droidspaces.app.ui.component.NavRow
 import com.droidspaces.app.ui.component.SettingsGroup
@@ -143,12 +142,9 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                     icon = Icons.Default.FontDownload,
                     title = context.getString(R.string.terminal_font_family),
                     value = fontSummary,
-                    valueFontFamily = fontFamily,
                     onClick = { showFontDialog = true },
-                    chevron = false
                 )
 
-                GroupDivider()
 
                 // Plain layout rather than a ListItem: the slider needs the full row
                 // width and ListItem's fixed measure slots are the wrong home for it.
@@ -223,7 +219,6 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                     }
                 )
 
-                GroupDivider()
 
                 SwitchItem(
                     icon = Icons.Default.Keyboard,

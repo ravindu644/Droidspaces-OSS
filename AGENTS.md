@@ -102,7 +102,7 @@ A single argument containing a space is handed to the container's `/bin/sh -c` b
 itself, so a pipeline or a `;` list goes in as one quoted string, no `sh -c` wrapper.
 
 The helper calls the installed binary by absolute path, because `droidspaces` is only on
-the PATH when the app's "Integrate Droidspaces to the system path" toggle is on. Set `DS`
+the PATH when the app's "Add to system path" toggle is on. Set `DS`
 as in the last line to run the command through a pushed test build instead.
 
 Bare `ds` prints the table of running containers, which is how you find the names. The
@@ -147,8 +147,7 @@ smaller diff in the right place is the goal, not a smaller diff anywhere.
 ## UI changes
 
 Anything visual in `Android/` follows [DESIGN.md](./DESIGN.md). Colours, type, spacing, radii and
-the action pill pattern are all specified there, and they were read out of the existing app rather
-than invented, so following them is also the smallest diff.
+every component are specified there.
 
 If a rule genuinely does not fit your case, deviate, but leave a comment at the site saying what
 the deviation buys and say it in the PR. An undocumented deviation is drift and the next
@@ -157,9 +156,8 @@ are decisions, do not "fix" those.
 
 DESIGN.md is in the [design.md](https://github.com/google-labs-code/design.md) format: tokens in
 the front matter, prose below. After editing it, `npx @google/design.md lint DESIGN.md` must show
-0 errors. Its warnings `orphaned-tokens` (code reads `MaterialTheme`, not the tokens) and
-`contrast-ratio` on `dialog-dismiss` and `dialog-confirm-disabled` (the linter does not composite
-their translucent fills over the dialog) are expected.
+0 errors. Its `orphaned-tokens` warnings are expected: code reads `MaterialTheme`, not the
+tokens.
 
 ## Docs
 

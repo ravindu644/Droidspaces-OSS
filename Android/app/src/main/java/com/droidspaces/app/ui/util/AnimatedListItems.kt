@@ -6,8 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,8 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.droidspaces.app.util.AnimationUtils
 
 /** One card in an animated list. [item] is the last data seen, so a removed card can still draw while it leaves. */
 class AnimatedEntry<T>(val key: Any, item: T, visible: Boolean) {
@@ -69,17 +66,18 @@ private class EntryHolder<T> {
 
 /**
  * Grows a card in from the top and shrinks it out the same way, with the drawer's timing.
- * The gap below each card lives inside it, so the gap collapses with the card instead of
- * snapping shut after it. Lists using this drop their spacedBy().
+ * The gap below a card belongs to its [SettingsGroup][com.droidspaces.app.ui.component.SettingsGroup],
+ * so it collapses with the card. Lists using this have no spacedBy().
  */
 @Composable
 fun AnimatedListEntry(entry: AnimatedEntry<*>, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visibleState = entry.state,
         modifier = modifier,
-        enter = expandVertically(AnimationUtils.mediumSpec(), expandFrom = Alignment.Top) + fadeIn(AnimationUtils.mediumSpec()),
-        exit = shrinkVertically(AnimationUtils.mediumSpec(), shrinkTowards = Alignment.Top) + fadeOut(AnimationUtils.mediumSpec())
+        enter = expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Top) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkVertically(motion.defaultSpatialSpec(), shrinkTowards = Alignment.Top) + fadeOut(motion.defaultEffectsSpec())
     ) {
-        Box(Modifier.padding(bottom = 16.dp)) { content() }
+        content()
     }
 }

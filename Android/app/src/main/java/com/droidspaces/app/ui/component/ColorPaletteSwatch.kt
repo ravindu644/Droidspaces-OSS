@@ -39,14 +39,11 @@ import com.droidspaces.app.ui.theme.ThemePalette
 fun ColorPaletteSwatch(
     palette: ThemePalette,
     selected: Boolean,
-    isDarkTheme: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     swatchSize: Float = 52f
 ) {
     val (primary, secondary, tertiary) = palette.swatch
-        ?: if (isDarkTheme) listOf(palette.primaryDark, palette.secondaryDark, palette.tertiaryDark)
-        else listOf(palette.primaryLight, palette.secondaryLight, palette.tertiaryLight)
 
     // Animate selection ring and checkmark with spring physics
     val selectionProgress by animateFloatAsState(

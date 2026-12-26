@@ -58,10 +58,10 @@
     <string name="install_container">Instalează container</string>
     <string name="file_picker_error">Alege un fișier .tar.xz sau .tar.gz. Ales: %1$s</string>
     <string name="file_picker_error_unknown">Alege un fișier .tar.xz sau .tar.gz. Nu s-a putut determina tipul de fișier ales.</string>
-    <string name="stopping_container">Se oprește container-ul...</string>
     <string name="uninstalling_container">Se dezinstalează...</string>
     <string name="failed_to_stop_container">Nu s-a putut opri container-ul %1$s</string>
     <string name="failed_to_uninstall_container">Nu s-a putut dezinstala container-ul %1$s</string>
+    <string name="stopping_container">Se oprește container-ul...</string>
     <string name="container_uninstalled_success">Container-ul %1$s a fost dezinstalat cu succes</string>
     <string name="operation_failed">Operațiunea a eșuat!</string>
     <string name="operation_completed_success">Operațiunea a fost completată cu succes!</string>
@@ -72,8 +72,8 @@
     <string name="view_logs">Afișează jurnalele</string>
     <string name="edit_container_configuration">Editează configurația container-ului</string>
     <string name="uninstall_container_menu">Dezinstalează container-ul</string>
-    <string name="status_running">ÎN EXECUȚIE</string>
-    <string name="status_stopped">OPRIT</string>
+    <string name="status_running">În execuție</string>
+    <string name="status_stopped">Oprit</string>
     <string name="options_label">Opțiuni: %1$s</string>
     <string name="start">Pornește</string>
     <string name="stop">Oprește</string>
@@ -167,7 +167,7 @@
     <string name="init_system_not_available">Systemd/OpenRC indisponibil</string>
     <string name="init_system_not_available_desc">Acest container nu are systemd sau OpenRC instalat</string>
     <string name="fetching_services">Se preiau serviciile...</string>
-    <string name="search_services">Caută servicii...</string>
+    <string name="search_services">Caută servicii</string>
     <string name="enabled_legend">Activat</string>
     <string name="disabled_legend">Dezactivat</string>
     <string name="abnormal_legend">Anormal</string>
@@ -219,7 +219,6 @@
     <string name="size_gb">Dimensiune (GB)</string>
     <string name="enter_size_between_4_512_gb">Introdu o dimensiune între 4 și 512 GB (acestea incluse)</string>
     <string name="logs_title">Jurnale: %1$s</string>
-    <string name="clear_logs">Șterge jurnalele</string>
     <string name="copy_logs">Copiază jurnalele</string>
     <string name="error_container_name_empty">Numele container-ului nu poate fi gol</string>
     <string name="error_container_name_invalid">Numele container-ului poate conține numai litere, numere, cratime (-), underscore-uri (_), puncte (.), și spații</string>
@@ -325,7 +324,6 @@
     <string name="hw_access_disclaimer">Începând cu Droidspaces v6.1.0, udevd are acces adevărat la subsistemele USB, block, input, TTY și network (rețea). Container-ul tău poate accesa hardware pe care îl utilizează Android.\n\nDacă tastatura, cardul SD, sau dispozitivele USB nu mai funcționează în Android după ce pornești un container - acela NU este un bug. Container-ul l-a luat, fiindcă ai dorit acces complet la hardware.\n\nNU raporta probleme cauzate de conflicte de hardware sau kernel panics în timp ce utilizezi acest mod.</string>
     <string name="backend_section">Backend</string>
     <string name="accent_color">Culoare de accent</string>
-    <string name="github">GitHub</string>
     <string name="ok">OK</string>
     <string name="type_container_name_to_confirm">Introduceți numele exact al containerului pentru confirmare:</string>
     <string name="pid_label">PID: %1$d</string>

@@ -40,11 +40,11 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">컨테이너</string>
     <string name="running">실행 중</string>
-    <!-- Backend Status Card -->
     <string name="backend_checking">백엔드: 확인 중...</string>
     <string name="backend_installed">백엔드: 설치됨</string>
     <string name="backend_update_available">백엔드: 업데이트 가능</string>
     <string name="backend_not_installed">백엔드: 설치되지 않음</string>
+    <!-- Backend Status Card -->
     <string name="root_unavailable">루트 액세스를 사용할 수 없습니다.</string>
     <string name="grant_root_message">droidspaces를 계속 탐색하려면 루트 액세스를 허용하세요!</string>
     <string name="unknown">알 수 없음</string>
@@ -85,7 +85,6 @@
     <string name="developer_ravindu644_role">메인테이너</string>
     <string name="telegram_channel">텔레그램 채널</string>
     <string name="contributors">기여자</string>
-    <string name="github">GitHub</string>
     <string name="source_code">소스 코드</string>
     <string name="generate_bug_report">버그 리포트 생성</string>
     <string name="generate_bug_report_description">디버깅을 위한 시스템 정보 및 로그 수집</string>
@@ -97,10 +96,10 @@
     <string name="install_container">컨테이너 설치</string>
     <string name="file_picker_error">.tar.xz 또는 .tar.gz 파일을 선택하세요. 선택됨: %1$s</string>
     <string name="file_picker_error_unknown">.tar.xz 또는 .tar.gz 파일을 선택하세요. 파일 형식을 확인할 수 없습니다.</string>
-    <string name="stopping_container">컨테이너 중지 중...</string>
     <string name="uninstalling_container">제거 중...</string>
     <string name="failed_to_stop_container">컨테이너 %1$s 중지 실패</string>
     <string name="failed_to_uninstall_container">컨테이너 %1$s 제거 실패</string>
+    <string name="stopping_container">컨테이너 중지 중...</string>
     <string name="container_uninstalled_success">컨테이너 %1$s가 성공적으로 제거되었습니다</string>
     <string name="operation_failed">작업 실패!</string>
     <string name="operation_completed_success">작업이 성공적으로 완료되었습니다!</string>
@@ -136,13 +135,13 @@
     <string name="installation_path_label">설치 경로</string>
     <string name="no_options_enabled">활성화된 추가 옵션이 없습니다</string>
     <string name="options">옵션</string>
-    <!-- Running Container Card -->
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <!-- Container Details Screen -->
     <string name="container_info">컨테이너 정보</string>
     <string name="distribution">배포판</string>
     <string name="version">버전</string>
+    <!-- Running Container Card -->
+    <!-- Container Details Screen -->
     <string name="hostname">호스트명</string>
     <string name="ip_address">IP 주소</string>
     <string name="uptime">가동 시간</string>
@@ -268,8 +267,8 @@
     <!-- Container Config Screen -->
     <string name="configuration_title">구성</string>
     <string name="next_storage">다음: 저장소</string>
-    <!-- Installation Screen -->
     <string name="installing_container">컨테이너 설치 중</string>
+    <!-- Installation Screen -->
     <string name="installation_complete">설치 완료</string>
     <string name="installation_failed">설치 실패</string>
     <string name="done">완료</string>
@@ -282,9 +281,9 @@
     <string name="no_matches">일치하는 항목 없음</string>
     <string name="empty_directory">빈 디렉터리</string>
     <string name="select_folder">폴더 선택</string>
-    <!-- Protocols -->
     <string name="cpu">CPU:</string>
     <string name="ram">RAM:</string>
+    <!-- Protocols -->
     <string name="terminal_logs">터미널 로그</string>
     <string name="installation_logs">설치 로그</string>
     <string name="terminal_label">터미널</string>
@@ -308,7 +307,7 @@
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC 사용 불가</string>
     <string name="init_system_not_available_desc">이 컨테이너에는 systemd, OpenWrt/procd 또는 OpenRC가 설치되어 있지 않습니다</string>
     <string name="fetching_services">서비스 가져오는 중...</string>
-    <string name="search_services">서비스 검색...</string>
+    <string name="search_services">서비스 검색</string>
     <string name="enabled_legend">활성화됨</string>
     <string name="disabled_legend">비활성화됨</string>
     <string name="static_legend">정적</string>
@@ -381,8 +380,8 @@
     <string name="no_output_available">출력 없음</string>
     <string name="dismiss">닫기</string>
     <string name="please_wait_hint">요청을 처리하는 동안 기다려 주세요...</string>
-    <!-- Container Users Card -->
     <string name="available_users">사용 가능한 사용자</string>
+    <!-- Container Users Card -->
     <string name="login_command_copied">사용자 %1$s의 로그인 명령이 복사되었습니다</string>
     <string name="refresh_users">사용자 새로고침</string>
     <string name="no_local_users_found">로컬 사용자를 찾을 수 없습니다</string>
@@ -408,7 +407,6 @@
     <string name="enter_size_between_4_512_gb">4에서 512GB 사이의 크기를 입력하세요</string>
     <!-- Container Log Viewer -->
     <string name="logs_title">로그: %1$s</string>
-    <string name="clear_logs">로그 지우기</string>
     <string name="copy_logs">로그 복사</string>
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">컨테이너 이름은 비워둘 수 없습니다</string>
@@ -441,12 +439,12 @@
     <string name="notification_wakelock_off">웨이크락: 꺼짐</string>
     <string name="notification_channel_name">터미널 세션</string>
     <string name="notification_channel_desc">활성 컨테이너 터미널 세션</string>
-    <!-- Sparse Image Management -->
     <string name="migrate_to_sparse_image">스파스 이미지로 마이그레이션</string>
     <string name="resize_sparse_image">스파스 이미지 크기 조정</string>
     <string name="export_container">컨테이너를 tarball로 내보내기</string>
     <string name="export_container_failed">컨테이너 %1$s 내보내기 실패</string>
     <string name="starting_export">내보내기 시작 중...</string>
+    <!-- Sparse Image Management -->
     <string name="migrate_dialog_title">스파스 이미지로 마이그레이션</string>
     <string name="resize_dialog_title">스파스 이미지 크기 조정</string>
     <string name="migrate_dialog_message">\"%1$s\"를 스파스 이미지로 마이그레이션하면 전용 ext4 파일 시스템이 생성됩니다. 이 작업은 중단될 경우 파괴적입니다. 데이터를 백업하세요.</string>
