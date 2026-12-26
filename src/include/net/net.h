@@ -30,6 +30,8 @@ struct ds_net_handshake {
 #define DS_NAT_BRIDGE "ds-br0"
 #define DS_NAT_GW_IP "172.28.0.1"
 #define DS_NAT_PREFIX 16
+/* ds_host_lock() for the NAT addresses and rules that containers share */
+#define DS_NAT_LOCK "nat"
 
 /* NAT66. One ULA /48 for everything we masquerade. RFC 4193 wants the global
  * ID random; ours is fixed (64:73:70 is "dsp") for the same reason the IPv4

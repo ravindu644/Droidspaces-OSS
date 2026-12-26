@@ -75,7 +75,7 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
                  bridge);
       }
 
-      gateway_segment_unlock(lock);
+      ds_host_unlock(lock);
     }
 
     ds_nl_close(ctx);
@@ -90,6 +90,10 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
   ds_nl_ctx_t *ctx = ds_nl_open();
   if (!ctx)
     return;
+
+  /* From deleting our veth to removing the rules: a container that starts in
+   * between would count on the rules we are about to take away. */
+  int lock = ds_host_lock(DS_NAT_LOCK);
 
   /* Bridge or bridgeless is a property of the kernel, and ds-br0 is never
    * deleted once it exists, so ask the kernel instead of trusting a flag that
@@ -123,6 +127,7 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
       ds_ipt_remove_iface_rules(AF_INET, veth_host);
       ds_ipt_remove_iface_rules(AF_INET6, veth_host);
     }
+    ds_host_unlock(lock);
     ds_nl_close(ctx);
     return;
   }
@@ -172,4 +177,5 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
   ds_ipt_remove_portforwards(cfg);
   ds_ipt_remove_ds_rules(AF_INET);
   ds_ipt_remove_ds_rules(AF_INET6);
+  ds_host_unlock(lock);
 }

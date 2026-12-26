@@ -36,10 +36,7 @@ static int prev_open(void) {
   char path[PATH_MAX];
   snprintf(path, sizeof(path), "%s/android_prev", get_workspace_dir());
   int fd = open(path, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
-  int r = -1;
-  while (fd >= 0 && (r = flock(fd, LOCK_EX)) < 0 && errno == EINTR)
-    ;
-  if (r == 0)
+  if (fd >= 0 && ds_flock_wait(fd) == 0)
     return fd;
   ds_warn("Could not lock %s: %s", path, strerror(errno));
   if (fd >= 0)
@@ -50,8 +47,8 @@ static int prev_open(void) {
 static int prev_load(int fd, struct android_prev *p) {
   char buf[160] = "";
   *p = (struct android_prev){.light = 1, .deep = 1, .phantom = "null"};
-  /* No file to ask: the defaults, which is all the stop ever knew before */
-  if (fd < 0 || pread(fd, buf, sizeof(buf) - 1, 0) <= 0)
+  /* Nothing in it: the defaults, which is all the stop ever knew before */
+  if (pread(fd, buf, sizeof(buf) - 1, 0) <= 0)
     return PREV_FRESH;
   struct android_prev saved;
   if (sscanf(buf, "%63s %d %d %d %31s", saved.boot_id, &saved.light,
@@ -62,8 +59,6 @@ static int prev_load(int fd, struct android_prev *p) {
 }
 
 static int prev_write(int fd, const char *text) {
-  if (fd < 0)
-    return -1;
   if (ftruncate(fd, 0) == 0 &&
       pwrite(fd, text, strlen(text), 0) == (ssize_t)strlen(text))
     return 0;
@@ -205,6 +200,10 @@ void android_optimizations(int enable) {
 
   struct android_prev prev;
   int fd = prev_open();
+  if (fd < 0) {
+    ds_warn("Leaving Android's Doze and phantom process settings alone.");
+    return;
+  }
   int state = prev_load(fd, &prev);
 
   /* Nothing is changed that is not written down first, and nothing counts as
@@ -228,7 +227,7 @@ void android_optimizations(int enable) {
     run_command_quiet(args2);
     char *args3[] = {"dumpsys", "deviceidle", "disable", NULL};
     run_command_quiet(args3);
-  } else if (state != PREV_CLEAN) {
+  } else if (state != PREV_CLEAN && count_running_containers(NULL, 0) == 0) {
     /* PREV_FRESH here is a container an older build started, so its values
      * are still set and the defaults undo them. */
     int up = sync_disabled() >= 0;
@@ -244,8 +243,7 @@ void android_optimizations(int enable) {
   }
 
   /* Held this long so the other side reads only what is finished */
-  if (fd >= 0)
-    close(fd);
+  close(fd);
 }
 
 /* Data partition remount (for suid support) */

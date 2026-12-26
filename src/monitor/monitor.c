@@ -457,7 +457,10 @@ reboot_loop:;
       close_and_forget(&cfg->net_ready_pipe[0]);
 
       if (cfg->net_mode == DS_NET_NAT) {
-        if (setup_veth_host_side(cfg, netns_pid) < 0) {
+        int lock = ds_host_lock(DS_NAT_LOCK);
+        int wired = setup_veth_host_side(cfg, netns_pid);
+        ds_host_unlock(lock);
+        if (wired < 0) {
           ds_warn("[NET] Monitor: setup_veth_host_side failed - "
                   "container will have no internet");
         } else {
@@ -557,6 +560,12 @@ reboot_loop:;
     }
     ds_container_unlock(lifecycle_fd);
     lifecycle_fd = -1;
+
+    /* A stop of another container may have found none running in that gap and
+     * put the host's switches back, see start.c */
+    if (cfg->selinux_permissive)
+      ds_set_selinux_permissive(1);
+    android_optimizations(1);
   }
 
   /* MONITOR waits for intermediate to complete */

@@ -69,6 +69,9 @@ void ds_container_release_supervision(void);
 void ds_container_prune_supervision(const char *name);
 int ds_container_lock_helpers(const char *name);
 void ds_container_wait_helpers(const char *name, int timeout_ms);
+int ds_flock_wait(int fd);
+int ds_host_lock(const char *what);
+void ds_host_unlock(int fd);
 
 /* recovery.c */
 int scan_containers(void);

@@ -11,6 +11,7 @@ import subprocess
 import termios
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dstest import (DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, pty_session, require_daemon,
@@ -732,6 +733,55 @@ class Image(DsTest):
         c.stop()
         self.assertNotIn(f" /mnt/Droidspaces/{c.name} ", Path("/proc/self/mountinfo").read_text())
         other.start("-i", str(img), rootfs=False)
+
+
+class SeveralAtOnce(DsTest):
+    """What containers share on the host, while several of them start, stop and restart at the same time."""
+
+    def at_once(self, *commands):
+        """Run every command at the same moment, check that each worked, and return what they printed."""
+        with ThreadPoolExecutor(len(commands)) as pool:
+            results = list(pool.map(lambda args: ds(*args), commands))
+        for args, p in zip(commands, results):
+            self.assertEqual(p.returncode, 0, f"droidspaces {' '.join(args)}\n{p.stdout}{p.stderr}")
+        return [p.stdout + p.stderr for p in results]
+
+    def test_start_restart_and_stop(self):
+        every = [self.container(f"many{i}", start=False) for i in range(6)]
+        for c in every:
+            (c.rootfs / "id").write_text(c.name + "\n")
+        self.at_once(*(["-n", c.name, "-r", str(c.rootfs), "--reset", "start"] for c in every))
+        before = [c.pid() for c in every]
+        up, down = every[:4], every[4:]
+        self.at_once(*(["-n", c.name, "restart"] for c in up[:2]), *(["-n", c.name, "stop"] for c in down))
+        self.assertEqual({n for n in running_names() if n.startswith("dstest-many")}, {c.name for c in up})
+        for c, old in zip(up, before):
+            self.assertEqual(c.sh("cat /id; hostname").split(), [c.name, c.name])
+            self.assertIn("eth0", c.links())
+            self.assertEqual(c.pid() == old, c not in up[:2])
+        self.at_once(*(["-n", c.name, "stop"] for c in up), *(["-n", c.name, "start"] for c in down))
+        self.assertEqual({n for n in running_names() if n.startswith("dstest-many")}, {c.name for c in down})
+
+    def test_first_starts_never_share_an_address(self):
+        # These two names hash to the same address, so both starts look at it first
+        pair = [self.container(tag, start=False) for tag in ("same29", "same2584")]
+        for _ in range(3):
+            self.at_once(*(["-n", c.name, "-r", str(c.rootfs), "--reset", "start"] for c in pair))
+            self.assertNotEqual(*(c.info()["nat_ip"] for c in pair))
+            self.at_once(*(["-n", c.name, "stop"] for c in pair))
+
+    def test_images_never_race_for_a_loop_device(self):
+        if shutil.which("mkfs.ext4") is None:
+            self.skipTest("mkfs.ext4 not installed")
+        every = [self.container(f"loop{i}", start=False) for i in range(8)]
+        for c in every:
+            subprocess.run(["truncate", "-s", "96M", str(c.work / "root.img")], check=True)
+            subprocess.run(["mkfs.ext4", "-q", "-F", "-d", str(c.rootfs), str(c.work / "root.img")], check=True)
+        for _ in range(3):
+            for out in self.at_once(*(["-n", c.name, "-i", str(c.work / "root.img"), "--net=none", "--reset", "start"]
+                                      for c in every)):
+                self.assertNotIn("LOOP_SET_FD", out)
+            self.at_once(*(["-n", c.name, "stop"] for c in every))
 
 
 class Records(DsTest):

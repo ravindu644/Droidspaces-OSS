@@ -163,6 +163,20 @@ void ds_net_setup_android_routing(ds_nl_ctx_t *ctx) {
             "- container reachability may be degraded");
 }
 
+/* 1 when a rule of ours is missing. Only a definite answer counts: -1 is
+ * "tables unreadable", where a blind reinstall through the binary fallbacks
+ * would stack duplicates. */
+static int netfilter_rules_missing(void) {
+  const char *iface = host_filter_iface();
+  return iface[0] &&
+         (ds_ipt_host_rules_present(AF_INET, iface, DS_DEFAULT_SUBNET,
+                                    g_host_port_forward_count >
+                                        g_host_port_forward6_count) == 0 ||
+          (g_host_nat6 &&
+           ds_ipt_host_rules_present(AF_INET6, iface, DS_NAT6_SUBNET,
+                                     g_host_port_forward6_active) == 0));
+}
+
 /* Re-probe which uplink is active and update the ip rule if needed. */
 void do_uplink_reprobe(void) {
   ds_nl_ctx_t *ctx = ds_nl_open();
@@ -190,25 +204,23 @@ void do_uplink_reprobe(void) {
 
   /* The netfilter set is gated behind a fork-free probe of every rule in it:
    * the port-forward helpers shell out to the iptables binary, so they must
-   * not run every cycle.  Only 0 means
-   * "something is definitely missing"; -1 is "tables unreadable", where a
-   * blind reinstall through those binary fallbacks would stack duplicates. */
-  const char *iface = host_filter_iface();
-  int reinstall =
-      iface[0] &&
-      (ds_ipt_host_rules_present(AF_INET, iface, DS_DEFAULT_SUBNET,
-                                 g_host_port_forward_count >
-                                     g_host_port_forward6_count) == 0 ||
-       (g_host_nat6 &&
-        ds_ipt_host_rules_present(AF_INET6, iface, DS_NAT6_SUBNET,
-                                  g_host_port_forward6_active) == 0));
-  if (reinstall) {
-    ds_warn("[NET] Route monitor: host netfilter rules are missing "
-            "(netd restart or firewall app?) - reinstalling");
-    install_netfilter_rules();
+   * not run every cycle.  Every container's monitor finds the same rules
+   * missing at the same moment, so look again under the lock: the first one
+   * has put the shared ones back. */
+  int reinstall = netfilter_rules_missing();
+  int ports6 = g_host_port_forward6_count > 0 && g_host_nat6;
+  if (reinstall || ports6) {
+    int lock = ds_host_lock(DS_NAT_LOCK);
+    reinstall = reinstall && netfilter_rules_missing();
+    if (reinstall) {
+      ds_warn("[NET] Route monitor: host netfilter rules are missing "
+              "(netd restart or firewall app?) - reinstalling");
+      install_netfilter_rules();
+    }
+    if (ports6)
+      sync_ipv6_portforwards(reinstall);
+    ds_host_unlock(lock);
   }
-  if (g_host_port_forward6_count > 0 && g_host_nat6)
-    sync_ipv6_portforwards(reinstall);
 
   /* Everything below points Android's per-network tables at the uplink. A
    * Linux host has one main table, which already follows the default route. */

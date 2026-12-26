@@ -63,7 +63,6 @@ int setup_nat6_host(ds_nl_ctx_t *ctx, struct ds_config *cfg,
 void ds_net_setup_android_routing(ds_nl_ctx_t *ctx);
 void do_uplink_reprobe(void);
 int gateway_segment_lock(const char *bridge);
-void gateway_segment_unlock(int fd);
 pid_t gateway_pid_of(const char *name);
 int gateway_wire_client(struct ds_config *cfg, pid_t client_pid,
                         pid_t gateway_pid);
