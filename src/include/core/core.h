@@ -11,6 +11,7 @@
 /* exec.c */
 int run_command_quiet(char *const argv[]);
 int run_command_log(char *const argv[]);
+int run_command_output(char *const argv[], char *out, size_t size);
 void ds_oom_protect(void);
 void ds_oom_unprotect(void);
 void ds_reset_signals(void);

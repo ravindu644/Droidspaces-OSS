@@ -580,7 +580,7 @@ influenced, copy the `ds_bind_mount_socket` pattern: open with `O_NOFOLLOW|O_CLO
 
 | Symbol | Use it when |
 | --- | --- |
-| `run_command_quiet`, `run_command_log` | Running an external binary. These are the only sanctioned way. There is no `system()` in this tree |
+| `run_command_quiet`, `run_command_log`, `run_command_output` | Running an external binary. These are the only sanctioned way. There is no `system()` in this tree |
 | `ds_spawn_daemon(child_fn, user_data, log_file, tag, label)` | Forking a long-lived helper. Waits on a ready pipe until it is up and attaches a log relay |
 | `ds_daemon_child_preamble()` | First call inside such a child, while still root |
 | `ds_oom_protect()` | Best effort OOM score protection |
