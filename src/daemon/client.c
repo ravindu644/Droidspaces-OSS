@@ -46,14 +46,14 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
   if (!cmd)
     cmd = "";
 
-  int is_enter = strcmp(cmd, "enter") == 0;
+  int is_enter = strcmp(cmd, "enter") == 0 || strcmp(cmd, "console") == 0;
   int is_boot = strcmp(cmd, "start") == 0 || strcmp(cmd, "restart") == 0;
   int interactive = is_enter || is_boot || strcmp(cmd, "run") == 0;
   int has_tty = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
 
   if (interactive && !has_tty) {
     if (is_enter) {
-      ds_error("Interactive terminal is required for the enter command\n");
+      ds_error("Interactive terminal is required for the %s command\n", cmd);
       return 1;
     }
     /* Strip -f/--foreground; start_rootfs() will warn and flip the switch. */

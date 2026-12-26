@@ -359,6 +359,7 @@ int main(int argc, char **argv) {
                           strcmp(discovered_cmd, "pid") == 0 ||
                           strcmp(discovered_cmd, "info") == 0 ||
                           strcmp(discovered_cmd, "enter") == 0 ||
+                          strcmp(discovered_cmd, "console") == 0 ||
                           strcmp(discovered_cmd, "run") == 0));
 
   int loaded = 0;
@@ -547,6 +548,11 @@ int main(int argc, char **argv) {
   if (strcmp(cmd, "enter") == 0) {
     const char *user = (optind + 1 < argc) ? argv[optind + 1] : "root";
     ret = enter_rootfs(&cfg, user);
+    goto cleanup;
+  }
+
+  if (strcmp(cmd, "console") == 0) {
+    ret = ds_console_command(&cfg);
     goto cleanup;
   }
 

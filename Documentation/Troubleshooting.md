@@ -199,7 +199,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 1. Run `droidspaces check` and note anything marked missing.
 2. Read the container's log: the log icon on its card in the app, or `Logs/<name>/` in the workspace.
-3. From the CLI, start with `--foreground` to watch the boot on your terminal.
+3. From the CLI, start with `--foreground` to watch the boot on your terminal, or attach to a running container's [console](Linux-CLI.md#console).
 4. In the app, **Settings**, **Generate a bug report** collects logs and device details into one file.
 5. Ask in the [Telegram discussion group](https://t.me/DroidspacesDiscussion) or open a [GitHub issue](https://github.com/ravindu644/Droidspaces-OSS/issues) with that file attached.
 

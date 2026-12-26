@@ -252,7 +252,7 @@ Chosen once, when the container is installed.
 
 **Hostname.** `--hostname=NAME`, key `hostname`. Defaults to the container name.
 
-**Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up.
+**Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up. A container that runs in the background has the same console: [`console`](Linux-CLI.md#console) attaches to it and leaves it again without stopping anything.
 
 ---
 

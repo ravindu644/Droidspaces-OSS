@@ -534,7 +534,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     ds_container_unlock(*lock_fd);
     *lock_fd = -1;
 
-    int ret = console_monitor_loop(cfg->console_fwd[0], monitor_pid, cfg);
+    int ret = console_monitor_loop(cfg->console_fwd[0], cfg, 0);
     close(cfg->console_fwd[0]);
     cfg->console_fwd[0] = -1;
     free_config_env_vars(cfg);

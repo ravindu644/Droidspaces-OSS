@@ -171,9 +171,9 @@ struct ds_config {
   struct ds_tty_info console;
   /* The console travels on these socketpairs. Init allocates it from the
    * container's own devpts and sends the pair up console_sock[1]; the monitor
-   * reads [0] and keeps a copy. A foreground start also gets the pair, over
-   * console_fwd[1]; only the start command holds console_fwd[0], so once it
-   * is gone the monitor sees end of file there and adopts the console. */
+   * reads [0]. Its command socket's thread passes the clients of the console
+   * command the same way. A foreground start is a client too: the monitor
+   * holds console_fwd[1], only the start command holds [0]. */
   int console_sock[2];
   int console_fwd[2];
 
