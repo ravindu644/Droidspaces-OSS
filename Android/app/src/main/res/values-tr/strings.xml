@@ -4,7 +4,6 @@
     <string name="get_started">Başla</string>
     <string name="checking_root">Root erişimi kontrol ediliyor...</string>
     <string name="root_denied">Root Erişimi Reddedilmiş</string>
-    <string name="root_required_message">Konteynerleri yönetmek için root erişimi gerekir.</string>
     <string name="check_root_access">Root Erişimini Kontrol Et</string>
     <string name="skip">Atla</string>
     <string name="continue_button">Devam et</string>
@@ -30,17 +29,9 @@
     <string name="language">Dil</string>
     <string name="system_default">Sistem Varsayılanı</string>
     <string name="follow_system_theme">Sistem Temasına Uyum Sağla</string>
-    <string name="follow_system_theme_description">Sistem temasına otomatik olarak uyarla</string>
     <string name="dark_theme">Karanlık Tema</string>
-    <string name="dark_theme_description">Karanlık Temayı Etkinleştir</string>
     <string name="amoled_mode">AMOLED Modu</string>
-    <string name="amoled_mode_description">OLED ekranlar için saf siyah arka plan</string>
-    <string name="dynamic_color">Sistemin Varsayılan Renk Paletini Uygula</string>
-    <string name="dynamic_color_description">Android 12 ve üzeri sürümlerde Monet tema sistemini (Material You) kullan</string>
     <string name="daemon_mode">Arka Plan Modu</string>
-    <string name="daemon_mode_description">Droidspaces\'i, Magisk/APatch, GrapheneOS vb. kaynaklı seccomp engellemelerini aşmak için kalıcı bir sistem düzeyinde arka plan hizmeti olarak çalıştırın. Bu, userspace komutlarını çalıştırarak yüksek ayrıcalıklı işlemleri mümkün kılar (Yeniden başlatma gereklidir).</string>
-    <string name="symlink_integration">Droidspaces\'i terminale entegre edin</string>
-    <string name="symlink_integration_description">Android root shellde droidspaces komutuna erişmek için /system/bin dizininde bir symlink oluşturun. UYARI: Mount sisteminiz overlayfs meta modülleri ise, bu seçeneği etkinleştirmek bootloopa neden olur. Bu seçeneği yalnızca Magic Mount tabanlı mount sistemi kullanırken kullanın (Yeniden başlatma gereklidir)</string>
     <string name="about_section">Hakkında</string>
     <string name="about_droidspaces">Droidspaces Hakkında</string>
     <string name="about_description">Android için LXC benzeri konteyner yöneticisi</string>

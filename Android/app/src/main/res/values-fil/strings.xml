@@ -3,7 +3,6 @@
     <string name="get_started">Magsimula</string>
     <string name="checking_root">Sinusuri ang root access…</string>
     <string name="root_denied">Tinanggihan ang Root Access</string>
-    <string name="root_required_message">Kailangan ang root access upang pamahalaan ang mga container.</string>
     <string name="check_root_access">Suriin ang Root Access</string>
     <string name="skip">Laktawan</string>
     <string name="continue_button">Magpatuloy</string>
@@ -29,13 +28,8 @@
     <string name="language">Wika</string>
     <string name="system_default">Default ng System</string>
     <string name="follow_system_theme">Sundin ang Tema ng System</string>
-    <string name="follow_system_theme_description">Awtomatikong itugma sa tema ng system</string>
     <string name="dark_theme">Dark Theme</string>
-    <string name="dark_theme_description">Paganahin ang dark theme</string>
     <string name="amoled_mode">AMOLED Mode</string>
-    <string name="amoled_mode_description">Purong itim na background para sa mga OLED display</string>
-    <string name="dynamic_color">Ilapat ang Default na Color Palette ng System</string>
-    <string name="dynamic_color_description">Gamitin ang Android 12+ Monet theming (Material You)</string>
     <string name="about_section">Tungkol sa</string>
     <string name="about_droidspaces">Tungkol sa Droidspaces</string>
     <string name="about_description">LXC-Style na container manager para sa Android</string>

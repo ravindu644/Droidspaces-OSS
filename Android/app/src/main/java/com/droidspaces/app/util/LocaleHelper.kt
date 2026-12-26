@@ -1,7 +1,6 @@
 package com.droidspaces.app.util
 
 import android.content.Context
-import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.droidspaces.app.R

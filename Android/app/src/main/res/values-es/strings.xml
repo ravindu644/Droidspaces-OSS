@@ -3,7 +3,6 @@
     <string name="get_started">Comenzar</string>
     <string name="checking_root">Verificando acceso root…</string>
     <string name="root_denied">Acceso Root Denegado</string>
-    <string name="root_required_message">Se requiere acceso root para administrar contenedores.</string>
     <string name="check_root_access">Verificar Acceso Root</string>
     <string name="skip">Saltar</string>
     <string name="continue_button">Continuar</string>
@@ -27,13 +26,8 @@
     <string name="copy">Copiar</string>
     <string name="appearance_section">Apariencia</string>
     <string name="follow_system_theme">Seguir tema del sistema</string>
-    <string name="follow_system_theme_description">Usar siempre el mismo tema del sistema</string>
     <string name="dark_theme">Modo Oscuro</string>
-    <string name="dark_theme_description">Activar modo oscuro</string>
     <string name="amoled_mode">Modo AMOLED</string>
-    <string name="amoled_mode_description">Fondo negro para pantallas AMOLED</string>
-    <string name="dynamic_color">Aplicar paleta de color por defecto del sistema</string>
-    <string name="dynamic_color_description">Usar colores dinámicos (Monet) de Android 12+ (Material You)</string>
     <string name="language">Idioma</string>
     <string name="system_default">Predeterminado del sistema</string>
     <string name="about_section">Acerca de</string>
@@ -169,8 +163,6 @@
     <string name="feat_overhead_desc">Habla directamente con el kernel de Linux host. Sin hipervisor, sin capa de máquina virtual.</string>
     <string name="feat_unkillable_title">No matable por diseño</string>
     <string name="feat_unkillable_desc">Soporta la integración init.rc nativa y daemons espacio a 2 capas. Completamente ‘inmatable’.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC en PID 1</string>
-    <string name="feat_init_desc">Soporte completo del sistema de init. Gestión real de servicios, no un entorno simulado.</string>
     <string name="feat_isolation_title">Aislamiento completo</string>
     <string name="feat_isolation_desc">Árbol privado PID, tabla de montaje, nombre del host, IPC y jerarquía de ‘cgrous’ por contenedor.</string>
     <string name="feat_hardware_title">Acceso completo de hardware/GPU</string>
@@ -179,14 +171,9 @@
     <string name="feat_privileged_desc">Relaja barreras de seguridad con modo privilegiado para usuarios avanzados.</string>
     <string name="feat_autoboot_title">Arranque automático al encender</string>
     <string name="feat_autoboot_desc">Inicio automático de contenedores al arranque, incluso si la pantalla está bloqueada y los datos están cifrados.</string>
-    <string name="kernel_requirements_nongki">Requisitos del kernel sin GRI (≤4.19)</string>
-    <string name="kernel_requirements_gki">Requisitos del kernel GRI (≥5.4)</string>
     <string name="guide">Guía</string>
     <string name="accent_color">Color de acento</string>
     <string name="daemon_mode">Modo de dæmonio</string>
-    <string name="daemon_mode_description">Ejecutar Droidspaces como un daemon persistente a nivel de sistema para evitar bloques de seccomp de Magisk/APatch, GrapheneOS, etc. Esto permite operaciones de alto privilegio al buscar y ejecutar comandos desde el espacio de usuario (Reinicio requerido).</string>
-    <string name="symlink_integration">Integra Droidspaces a la ruta de sistema</string>
-    <string name="symlink_integration_description">Cree un enlace en /system/bin para acceder al comando droidspaces en Android root shell. ADVERTENCIA: ESTE CAUSES BUCLE DE ARRANQUE SI SU MONTADO DEL SISTEMA ES SOBRECARGADO. Únicamente utilice esta opción cuando use el sistema de montaje basado en Magic Mount (Reinicio requerido)</string>
     <string name="source_code">Código fuente</string>
     <string name="generate_bug_report">Generar un informe de fallo</string>
     <string name="generate_bug_report_description">Recoge informe del sistema y bitácoras para depuración</string>

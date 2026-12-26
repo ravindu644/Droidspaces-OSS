@@ -5,7 +5,6 @@
     <!-- Root Check Screen -->
     <string name="checking_root">रूट एक्सेस की जांच की जा रही है…</string>
     <string name="root_denied">रूट एक्सेस अस्वीकृत</string>
-    <string name="root_required_message">कंटेनरों को प्रबंधित करने के लिए रूट एक्सेस आवश्यक है।</string>
     <string name="check_root_access">रूट एक्सेस जांचें</string>
     <string name="skip">छोड़ें</string>
     <string name="continue_button">जारी रखें</string>
@@ -35,13 +34,8 @@
     <string name="language">भाषा</string>
     <string name="system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="follow_system_theme">सिस्टम थीम का पालन करें</string>
-    <string name="follow_system_theme_description">स्वतः सिस्टम थीम से मेल करें</string>
     <string name="dark_theme">डार्क थीम</string>
-    <string name="dark_theme_description">डार्क थीम सक्षम करें</string>
     <string name="amoled_mode">AMOLED मोड</string>
-    <string name="amoled_mode_description">OLED डिस्प्ले के लिए पूर्ण काला बैकग्राउंड</string>
-    <string name="dynamic_color">सिस्टम का डिफ़ॉल्ट रंग पैलेट लागू करें</string>
-    <string name="dynamic_color_description">Android 12+ Monet थीमिंग (Material You) का उपयोग करें</string>
     <string name="about_section">परिचय</string>
     <string name="about_droidspaces">Droidspaces के बारे में</string>
     <string name="about_description">Android के लिए LXC-शैली का कंटेनर मैनेजर</string>
@@ -196,8 +190,6 @@
     <string name="feat_overhead_desc">सीधे होस्ट Linux kernel से संपर्क करता है। कोई hypervisor नहीं, कोई virtual machine लेयर नहीं।</string>
     <string name="feat_unkillable_title">डिज़ाइन से अवध्य</string>
     <string name="feat_unkillable_desc">नेटिव init.rc एकीकरण और दो स्तरीय userspace daemons को सपोर्ट करता है। पूरी तरह से अमर।</string>
-    <string name="feat_init_title">systemd / Open RC को PID 1 के तौर पर</string>
-    <string name="feat_init_desc">पूर्ण init system समर्थन । वास्तविक service management, नकली वातावरण नहीं।</string>
     <string name="feat_isolation_title">पूर्ण आइसोलेशन</string>
     <string name="help_card_title">Droidspaces में नए हैं?</string>
 </resources>

@@ -11,8 +11,6 @@
     <string name="feat_overhead_desc">Sử dụng giao thức trực tiếp với nhân Linux. Không ảo hóa và cũng chẳng có lớp máy ảo nào cả.</string>
     <string name="feat_unkillable_title">Lớp thiết kế bất khả xâm phạm</string>
     <string name="feat_unkillable_desc">Hỗ trợ tích hợp init.rc chuẩn gốc (native) và hai lớp userspace daemon, lớp thiết kế hoàn toàn bất khả chiến bại.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC / runit chạy trên PID 1</string>
-    <string name="feat_init_desc">Hỗ trợ đầy đủ hệ thống init. Chạy trình quản lý dịch vụ thật, không phải là môi trường giả lập với trình quản lý dịch vụ ảo.</string>
     <string name="feat_isolation_title">Chạy độc lập hoàn toàn</string>
     <string name="feat_isolation_desc">Cấu trúc PID riêng biệt, các liên kết hệ thống, hostname, IPC hay cgroup được phân cấp rõ ràng cho từng container.</string>
     <string name="feat_hardware_title">Đầy đủ quyền truy cập vào các phần cứng / GPU</string>
@@ -24,7 +22,6 @@
     <string name="root_access_title">Quyền truy cập root</string>
     <string name="checking_root">Đang kiểm tra quyền truy cập vào root...</string>
     <string name="root_denied">Truy cập root đã bị từ chối</string>
-    <string name="root_required_message">Quyền truy cập root là điều kiện bắt buộc để có thể quản lý các container.</string>
     <string name="check_root_access">Kiểm tra quyền truy cập root</string>
     <string name="root_access_body">Droidspaces cần root để tạo các container. Trình quản lý root sẽ hỏi bạn để cho phép truy cập vào nó.</string>
     <string name="skip">Bỏ qua</string>

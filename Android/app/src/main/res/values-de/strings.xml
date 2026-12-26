@@ -7,7 +7,6 @@
     <!-- Root Check Screen -->
     <string name="checking_root">Überprüfe Root-Zugriff…</string>
     <string name="root_denied">Root-Zugriff verweigert</string>
-    <string name="root_required_message">Root-Zugriff wird benötigt, um Container zu verwalten.</string>
     <string name="check_root_access">Root-Zugriff prüfen</string>
     <string name="skip">Überspringen</string>
     <string name="continue_button">Weiter</string>
@@ -37,13 +36,8 @@
     <string name="language">Sprache</string>
     <string name="system_default">Systemstandard</string>
     <string name="follow_system_theme">Systemthema übernehmen</string>
-    <string name="follow_system_theme_description">Automatisch das Systemthema übernehmen</string>
     <string name="dark_theme">Dunkles Thema</string>
-    <string name="dark_theme_description">Dunkles Thema aktivieren</string>
     <string name="amoled_mode">AMOLED-Modus</string>
-    <string name="amoled_mode_description">Reiner schwarzer Hintergrund für OLED-Displays</string>
-    <string name="dynamic_color">System-Standardfarbpalette anwenden</string>
-    <string name="dynamic_color_description">Android 12+ Monet-Theming (Material You) verwenden</string>
     <string name="about_section">Über</string>
     <string name="about_droidspaces">Über Droidspaces</string>
     <string name="about_description">LXC-ähnlicher Container-Manager für Android</string>
@@ -199,8 +193,6 @@
     <string name="feat_overhead_desc">Kommuniziert direkt mit dem Host Linux-Kernel. Kein Hypervisor, keine Virtualisierungsschicht.</string>
     <string name="feat_unkillable_title">Von Grund auf unkillbar</string>
     <string name="feat_unkillable_desc">Unterstützt die native Integration von init.rc und zweistufige Daemons im Userspace. Absolut unkillbar.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC mit PID 1</string>
-    <string name="feat_init_desc">Vollständige Unterstützung des Init-Systems. Echte Dienstverwaltung, keine simulierte Umgebung.</string>
     <string name="feat_isolation_title">Vollständige Isolation</string>
     <string name="feat_isolation_desc">Privater PID-Baum, Einhängepunkte, Hostname, IPC und cgroup-Hierarchie pro Container.</string>
     <string name="feat_hardware_title">Voller Hardware/GPU Zugriff</string>
@@ -209,13 +201,8 @@
     <string name="feat_privileged_desc">Lockerung der Sicherheitsbeschränkungen im Privilegierten Modus für fortgeschrittene Benutzer.</string>
     <string name="feat_autoboot_title">Automatischer Start beim Einschalten</string>
     <string name="feat_autoboot_desc">Container beim Systemstart automatisch starten, auch wenn der Bildschirm gesperrt und die Daten verschlüsselt sind.</string>
-    <string name="kernel_requirements_nongki">Anforderungen an Nicht-GKI-Kernel (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">Anforderungen an GKI-Kernel (&gt;=5.4)</string>
     <string name="guide">Anleitung</string>
     <string name="daemon_mode">Daemon Modus</string>
-    <string name="daemon_mode_description">Führt Droidspaces als permanenten Daemon auf Systemebene aus, um Seccomp-Sperren von Magisk/APatch, GrapheneOS usw. zu umgehen. Dies ermöglicht Vorgänge mit hohen Berechtigungen, indem Befehle aus dem Userspace abgerufen und ausgeführt werden (Neustart erforderlich).</string>
-    <string name="symlink_integration">Droidspaces in den Systempfad integrieren</string>
-    <string name="symlink_integration_description">Erstellt einen Symlink unter /system/bin, um in der Android-Root-Shell auf den Befehl „droidspaces“ zugreifen zu können. WARNUNG: DIE AKTIVIERUNG DIESER OPTION FÜHRT ZU EINEM BOOTLOOP, WENN IHR MOUNT-SYSTEM AUF OVERLAYFS-Meta-Modulen BASIERT. Verwenden Sie diese Option nur, wenn Sie ein auf Magic Mount basierendes Mount-System nutzen (Neustart erforderlich)</string>
     <string name="source_code">Quellcode</string>
     <string name="generate_bug_report">Fehlerbericht erstellen</string>
     <string name="generate_bug_report_description">Systeminformationen und Protokolle zur Fehlerbehebung erfassen</string>
@@ -345,9 +332,6 @@
     <string name="read_only">Schreibgeschützt</string>
     <string name="auto_boot_priority">Autostart-Priorität</string>
     <string name="auto_boot_priority_description">Reihenfolge in der die Autostart Container starten</string>
-    <string name="auto_boot_priority_hint">Ziehen zum Neuanordnen. Die Container werden von oben nach unten gestartet – ein Gateway (z. B. OpenWrt) an erster Stelle einfügen, damit es vor den Containern startet, die Daten über dieses Gateway weiterleiten.</string>
-    <string name="auto_boot_priority_empty">Kein Container mit aktivierten Autostart vorhanden.</string>
-    <string name="reorder_handle">Ziehen zum Neuanordnen</string>
     <string name="network_mode_gateway">Gateway (Virtueller Router)</string>
     <string name="network_mode_gateway_short">Gateway</string>
     <string name="gateway_settings_description">Diesen Container über einen anderen Container weiterleiten, der als Router fungiert (z. B. OpenWrt).</string>

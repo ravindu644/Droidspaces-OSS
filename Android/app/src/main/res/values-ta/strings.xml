@@ -8,7 +8,6 @@
     <string name="tarball_label">தார்பால்</string>
     <string name="close">மூடு</string>
     <string name="about_description">ஆண்ட்ராய்டு க்கான LXC-பாணி கொள்கலன் மேலாளர்</string>
-    <string name="amoled_mode_description">OLED காட்சிகளுக்கான தூய கருப்பு பின்னணி</string>
     <string name="developer_ravindu644_role">பராமரிப்பாளர்</string>
     <string name="save_changes">மாற்றங்களைச் சேமிக்கவும்</string>
     <string name="migrate_dialog_message">\"%1$s\" ஐ ஒரு சிறிய படத்திற்கு மாற்றுவது ஒரு பிரத்யேக ext4 கோப்பு முறைமையை உருவாக்கும். இந்த செயல்பாடு குறுக்கிடப்பட்டால் அழிவுகரமானது. உங்கள் தரவை காப்புப் பிரதி எடுக்கவும்.</string>
@@ -22,7 +21,6 @@
     <string name="repo_custom_url_invalid">முகவரி கண்டிப்பாக https:// உடன் தொடங்க வேண்டும்</string>
     <string name="i_understand_caps">நான் எந்த பிழைகளையும் புகாரளிக்க மாட்டேன்</string>
     <string name="force_cgroupv1">Force Cgroup V1</string>
-    <string name="dynamic_color_description">ஆண்ட்ராய்டு 12+ Monet தீமிங்கைப் பயன்படுத்தவும் (மெட்டீரியல் யூ)</string>
     <string name="init_system">Init அமைப்பு</string>
     <string name="error_container_name_invalid">கொள்கலனில் எழுத்துக்கள், எண்கள், ஐபன்கள் (-), அடிக்கோடுகள் (_), புள்ளிகள் (.) மற்றும் இடைவெளிகள் மட்டுமே இருக்க வேண்டும்</string>
     <string name="feat_hardware_title">முழு வன்பொருள்/சிபியு அணுகல்</string>
@@ -57,7 +55,6 @@
     <string name="no_containers_installed">கொள்கலன்கள் நிறுவப்படவில்லை</string>
     <string name="select_user_to_enter">கொள்கலனை உள்ளிட பயனரைத் தேர்ந்தெடுக்கவும்:</string>
     <string name="error_gateway_required">நுழைவாயில் கொள்கலனைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC என PID 1</string>
     <string name="ip_address">ஐபி முகவரி</string>
     <string name="repo_banner_title">\"Droidspaces உருவாக்குபவர்கள்\" கீழ் Rootfs tarballs திறந்த மூல மற்றும் வெளிப்படையானவை.</string>
     <string name="repo_banner_tap">இந்தக் கார்டைத் தட்டுவதன் மூலம் எங்கள் மாற்றங்களை நீங்கள் கைமுறையாகப் பதிவிறக்கலாம் அல்லது ஆய்வு செய்யலாம்.</string>
@@ -65,9 +62,7 @@
     <string name="error_gateway_self">ஒரு கொள்கலன் அதன் சொந்த நுழைவாயிலாக இருக்க முடியாது</string>
     <string name="custom_init">விருப்ப துவக்கம்</string>
     <string name="repo_retry">மீண்டும் முயற்சிக்கவும்</string>
-    <string name="follow_system_theme_description">கணினி கருப்பொருள் தானாக பொருந்தும்</string>
     <string name="about_section">பற்றி</string>
-    <string name="kernel_requirements_gki">GKI கர்னல் தேவைகள் (&gt;=5.4)</string>
     <string name="static_ip_description">172.28.x.x சப்நெட்டில் இந்தக் கொள்கலனுக்கான நிலையான IPv4 ஐ அமைக்கவும். முதல் துவக்கத்தில் தானாக ஒதுக்க அதை காலியாக விடவும்.</string>
     <string name="gateway_net">லேன் பெயர்</string>
     <string name="gpu_access_description">GPU முனைகளை தனிமைப்படுத்தப்பட்ட / dev இல் பிரதிபலிக்கவும் (முழு வன்பொருள் பாச்த்ரூ இல்லை)</string>
@@ -91,10 +86,8 @@
     <string name="requirements_check_completed_successfully">தேவைகள் சரிபார்ப்பு வெற்றிகரமாக முடிந்தது</string>
     <string name="hardware_access_description">முழு வன்பொருள் அணுகல்</string>
     <string name="repo_refresh">புதுப்பிப்பு</string>
-    <string name="feat_init_desc">முழு init கணினி உதவி. உண்மையான பணி மேலாண்மை, உருவகப்படுத்தப்பட்ட சூழல் அல்ல.</string>
     <string name="disabled_legend">முடக்கப்பட்டது</string>
     <string name="volatile_option">வெடிமையுடைய</string>
-    <string name="auto_boot_priority_empty">எந்த கொள்கலன்களும் ரன் அட் பூட்டில் இயக்கப்படவில்லை.</string>
     <string name="gateway_container">நுழைவாயில் கொள்கலன்</string>
     <string name="kernel_requirements">கர்னல் தேவைகள்</string>
     <string name="copy">நகலெடு</string>
@@ -132,8 +125,6 @@
     <string name="hardware_access">வன்பொருள் அணுகல்</string>
     <string name="back">பின்</string>
     <string name="start_container_first">அதை இங்கே பார்க்க முதலில் ஒரு கொள்கலனைத் தொடங்கவும்</string>
-    <string name="daemon_mode_description">Magisk/APatch, GrapheneOS, போன்றவற்றிலிருந்து seccomp பிளாக்சைத் தவிர்க்க, Droidspaces ஒரு நிலையான கணினி-நிலை டீமானாக இயக்கவும். இது பயனர் இடத்திலிருந்து கட்டளைகளைப் பெற்று இயக்குவதன் மூலம் உயர்-சலுகை செயல்பாடுகளை செயல்படுத்துகிறது (மறுதொடக்கம் தேவை).</string>
-    <string name="reorder_handle">மறுவரிசைப்படுத்த இழுக்கவும்</string>
     <string name="start">தொடங்கு</string>
     <string name="maximum_size_512gb">அதிகபட்ச அளவு 512 சிபி</string>
     <string name="container_name_label">கொள்கலன் பெயர் *</string>
@@ -185,7 +176,6 @@
     <string name="empty_directory">வெற்று அடைவு</string>
     <string name="no_static_services">நிலையான சேவைகள் இல்லை</string>
     <string name="contributors">பங்களிப்பாளர்கள்</string>
-    <string name="dark_theme_description">இருண்ட கருப்பொருள் இயக்கவும்</string>
     <string name="operation_failed">ஆபரேசன் தோல்வி!</string>
     <string name="network_mode_host">விருந்தோம்பி</string>
     <string name="add_port_forward">துறைமுகம் முன்னோக்கி சேர்க்கவும்</string>
@@ -198,7 +188,6 @@
     <string name="notification_channel_desc">செயலில் உள்ள கொள்கலன் முனைய அமர்வுகள்</string>
     <string name="disable_service">முடக்கு</string>
     <string name="network_mode_gateway">கேட்வே (மெய்நிகர் திசைவி)</string>
-    <string name="dynamic_color">கணினியின் இயல்புநிலை வண்ணத் தட்டுகளைப் பயன்படுத்தவும்</string>
     <string name="custom_init_placeholder">/sbin/init (இயல்புநிலை)</string>
     <string name="root_access_not_available_description">ரூட் அணுகல் இல்லாததால் இந்தப் பக்கம் முடக்கப்பட்டுள்ளது</string>
     <string name="repo_custom_add">குழுசேர்</string>
@@ -218,7 +207,6 @@
     <string name="android_version">ஆண்ட்ராய்டு பதிப்பு</string>
     <string name="error_invalid_range_format">தவறான வரம்பு வடிவம் (START-END)</string>
     <string name="terminal">முனையத்தில்</string>
-    <string name="symlink_integration">கணினி பாதையில் Droidspaces ஐ ஒருங்கிணைக்கவும்</string>
     <string name="operation_failed_title">ஆபரேசன் தோல்வியடைந்தது</string>
     <string name="repo_manager_subtitle">தனிப்பயன் rootfs.json ஊட்டங்களுக்கு குழுசேரவும்.</string>
     <string name="dark_theme">இருண்ட கருப்பொருள்</string>
@@ -228,7 +216,6 @@
     <string name="selinux_permissive">SELinux இசைவு</string>
     <string name="disable_ipv6">IPv6 ஐ முடக்கு</string>
     <string name="next_storage">அடுத்து: சேமிப்பு</string>
-    <string name="kernel_requirements_nongki">GKI அல்லாத கர்னல் தேவைகள் (&lt;=4.19)</string>
     <string name="fetching_services">சேவைகளைப் பெறுகிறது...</string>
     <string name="copy_logs">பதிவுகளை நகலெடுக்கவும்</string>
     <string name="refresh">புதுப்பிப்பு</string>
@@ -264,8 +251,6 @@
     <string name="requirements_check_title">தேவைகள் சரிபார்ப்பு</string>
     <string name="repo_cancel">ரத்துசெய்</string>
     <string name="gpu_access">GPU அணுகல்</string>
-    <string name="root_required_message">கொள்கலன்களை நிர்வகிக்க ரூட் அணுகல் தேவை.</string>
-    <string name="auto_boot_priority_hint">மறுவரிசைப்படுத்த இழுக்கவும். கொள்கலன்கள் மேலிருந்து கீழாகத் தொடங்குகின்றன - முதலில் ஒரு நுழைவாயிலை (எ.கா. OpenWrt) வைக்கவும், அதனால் அதன் வழியாக செல்லும் கொள்கலன்களுக்கு முன் அது பூட் ஆகும்.</string>
     <string name="no_disabled_services">முடக்கப்பட்ட சேவைகள் இல்லை</string>
     <string name="privileged_confirm_instruction">உறுதிப்படுத்த, \"எந்த பிழைகளையும் நான் புகாரளிக்க மாட்டேன்\" என்று பெரிய எழுத்துக்களில் தட்டச்சு செய்க:</string>
     <string name="home_title">வீடு</string>
@@ -317,7 +302,6 @@
     <string name="requirements">தேவைகள்</string>
     <string name="custom_init_error_absolute">பாதை முழுமையானதாக இருக்க வேண்டும் (/ உடன் தொடங்கவும்)</string>
     <string name="root_unavailable">ரூட் அணுகல் இல்லை.</string>
-    <string name="symlink_integration_description">ஆண்ட்ராய்டு ரூட் செல்லில் droidspaces கட்டளையை அணுக /system/bin இல் ஒரு சிம்லிங்கை உருவாக்கவும். எச்சரிக்கை: உங்கள் மவுண்ட் சிச்டம் ஓவர்லேஃப்ச் மேவு மாட்யூல்களாக இருந்தால், இதை இயக்குவது பூட்லூப்பை ஏற்படுத்துகிறது. மேசிக் மவுண்ட் அடிப்படையிலான மவுண்ட் சிச்டத்தைப் பயன்படுத்தும் போது மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும் (மறுதொடக்கம் தேவை)</string>
     <string name="custom_init_label">தனிப்பயன் தொடக்க பைனரி</string>
     <string name="installation_setup_summary">நிறுவல் சுருக்கம்</string>
     <string name="checking_root">ரூட் அணுகலைச் சரிபார்க்கிறது...</string>

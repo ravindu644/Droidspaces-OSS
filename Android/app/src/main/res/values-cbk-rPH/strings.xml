@@ -3,7 +3,6 @@
     <string name="get_started">Empeza</string>
     <string name="checking_root">Ta chequea el acceso root…</string>
     <string name="root_denied">Ya Nega el Acceso Root</string>
-    <string name="root_required_message">Necesita acceso root para maneja el maga container.</string>
     <string name="check_root_access">Chequea el Acceso Root</string>
     <string name="skip">Salta</string>
     <string name="continue_button">Continua</string>
@@ -29,13 +28,8 @@
     <string name="language">Lenguaje</string>
     <string name="system_default">System Default</string>
     <string name="follow_system_theme">Sigu el Tema del System</string>
-    <string name="follow_system_theme_description">Automatico iguala el tema del system</string>
     <string name="dark_theme">Dark Theme</string>
-    <string name="dark_theme_description">Usa el dark theme</string>
     <string name="amoled_mode">AMOLED Mode</string>
-    <string name="amoled_mode_description">Puro negro background para na maga OLED display</string>
-    <string name="dynamic_color">Usa el Default Color Palette del System</string>
-    <string name="dynamic_color_description">Usa el Android 12+ Monet theming (Material You)</string>
     <string name="about_section">Acerca de</string>
     <string name="about_droidspaces">Acerca de Droidspaces</string>
     <string name="about_description">LXC-Style container manager para na Android</string>

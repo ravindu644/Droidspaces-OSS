@@ -3,7 +3,6 @@
     <string name="get_started">Mulai</string>
     <string name="checking_root">Mengecek akses root...</string>
     <string name="root_denied">Akses Root Ditolak</string>
-    <string name="root_required_message">Akses Root di perlukan untuk mengelola kontainer.</string>
     <string name="check_root_access">Cek Akses Root</string>
     <string name="skip">Lewati</string>
     <string name="continue_button">Lanjut</string>
@@ -29,17 +28,9 @@
     <string name="language">Bahasa</string>
     <string name="system_default">Bawaan Sistem</string>
     <string name="follow_system_theme">Ikuti Tema Sistem</string>
-    <string name="follow_system_theme_description">Mencocokkan tema sistem secara otomatis</string>
     <string name="dark_theme">Tema Gelap</string>
-    <string name="dark_theme_description">Aktifkan tema gelap</string>
     <string name="amoled_mode">Mode AMOLED</string>
-    <string name="amoled_mode_description">Latar belakang hitam untuk layar OLED</string>
-    <string name="dynamic_color">Terapkan Palet Warna Default Sistem</string>
-    <string name="dynamic_color_description">Gunakan tema Monet Android 12+ (Material You)</string>
     <string name="daemon_mode">Mode Daemon</string>
-    <string name="daemon_mode_description">Jalankan Droidspaces sebagai daemon tingkat sistem yang berjalan terus-menerus untuk melewati blokir seccomp dari Magisk/APatch, GrapheneOS, dll. Ini menjalankan operasi dengan hak akses tinggi dengan mengambil dan menjalankan perintah dari ruang pengguna (Reboot diperlukan).</string>
-    <string name="symlink_integration">Integrasi Droidspaces ke jalur sistem</string>
-    <string name="symlink_integration_description">Buat symlink di /system/bin untuk mengakses perintah droidspaces dalam shell root Android. PERINGATAN: MENGAKTIFKAN OPSI INI MENYEBABKAN BOOTLOOP JIKA SISTEM MOUNT ANDA MENGGUNAKAN MODUL META OVERLAYFS. Gunakan opsi ini hanya jika Anda menggunakan sistem mount berbasis Magic Mount atau sistem mount nomount berbasis kernel (perlu memulai ulang perangkat)</string>
     <string name="about_section">Tentang</string>
     <string name="about_droidspaces">Tentang Droidspaces</string>
     <string name="about_description">LXC-Style kontainer manajer untuk android</string>
@@ -238,8 +229,6 @@
     <string name="feat_overhead_desc">Berkomunikasi langsung dengan kernel Linux host. Tanpa hypervisor, tanpa lapisan mesin virtual.</string>
     <string name="feat_unkillable_title">Tidak dapat dihentikan paksa</string>
     <string name="feat_unkillable_desc">Mendukung integrasi init.rc native dan daemon userspace 2 lapis. Sepenuhnya tidak dapat dihentikan paksa.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC sebagai PID 1</string>
-    <string name="feat_init_desc">Dukungan sistem init penuh. Manajemen layanan nyata, bukan lingkungan simulasi.</string>
     <string name="feat_isolation_title">Isolasi lengkap</string>
     <string name="feat_isolation_desc">Pohon PID, tabel mount, nama host, IPC, dan hierarki cgroup privat per container.</string>
     <string name="feat_hardware_title">Akses hardware/GPU penuh</string>
@@ -248,8 +237,6 @@
     <string name="feat_privileged_desc">Longgarkan hambatan keamanan dengan mode privileged untuk pengguna tingkat lanjut.</string>
     <string name="feat_autoboot_title">Boot otomatis saat dinyalakan</string>
     <string name="feat_autoboot_desc">Mulai container secara otomatis saat boot, bahkan jika layar terkunci dan data terenkripsi.</string>
-    <string name="kernel_requirements_nongki">Persyaratan Kernel non-GKI (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">Persyaratan Kernel GKI (&gt;=5.4)</string>
     <string name="guide">Panduan</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">Volatile</string>
@@ -312,9 +299,6 @@
     <string name="repo_custom_url_invalid">URL harus diawali dengan https://</string>
     <string name="auto_boot_priority">Prioritas Boot Otomatis</string>
     <string name="auto_boot_priority_description">Urutan container yang dijalankan saat boot dimulai</string>
-    <string name="auto_boot_priority_hint">Seret untuk menyusun ulang. Container dimulai dari atas ke bawah - letakkan gateway (mis. OpenWrt) di atas agar boot lebih dulu sebelum container yang merutekan lewatnya.</string>
-    <string name="auto_boot_priority_empty">Tidak ada container yang mengaktifkan Jalankan saat Boot.</string>
-    <string name="reorder_handle">Seret untuk menyusun ulang</string>
     <string name="network_mode_host_short">Host</string>
     <string name="network_mode_gateway">Gateway (Router Virtual)</string>
     <string name="network_mode_gateway_short">Gateway</string>
@@ -374,7 +358,6 @@
     <string name="debugging_section">Debugging</string>
     <string name="terminal_dark_theme">Mode Gelap Terminal</string>
     <string name="terminal_dark_theme_description">Gunakan warna gelap hanya untuk halaman terminal</string>
-    <string name="terminal_appearance_summary">Mode gelap, ukuran font, dan font kustom</string>
     <string name="terminal_font_size">Ukuran font</string>
     <string name="terminal_font_size_description">Ukuran teks awal untuk sesi terminal baru. Sentuh dan geser untuk memperbesar/kecil menyesuaikan setiap sesi secara terpisah.</string>
     <string name="terminal_font">Font</string>
@@ -385,7 +368,6 @@
     <string name="terminal_font_default">JetBrains Mono (Default)</string>
     <string name="terminal_font_import">Impor font kustom</string>
     <string name="terminal_font_import_error">Bukan file font yang valid: %1$s</string>
-    <string name="terminal_font_delete">Hapus font</string>
     <string name="terminal_confirm_close">Konfirmasi Sebelum Menutup</string>
     <string name="terminal_confirm_close_description">Minta konfirmasi saat menutup tab terminal</string>
     <string name="terminal_close_tab_title">Tutup sesi?</string>

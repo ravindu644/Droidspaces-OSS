@@ -3,7 +3,6 @@
     <string name="get_started">Começar</string>
     <string name="checking_root">A verificar o acesso root…</string>
     <string name="root_denied">Acesso Root Negado</string>
-    <string name="root_required_message">O acesso root é necessário para gerir contentores.</string>
     <string name="check_root_access">Verificar o Acesso Root</string>
     <string name="skip">Pular</string>
     <string name="continue_button">Continuar</string>
@@ -27,13 +26,8 @@
     <string name="language">Idioma</string>
     <string name="system_default">Padrão do sistema</string>
     <string name="follow_system_theme">Seguir tema do sistema</string>
-    <string name="follow_system_theme_description">Corresponder automaticamente ao tema do sistema</string>
     <string name="dark_theme">Tema escuro</string>
-    <string name="dark_theme_description">Ativar tema escuro</string>
     <string name="amoled_mode">Modo AMOLED</string>
-    <string name="amoled_mode_description">Fundo preto puro para ecrãs OLED</string>
-    <string name="dynamic_color">Aplicar paleta de cores padrão do sistema</string>
-    <string name="dynamic_color_description">Usar tema Monet do Android 12+ (Material You)</string>
     <string name="about_section">Sobre</string>
     <string name="about_droidspaces">Sobre o Droidspaces</string>
     <string name="about_description">Gestor de contentores estilo LXC para Android</string>
@@ -161,8 +155,6 @@
     <string name="feat_overhead_title">Nenhuma sobrecarga</string>
     <string name="feat_overhead_desc">Fala diretamente com o kernel Linux do anfitrião. Sem hipervisor, sem camada de máquina virtual.</string>
     <string name="feat_unkillable_desc">Apoia a integração nativa de init.rc e daemons de espaço de utilizador de 2 camadas. Completamente imortal.</string>
-    <string name="feat_init_title">systemd / OpenRC como PID 1</string>
-    <string name="feat_init_desc">Apoio completo do sistema init. Gestão de serviços reais, não um ambiente simulado.</string>
     <string name="feat_isolation_title">Isolamento completo</string>
     <string name="feat_hardware_title">Acesso completo ao hardware/GPU</string>
     <string name="feat_hardware_desc">Exponha hardware host (GPU, sensores, USB, dispositivos de bloco) diretamente aos seus recipientes.</string>
@@ -173,8 +165,6 @@
     <string name="container_singular">Contentor</string>
     <string name="guide">Guia</string>
     <string name="daemon_mode">Modo de Daemon</string>
-    <string name="daemon_mode_description">Executar o Droidspaces como um daemon do nível do sistema persistente para ignorar blocos seccomp de Magisk / APatch, GrapheneOS, etc. Isso permite operações de nível alto, a buscar e executar comandos no userspace (Reinicialização necessária).</string>
-    <string name="symlink_integration">Integrar Droidspaces no caminho do sistema</string>
     <string name="source_code">Código-fonte</string>
     <string name="generate_bug_report">Gerar um relatório de bug</string>
     <string name="generate_bug_report_description">Coletar informações do sistema e logs para a depuração</string>

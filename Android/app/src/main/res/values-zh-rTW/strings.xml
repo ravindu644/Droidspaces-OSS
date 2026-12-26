@@ -6,7 +6,6 @@
     <string name="tarball_label">Tarball</string>
     <string name="close">關閉</string>
     <string name="about_description">適用於Android的LXC風格容器管理器</string>
-    <string name="amoled_mode_description">為OLED螢幕提供純黑背景</string>
     <string name="developer_ravindu644_role">維護者</string>
     <string name="save_changes">儲存變更</string>
     <string name="view_logs">查看日誌</string>
@@ -15,7 +14,6 @@
     <string name="unable_to_read_container_info">無法讀取容器資訊</string>
     <string name="use_sparse_image">使用稀疏映像檔</string>
     <string name="force_cgroupv1">強制Cgroup V1</string>
-    <string name="dynamic_color_description">使用Android 12+ Monet動態色彩（Material You）</string>
     <string name="error_port_must_be_number">連接埠必須是數字</string>
     <string name="sparse_images_description">稀疏映像檔會建立一個專用的ext4 文件系統映像檔文件，並將其作為loop 設備掛載，從而提供更好的隔離性和相容性。</string>
     <string name="selinux_permissive_description">將 SELinux 設定為寬容模式</string>
@@ -36,7 +34,6 @@
     <string name="no_containers_installed">未安裝容器</string>
     <string name="ip_address">IP 地址</string>
     <string name="disable_ipv6_description">在此容器中停用 IPv6。停用 IPv6 可能會導致主機上執行的 VPN 應用程式發生故障。</string>
-    <string name="follow_system_theme_description">自動匹配系統主題</string>
     <string name="about_section">關於</string>
     <string name="ipv6_off">停用 IPv6</string>
     <string name="static_ip_description">為此容器設定一個 172.28.x.x 子網路內的靜態 IPv4 位址。留空以在首次啟動時自動分配。</string>
@@ -75,7 +72,6 @@
     <string name="hardware_access">硬體存取</string>
     <string name="back">返回</string>
     <string name="start_container_first">請先啟動容器以便在此處查看</string>
-    <string name="daemon_mode_description">將 Droidspaces 作為持久的系統級守護程序運行，以繞過來自 Magisk及APatch的 seccomp 限制。這允許透過從用戶獲取空間並運行命令來實現高權限操作。 （重啟後生效）</string>
     <string name="start">啟動</string>
     <string name="maximum_size_512gb">最大容量為512 GB</string>
     <string name="container_name_label">容器名稱 *</string>
@@ -107,7 +103,6 @@
     <string name="environment_variables">環境變數</string>
     <string name="no_static_services">沒有靜態服務</string>
     <string name="contributors">貢獻者</string>
-    <string name="dark_theme_description">開啟深色模式</string>
     <string name="operation_failed">操作失敗！</string>
     <string name="network_mode_host">主機</string>
     <string name="add_port_forward">新增連接埠轉發</string>
@@ -118,7 +113,6 @@
     <string name="network_mode_none">無（完全隔離）</string>
     <string name="upstream_interface_title">上游網路介面（可選）</string>
     <string name="disable_service">停用</string>
-    <string name="dynamic_color">使用系統預設方案</string>
     <string name="root_access_not_available_description">由於無法取得Root 權限，此頁面已停用</string>
     <string name="reinstall_backend">重新安裝後端</string>
     <string name="dns_servers_placeholder">例如：1.1.1.1,8.8.8.8（可選）</string>
@@ -128,7 +122,6 @@
     <string name="force_cgroupv1_description">強制使用舊版Cgroup V1 層級結構</string>
     <string name="android_version">Android 版本</string>
     <string name="error_invalid_range_format">範圍格式無效（起始-結束）</string>
-    <string name="symlink_integration">將 Droidspaces 整合到系統路徑中</string>
     <string name="operation_failed_title">操作失敗</string>
     <string name="dark_theme">深色模式</string>
     <string name="cancel">取消</string>
@@ -155,7 +148,6 @@
     <string name="generate_bug_report_description">收集系統資訊和日誌以進行偵錯</string>
     <string name="no_containers_running">沒有容器正在運行</string>
     <string name="gpu_access">GPU 存取</string>
-    <string name="root_required_message">需要Root 權限才能管理容器。</string>
     <string name="no_disabled_services">沒有已禁用的服務</string>
     <string name="home_title">首頁</string>
     <string name="telegram_channel">Telegram頻道</string>
@@ -196,7 +188,6 @@
     <string name="init_system_not_available_desc">此容器未安裝 systemd 或 OpenWrt/procd,runit,OpenRC</string>
     <string name="requirements">需求檢測</string>
     <string name="root_unavailable">沒有root權限。</string>
-    <string name="symlink_integration_description">在 /system/bin 目錄下建立鏈接，以便在 Android root shell 中存取 droidspaces 命令。警告：如果您的掛載系統是 OverlayFS 元模組，啟用此選項會導致無限重新啟動。僅在使用基於 Magic Mount 或基於核心的nomount掛載系統時才使用此選項（需要重新啟動）。</string>
     <string name="installation_setup_summary">安裝概要</string>
     <string name="checking_root">正在檢查root存取權限...</string>
     <string name="upstream_interface_hint">將網路存取固定到指定介面。留空則自動偵測目前作用中的上游介面。</string>
@@ -254,8 +245,6 @@
     <string name="feat_overhead_desc">直接與主機 Linux 核心通訊。無需虛擬機器管理程序，也無需虛擬機器層。</string>
     <string name="feat_unkillable_title">設計上即不可終止</string>
     <string name="feat_unkillable_desc">支援原生 init.rc 整合和雙層使用者空間守護程式。完全無法終止。</string>
-    <string name="feat_init_title">systemd /OpenWrt,procd/ OpenRC/runit 作為 PID 1</string>
-    <string name="feat_init_desc">完整支援init系統。真正的服務管理，而非模擬環境。</string>
     <string name="feat_isolation_title">完全隔離</string>
     <string name="feat_isolation_desc">每個容器擁有私有的 PID 樹、掛載表、主機名稱、IPC 和 cgroup 層次結構。</string>
     <string name="feat_hardware_title">完整硬體/GPU 存取</string>
@@ -265,8 +254,6 @@
     <string name="feat_autoboot_title">開機時自動啟動</string>
     <string name="feat_autoboot_desc">即使螢幕鎖定且資料加密，也能在啟動時自動啟動容器。</string>
     <string name="please_wait_hint">請稍候，我們正在處理您的請求…</string>
-    <string name="kernel_requirements_nongki">非 GKI 核心需求（≤4.19）</string>
-    <string name="kernel_requirements_gki">GKI 核心需求（≥5.4）</string>
     <string name="guide">指南</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">揮發模式</string>
@@ -315,9 +302,6 @@
     <string name="read_only">唯讀</string>
     <string name="auto_boot_priority">自動啟動優先權</string>
     <string name="auto_boot_priority_description">容器啟動時的運行順序</string>
-    <string name="auto_boot_priority_hint">拖曳即可重新排序。容器從上到下排列－首先放置網關（例如 OpenWrt），以便它在路由經過它的容器之前啟動。</string>
-    <string name="auto_boot_priority_empty">所有容器均未啟用「啟動時運行」功能。</string>
-    <string name="reorder_handle">拖曳以重新排序</string>
     <string name="network_mode_gateway">閘道器（虛擬路由器）</string>
     <string name="network_mode_gateway_short">網路閘道器</string>
     <string name="gateway_bridge_hint">ds-lan</string>
@@ -392,7 +376,6 @@
     <string name="storage_location_image_forced">此處需要稀疏映像檔</string>
     <string name="sparse_image_section">稀疏映像檔</string>
     <string name="storage_location_needs_space">這裡至少需要 %1$d GB 的可用空間。</string>
-    <string name="terminal_appearance_summary">暗黑模式，字型大小及自定義字型</string>
     <string name="terminal_font_size">字型大小</string>
     <string name="terminal_font_size_description">新終端會話的初始文字大小。雙指縮放操作會單獨調整各個會話。</string>
     <string name="terminal_font">字型</string>
@@ -403,7 +386,6 @@
     <string name="terminal_font_default">JetBrains Mono (預設)</string>
     <string name="terminal_font_import">匯入自定義字型</string>
     <string name="terminal_font_import_error">不是一個有效的字型檔案: %1$s</string>
-    <string name="terminal_font_delete">移除字型</string>
     <string name="terminal_confirm_close">關閉前確認</string>
     <string name="terminal_confirm_close_description">關閉終端標籤頁時請求確認</string>
     <string name="terminal_close_tab_title">關閉會話？</string>

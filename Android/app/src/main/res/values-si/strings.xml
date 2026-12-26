@@ -3,7 +3,6 @@
     <string name="get_started">ආරම්භ කරන්න</string>
     <string name="checking_root">Root ප්‍රවේශය පරීක්ෂා කරමින්...</string>
     <string name="root_denied">Root ප්‍රවේශය ප්‍රතික්ෂේප විය</string>
-    <string name="root_required_message">Container කළමනාකරණය සඳහා Root ප්‍රවේශය අවශ්‍ය වේ.</string>
     <string name="check_root_access">Root ප්‍රවේශය පරීක්ෂා කරන්න</string>
     <string name="skip">මඟ හරින්න</string>
     <string name="continue_button">ඉදිරියට යන්න</string>
@@ -29,15 +28,9 @@
     <string name="language">භාෂාව</string>
     <string name="system_default">පද්ධතියේ භාෂාවම</string>
     <string name="follow_system_theme">පද්ධතියේ තේමාව භාවිතා කරන්න</string>
-    <string name="follow_system_theme_description">පද්ධතියේ තේමාවට ස්වයංක්‍රීයව අනුකූල වන්න</string>
     <string name="dark_theme">අඳුරු තේමාව</string>
-    <string name="dark_theme_description">අඳුරු තේමාව සක්‍රීය කරන්න</string>
     <string name="amoled_mode">AMOLED තේමාව</string>
-    <string name="amoled_mode_description">OLED ඩිස්ප්ලේ සඳහා තද කළු පසුබිම</string>
-    <string name="dynamic_color">පද්ධතියේ වර්ණ මාලාව භාවිතා කරන්න</string>
-    <string name="dynamic_color_description">Android 12+ Monet තේමාව (Material You) භාවිතා කරන්න</string>
     <string name="daemon_mode">Daemon Mode</string>
-    <string name="daemon_mode_description">Run Droidspaces as a persistent system-level daemon to bypass seccomp blocks from Magisk/APatch, GrapheneOS, etc. This enables high-privilege operations by fetching and running commands from userspace (Reboot required).</string>
     <string name="about_section">පිළිබඳව</string>
     <string name="about_droidspaces">Droidspaces පිළිබඳව</string>
     <string name="about_description">ඇන්ඩ්‍රොයිඩ් වලින් Linux containers කළමනාකරණය කරමු !</string>
@@ -230,8 +223,6 @@
     <string name="installation_setup_summary">ස්ථාපන සාරාංශය</string>
     <string name="gpu_access">GPU ප්‍රවේශය</string>
     <string name="gpu_access_description">සම්පූර්ණ Hardware Passthrough එකක් සිදු නොකර, GPU nodes පමණක් හුදකලා වූ /dev නාමාවලියක නිර්මාණය කිරීම</string>
-    <string name="symlink_integration">Droidspaces, system path එකට එකතු කරන්න</string>
-    <string name="symlink_integration_description">Android root shell එක හරහා droidspaces විධානය භාවිතා කිරීමට /system/bin තුළ symlink එකක් සාදන්න. අවවාදයයි: ඔබගේ mount පද්ධතිය OverlayFS meta modules මත පදනම් වූවක් නම්, මෙය සක්‍රීය කිරීමෙන් Bootloop ඇති විය හැක. මෙම විකල්පය Magic Mount මත පදනම් වූ mount පද්ධති සඳහා පමණක් භාවිතා කරන්න (Reboot කිරීමක් අවශ්‍ය වේ)</string>
     <string name="feat_containers_title">සත්‍ය Linux කන්ටේනර්</string>
     <string name="feat_containers_desc">Same kernel namespace tech as LXC, Podman and Docker. No emulation, no chroot.</string>
     <string name="feat_overhead_title">Zero overhead</string>

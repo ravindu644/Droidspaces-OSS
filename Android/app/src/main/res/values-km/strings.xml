@@ -4,7 +4,6 @@
     <string name="get_started">ចាប់ផ្តើម</string>
     <string name="checking_root">កំពុងពិនិត្យសិទ្ធិ Root...</string>
     <string name="root_denied">សិទ្ធិ Root ត្រូវបានបដិសេធ</string>
-    <string name="root_required_message">តម្រូវឲ្យមានសិទ្ធិ Root ដើម្បីគ្រប់គ្រងកុងតឺន័រ។</string>
     <string name="check_root_access">ការពិនិត្យសិទ្ធិ Root</string>
     <string name="skip">រំលង</string>
     <string name="continue_button">បន្ត</string>
@@ -30,14 +29,10 @@
     <string name="language">ភាសា</string>
     <string name="system_default">លំនាំដើមកម្មវិធី</string>
     <string name="follow_system_theme">អនុវត្តតាមប្រធានបទប្រព័ន្ធ</string>
-    <string name="follow_system_theme_description">តម្រូវតាមប្រធានបទប្រព័ន្ធដោយស្វ័យប្រវត្តិ</string>
     <string name="dark_theme">ពណ៌ងងឹត</string>
-    <string name="dark_theme_description">បើក ពណ៌ងងឹត</string>
     <string name="amoled_mode">ទម្រង់ AMOLED</string>
     <string name="about_description">កម្មវិធីគ្រប់គ្រង Container បែប LXC សម្រាប់ Android</string>
-    <string name="amoled_mode_description">ប្រើប្រាស់ផ្ទៃខាងក្រោយពណ៌ខ្មៅសុទ្ធ សម្រាប់អេក្រង់ OLED</string>
     <string name="developer_ravindu644_role">អ្នកថែទាំ</string>
-    <string name="dynamic_color_description">ប្រើប្រាស់រចនាប័ទ្ម Monet របស់ Android 12+ (Material You)</string>
     <string name="daemon_mode">ទម្រង់ Daemon</string>
     <string name="bug_report_title">របាយការណ៍កំហុស</string>
     <string name="no_containers_installed">មិនទាន់មាន Container ត្រូវបានដំឡើងទេ</string>
@@ -48,12 +43,10 @@
     <string name="uninstall_container_title">លុបការដំឡើង Container?</string>
     <string name="uninstall_container_message">នេះនឹងលុប Container \"%1$s\" និងទិន្នន័យទាំងអស់ជាអចិន្ត្រៃយ៍។ សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយវិញបានទេ។\n\nប្រសិនបើ Container កំពុងដំណើរការ វានឹងត្រូវបញ្ឈប់ជាមុនសិន។</string>
     <string name="uninstalling_container">កំពុងលុបការដំឡើង...</string>
-    <string name="daemon_mode_description">ដំណើរការ Droidspaces ជា Daemon ប្រព័ន្ធអចិន្ត្រៃយ៍ ដើម្បីបញ្ចៀសការរារាំង seccomp ពី Magisk/APatch, GrapheneOS និងប្រព័ន្ធផ្សេងៗទៀត។ វានឹងអនុញ្ញាតឱ្យមានប្រតិបត្តិការដែលមានសិទ្ធិខ្ពស់ ដោយទាញយក និងដំណើរការរាល់ពាក្យបញ្ជាចេញពី userspace (តម្រូវឱ្យ Restart ឧបករណ៍ឡើងវិញ)។</string>
     <string name="stopping_container">កំពុងបញ្ឈប់ Container...</string>
     <string name="ok">យល់ព្រម</string>
     <string name="contributors">អ្នកចូលរួមចំណែក</string>
     <string name="operation_failed">ប្រតិបត្តិការបានបរាជ័យ!</string>
-    <string name="dynamic_color">អនុវត្តតាមក្ដារពណ៌លំនាំដើមរបស់ប្រព័ន្ធ</string>
     <string name="file_picker_error_unknown">សូមជ្រើសរើសឯកសារ .tar.xz ឬ .tar.gz។ មិនអាចកំណត់ប្រភេទឯកសារបានទេ។</string>
     <string name="container_uninstalled_success">បានលុបការដំឡើង Container %1$s ដោយជោគជ័យ</string>
     <string name="file_picker_error">សូមជ្រើសរើសឯកសារ .tar.xz ឬ .tar.gz។ បានជ្រើសរើស៖ %1$s</string>
@@ -69,9 +62,7 @@
     <string name="feat_containers_title">កុងតឺន័រ Linux ពិតប្រាកដ</string>
     <string name="feat_hardware_desc">បើកសិទ្ធិឱ្យកុងតឺន័ររបស់អ្នក ចូលប្រើប្រាស់ Hardware របស់ម៉ាស៊ីនផ្ទាល់ (GPU, សេនស័រ, USB, ឧបករណ៍ Block) ដោយផ្ទាល់។</string>
     <string name="uninstall_container_menu">លុបកុងតឺន័រចេញ</string>
-    <string name="feat_init_title">ប្រើប្រាស់ systemd / OpenWrt procd / OpenRC ជា PID 1</string>
     <string name="feat_privileged_title">កុងតឺន័រដែលមានសិទ្ធិពេញលេញ</string>
-    <string name="feat_init_desc">គាំទ្រប្រព័ន្ធ Init ពេញលេញ (Full init system support)។ ការគ្រប់គ្រងសេវាកម្មពិតប្រាកដ មិនមែនជាបរិស្ថានធ្វើត្រាប់តាម (Simulated environment) នោះទេ។</string>
     <string name="feat_containers_desc">ប្រើប្រាស់បច្ចេកវិទ្យា Kernel Namespace ដូចគ្នាទៅនឹង LXC, Podman និង Docker។ គ្មានការធ្វើត្រាប់តាម (No emulation) និងមិនមែនត្រឹមតែជា chroot នោះទេ។</string>
     <string name="status_stopped">បានឈប់</string>
     <string name="feat_privileged_desc">កាត់បន្ថយរបាំងការពារសន្តិសុខ ដោយប្រើប្រាស់របៀបសិទ្ធិខ្ពស់ (Privileged Mode) ដែលរៀបចំឡើងសម្រាប់អ្នកប្រើប្រាស់កម្រិតខ្ពស់។</string>
@@ -79,17 +70,13 @@
     <string name="feat_autoboot_desc">បើកដំណើរការកុងតឺន័រដោយស្វ័យប្រវត្តិនៅពេលបើកឧបករណ៍ (Boot) ទោះបីជាអេក្រង់ត្រូវបានចាក់សោ និងទិន្នន័យត្រូវបានកូដនីយកម្ម (Encrypted) ក៏ដោយ។</string>
     <string name="feat_isolation_title">ការផ្តាច់ចេញទាំងស្រុង</string>
     <string name="status_running">កំពុងដំណើរការ</string>
-    <string name="symlink_integration">បញ្ជូល Droidspaces ទៅក្នុង System Path</string>
     <string name="cancel">បោះបង</string>
     <string name="remove">ដកចេញ</string>
     <string name="feat_overhead_desc">ទាក់ទងទៅកាន់ Host Linux Kernel ដោយផ្ទាល់។ មិនមានការប្រើប្រាស់ Hypervisor ឬស្រទាប់ម៉ាស៊ីននិម្មិត (Virtual Machine Layer) ឡើយ។</string>
     <string name="feat_overhead_title">គ្មានការចំណាយធនធានលើសកម្រិត (Zero overhead)</string>
     <string name="feat_unkillable_desc">គាំទ្រការភ្ជាប់ជាមួយ native init.rc និង daemon កម្រិត userspace ចំនួន ២ ជាន់ (2-layer userspace daemons)។ មិនអាចរលត់បានជាដាច់ខាត (Completely unkillable)។</string>
     <string name="feat_autoboot_title">ចាប់ផ្ដើមដំណើរការដោយស្វ័យប្រវត្តិនៅពេលបើកម៉ាស៊ីន</string>
-    <string name="symlink_integration_description">បង្កើត Symlink នៅត្រង់ /system/bin ដើម្បីចូលប្រើប្រាស់បញ្ជា (Command) droidspaces នៅក្នុង Android Root Shell។ការព្រមាន៖ ការបើកមុខងារនេះនឹងបង្កឱ្យមានបញ្ហាគាំងបើកឧបករណ៍មិនឡើង (Bootloop) ប្រសិនបើប្រព័ន្ធ Mount របស់អ្នកជាប្រភេទ OverlayFS Meta Modules។ សូមប្រើប្រាស់ជម្រើសនេះ តែក្នុងករណីដែលអ្នកកំពុងប្រើប្រាស់ប្រព័ន្ធ Mount ផ្អែកលើ Magic Mount តែប៉ុណ្ណោះ (តម្រូវឱ្យចាប់ផ្តើមឧបករណ៍ឡើងវិញ)។</string>
     <string name="feat_unkillable_title">រចនាឡើងមិនអាចបំផ្លាញបាន</string>
-    <string name="kernel_requirements_nongki">តម្រូវការខឺណែលមិនមែន GKI (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">តម្រូវការខឺណែល GKI (&gt;=5.4)</string>
     <string name="guide">គោលការណ៍ណែនាំ</string>
     <string name="start">ចាប់ផ្តើម</string>
     <string name="stop">ឈប់</string>
@@ -323,9 +310,6 @@
     <string name="allow_userns_description_not_supported">មិនគាំទ្រទេ​. CONFIG_USER_NS មិនត្រូវបានបើកដំណើរការនៅក្នុង kernel ទេ.</string>
     <string name="auto_boot_priority">អាទិភាពចាប់ផ្ដើមស្វ័យប្រវត្តិ</string>
     <string name="auto_boot_priority_description">លំដាប់នៃការចាប់ផ្តើមខនតឺន័រដំណើរការពេលចាប់ផ្ដើមប្រព័ន្ធ</string>
-    <string name="auto_boot_priority_hint">អូសដើម្បីប្ដូរលំដាប់។ ខនតឺន័រចាប់ផ្ដើមពីលើចុះក្រោម - សូមដាក់ច្រកទ្វារ (ឧ. OpenWrt) មុនគេ ដើម្បីវាចាប់ផ្ដើមមុនខនតឺន័រដែលត្រូវតភ្ជាប់ឆ្លងកាត់វា។</string>
-    <string name="auto_boot_priority_empty">គ្មានខនតឺន័រណាមួយត្រូវបានបើកដំណើរការពេលចាប់ផ្ដើមប្រព័ន្ធទេ។</string>
-    <string name="reorder_handle">អូសដើម្បីប្ដូរលំដាប់</string>
     <string name="network_mode_gateway">ច្រកទ្វារ (រ៉ោតទ័រនិម្មិត)</string>
     <string name="network_mode_gateway_short">ច្រកទ្វារ (Gateway)</string>
     <string name="gateway_settings_description">បញ្ជូនបណ្តាញរបស់ខនតឺន័រនេះឆ្លងកាត់ខនតឺន័រផ្សេងទៀតដែលធ្វើជាតួអង្គរ៉ោតទ័រ (ឧ. OpenWrt)។</string>

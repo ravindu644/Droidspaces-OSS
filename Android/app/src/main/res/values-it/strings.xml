@@ -7,7 +7,6 @@
     <!-- Root Check Screen -->
     <string name="checking_root">Verifica accesso root in corso...</string>
     <string name="root_denied">Accesso Root Negato</string>
-    <string name="root_required_message">L\'accesso root è necessario per gestire i contenitori.</string>
     <string name="check_root_access">Verifica Accesso Root</string>
     <string name="skip">Salta</string>
     <string name="continue_button">Continua</string>
@@ -37,17 +36,9 @@
     <string name="language">Lingua</string>
     <string name="system_default">Predefinito di sistema</string>
     <string name="follow_system_theme">Segui il tema di sistema</string>
-    <string name="follow_system_theme_description">Adatta automaticamente il tema di sistema</string>
     <string name="dark_theme">Tema scuro</string>
-    <string name="dark_theme_description">Abilita il tema scuro</string>
     <string name="amoled_mode">Modalità AMOLED</string>
-    <string name="amoled_mode_description">Sfondo nero puro per display OLED</string>
-    <string name="dynamic_color">Applica la palette di colori predefinita del sistema</string>
-    <string name="dynamic_color_description">Usa il tema Monet di Android 12+ (Material You)</string>
     <string name="daemon_mode">Modalità Daemon</string>
-    <string name="daemon_mode_description">Esegui Droidspaces come daemon persistente a livello di sistema per bypassare i blocchi seccomp di Magisk/APatch, GrapheneOS, ecc. Questo abilita operazioni ad alto privilegio recuperando ed eseguendo comandi dallo spazio utente (Riavvio richiesto).</string>
-    <string name="symlink_integration">Integra Droidspaces nel percorso di sistema</string>
-    <string name="symlink_integration_description">Crea un symlink in /system/bin per accedere al comando droidspaces nella shell root Android. ATTENZIONE: ABILITARE QUESTO CAUSA UN BOOTLOOP SE IL TUO SISTEMA DI MOUNT È OVERLAYFS meta modules. Usa questa opzione solo con un sistema di mount basato su Magic Mount o un sistema di montaggio nomount basato sul kernel (Riavvio richiesto)</string>
     <string name="about_section">Informazioni</string>
     <string name="about_droidspaces">Informazioni su Droidspaces</string>
     <string name="about_description">Gestore di contenitori LXC-Style per Android</string>
@@ -289,8 +280,6 @@
     <string name="feat_overhead_desc">Comunica direttamente con il kernel Linux host. Nessun hypervisor, nessun livello di macchina virtuale.</string>
     <string name="feat_unkillable_title">Indistruttibile per progettazione</string>
     <string name="feat_unkillable_desc">Supporta l\'integrazione nativa init.rc e daemon userspace a 2 livelli. Completamente indistruttibile.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC come PID 1</string>
-    <string name="feat_init_desc">Supporto completo del sistema init. Gestione dei servizi reale, non un ambiente simulato.</string>
     <string name="feat_isolation_title">Isolamento completo</string>
     <string name="feat_isolation_desc">Albero PID privato, tabella di montaggio, nome host, IPC e gerarchia cgroup per contenitore.</string>
     <string name="feat_hardware_title">Accesso completo hardware/GPU</string>
@@ -299,8 +288,6 @@
     <string name="feat_privileged_desc">Abbassa le barriere di sicurezza con la modalità privilegiata per utenti avanzati.</string>
     <string name="feat_autoboot_title">Avvio automatico all\'accensione</string>
     <string name="feat_autoboot_desc">Avvia automaticamente i contenitori all\'avvio, anche se lo schermo è bloccato e i dati sono crittografati.</string>
-    <string name="kernel_requirements_nongki">Requisiti Kernel non-GKI (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">Requisiti Kernel GKI (&gt;=5.4)</string>
     <string name="guide">Guida</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">Volatile</string>
@@ -344,7 +331,6 @@
     <string name="easter_egg_reward">Te la sei cercata 🎵</string>
     <string name="terminal_dark_theme">Modalità Scura Terminale</string>
     <string name="terminal_dark_theme_description">Utilizza colori scuri solo per la pagina del terminale</string>
-    <string name="terminal_appearance_summary">Modalità scura, dimensione font e caratteri personalizzati</string>
     <string name="terminal_font_size">Dimensione font</string>
     <string name="terminal_font_size_description">Dimensione iniziale del testo per le nuove sessioni di terminale. Pizzica per ingrandire regola ogni sessione separatamente.</string>
     <string name="terminal_font">Font</string>
@@ -355,7 +341,6 @@
     <string name="terminal_font_default">JetBrains Mono (Predefinito)</string>
     <string name="terminal_font_import">Importa un font personalizzato</string>
     <string name="terminal_font_import_error">File font non valido: %1$s</string>
-    <string name="terminal_font_delete">Rimuovi font</string>
     <string name="terminal_confirm_close">Conferma prima di chiudere</string>
     <string name="terminal_confirm_close_description">Chiedi conferma alla chiusura di una scheda del terminale</string>
     <string name="terminal_tap_keyboard">Apri Tastiera Al Tocco</string>
@@ -374,9 +359,6 @@
     <string name="allow_userns_description_not_supported">Non disponibile. Questo kernel non supporta i namespace utente (CONFIG_USER_NS).</string>
     <string name="auto_boot_priority">Priorità Avvio Automatico</string>
     <string name="auto_boot_priority_description">Ordine di avvio dei container impostati per l\'esecuzione all\'avvio</string>
-    <string name="auto_boot_priority_hint">Trascina per riordinare. I container vengono avviati dall\'alto verso il basso - posiziona per primo un gateway (es. OpenWrt) in modo che si avvii prima dei container che lo utilizzano per il routing.</string>
-    <string name="auto_boot_priority_empty">Nessun container ha l\'opzione Esegui all\'Avvio abilitata.</string>
-    <string name="reorder_handle">Trascina per riordinare</string>
     <string name="cat_resource_limits">Limiti Risorse</string>
     <string name="limit_memory">Limite memoria</string>
     <string name="limit_memory_on">Limitato al di sotto del totale del dispositivo di %1$s</string>

@@ -11,8 +11,6 @@
     <string name="feat_overhead_desc">مستقیماً با کرنل Linux میزبان ارتباط برقرار می‌کند. بدون hypervisor و بدون لایه ماشین مجازی.</string>
     <string name="feat_unkillable_title">ذاتا توقف ناپذیر</string>
     <string name="feat_unkillable_desc">از یکپارچه‌سازی توکار init.rc و دیمون‌های دولایه فضای کاربری پشتیبانی می‌کند. کاملاً توقف‌ناپذیر.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC به عنوان PID 1</string>
-    <string name="feat_init_desc">پشتیبانی کامل از سیستم init؛ مدیریت واقعی سرویس‌ها، نه یک محیط شبیه‌سازی‌شده.</string>
     <string name="feat_isolation_title">ایزوله سازی کامل</string>
     <string name="feat_isolation_desc">هر کانتینر، درخت PID، جدول mount، نام میزبان، IPC و سلسله مراتب cgroup اختصاصی خود را دارد.</string>
     <string name="feat_hardware_title">دسترسی کامل سخت افزاری/گرافیکی</string>
@@ -24,7 +22,6 @@
     <string name="root_access_title">دسترسی روت</string>
     <string name="checking_root">درحال بررسی دسترسی روت...</string>
     <string name="root_denied">دسترسی روت رد شد</string>
-    <string name="root_required_message">برای مدیریت کانتینرها، دسترسی روت مورد نیاز است.</string>
     <string name="check_root_access">بررسی دسترسی روت</string>
     <string name="root_access_body">Droidspaces برای ایجاد کانتینرها به دسترسی روت نیاز دارد. مدیر روت شما از شما می‌خواهد که به آن اجازه دهید.</string>
     <string name="skip">رد شدن</string>
@@ -48,20 +45,15 @@
     <string name="reinstall_backend_description">نصب مجدد فایل‌های اجرایی و ماژول بوت</string>
     <string name="requirements">الزامات</string>
     <string name="kernel_requirements">الزامات کرنل</string>
-    <string name="kernel_requirements_nongki">الزامات کرنل غیر GKI (نسخه 4.19 و پایین‌تر)</string>
-    <string name="kernel_requirements_gki">الزامات کرنل GKI (نسخه 5.4 و بالاتر)</string>
     <string name="copy">کپی</string>
     <string name="guide">راهنما</string>
     <string name="appearance_section">ظاهر</string>
     <string name="language">زبان</string>
     <string name="system_default">پیش‌فرض سیستم</string>
     <string name="follow_system_theme">دنبال کردن تم سیستم</string>
-    <string name="follow_system_theme_description">تطبیق خودکار با تم سیستم</string>
     <string name="dark_theme">تم تاریک</string>
-    <string name="dark_theme_description">فعال سازی تم تاریک</string>
     <string name="terminal_dark_theme">حالت تاریک ترمینال</string>
     <string name="terminal_dark_theme_description">فقط برای صفحه ترمینال از رنگ‌های تاریک استفاده کنید</string>
-    <string name="terminal_appearance_summary">حالت تاریک، اندازه فونت و فونت‌های سفارشی</string>
     <string name="terminal_font_size">اندازه فونت</string>
     <string name="terminal_font_size_description">اندازهٔ اولیهٔ متن در نشست‌های جدید ترمینال. با حرکت دو انگشت برای بزرگ‌نمایی یا کوچک‌نمایی، اندازهٔ متن هر نشست به‌صورت جداگانه تنظیم می‌شود.</string>
     <string name="terminal_font">فونت</string>
@@ -72,7 +64,6 @@
     <string name="terminal_font_default">JetBrains Mono (پیش‌فرض)</string>
     <string name="terminal_font_import">وارد کردن فونت سفارشی</string>
     <string name="terminal_font_import_error">فایل فونت معتبر نیست: %1$s</string>
-    <string name="terminal_font_delete">حذف فونت</string>
     <string name="terminal_confirm_close">تأیید پیش از بستن</string>
     <string name="terminal_confirm_close_description">هنگام بستن زبانه ترمینال، درخواست تأیید پرسیده شود</string>
     <string name="terminal_tap_keyboard">باز کردن صفحه‌کلید با ضربه</string>
@@ -83,12 +74,8 @@
     <string name="terminal_close_tab_title">زبانه بسته شود؟</string>
     <string name="terminal_close_tab_message">شل در حال اجرا در این زبانه متوقف خواهد شد.</string>
     <string name="amoled_mode">حالت AMOLED</string>
-    <string name="amoled_mode_description">پس‌زمینه کاملاً مشکی برای نمایشگرهای OLED</string>
-    <string name="dynamic_color">اعمال پالت رنگ پیش‌فرض سیستم</string>
-    <string name="dynamic_color_description">استفاده از تم‌بندی Monet در اندروید ۱۲ و بالاتر (Material You)</string>
     <string name="accent_color">رنگ تأکیدی</string>
     <string name="daemon_mode">حالت دایمون</string>
-    <string name="daemon_mode_description">اجرای DroidSpaces به‌عنوان یک سرویس پس‌زمینهٔ دائمی در سطح سیستم، برای دور زدن محدودیت‌های seccomp در Magisk، APatch، GrapheneOS و موارد مشابه. این قابلیت با دریافت و اجرای دستورها از فضای کاربری، امکان انجام عملیات با سطح دسترسی بالا را فراهم می‌کند (نیاز به راه‌اندازی مجدد دستگاه).</string>
     <string name="about_description">مدیریت‌کننده کانتینر به سبک LXC برای اندروید</string>
     <string name="developer_ravindu644_role">مسئول نگهداری</string>
     <string name="view_logs">مشاهده لاگ‌ها</string>
@@ -115,7 +102,6 @@
     <string name="operation_failed">عملیات شکست خورد!</string>
     <string name="restart">راه‌اندازی مجدد</string>
     <string name="status_running">درحال اجرا</string>
-    <string name="symlink_integration">افزودن DroidSpaces به مسیر اجرایی سیستم</string>
     <string name="cancel">لغو</string>
     <string name="file_picker_error_unknown">لطفاً یک فایل .tar.xz یا .tar.gz انتخاب کنید. نوع فایل قابل تشخیص نبود.</string>
     <string name="container_uninstalled_success">کانتینر %1$s با موفقیت حذف شد</string>
@@ -125,7 +111,6 @@
     <string name="generate_bug_report">ایجاد یک گزارش خطا</string>
     <string name="about_droidspaces">درباره Droidspaces</string>
     <string name="developers">توسعه دهنده(گان)</string>
-    <string name="symlink_integration_description">یک symlink در مسیر \"/system/bin\" ایجاد می‌کند تا بتوانید به دستور \"droidspaces\" از طریق شل روت اندروید دسترسی داشته باشید. هشدار: فعال‌کردن این گزینه در صورت استفاده از سیستم مونت مبتنی بر متاماژول های OverlayFS باعث bootloop می‌شود. این گزینه را فقط در صورت استفاده از سیستم مونت مبتنی بر Magic Mount یا سیستم مونت nomount مبتنی بر کرنل فعال کنید (نیاز به راه‌اندازی مجدد دستگاه)</string>
     <string name="volatile_option">Volatile</string>
     <string name="cgroupv1_option">Cgroup نسخه اول</string>
     <string name="privileged_option">دارای دسترسی ویژه</string>
@@ -165,9 +150,6 @@
     <string name="anland_needs_gpu">به دسترسی به GPU یا سخت‌افزار نیاز دارد.</string>
     <string name="auto_boot_priority">اولویت اجرای خودکار هنگام بوت</string>
     <string name="auto_boot_priority_description">ترتیب شروع کانتینرهای تنظیم‌شده برای اجرا هنگام بوت</string>
-    <string name="auto_boot_priority_hint">برای تغییر ترتیب، بکشید و جابه‌جا کنید. کانتینرها از بالا به پایین اجرا می‌شوند؛ بنابراین یک Gateway (مثلاً OpenWrt) را در ابتدا قرار دهید تا پیش از کانتینرهایی که ترافیک خود را از طریق آن مسیریابی می‌کنند، بوت شود.</string>
-    <string name="auto_boot_priority_empty">هیچ کانتینری گزینهٔ «اجرا هنگام بوت» را فعال نکرده است.</string>
-    <string name="reorder_handle">برای تغییر ترتیب، بکشید و رها کنید</string>
     <string name="force_cgroupv1">Cgroup V1 اجباری</string>
     <string name="force_cgroupv1_description">استفادهٔ اجباری از سلسله‌مراتب قدیمی Cgroup V1</string>
     <string name="cat_networking">دسته‌بندی‌های پیکربندی و حالت شبکه</string>

@@ -5,7 +5,6 @@
     <!-- Root Check Screen -->
     <string name="checking_root">Vérification de l\'accès root…</string>
     <string name="root_denied">Accès root refusé</string>
-    <string name="root_required_message">L\'accès root est requis pour gérer les conteneurs.</string>
     <string name="check_root_access">Vérifier l\'accès root</string>
     <string name="skip">Passer</string>
     <string name="continue_button">Continuer</string>
@@ -35,13 +34,8 @@
     <string name="language">Langue</string>
     <string name="system_default">Par défaut du système</string>
     <string name="follow_system_theme">Suivre le thème système</string>
-    <string name="follow_system_theme_description">Correspond automatiquement au thème du système</string>
     <string name="dark_theme">Thème sombre</string>
-    <string name="dark_theme_description">Activer le thème sombre</string>
     <string name="amoled_mode">Mode AMOLED</string>
-    <string name="amoled_mode_description">Fond entièrement noir pour écrans OLED</string>
-    <string name="dynamic_color">Appliquer la palette de couleurs par défaut du système</string>
-    <string name="dynamic_color_description">Utiliser le theming Monet d\'Android 12+ (Material You)</string>
     <string name="about_section">À propos</string>
     <string name="about_droidspaces">À propos de Droidspaces</string>
     <string name="about_description">Gestionnaire de conteneurs de style LXC pour Android</string>

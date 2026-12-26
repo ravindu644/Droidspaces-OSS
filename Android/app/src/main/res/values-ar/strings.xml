@@ -7,7 +7,6 @@
     <string name="feat_overhead_title">صفر تكاليف في الأداء</string>
     <string name="feat_overhead_desc">تتواصل مع نواة النظام مباشرة. بدون برامج أجهزة افتراضية.</string>
     <string name="feat_unkillable_desc">تدعم اتصال init.rc محلي و طبقتان من عمليات الخلفية في حيز المستخدم. لا يمكن أن تتوقف.</string>
-    <string name="feat_init_desc">دعم كامل لنظام التهيئة (init system). إدارة حقيقية للخدمات، وليس مجرد بيئة محاكاة.</string>
     <string name="feat_isolation_title">معزولة بالكامل</string>
     <string name="feat_isolation_desc">شجرة معرفات العمليات الخاصة، وجدول التثبيت، واسم المضيف، وIPC، وتسلسل هرمي لمجموعات التحكم لكل حاوية.</string>
     <string name="feat_hardware_title">صلاحيات وصول كاملة لعتاد الجهاز و وحدة معالجة الرسوميات</string>
@@ -18,7 +17,6 @@
     <string name="feat_autoboot_desc">بدل تشغيل الحاويات بشكل اوتوماتيكي عند التشغيل حتي لو الشاشة مغلقة والبيانات مشفرة.</string>
     <string name="checking_root">يتم النحقق من صلاحيات الروت...</string>
     <string name="root_denied">تم رفض صلاحيات الروت</string>
-    <string name="root_required_message">صلاحيات الروت مطلوبة للتحكم في الحاويات.</string>
     <string name="check_root_access">تحقق من صلاحيات الروت</string>
     <string name="skip">تخطي</string>
     <string name="continue_button">المتابعة</string>
@@ -37,7 +35,6 @@
     <string name="welcome_body">Droidspaces يقوم بتشغيل توزيعات كاملة في حاويات داخل نواة جهازك بدون أي محاكاة.</string>
     <string name="next">التالي</string>
     <string name="page_counter">%1$d من أصل %2$d</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC / runit كـ PID 1</string>
     <string name="root_access_title">صلاحيات الروت</string>
     <string name="root_access_body">Droidspaces يحتاج الروت لإنشاء الحاويات، مدير الروت سيقوم بسؤالك للسماح به.</string>
     <string name="root_unavailable">صلاحيات الروت غير متاحة.</string>
@@ -54,14 +51,9 @@
     <string name="language">اللغة</string>
     <string name="system_default">النظام الافتراضي</string>
     <string name="follow_system_theme">اتبع ثيم النظام</string>
-    <string name="follow_system_theme_description">مطابقة تلقائية لثيم النظام</string>
     <string name="dark_theme">ثيم الداكن</string>
-    <string name="dark_theme_description">تفعيل ثيم الداكن</string>
     <string name="terminal_dark_theme">الوضع الداكن لنافذة الأوامر</string>
     <string name="terminal_dark_theme_description">استخدام الالوان الغامقة لصفحة التيرمينال فقط</string>
-    <string name="kernel_requirements_nongki">متطلبات النواة غير المعتمدة على GKI (إصدار 4.19 أو أحدث)</string>
-    <string name="kernel_requirements_gki">متطلبات نواة GKI (الإصدار 5.4 أو أحدث)</string>
-    <string name="terminal_appearance_summary">الوضع الداكن، حجم الخط والخطوط المخصصة</string>
     <string name="terminal_font_size">حجم الخط</string>
     <string name="terminal_font_size_description">حجم النص الأولي لجلسات الطرفية الجديدة. يؤدي التكبير والتصغير بإصبعين إلى ضبط كل جلسة بشكل مستقل.</string>
     <string name="terminal_font">خط</string>
@@ -72,7 +64,6 @@
     <string name="terminal_font_default">JetBrains Mono (الافتراضي)</string>
     <string name="terminal_font_import">استيراد خط مخصص</string>
     <string name="terminal_font_import_error">ليس ملف خط صالحًا: %1$s</string>
-    <string name="terminal_font_delete">إزالة الخط</string>
     <string name="terminal_confirm_close">التأكيد قبل الإغلاق</string>
     <string name="terminal_confirm_close_description">طلب التأكيد عند إغلاق علامة تبويب الطرفية</string>
     <string name="terminal_tap_keyboard">فتح لوحة المفاتيح بالنقر</string>
@@ -83,14 +74,8 @@
     <string name="terminal_close_tab_title">إغلاق الجلسة؟</string>
     <string name="terminal_close_tab_message">ستنتهي الصدفة العاملة في علامة التبويب هذه.</string>
     <string name="amoled_mode">وضع AMOLED</string>
-    <string name="amoled_mode_description">خلفية سوداء نقية لشاشات OLED</string>
-    <string name="dynamic_color">تطبيق لوحة الألوان الافتراضية للنظام</string>
-    <string name="dynamic_color_description">استخدام تنسيق Monet في Android 12+ (Material You)</string>
     <string name="accent_color">لون التمييز</string>
     <string name="daemon_mode">وضع الخدمة الخلفية</string>
-    <string name="daemon_mode_description">تشغيل Droidspaces كخدمة خلفية دائمة على مستوى النظام لتجاوز حظر seccomp من Magisk و APatch. يتيح ذلك عمليات عالية الامتيازات عبر جلب الأوامر من مساحة المستخدم وتشغيلها (يتطلب إعادة التشغيل).</string>
-    <string name="symlink_integration">دمج Droidspaces في مسار النظام</string>
-    <string name="symlink_integration_description">إنشاء رابط رمزي في /system/bin للوصول إلى أمر droidspaces في صدفة روت Android. تحذير: تفعيل هذا يسبب حلقة إقلاع إذا كان نظام التثبيت لديك هو وحدات OVERLAYFS الوصفية. استخدم هذا الخيار فقط عند استخدام نظام تثبيت قائم على Magic Mount أو نظام تثبيت بدون تثبيت قائم على النواة (يتطلب إعادة التشغيل)</string>
     <string name="about_section">حول</string>
     <string name="about_droidspaces">حول Droidspaces</string>
     <string name="about_description">مدير حاويات بنمط LXC لأندرويد</string>
@@ -159,9 +144,6 @@
     <string name="run_at_boot_description">تشغيل الحاوية عند الإقلاع</string>
     <string name="auto_boot_priority">أولوية التشغيل التلقائي</string>
     <string name="auto_boot_priority_description">ترتيب بدء الحاويات التي تعمل عند الإقلاع</string>
-    <string name="auto_boot_priority_hint">اسحب لإعادة الترتيب. تبدأ الحاويات من الأعلى إلى الأسفل - ضع البوابة (مثل OpenWrt) أولاً لتقلع قبل الحاويات التي تمر عبرها.</string>
-    <string name="auto_boot_priority_empty">لا توجد حاويات مفعّل فيها التشغيل عند الإقلاع.</string>
-    <string name="reorder_handle">اسحب لإعادة الترتيب</string>
     <string name="force_cgroupv1">فرض Cgroup V1</string>
     <string name="force_cgroupv1_description">فرض استخدام التسلسل الهرمي القديم Cgroup V1</string>
     <string name="cat_networking">الشبكات</string>

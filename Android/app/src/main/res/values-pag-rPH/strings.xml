@@ -3,7 +3,6 @@
     <string name="get_started">Gapoan</string>
     <string name="checking_root">Tsek-tseken so root access…</string>
     <string name="root_denied">Ag-inabuloyan so Root Access</string>
-    <string name="root_required_message">Kaukolan so root access pian naasikaso iray container.</string>
     <string name="check_root_access">I-chek so Root Access</string>
     <string name="skip">Laktawan</string>
     <string name="continue_button">Ituloy</string>
@@ -29,13 +28,8 @@
     <string name="language">Salita</string>
     <string name="system_default">System Default</string>
     <string name="follow_system_theme">Unoren so Tema na System</string>
-    <string name="follow_system_theme_description">Automatikon itugma ed tema na system</string>
     <string name="dark_theme">Dark Theme</string>
-    <string name="dark_theme_description">Paganayen so dark theme</string>
     <string name="amoled_mode">AMOLED Mode</string>
-    <string name="amoled_mode_description">Puron andeket ya background parad OLED display</string>
-    <string name="dynamic_color">I-apply so Default Color Palette na System</string>
-    <string name="dynamic_color_description">Usaren so Android 12+ Monet theming (Material You)</string>
     <string name="about_section">Nipaakar</string>
     <string name="about_droidspaces">Nipaakar ed Droidspaces</string>
     <string name="about_description">LXC-Style ya container manager parad Android</string>

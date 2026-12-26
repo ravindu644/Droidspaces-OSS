@@ -170,6 +170,20 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     }
 
     /**
+     * Puts the other build of the backend in place, after [PreferencesManager.treatAs64Bit] changed.
+     * Not while an update runs: that one may have copied the old build already.
+     */
+    fun replaceBackendArch() {
+        // What is in place came from this APK, so it is ours to replace. One that already
+        // differed was put there by hand, and stays.
+        if (backendStatus == DroidspacesBackendStatus.Available) prefsManager.backendApk = null
+        // Only its last word on the card can still be up, and the new update waits for no word
+        updateJob?.cancel()
+        backendUpdate = BackendUpdate.None
+        checkBackendStatus(force = true)
+    }
+
+    /**
      * Reset state for post-installation refresh.
      * This forces a new check on next composition.
      */
@@ -191,7 +205,8 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
      * popped when it is left, so arriving here always means someone asked for an install.
      *
      * Every field is cleared up front rather than left to be overwritten, so a retry after
-     * a failure does not render the previous error alongside the new result.
+     * a failure does not render the previous error alongside the new result. The reboot stays
+     * recommended: a second install finds the rules of the first, which are not loaded yet.
      */
     private suspend fun performInstallation() {
         if (isInstalling) return
@@ -200,7 +215,6 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
         isInstallingModule = false
         isInstallSuccess = false
         installErrorMessage = null
-        installRebootRecommended = false
 
         val context = getApplication<Application>()
 

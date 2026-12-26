@@ -39,7 +39,6 @@
     <string name="android_storage_description">挂载Android 存储</string>
     <string name="get_started">开始使用</string>
     <string name="home_title">主页</string>
-    <string name="root_required_message">需要 Root 权限以管理容器。</string>
     <string name="root_unavailable">Root 权限不可用。</string>
     <string name="backend_section">后端</string>
     <string name="reinstall_backend">重新安装后端</string>
@@ -48,17 +47,11 @@
     <string name="kernel_requirements">内核要求</string>
     <string name="system_default">系统默认</string>
     <string name="follow_system_theme">跟随系统主题</string>
-    <string name="follow_system_theme_description">自动跟随系统主题</string>
     <string name="dark_theme">深色模式</string>
-    <string name="dark_theme_description">开启深色模式</string>
     <string name="terminal_dark_theme">终端深色模式</string>
     <string name="terminal_dark_theme_description">仅终端页面使用深色配色</string>
     <string name="amoled_mode">AMOLED 模式</string>
-    <string name="amoled_mode_description">为 OLED 屏幕提供纯黑背景</string>
-    <string name="dynamic_color">使用系统默认配色方案</string>
-    <string name="dynamic_color_description">使用 Android 12+ 莫奈主题（Material You）</string>
     <string name="daemon_mode">守护进程模式</string>
-    <string name="daemon_mode_description">将 Droidspaces 作为持久的系统级守护进程运行，以绕过来自 Magisk 和 APatch 的 seccomp 限制。这允许通过从用户空间获取并运行命令来实现高权限操作（重启后生效）。</string>
     <string name="about_description">适用于 Android 的 LXC 风格容器管理器</string>
     <string name="developers">开发者</string>
     <string name="contributors">贡献者</string>
@@ -236,8 +229,6 @@
     <string name="login_command_copied">已复制用户 %1$s 的登录命令</string>
     <string name="octet_label">第 %1$d 字节</string>
     <string name="error_unknown">错误：%1$s</string>
-    <string name="symlink_integration">将 Droidspaces 集成到系统路径中</string>
-    <string name="symlink_integration_description">在 /system/bin 创建软链接，以便在 Android root shell 中访问 Droidspaces 命令。警告：如果您的挂载机制为 OverlayFS 元模块，启用此项将导致无限重启！仅当您使用基于 Magic Mount 的挂载系统或基于内核的 nomount 挂载系统时才可启用此选项（重启后生效）</string>
     <string name="gpu_access">GPU 访问</string>
     <string name="gpu_access_description">将GPU节点镜像到隔离的 /dev（非完整硬件直通）</string>
     <string name="privileged_mode">特权模式</string>
@@ -255,8 +246,6 @@
     <string name="feat_overhead_desc">直接与宿主 Linux 内核交互。无需 Hypervisor，亦无虚拟机层。</string>
     <string name="feat_unkillable_title">设计上不可终止</string>
     <string name="feat_unkillable_desc">原生支持 init.rc 集成与双层用户空间守护进程。不会被轻易终止。</string>
-    <string name="feat_init_title">以 systemd / OpenWrt procd / OpenRC / runit 作为 PID 1</string>
-    <string name="feat_init_desc">支持完整的 Init 系统。具备真实的服务管理能力，并非简单的模拟环境。</string>
     <string name="feat_isolation_title">完全隔离</string>
     <string name="feat_isolation_desc">为每个容器提供独立的 PID 树、挂载表、主机名、IPC 及 cgroup 层级。</string>
     <string name="feat_hardware_title">完整的硬件及 GPU 访问权限</string>
@@ -265,8 +254,6 @@
     <string name="feat_privileged_desc">放宽安全限制以满足资深用户需求。</string>
     <string name="feat_autoboot_title">开机自启动</string>
     <string name="feat_autoboot_desc">支持开机自动启动容器，即使在屏幕锁定且数据尚未解密的状态下依然有效。</string>
-    <string name="kernel_requirements_nongki">non-GKI 内核要求（版本 &lt;=4.19）</string>
-    <string name="kernel_requirements_gki">GKI 内核要求（版本 &gt;=5.4）</string>
     <string name="guide">指南</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">非持久化模式（内存模式）</string>
@@ -333,9 +320,6 @@
     <string name="read_only">只读</string>
     <string name="auto_boot_priority">自启动优先级</string>
     <string name="auto_boot_priority_description">系统启动时运行的容器的启动顺序</string>
-    <string name="auto_boot_priority_hint">拖动即可重新排列顺序。容器从上到下排列——先放置网关（例如 OpenWrt），这样它会先启动，然后才是通过它的其他容器。</string>
-    <string name="auto_boot_priority_empty">没有容器设置了“开机时自启”。</string>
-    <string name="reorder_handle">拖动以重新排序</string>
     <string name="network_mode_gateway">网关（虚拟路由器）</string>
     <string name="network_mode_gateway_short">网关</string>
     <string name="gateway_settings_description">把这个容器通过另一个充当路由器的容器（例如 OpenWrt）路由。</string>
@@ -410,7 +394,6 @@
     <string name="storage_location_default_description">将根文件系统保存在 %1$s</string>
     <string name="storage_location_checking">检查存储位置…</string>
     <string name="storage_location_free">%1$s, %2$d GB 空闲</string>
-    <string name="terminal_appearance_summary">深色模式，字体大小和自定义字体</string>
     <string name="terminal_font_size">字体大小</string>
     <string name="terminal_font_size_description">新终端会话的默认字体大小。你可以双指捏合来独立缩放每个终端会话的字体大小。</string>
     <string name="terminal_font">字体</string>
@@ -421,7 +404,6 @@
     <string name="terminal_font_default">JetBrains Mono（默认）</string>
     <string name="terminal_font_import">导入自定义字体</string>
     <string name="terminal_font_import_error">无效的字体文件：%1$s</string>
-    <string name="terminal_font_delete">删除字体</string>
     <string name="terminal_confirm_close">确认关闭提示</string>
     <string name="terminal_confirm_close_description">关闭终端标签页时提示确认</string>
     <string name="terminal_close_tab_title">关闭会话？</string>

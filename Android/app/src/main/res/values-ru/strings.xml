@@ -5,7 +5,6 @@
     <!-- Root Check Screen -->
     <string name="checking_root">Проверка Root-доступа…</string>
     <string name="root_denied">Root-доступ отклонён</string>
-    <string name="root_required_message">Root-доступ необходим для управления контейнерами.</string>
     <string name="check_root_access">Проверить Root-доступ</string>
     <string name="skip">Пропустить</string>
     <string name="continue_button">Продолжить</string>
@@ -35,13 +34,8 @@
     <string name="language">Язык</string>
     <string name="system_default">По умолчанию</string>
     <string name="follow_system_theme">Следовать системной теме</string>
-    <string name="follow_system_theme_description">Автоматически использовать системную тему</string>
     <string name="dark_theme">Тёмная тема</string>
-    <string name="dark_theme_description">Включить тёмную тему</string>
     <string name="amoled_mode">Режим AMOLED</string>
-    <string name="amoled_mode_description">Чисто чёрный фон для OLED-дисплеев</string>
-    <string name="dynamic_color">Использовать системную цветовую палитру</string>
-    <string name="dynamic_color_description">Использовать оформление Monet (Material You) Android 12+</string>
     <string name="about_section">О приложении</string>
     <string name="about_droidspaces">О Droidspaces</string>
     <string name="about_description">Менеджер контейнеров в стиле LXC для Android</string>

@@ -3,7 +3,6 @@
     <string name="app_name" translatable="false">Droidspaces</string>
     <string name="checking_root">Se verifică accesul permisiunilor de root...</string>
     <string name="root_denied">Permisiunile de root nu au fost acordate</string>
-    <string name="root_required_message">Permmisiunile de root sunt necesare pentru a gestiona containere.</string>
     <string name="check_root_access">Verifică accesul la root</string>
     <string name="skip">Treci peste</string>
     <string name="continue_button">Continuă</string>
@@ -28,15 +27,9 @@
     <string name="language">Limbă</string>
     <string name="system_default">Implicitul sistemului</string>
     <string name="follow_system_theme">Utilizează tema sistemului</string>
-    <string name="follow_system_theme_description">Potrivește automat tema sistemului</string>
     <string name="dark_theme">Tema întunecată</string>
-    <string name="dark_theme_description">Activează tema întunecată</string>
     <string name="amoled_mode">Modul AMOLED</string>
-    <string name="amoled_mode_description">Fundal negru pur pentru ecranele OLED</string>
-    <string name="dynamic_color">Aplică paleta implicită a sistemului</string>
-    <string name="dynamic_color_description">Utilizează tematizarea Monet de la Android 12+ (Material You)</string>
     <string name="daemon_mode">Modul daemon</string>
-    <string name="daemon_mode_description">Rulează Droidspaces ca un proces persistent la nivel de sistem pentru a evita blocările seccomp de la Magisk/APatch, GrapheneOS, etc. Această setare adaugă posibilitatea de a rula operații cu permisiuni crescute prin preluarea și executarea comenzilor din userspace (Restart necesar).</string>
     <string name="about_section">Despre</string>
     <string name="about_droidspaces">Despre Droidspaces</string>
     <string name="developers">Dezvoltator(i)</string>
@@ -221,8 +214,6 @@
     <string name="feat_overhead_desc">Vorbește direct cu kernel-ul Linux al gazdei. Niciun hypervisor sau strat de mașină virtuală.</string>
     <string name="feat_unkillable_title">Făcut să nu poată fi oprit</string>
     <string name="feat_unkillable_desc">Suportă integrare nativă init.rc și daemoni în userspace în 2 straturi. Imposibil de oprit.</string>
-    <string name="feat_init_title">systemd / OpenRC în PID 1</string>
-    <string name="feat_init_desc">Suport complet de sistem init. Administrare de servicii adevărată, nu un mediu simulat.</string>
     <string name="feat_isolation_title">Izolare completă</string>
     <string name="feat_isolation_desc">Namespace-urile PID, mount, UTS, IPC și ierarhia cgroup sunt izolate pentru fiecare container.</string>
     <string name="feat_hardware_title">Acces la hardware/GPU complet</string>
@@ -231,11 +222,7 @@
     <string name="feat_privileged_desc">Redu nivelul de securitate cu acest mod privilegiat pentru utilizatorii avansați.</string>
     <string name="feat_autoboot_title">Pornește odată cu Android</string>
     <string name="feat_autoboot_desc">Pornește automat containerele cu Android, chiar dacă ecranul este blocat și datele sunt criptate.</string>
-    <string name="kernel_requirements_nongki">Necesitățile pentru Kernel-urile non-GKI (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">Necesități pentru Kernel-urile GKI (&gt;=5.4)</string>
     <string name="guide">Ghid</string>
-    <string name="symlink_integration">Integrează Droidspaces în calea sistemului</string>
-    <string name="symlink_integration_description">Creează un symlink în /system/bin pentru a accesa comanda droidspaces într-un shell Android rootat. AVERTISMENT: ACTIVAREA ACESTEI OPȚIUNI VA CAUZA UN BOOTLOOP DACA SISTEMUL TĂU MOUNT ESTE O METAMODULĂ OVERLAYFS. Utilizează această opțiune numai cu sistemele de mount Magic Mount (Restart necesar)</string>
     <string name="volatile_option">Volatil</string>
     <string name="privileged_option">Privilegiat</string>
     <string name="gpu_access">Acces la GPU</string>

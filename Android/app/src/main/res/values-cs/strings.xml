@@ -7,8 +7,6 @@
     <string name="feat_overhead_desc">Komunikuje přímo s linuxovým jádrem hostitele. Bez hypervizoru a bez vrstvy virtuálního počítače.</string>
     <string name="feat_unkillable_title">Neukončitelné už z principu</string>
     <string name="feat_unkillable_desc">Podporuje nativní integraci s init.rc a dvouvrstvé démony v uživatelském prostoru. Nelze jej vůbec ukončit.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC / runit jako PID 1</string>
-    <string name="feat_init_desc">Plná podpora inicializačních systémů. Skutečná správa služeb, nikoli simulované prostředí.</string>
     <string name="feat_isolation_title">Úplná izolace</string>
     <string name="feat_isolation_desc">Soukromý strom PID, tabulka připojení, název hostitele, IPC a hierarchie cgroup pro každý kontejner.</string>
     <string name="feat_hardware_title">Plný přístup k hardwaru/GPU</string>
@@ -19,7 +17,6 @@
     <string name="feat_autoboot_desc">Automaticky spustí kontejnery při startu, i když je obrazovka zamknutá a data zašifrovaná.</string>
     <string name="checking_root">Kontroluje se přístup roota...</string>
     <string name="root_denied">Přístup roota odepřen</string>
-    <string name="root_required_message">Ke správě kontejnerů je vyžadován přístup roota.</string>
     <string name="check_root_access">Zkontrolovat přístup roota</string>
     <string name="skip">Přeskočit</string>
     <string name="continue_button">Pokračovat</string>
@@ -40,26 +37,16 @@
     <string name="reinstall_backend_description">Přeinstaluje binární soubory a spouštěcí modul</string>
     <string name="requirements">Požadavky</string>
     <string name="kernel_requirements">Požadavky na jádro</string>
-    <string name="kernel_requirements_nongki">Požadavky na jádro bez GKI (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">Požadavky na jádro GKI (&gt;=5.4)</string>
     <string name="copy">Kopírovat</string>
     <string name="guide">Průvodce</string>
     <string name="appearance_section">Vzhled</string>
     <string name="language">Jazyk</string>
     <string name="system_default">Výchozí nastavení systému</string>
     <string name="follow_system_theme">Používat motiv systému</string>
-    <string name="follow_system_theme_description">Automaticky se přizpůsobí motivu systému</string>
     <string name="dark_theme">Tmavý motiv</string>
-    <string name="dark_theme_description">Zapne tmavý motiv</string>
     <string name="amoled_mode">Režim AMOLED</string>
-    <string name="amoled_mode_description">Čistě černé pozadí pro displeje OLED</string>
-    <string name="dynamic_color">Použít výchozí paletu barev systému</string>
-    <string name="dynamic_color_description">Použije motiv Monet systému Android 12+ (Material You)</string>
     <string name="accent_color">Barva zvýraznění</string>
     <string name="daemon_mode">Režim démona</string>
-    <string name="daemon_mode_description">Spustí Droidspaces jako trvalého systémového démona, který obchází blokování seccomp v Magisku/APatchi, GrapheneOS apod. Získáváním a spouštěním příkazů z uživatelského prostoru tím umožní vysoce privilegované operace (vyžaduje restart).</string>
-    <string name="symlink_integration">Začlenit Droidspaces do systémové cesty</string>
-    <string name="symlink_integration_description">Vytvoří symbolický odkaz v /system/bin, aby byl příkaz droidspaces dostupný v rootovém shellu Androidu. VAROVÁNÍ: ZAPNUTÍ ZPŮSOBÍ BOOTLOOP, POKUD VÁŠ SYSTÉM PŘIPOJENÍ POUŽÍVÁ METAMODULY OVERLAYFS. Tuto možnost používejte pouze se systémem připojení založeným na Magic Mount nebo se systémem nomount implementovaným v jádře (vyžaduje restart)</string>
     <string name="about_section">O aplikaci</string>
     <string name="about_droidspaces">O aplikaci Droidspaces</string>
     <string name="about_description">Správce kontejnerů ve stylu LXC pro Android</string>
@@ -129,9 +116,6 @@
     <string name="run_at_boot_description">Spustí kontejner při startu</string>
     <string name="auto_boot_priority">Priorita automatického spuštění</string>
     <string name="auto_boot_priority_description">Pořadí, ve kterém se spustí kontejnery nastavené ke spuštění při startu</string>
-    <string name="auto_boot_priority_hint">Pořadí změníte přetažením. Kontejnery se spouštějí shora dolů – bránu (např. OpenWrt) umístěte jako první, aby se spustila před kontejnery, které přes ni směrují provoz.</string>
-    <string name="auto_boot_priority_empty">Žádný kontejner nemá zapnuté spouštění při startu.</string>
-    <string name="reorder_handle">Přetažením změníte pořadí</string>
     <string name="force_cgroupv1">Vynutit cgroup v1</string>
     <string name="force_cgroupv1_description">Vynutí použití starší hierarchie cgroup v1</string>
     <string name="cat_networking">Síť</string>
@@ -376,7 +360,6 @@
     <string name="terminal_dark_theme_description">Použije tmavé barvy pouze na stránce terminálu</string>
     <string name="fetching_distros">Načítají se distribuce z repozitáře rootfs...</string>
     <string name="resize_same_as_current">Velikost je již %1$d GB. Zadejte jinou velikost.</string>
-    <string name="terminal_appearance_summary">Tmavý motiv, velikost písma a vlastní písma</string>
     <string name="terminal_font_size">Velikost písma</string>
     <string name="terminal_font_size_description">Počáteční velikost textu pro nové relace terminálu. Stažením či roztažením prstů ji lze v každé relaci upravit samostatně.</string>
     <string name="terminal_font">Písmo</string>
@@ -387,7 +370,6 @@
     <string name="terminal_font_default">JetBrains Mono (výchozí)</string>
     <string name="terminal_font_import">Importovat vlastní písmo</string>
     <string name="terminal_font_import_error">Neplatný soubor písma: %1$s</string>
-    <string name="terminal_font_delete">Odstranit písmo</string>
     <string name="terminal_confirm_close">Potvrzovat před zavřením</string>
     <string name="terminal_confirm_close_description">Vyžádá si potvrzení při zavírání karty terminálu</string>
     <string name="terminal_close_tab_title">Zavřít relaci?</string>

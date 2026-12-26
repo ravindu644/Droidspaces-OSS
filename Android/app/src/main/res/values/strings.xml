@@ -16,8 +16,8 @@
     <string name="feat_overhead_desc">Talks to the host Linux kernel directly. No hypervisor, no virtual machine layer.</string>
     <string name="feat_unkillable_title">Unkillable by design</string>
     <string name="feat_unkillable_desc">Supports native init.rc integration and 2-layer userspace daemons. Completely unkillable.</string>
-    <string name="feat_init_title">systemd / OpenWrt procd / OpenRC / runit as PID 1</string>
-    <string name="feat_init_desc">Full init system support. Real service management, not a simulated environment.</string>
+    <string name="feat_real_init_title">Real init systems</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit or SysVinit runs as PID\u00A01. Real service management, not a simulated environment.</string>
     <string name="feat_isolation_title">Complete isolation</string>
     <string name="feat_isolation_desc">Private PID tree, mount table, hostname, IPC, and cgroup hierarchy per container.</string>
     <string name="feat_hardware_title">Full hardware/GPU access</string>
@@ -31,7 +31,8 @@
     <string name="root_access_title">Root access</string>
     <string name="checking_root">Checking root access...</string>
     <string name="root_denied">Root access denied</string>
-    <string name="root_required_message">Root access is required to manage containers.</string>
+    <string name="root_denied_message">Allow Droidspaces in your root manager, then restart the app.</string>
+    <string name="restart_app">Restart the app</string>
     <string name="check_root_access">Check root access</string>
     <string name="root_access_body">Droidspaces needs root to create containers. Your root manager will ask you to allow it.</string>
     <string name="skip">Skip</string>
@@ -109,20 +110,20 @@
     <string name="reinstall_backend_description">Reinstall binaries and boot module</string>
     <string name="requirements">Requirements</string>
     <string name="kernel_requirements">Kernel requirements</string>
-    <string name="kernel_requirements_nongki">non-GKI Kernel Requirements (&lt;=4.19)</string>
-    <string name="kernel_requirements_gki">GKI Kernel Requirements (&gt;=5.4)</string>
+    <string name="kernel_4_19_and_older">Kernel 4.19 and older</string>
+    <string name="kernel_non_gki">Non-GKI</string>
+    <string name="kernel_5_4_and_newer">Kernel 5.4 and newer</string>
+    <string name="kernel_gki" translatable="false">GKI</string>
     <string name="copy">Copy</string>
     <string name="guide">Guide</string>
     <string name="appearance_section">Appearance</string>
     <string name="language">Language</string>
     <string name="system_default">System default</string>
     <string name="follow_system_theme">Follow system theme</string>
-    <string name="follow_system_theme_description">Automatically match system theme</string>
     <string name="dark_theme">Dark theme</string>
-    <string name="dark_theme_description">Enable dark theme</string>
     <string name="terminal_dark_theme">Terminal dark mode</string>
     <string name="terminal_dark_theme_description">Use dark colors for the terminal and the console only</string>
-    <string name="terminal_appearance_summary">Dark mode, font size and custom fonts</string>
+    <string name="terminal_settings_summary">Font, size and dark mode</string>
     <string name="terminal_font_size">Font size</string>
     <string name="terminal_font_size_description">Initial text size for new terminal sessions. Pinch to zoom adjusts each session separately.</string>
     <string name="terminal_font">Font</string>
@@ -133,7 +134,6 @@
     <string name="terminal_font_default">JetBrains Mono Nerd Font (Default)</string>
     <string name="terminal_font_import">Import a custom font</string>
     <string name="terminal_font_import_error">Not a valid font file: %1$s</string>
-    <string name="terminal_font_delete">Remove font</string>
     <string name="terminal_confirm_close">Confirm before closing</string>
     <string name="terminal_confirm_close_description">Ask for confirmation when closing a terminal tab</string>
     <string name="terminal_tap_keyboard">Open keyboard on tap</string>
@@ -144,14 +144,18 @@
     <string name="terminal_close_tab_title">Close session?</string>
     <string name="terminal_close_tab_message">The shell running in this tab will end.</string>
     <string name="amoled_mode">AMOLED mode</string>
-    <string name="amoled_mode_description">Pure black background for OLED displays</string>
-    <string name="dynamic_color">Apply System\'s Default Color Palette</string>
-    <string name="dynamic_color_description">Use Android 12+ Monet theming (Material You)</string>
+    <string name="amoled_mode_summary">Pure black background</string>
+    <string name="system_colors">System colors</string>
+    <string name="system_colors_summary">Match your wallpaper</string>
     <string name="accent_color">Accent color</string>
     <string name="daemon_mode">Daemon mode</string>
-    <string name="daemon_mode_description">Run Droidspaces as a persistent system-level daemon to bypass seccomp blocks from Magisk and APatch. This enables high-privilege operations by fetching and running commands from userspace (Reboot required).</string>
-    <string name="symlink_integration">Integrate Droidspaces to the system path</string>
-    <string name="symlink_integration_description">Create a symlink at /system/bin to access the droidspaces command in Android root shell. WARNING: ENABLING THIS CAUSES BOOTLOOP IF YOUR MOUNT SYSTEM IS OVERLAYFS meta modules. Only use this option when using Magic Mount-based mount system or kernel based "nomount" mount system (Reboot required)</string>
+    <string name="daemon_mode_summary">Keeps the backend running. Applies after a reboot</string>
+    <string name="system_path">Add to system path</string>
+    <string name="system_path_summary">Use the droidspaces command in any root shell. Applies after a reboot</string>
+    <string name="system_path_warning_title">Warning: enabling this causes bootloop if your mount system is OverlayFS meta modules.</string>
+    <string name="system_path_warning">Only use this option when using Magic Mount-based mount system or kernel based “nomount” mount system.</string>
+    <string name="system_path_add_failed">Couldn\'t add Droidspaces to the system path</string>
+    <string name="system_path_remove_failed">Couldn\'t remove Droidspaces from the system path</string>
     <string name="about_section">About</string>
     <string name="about_droidspaces">About Droidspaces</string>
     <string name="about_description">LXC-style container manager for Android</string>
@@ -164,6 +168,9 @@
     <string name="generate_bug_report">Generate a bug report</string>
     <string name="generate_bug_report_description">Collect system info and logs for debugging</string>
     <string name="bug_report_title">Bug report</string>
+    <string name="bug_report_collecting">Collecting now</string>
+    <string name="bug_report_saved_at">Saved at %1$s</string>
+    <string name="bug_report_failed_at">Couldn\'t save at %1$s</string>
     <string name="ok">OK</string>
 
     <!-- Containers Screen -->
@@ -269,9 +276,10 @@
     <string name="zygone_install_guide">How to install Zygone</string>
     <string name="auto_boot_priority">Auto boot priority</string>
     <string name="auto_boot_priority_description">Order in which run-at-boot containers start</string>
-    <string name="auto_boot_priority_hint">Drag to reorder. Containers start top to bottom - put a gateway (e.g. OpenWrt) first so it boots before the containers that route through it.</string>
-    <string name="auto_boot_priority_empty">No containers have Run at Boot enabled.</string>
-    <string name="reorder_handle">Drag to reorder</string>
+    <string name="boot_order_hint">Containers start from top to bottom. Drag a gateway above the containers that use it.</string>
+    <string name="boot_order_empty">No containers run at boot</string>
+    <string name="boot_order_empty_hint">Turn on Run at boot in a container\'s configuration to see it here.</string>
+    <string name="boot_order_handle">Drag to move %1$s</string>
     <string name="force_cgroupv1">Force cgroup v1</string>
     <string name="force_cgroupv1_description">Force use of legacy cgroup v1 hierarchy</string>
 
@@ -487,6 +495,7 @@
     <!-- Installation Screen -->
     <string name="installation_complete">Installation complete</string>
     <string name="installation_failed">Installation failed</string>
+    <string name="try_again">Try again</string>
     <string name="done">Done</string>
     <string name="installing_droidspaces">Installing Droidspaces</string>
     <string name="installing_backend_message">Setting up the backend. This takes a moment.</string>
@@ -735,7 +744,11 @@
     <!-- Requirements -->
     <string name="check_requirements">Check requirements</string>
     <string name="requirements_check_title">Requirements check</string>
+    <string name="requirements_check_running">Checking now</string>
+    <string name="requirements_checked_at">Checked at %1$s</string>
+    <string name="requirements_check_failed_at">Couldn\'t run at %1$s</string>
     <string name="requirements_for_droidspaces">Requirements for Droidspaces</string>
+    <string name="requirements_met">Everything is supported</string>
     <string name="requirements_check_completed_successfully">Requirements check completed successfully</string>
     <string name="requirements_check_completed_with_errors">Requirements check completed with errors</string>
     <string name="kernel_requirements_copied">Kernel requirements copied to clipboard</string>

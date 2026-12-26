@@ -4,7 +4,6 @@
     <string name="get_started">始める</string>
     <string name="checking_root">ルートアクセス権限を確認中…</string>
     <string name="root_denied">ルートアクセス権限が拒否されました</string>
-    <string name="root_required_message">コンテナを管理するにはルート権限が必要です。</string>
     <string name="check_root_access">ルートアクセス権限を確認</string>
     <string name="skip">後で</string>
     <string name="continue_button">続ける</string>
@@ -30,16 +29,9 @@
     <string name="language">言語</string>
     <string name="system_default">全体の既定</string>
     <string name="follow_system_theme">全体のテーマに従う</string>
-    <string name="follow_system_theme_description">自動的に全体のテーマに合わせる</string>
     <string name="dark_theme">暗いテーマ</string>
-    <string name="dark_theme_description">暗いテーマを有効化</string>
     <string name="amoled_mode">有機ELモード</string>
-    <string name="amoled_mode_description">有機EL向けの完全な黒背景</string>
-    <string name="dynamic_color">全体の既定の配色方式を適用</string>
-    <string name="dynamic_color_description">Android 12以降の Monet テーマ 「Material You」</string>
     <string name="daemon_mode">デーモンモード</string>
-    <string name="daemon_mode_description">Magisk/APatch、 GrapheneOSなどによるseccompブロックを回避する為に、ドロイドスペースを恒久的なシステムレベルのデーモンとして実行します。これによってユーザ空間からコマンドを実行し、特権操作が可能になります。（再起動が必要です）</string>
-    <string name="symlink_integration">ドロイドスペースをシステムのパスに統合する</string>
     <string name="about_droidspaces">ドロイドスペースについて</string>
     <string name="bug_report_title">バグ報告</string>
     <string name="ok">確定</string>
@@ -188,7 +180,6 @@
     <string name="error_port_out_of_range">ポート番号は1から65535でなければなりません</string>
     <string name="error_port_must_be_number">ポート番号は数値でなければなりません</string>
     <string name="error_port_overlap">既存のポート転送ルールと重なっています</string>
-    <string name="symlink_integration_description">/system/bin にシンボリックリンクを作成し、Androidのルート権限シェルからドロイドスペースのコマンドを利用可能にする。警告: OVERLAYFSメタ・モジュールであるマウント・システムでこの機能を有効にすると、ブートループが発生します。この選択肢はマジック・マウント系のマウント・システムを使っている場合にのみ使ってください。(再起動が必要です)</string>
     <string name="about_section">このアプリについて</string>
     <string name="static_ip_description">172.28.x.x サブネット内で、このコンテナに対して静的IPv4を設定する。最初の起動時に自動割り当てするには空欄のままにしてください。</string>
     <string name="octet_label">オクテット %1$d</string>
@@ -237,7 +228,6 @@
     <string name="feat_containers_desc">LXC、Podman、Docker同様のカーネル名前空間技術を採用しています。エミュレーションでもchrootでもありません。</string>
     <string name="feat_overhead_title">付加処理無し</string>
     <string name="feat_unkillable_title">勝手に強制終了されない設計</string>
-    <string name="feat_init_title">systemd / OpenRC は PID 1 として作動します</string>
     <string name="feat_isolation_title">完璧な隔離環境</string>
     <string name="gpu_option">画像処理装置</string>
     <string name="done">完了</string>
@@ -246,8 +236,6 @@
     <string name="feat_privileged_desc">上級者向けにセキュリティ措置を緩和します。</string>
     <string name="feat_autoboot_title">起動時に自動で開始</string>
     <string name="feat_autoboot_desc">スクリーンがロック状態でデータが暗号化されている状態でも、自動でコンテナを始動します。</string>
-    <string name="kernel_requirements_nongki">非GKI カーネルの要件 (4.19以下)</string>
-    <string name="kernel_requirements_gki">GKI カーネルの要件(5.4以上)</string>
     <string name="cgroupv1_option">Cgroup バージョン1</string>
     <string name="privileged_option">特権あり</string>
     <string name="network_mode_nat_short">NAT</string>
