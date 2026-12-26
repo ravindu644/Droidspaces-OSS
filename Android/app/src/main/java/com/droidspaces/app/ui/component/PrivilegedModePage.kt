@@ -1,8 +1,8 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
-import com.droidspaces.app.ui.theme.JetBrainsMono
 
 /**
  * The tags in a privileged= value, read the way parse_privileged() in
@@ -62,9 +61,9 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
             BlockMeaning.Danger,
             title = context.getString(R.string.privileged_warning_title),
             text = context.getString(R.string.privileged_disclaimer),
-            modifier = Modifier.padding(horizontal = screenGutter(), vertical = 8.dp)
+            icon = Icons.Outlined.WarningAmber,
+            modifier = Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp, bottom = 12.dp)
         )
-        Spacer(Modifier.height(8.dp))
         SettingsGroup {
             SwitchItem(
                 title = "full",
@@ -74,9 +73,8 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
                 onCheckedChange = { on = if (it) PRIVILEGED_FLAGS else emptyList() }
             )
         }
-        Spacer(Modifier.height(8.dp))
         SettingsGroup {
-            PRIVILEGED_FLAGS.forEachIndexed { i, flag ->
+            PRIVILEGED_FLAGS.forEach { flag ->
                 SwitchItem(
                     title = flag,
                     mono = true,
@@ -87,11 +85,11 @@ fun PrivilegedModePage(initial: String, onApply: (String) -> Unit, onClose: () -
             }
         }
         if (enabling) {
-            ConfirmPhraseField(
-                value = phrase,
-                onValueChange = { phrase = it },
-                modifier = Modifier.padding(start = screenGutter() + 4.dp, end = screenGutter() + 4.dp, top = 24.dp)
-            )
+            SettingsGroup {
+                GroupField {
+                    ConfirmPhraseField(value = phrase, onValueChange = { phrase = it })
+                }
+            }
         }
     }
 }

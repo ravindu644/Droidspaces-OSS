@@ -92,7 +92,6 @@
     <string name="directory_label">Dizin</string>
     <string name="installation_path_label">Kurulum Yolu</string>
     <string name="no_options_enabled">Ek seçenekler etkinleştirilmemiştir</string>
-    <string name="options">Seçenekler</string>
     <string name="container_info">Konteyner Bilgileri</string>
     <string name="distribution">Dağıtım</string>
     <string name="version">Versiyon</string>
@@ -159,9 +158,7 @@
     <string name="container_path_placeholder">ör. /mnt/sdcard</string>
     <string name="dns_servers_label">DNS Sunucuları</string>
     <string name="dns_servers_placeholder">Örneğin: 1.1.1.1,8.8.8.8 (İsteğe bağlı)</string>
-    <string name="dns_servers_hint">Sadece rakam, nokta ve iki nokta</string>
     <string name="environment_variables">Ortam Değişkenleri</string>
-    <string name="environment_variables_configured">%1$d adet değişken yapılandırıldı</string>
     <string name="not_configured">Yapılandırılmamış</string>
     <string name="container_setup">Konteyner Kurulumu</string>
     <string name="container_name_label">Konteyner Adı *</string>

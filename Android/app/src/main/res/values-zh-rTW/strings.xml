@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_configuration">儲存空間配置</string>
-    <string name="environment_variables_configured">已配置 %1$d 個變數</string>
     <string name="dismiss">關閉</string>
     <string name="root_denied">Root 權限被拒絕</string>
     <string name="tarball_label">Tarball</string>
@@ -132,7 +131,6 @@
     <string name="network_mode_host">主機</string>
     <string name="add_port_forward">新增連接埠轉發</string>
     <string name="restart">重啟</string>
-    <string name="options">選項</string>
     <string name="search_services">搜尋服務</string>
     <string name="root_access_not_available">無法取得Root 權限</string>
     <string name="container_name_exists">已存在同名容器</string>
@@ -216,7 +214,6 @@
     <string name="comma">,</string>
     <string name="no_options_enabled">未啟用任何附加選項</string>
     <string name="no_services_found">未找到服務</string>
-    <string name="dns_servers_hint">僅允許數字、點和冒號</string>
     <string name="add">添加</string>
     <string name="module_installation_failed">模組安裝失敗</string>
     <string name="systemd_services">Systemd 服務</string>
@@ -334,7 +331,6 @@
     <string name="custom_init_placeholder">/sbin/init (預設)</string>
     <string name="custom_init_hint">留空則使用預設的 init 初始化程式（/sbin/init）</string>
     <string name="custom_init_error_absolute">必須使用絕對路徑（以 / 開頭)</string>
-    <string name="custom_init_warning">除非您完全清楚自己在做什麼，否則請勿更改此設定。設定錯誤的初始化二進位檔案將導致容器無法啟動。</string>
     <string name="custom_init_option">自定義Init</string>
     <string name="notification_title">Droidspaces 終端</string>
     <string name="notification_action_exit">離開</string>
@@ -357,18 +353,17 @@
     <string name="repo_dl_error_http_data">HTTP資料錯誤</string>
     <string name="repo_dl_error_not_found">檔案未找到（404）</string>
     <string name="repo_dl_error_code">錯誤代碼 %1$d</string>
-    <string name="repo_status_ready">已準備好</string>
     <string name="repo_status_downloading">下載中</string>
-    <string name="repo_status_failed">失敗</string>
+    <string name="repo_dl_failed">失敗，%1$s</string>
     <string name="repo_not_found_in_repo">儲存庫中未找到 %1$s</string>
-    <string name="repo_banner_text">「Droidspaces developers」下的Rootfs壓縮包是開源且透明的。您可以點擊此卡片手動下載或查看我們的變更。</string>
+    <string name="repo_banner_title">「Droidspaces developers」下的Rootfs壓縮包是開源且透明的。</string>
+    <string name="repo_banner_tap">您可以點擊此卡片手動下載或查看我們的變更。</string>
     <string name="repo_add_custom">新增自訂儲存庫</string>
     <string name="repo_manage_custom">管理儲存庫</string>
     <string name="repo_manager_subtitle">訂閱自訂 rootfs.json 來源。</string>
     <string name="repo_custom_name_hint">儲存庫名稱</string>
     <string name="repo_custom_url_hint">rootfs.json URL</string>
     <string name="repo_custom_add">訂閱</string>
-    <string name="repo_custom_remove">移除</string>
     <string name="repo_custom_name_empty">名稱不可為空</string>
     <string name="repo_custom_url_empty">URL不可為空</string>
     <string name="repo_custom_url_invalid">網址必須以 https:// 開頭</string>
@@ -381,10 +376,6 @@
     <string name="network_mode_gateway">閘道器（虛擬路由器）</string>
     <string name="network_mode_gateway_short">網路閘道器</string>
     <string name="gateway_bridge_hint">ds-lan</string>
-    <string name="gateway_configure_intro">這些設定控制此容器如何連接到網關的虛擬區域網路。預設設定適用於單一網關後的單一區域網路－僅在執行多個區域網路區段或多個閘道時才需要變更這些設定。</string>
-    <string name="gateway_iface_explain">此連接的介面名稱顯示在網關容器內部（例如，OpenWrt 中的 eth1）。它必須與網關用於提供 DHCP 服務的介面名稱相符。同一網關上的每個獨立網段都需要有其唯一的名稱。預設值：eth1。</string>
-    <string name="gateway_net_explain">此 LAN 網段的標籤。共用相同網關和 LAN 名稱的容器將加入同一個虛擬交換機，彼此可以互相存取。使用不同的名稱可以啟動一個獨立的第二個網段。預設值：lan。</string>
-    <string name="gateway_bridge_explain">在 Android 主機上建立的虛擬交換器的名稱。留空則會根據 LAN 名稱自動命名 (ds-&lt;lan&gt;)。僅當需要精確的網橋名稱時才設定此項目。最多 15 個字元。</string>
     <string name="error_gateway_required">選擇網關容器</string>
     <string name="error_gateway_self">容器不能成為它本身的網關</string>
     <string name="error_gateway_not_installed">此網關容器未安裝</string>
@@ -402,7 +393,6 @@
     <string name="gateway_container">網關容器</string>
     <string name="gateway_net">LAN名稱</string>
     <string name="gateway_net_hint">lan</string>
-    <string name="gateway_iface">網關介面</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">主機網橋</string>
     <string name="disk_usage">磁碟使用情況</string>
@@ -574,9 +564,9 @@
     <string name="macvlan_mode_passthru">直通</string>
     <string name="rootfs_config_loading">正在讀取建議的設置…</string>
     <string name="rootfs_config_loaded_title">已為您填寫設定</string>
-    <string name="rootfs_config_loaded">此歸檔檔案附帶了預設的容器配置，且所有設定（包括硬體存取權限和特權模式）已自動套用。使用他人提供的 rootfs 可能會導致容器取得超出您預期範圍的存取權限。請在安裝前仔細閱讀下一頁的內容。</string>
     <string name="rootfs_config_review">檢查配置</string>
-    <string name="rootfs_config_invalid">無法載入推薦設定。請手動配置此容器。 %1$s</string>
+    <string name="rootfs_config_unreadable">無法載入推薦設定。</string>
+    <string name="rootfs_config_manual">請手動配置此容器。 %1$s</string>
     <string name="export_container_title">匯出 %1$s</string>
     <string name="export_action">匯出</string>
     <plurals name="export_env_body">

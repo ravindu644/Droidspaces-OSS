@@ -89,7 +89,7 @@ sealed class Screen(val route: String) {
     }
     data object ContainerType : Screen("container_type")
     data object SparseImageConfig : Screen("sparse_image_config")
-    data object RecommendedConfig : Screen("recommended_config")
+    data object ContainerNameAfterNote : Screen("container_name_after_note")
     data object ContainerConfig : Screen("container_config")
     data object InstallationSummary : Screen("installation_summary")
 
@@ -384,7 +384,23 @@ fun DroidspacesNavigation(
             )
         }
 
-        // Container installation wizard screens
+        // Container installation wizard screens. The first one is the name, or the note about settings
+        // that came with the archive, which puts the name on a page of its own.
+        val namePage: @Composable (ContainerInstallationViewModel, Boolean) -> Unit = { viewModel, first ->
+            ContainerNameScreen(
+                initialName = viewModel.containerName,
+                initialHostname = viewModel.hostname,
+                recommendationNotice = viewModel.recommendationNotice,
+                existingContainerNames = sharedContainerViewModel.containerList.map { it.name },
+                close = first,
+                onNext = { name, hostname ->
+                    viewModel.setName(name, hostname)
+                    navController.navigate(Screen.ContainerType.route)
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
         composable(Screen.ContainerName.route) { backStackEntry ->
             val viewModel: ContainerInstallationViewModel = viewModel(backStackEntry)
             val tarballUriString = backStackEntry.arguments?.getString("tarballUri") ?: ""
@@ -398,21 +414,18 @@ fun DroidspacesNavigation(
             // the archive has been checked for settings to prefill.
             if (viewModel.readingRecommendation) {
                 FullScreenLoading(context.getString(R.string.rootfs_config_loading))
-            } else {
-                ContainerNameScreen(
-                    initialName = viewModel.containerName,
-                    initialHostname = viewModel.hostname,
-                    recommendationNotice = viewModel.recommendationNotice,
-                    existingContainerNames = sharedContainerViewModel.containerList.map { it.name },
-                    onNext = { name, hostname ->
-                        viewModel.setName(name, hostname)
-                        navController.navigate(Screen.ContainerType.route)
-                    },
-                    onClose = {
-                        navController.popBackStack()
-                    }
+            } else if (viewModel.recommendationLoaded) {
+                RecommendedConfigScreen(
+                    onNext = { navController.navigate(Screen.ContainerNameAfterNote.route) },
+                    onClose = { navController.popBackStack() }
                 )
+            } else {
+                namePage(viewModel, true)
             }
+        }
+
+        composable(Screen.ContainerNameAfterNote.route) { backStackEntry ->
+            namePage(wizardScopedViewModel(navController, backStackEntry), false)
         }
 
         composable(Screen.ContainerType.route) { backStackEntry ->
@@ -423,18 +436,8 @@ fun DroidspacesNavigation(
                 initialUnprivileged = viewModel.configState.unprivileged,
                 onNext = { unprivileged ->
                     viewModel.setUnprivileged(unprivileged)
-                    navController.navigate(
-                        if (viewModel.recommendationLoaded) Screen.RecommendedConfig.route
-                        else Screen.ContainerConfig.route
-                    )
+                    navController.navigate(Screen.ContainerConfig.route)
                 },
-                onBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.RecommendedConfig.route) {
-            RecommendedConfigScreen(
-                onNext = { navController.navigate(Screen.ContainerConfig.route) },
                 onBack = { navController.popBackStack() }
             )
         }

@@ -138,9 +138,7 @@
     <string name="container_path_placeholder">de exemplu, /mnt/sdcard</string>
     <string name="dns_servers_label">Servere DNS</string>
     <string name="dns_servers_placeholder">de exemplu, 1.1.1.1,8.8.8.8 (Opțional)</string>
-    <string name="dns_servers_hint">Numai numere, puncte și două puncte sunt permise</string>
     <string name="environment_variables">Variabile de mediu</string>
-    <string name="environment_variables_configured">%1$d variabilă/variabile configurate</string>
     <string name="not_configured">Neconfigurat</string>
     <string name="container_setup">Configurare container</string>
     <string name="container_name_label">Numele container-ului *</string>
@@ -278,7 +276,6 @@
     <string name="selinux_permissive_option">SELinux Permisiv</string>
     <string name="volatile_option">Volatil</string>
     <string name="privileged_option">Privilegiat</string>
-    <string name="options">Opțiuni</string>
     <string name="gpu_access">Acces la GPU</string>
     <string name="gpu_access_description">Oglindește node-urile GPU-ului în /dev-ul containerului (nu este passthrough la hardware complet)</string>
     <string name="network_mode_host_short">Gazda</string>
@@ -288,7 +285,6 @@
     <string name="custom_init_placeholder">/sbin/init (implicit)</string>
     <string name="custom_init_hint">Lasă gol dacă vrei să folosești init-ul implicit (/sbin/init)</string>
     <string name="custom_init_error_absolute">Calea trebuie să fie absolută (să înceapă cu /)</string>
-    <string name="custom_init_warning">Nu schimba asta dacă nu știi exact ce faci. Setarea unei executabile init incorecte va face container-ul să nu pornească.</string>
     <string name="custom_init_option">Init customizat</string>
     <string name="done">Gata</string>
     <string name="filter_absolute_path_hint">Filtrează sau scrie o cale absolută (absolute path)…</string>

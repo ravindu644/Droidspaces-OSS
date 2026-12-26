@@ -84,7 +84,6 @@ fun ContainerUsersCard(
                     onRefresh()
                 },
                 modifier = Modifier.size(40.dp),
-                iconSize = 20.dp,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

@@ -179,7 +179,6 @@
     <string name="size_required">必须指定大小</string>
     <string name="terminal_card_desc">打开容器的交互式 Shell</string>
     <string name="help_card_message">点击此处，了解如何配置 Linux 容器吧！</string>
-    <string name="environment_variables_configured">已配置 %1$d 个变量</string>
     <string name="dismiss">关闭</string>
     <string name="tarball_label">打包压缩</string>
     <string name="hostname_placeholder">留空以使用默认值</string>
@@ -191,10 +190,10 @@
     <string name="kernel">内核</string>
     <string name="rootfs_config_loading">正在读取推荐配置…</string>
     <string name="rootfs_config_loaded_title">已自动填写配置</string>
-    <string name="rootfs_config_loaded">此归档自带容器配置，包括硬件访问和特权模式在内的所有设置均已应用。来自他人的根文件系统可能请求超出你预期的权限。安装前请仔细检查下一页。</string>
     <string name="rootfs_config_review">检查配置</string>
-    <string name="rootfs_config_invalid">无法加载推荐配置，请手动配置此容器。%1$s</string>
     <string name="select_user">选择用户</string>
+    <string name="rootfs_config_unreadable">无法加载推荐配置。</string>
+    <string name="rootfs_config_manual">请手动配置此容器。%1$s</string>
     <string name="container_setup">容器设置</string>
     <string name="no_local_users_found">未找到本地用户</string>
     <string name="container_path_placeholder">例如：/mnt/sdcard</string>
@@ -256,7 +255,6 @@
     <string name="error_octet_range">范围：1-254</string>
     <string name="no_options_enabled">未启用任何附加选项</string>
     <string name="no_services_found">未找到服务</string>
-    <string name="dns_servers_hint">仅允许数字、点“.”和冒号“:”</string>
     <string name="add">添加</string>
     <string name="module_installation_failed">模块安装失败</string>
     <string name="systemd_services">Systemd 服务</string>
@@ -275,7 +273,6 @@
     <string name="action_successful">%1$s %2$s 成功</string>
     <string name="actioning_service" translatable="false">%1$sing %2$s...</string>
     <string name="error_unknown">错误：%1$s</string>
-    <string name="options">选项</string>
     <string name="symlink_integration">将 Droidspaces 集成到系统路径中</string>
     <string name="symlink_integration_description">在 /system/bin 创建软链接，以便在 Android root shell 中访问 Droidspaces 命令。警告：如果您的挂载机制为 OverlayFS 元模块，启用此项将导致无限重启！仅当您使用基于 Magic Mount 的挂载系统或基于内核的 nomount 挂载系统时才可启用此选项（重启后生效）</string>
     <string name="gpu_access">GPU 访问</string>
@@ -348,7 +345,6 @@
     <string name="network_mode_nat_short">NAT</string>
     <string name="network_mode_none_short">无</string>
     <string name="hw_access_disclaimer">从 Droidspaces v6.1.0 版本开始，udevd 可完整接管 USB、块设备、输入设备、串口、网络子系统权限，容器能够直接占用安卓系统正在使用的硬件资源。\n\n若启动容器后，安卓端键盘、SD 卡、USB 外设等设备失效，这并非程序 BUG，是容器抢占占用了硬件资源，属于正常设计行为。\n\n请勿提交因硬件资源冲突、该模式引发内核宕机死机相关的问题反馈。</string>
-    <string name="custom_init_warning">除非你很清楚你在做什么，否则不要更改此选项。设定错误的 init 可执行文件路径会导致容器无法启动。</string>
     <string name="custom_init_label">指定 init 可执行文件路径</string>
     <string name="custom_init_placeholder">/sbin/init（默认）</string>
     <string name="custom_init_hint">留空则使用默认值（/sbin/init）</string>
@@ -374,14 +370,13 @@
     <string name="repo_dl_error_http_data">HTTP 数据错误</string>
     <string name="repo_dl_error_not_found">文件不存在（404）</string>
     <string name="repo_dl_error_code">错误码 ：%1$d</string>
-    <string name="repo_status_ready">就绪</string>
     <string name="repo_status_downloading">下载中</string>
-    <string name="repo_status_failed">失败</string>
     <string name="notification_action_exit">退出</string>
+    <string name="repo_dl_failed">失败，%1$s</string>
     <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
-    <string name="repo_custom_remove">移除</string>
     <string name="repo_custom_url_invalid">URL 必须以 https:// 开头</string>
-    <string name="repo_banner_text">在“Droidspaces developers”下的根文件系统压缩包是开源且透明的，你可以通过点击这个卡片来手动下载它们或者检查我们的更改。</string>
+    <string name="repo_banner_title">在“Droidspaces developers”下的根文件系统压缩包是开源且透明的。</string>
+    <string name="repo_banner_tap">你可以通过点击这个卡片来手动下载它们或者检查我们的更改。</string>
     <string name="repo_custom_name_hint">仓库名称</string>
     <string name="repo_not_found_in_repo">仓库中未找到 %1$s</string>
     <string name="repo_manage_custom">管理仓库</string>
@@ -403,14 +398,9 @@
     <string name="gateway_container">网关容器</string>
     <string name="gateway_net">局域网名称</string>
     <string name="gateway_net_hint">局域网</string>
-    <string name="gateway_iface">网关中的接口</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">主机桥</string>
     <string name="gateway_bridge_hint">ds-lan</string>
-    <string name="gateway_configure_intro">这些控制这个容器如何接入网关的虚拟局域网。默认设置适用于单个网关后的单个局域网——只有在运行多个局域网段或多个网关时才需要更改它们。</string>
-    <string name="gateway_iface_explain">这个连接显示的接口名称在网关容器内部出现（例如 OpenWrt 中的 eth1）。它必须与网关设置为提供 DHCP 的接口匹配。同一网关上的每个独立网络段都需要一个唯一的名称。默认值：eth1。</string>
-    <string name="gateway_net_explain">这个 LAN 段的标签。共享相同网关和 LAN 名称的容器会加入同一个虚拟交换机，并且可以彼此互相访问。使用不同的名称可以创建一个隔离的第二个段。默认值：lan。</string>
-    <string name="gateway_bridge_explain">在 Android 主机上创建的虚拟交换机名称。留空可根据 LAN 名称自动命名（ds-&lt;lan&gt;）。只有在你需要指定精确的桥接名称时才设置。最多 15 个字符。</string>
     <string name="error_gateway_required">选择一个网关容器</string>
     <string name="error_gateway_self">一个容器不能是它自己的网关</string>
     <string name="error_gateway_not_installed">这个网关容器没有安装</string>
@@ -713,5 +703,4 @@
     <string name="bind_map_owner_not_supported">需要 Linux 5.12 或更高版本内核，且所在文件系统支持该功能</string>
     <string name="bind_owner_inside">容器用户 ID</string>
     <string name="bind_owner_inside_hint">访问权限给谁？0 是 root，1000 通常是第一个普通用户。</string>
-    <string name="bind_owner_badge">所有者</string>
 </resources>

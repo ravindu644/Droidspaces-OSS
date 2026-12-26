@@ -149,9 +149,7 @@
     <string name="container_path_placeholder">උදා: /mnt/sdcard</string>
     <string name="dns_servers_label">DNS සේවාදායකයන්</string>
     <string name="dns_servers_placeholder">උදා: 1.1.1.1,8.8.8.8 (අත්‍යවශ්‍ය නොවේ)</string>
-    <string name="dns_servers_hint">අංක, තිත් සහ තිත් දෙක පමණි</string>
     <string name="environment_variables">විචල්‍යයන්</string>
-    <string name="environment_variables_configured">විචල්‍යයන් %1$d ක් සකස් කර ඇත</string>
     <string name="not_configured">සකස් කර නැත</string>
     <string name="container_setup">කන්ටේනරය සැකසීම</string>
     <string name="container_name_label">කන්ටේනරයේ නම *</string>
@@ -268,7 +266,6 @@
     <string name="directory_label">ෆෝල්ඩරය</string>
     <string name="no_options_enabled">අමතර විකල්ප සක්‍රීය කර නොමැත</string>
     <string name="installation_setup_summary">ස්ථාපන සාරාංශය</string>
-    <string name="options">විකල්ප</string>
     <string name="gpu_access">GPU ප්‍රවේශය</string>
     <string name="gpu_access_description">සම්පූර්ණ Hardware Passthrough එකක් සිදු නොකර, GPU nodes පමණක් හුදකලා වූ /dev නාමාවලියක නිර්මාණය කිරීම</string>
     <string name="symlink_integration">Droidspaces, system path එකට එකතු කරන්න</string>

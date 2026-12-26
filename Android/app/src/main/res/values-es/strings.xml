@@ -239,7 +239,6 @@
     <string name="directory_label">Directorio</string>
     <string name="installation_path_label">Ruta de instalación</string>
     <string name="no_options_enabled">Ninguna opción adicional habilitada</string>
-    <string name="options">Opciones</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="uptime">Tiempo activo</string>

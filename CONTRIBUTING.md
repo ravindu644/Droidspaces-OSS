@@ -436,6 +436,7 @@ caller handles a result whose `timedOut` is set.
 | `ValidationUtils.validateContainerName` / `isSafeContainerName` / `normalizeContainerName` | `util/ValidationUtils.kt` | Container names. Normalize first, then validate. Both fail closed |
 | `ValidationUtils.validateHostname` / `sanitizeHostname` | same | Hostnames |
 | `ValidationUtils.validateConfigValues(config)` | same | Before writing a config. Rejects control characters in single-line values |
+| `ValidationUtils.validateConfig(selfName, state, installed, context)` + `ConfigErrors` | same | Whether the config form can be saved, and why not. Every Next and Save asks this, so a new rule goes in here |
 | `ValidationUtils.validateGatewayConfig(...)` + `GatewayErrors` | same | Gateway collision rules across containers |
 | `ValidationUtils.effGatewayNet/Iface/Bridge` | same | Deriving gateway defaults. These mirror the C runtime, do not re-derive them |
 | `ValidationUtils.ifaceNameInput(input, wildcards)` | same | Filtering a typed interface name as the user types. Mirrors `ds_parse_iface_csv()` and IFNAMSIZ |

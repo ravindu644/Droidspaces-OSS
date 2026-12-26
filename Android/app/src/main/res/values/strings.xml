@@ -180,12 +180,15 @@
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Installation path</string>
     <string name="no_options_enabled">No additional options enabled</string>
-    <string name="options">Options</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="container_info">Container Info</string>
     <string name="distribution">Distribution</string>
     <string name="version">Version</string>
+    <string name="summary_turned_on">Turned on</string>
+    <string name="summary_limits">Limits</string>
+    <string name="summary_memory_swap">%1$s, swap allowed</string>
+    <string name="summary_paths_ports">Paths and ports</string>
 
     <!-- Running Container Card -->
 
@@ -216,11 +219,13 @@
     <string name="hardware_access_description">Full hardware access</string>
     <string name="gpu_access">GPU access</string>
     <string name="gpu_access_description">Mirror GPU nodes into isolated /dev (no full hardware passthrough)</string>
+    <string name="gpu_access_comes_with_hardware">Comes with Hardware access</string>
     <string name="selinux_permissive">SELinux permissive</string>
     <string name="selinux_permissive_description">Set SELinux permissive</string>
     <string name="allow_userns">Allow sandboxing</string>
     <string name="allow_userns_description">Lets unprivileged Docker, Podman, Flatpak, bwrap and browser sandboxes run inside the container. This weakens isolation, so enable it only for containers you trust.</string>
     <string name="allow_userns_description_not_supported">Not available. This kernel has no user namespace support (CONFIG_USER_NS).</string>
+    <string name="allow_userns_held">Held on by Privileged mode</string>
     <string name="run_at_boot">Run at boot</string>
     <string name="run_at_boot_description">Start container on boot</string>
     <string name="enable_anland">Anland display</string>
@@ -323,14 +328,14 @@
     <string name="gateway_container">Gateway container</string>
     <string name="gateway_net">LAN name</string>
     <string name="gateway_net_hint">lan</string>
-    <string name="gateway_iface">Interface in Gateway</string>
+    <string name="gateway_iface_label">Interface in the gateway</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">Host bridge</string>
     <string name="gateway_bridge_hint">ds-lan</string>
-    <string name="gateway_configure_intro">These control how this container plugs into the gateway\'s virtual LAN. The defaults work for a single LAN behind one gateway - change them only when running multiple LAN segments or more than one gateway.</string>
-    <string name="gateway_iface_explain">The interface name this connection shows up as INSIDE the gateway container (e.g. eth1 in OpenWrt). It must match the interface your gateway is set to serve DHCP on. Each separate segment on the same gateway needs its own unique name. Default: eth1.</string>
-    <string name="gateway_net_explain">A label for this LAN segment. Containers that share the same gateway and LAN name join the same virtual switch and can see each other. Use a different name to spin up an isolated second segment. Default: lan.</string>
-    <string name="gateway_bridge_explain">Name of the virtual switch created on the Android host. Leave empty to auto-name it from the LAN name (ds-&lt;lan&gt;). Only set this if you need an exact bridge name. Max 15 characters.</string>
+    <string name="gateway_lan_intro">How this container plugs into the gateway. The defaults fit one LAN behind one gateway.</string>
+    <string name="gateway_iface_help">What this connection is called inside the gateway, which has to serve DHCP on it. Default: eth1</string>
+    <string name="gateway_net_help">Containers with the same gateway and LAN name see each other. Default: lan</string>
+    <string name="gateway_bridge_help">The switch on the phone, up to 15 characters. Leave it empty to name it after the LAN.</string>
     <string name="error_gateway_required">Select a gateway container</string>
     <string name="error_gateway_self">A container cannot be its own gateway</string>
     <string name="error_gateway_not_installed">This gateway container is not installed</string>
@@ -371,9 +376,9 @@
     <string name="read_only">Read-only</string>
     <string name="dns_servers_label">DNS servers</string>
     <string name="dns_servers_placeholder">e.g. 1.1.1.1,8.8.8.8 (Optional)</string>
-    <string name="dns_servers_hint">Numbers, dots, and colons only</string>
+    <string name="dns_servers_allowed">IPv4 or IPv6 addresses, separated by commas</string>
     <string name="environment_variables">Environment variables</string>
-    <string name="environment_variables_configured">%1$d variable(s) configured</string>
+    <string name="environment_variables_none">No variables</string>
     <string name="not_configured">Not configured</string>
     <string name="env_placeholder">KEY=VALUE, one per line. Lines starting with # are ignored.</string>
 
@@ -382,16 +387,18 @@
     <string name="custom_init_placeholder">/sbin/init (default)</string>
     <string name="custom_init_hint">Leave empty to use the default init (/sbin/init)</string>
     <string name="custom_init_error_absolute">Path must be absolute (start with /)</string>
-    <string name="custom_init_warning">Do not change this unless you know exactly what you are doing. Setting an incorrect init binary will prevent the container from booting.</string>
     <string name="custom_init_option">Custom Init</string>
+    <string name="custom_init_warning_title">Do not change this unless you know exactly what you are doing.</string>
+    <string name="custom_init_warning_text">Setting an incorrect init binary will prevent the container from booting.</string>
 
     <!-- Container Name Screen -->
     <string name="container_setup">Container setup</string>
     <string name="rootfs_config_loading">Reading recommended settings…</string>
     <string name="rootfs_config_loaded_title">Settings were filled in for you</string>
-    <string name="rootfs_config_loaded">This archive came with its own container settings and every one of them is already applied, hardware access and privileged mode included. A rootfs from someone else can ask for more access than you meant to give. Read the next page carefully before you install.</string>
+    <string name="rootfs_config_applied">This archive came with its own container settings and every one of them is already applied, hardware access and privileged mode included. A rootfs from someone else can ask for more access than you meant to give. Read the next pages carefully before you install.</string>
     <string name="rootfs_config_review">Review configuration</string>
-    <string name="rootfs_config_invalid">Could not load recommended settings. Configure this container manually. %1$s</string>
+    <string name="rootfs_config_unreadable">Could not load recommended settings.</string>
+    <string name="rootfs_config_manual">Configure this container manually. %1$s</string>
     <string name="container_name_label">Container name *</string>
     <string name="container_name_placeholder">my-container</string>
     <string name="hostname_placeholder">Leave empty for default</string>
@@ -744,7 +751,8 @@
     <string name="fab_menu_collapsed">Collapsed</string>
     <string name="close_menu">Close menu</string>
     <string name="repo_refresh">Refresh</string>
-    <string name="repo_banner_text">Rootfs tarballs under \"Droidspaces developers\" are open-source and transparent. You can manually download or inspect our changes by tapping this card.</string>
+    <string name="repo_banner_title">Rootfs tarballs under \"Droidspaces developers\" are open-source and transparent.</string>
+    <string name="repo_banner_tap">You can manually download or inspect our changes by tapping this card.</string>
     <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Failed to load repository</string>
     <string name="repo_download">Download</string>
@@ -764,16 +772,17 @@
     <string name="repo_storage_permission_rationale">Rootfs tarballs are saved to your Downloads folder, and on this Android version that needs storage access. Without it the download cannot start.</string>
     <string name="repo_notification_permission_rationale">Droidspaces shows download progress, a Cancel button, and a notification you can tap to install once the download finishes. The download still runs without it, you just will not see any of that.</string>
     <string name="repo_dl_error_code">Error code %1$d</string>
-    <string name="repo_status_ready">READY</string>
     <string name="repo_status_downloading">Downloading</string>
-    <string name="repo_status_failed">FAILED</string>
+    <string name="repo_dl_failed">Failed, %1$s</string>
+    <string name="repo_more">More</string>
+    <string name="repo_less">Less</string>
     <string name="repo_add_custom">Add custom repository</string>
     <string name="repo_manage_custom">Manage repositories</string>
     <string name="repo_manager_subtitle">Subscribe to custom rootfs.json feeds.</string>
     <string name="repo_custom_name_hint">Repository name</string>
     <string name="repo_custom_url_hint">rootfs.json URL</string>
     <string name="repo_custom_add">Subscribe</string>
-    <string name="repo_custom_remove">Remove</string>
+    <string name="repo_feed_failed">Couldn\'t be loaded</string>
     <string name="repo_custom_name_empty">Name cannot be empty</string>
     <string name="repo_custom_url_empty">URL cannot be empty</string>
     <string name="repo_custom_url_invalid">URL must start with https://</string>
@@ -805,6 +814,10 @@
         <item quantity="one">%1$d mount</item>
         <item quantity="other">%1$d mounts</item>
     </plurals>
+    <plurals name="environment_variable_count">
+        <item quantity="one">%1$d variable</item>
+        <item quantity="other">%1$d variables</item>
+    </plurals>
     <string name="network_summary_gateway">Through %1$s</string>
     <string name="network_summary_macvlan">On %1$s</string>
     <string name="add_interfaces_lead">Tap them in the order they should be tried.</string>
@@ -814,17 +827,21 @@
     <string name="no_interfaces_found">No interfaces found right now.</string>
     <string name="port_forwarding_intro">Ports on the phone that reach into this container.</string>
     <string name="port_forward_same_port">%1$s, same port inside</string>
+    <string name="protocol">Protocol</string>
     <string name="host_port">Host port</string>
     <string name="container_port">Container port</string>
     <string name="same_as_host">Same as host</string>
     <string name="optional">Optional</string>
     <string name="gateway_lan">Gateway LAN</string>
+    <string name="gateway_lan_row">LAN</string>
+    <string name="gateway_lan_value">Interface %1$s, name %2$s</string>
     <string name="delete_item">Delete %1$s</string>
     <string name="reorder">Drag to reorder</string>
     <string name="env_not_key_value">Lines that are not KEY=VALUE are underlined. Fix or delete them to save.</string>
     <string name="bind_mounts_intro">Folders on the phone that show up inside the container.</string>
     <string name="bind_dest_taken">Another mount already uses this path</string>
     <string name="folder_on_phone">Folder on the phone</string>
+    <string name="bind_source_pick">Select host path</string>
     <string name="choose_folder">Choose a folder</string>
     <string name="path_in_container">Path in the container</string>
     <string name="path_in_container_hint">A folder inside the container, like /mnt/music. Not / itself, and no , or :</string>
@@ -834,7 +851,8 @@
     <string name="bind_map_owner_not_supported">Needs Linux 5.12 or newer, on a filesystem that allows it</string>
     <string name="bind_owner_inside">Container user ID</string>
     <string name="bind_owner_inside_hint">Who gets access. 0 is root, 1000 is usually the first normal user.</string>
-    <string name="bind_owner_badge">Owner</string>
+    <string name="bind_user_can_edit">User %1$d can edit</string>
+    <string name="bind_user_can_read">Read-only for user %1$d</string>
     <string name="mount_from">from %1$s</string>
     <string name="discard_edits_title">Discard edits?</string>
     <string name="discard_edits_body">What you changed on this page has not been applied yet.</string>

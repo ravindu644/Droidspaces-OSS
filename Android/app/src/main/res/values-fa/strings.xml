@@ -151,7 +151,6 @@
     <string name="directory_label">پوشه</string>
     <string name="installation_path_label">مسیر نصب</string>
     <string name="no_options_enabled">هیچ گزینه اضافی‌ای فعال نیست</string>
-    <string name="options">گزینه‌ها</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="container_info">اطلاعات کانتینر</string>

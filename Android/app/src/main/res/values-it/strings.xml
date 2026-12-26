@@ -102,7 +102,6 @@
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Percorso di installazione</string>
     <string name="no_options_enabled">Nessuna opzione aggiuntiva abilitata</string>
-    <string name="options">Opzioni</string>
     <string name="container_info">Info contenitore</string>
     <string name="distribution">Distribuzione</string>
     <string name="version">Versione</string>
@@ -172,9 +171,7 @@
     <string name="container_path_placeholder">es. /mnt/sdcard</string>
     <string name="dns_servers_label">Server DNS</string>
     <string name="dns_servers_placeholder">es. 1.1.1.1,8.8.8.8 (Opzionale)</string>
-    <string name="dns_servers_hint">Solo numeri, punti e due punti</string>
     <string name="environment_variables">Variabili d\'ambiente</string>
-    <string name="environment_variables_configured">%1$d variabile/i configurata/e</string>
     <string name="not_configured">Non configurato</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Configurazione Contenitore</string>
@@ -362,7 +359,6 @@
     <string name="volatile_option">Volatile</string>
     <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">Privilegiato</string>
-    <string name="custom_init_warning">Non modificare questo valore a meno che non si sappia esattamente cosa si sta facendo. L\'impostazione di un binario init errato impedirà l\'avvio del contenitore.</string>
     <string name="hw_access_disclaimer">A partire da Droidspaces v6.1.0, udevd ha accesso effettivo ai sottosistemi USB, a blocchi, di input, TTY e di rete. Il tuo contenitore può avere il controllo dell\'hardware attualmente in uso da Android.\n\nSe la tastiera, la scheda SD o il dispositivo USB smettono di funzionare su Android dopo l\'avvio di un contenitore, NON si tratta di un bug. Il contenitore ne ha preso il controllo. Hai richiesto l\'accesso completo all\'hardware.\n\nNON segnalare problemi causati da conflitti hardware o kernel panic durante l\'utilizzo di questa modalità.</string>
     <string name="custom_init_option">Init personalizzato</string>
     <string name="repo_retry">Riprova</string>
@@ -389,9 +385,8 @@
     <string name="repo_status_downloading">Download</string>
     <string name="repo_cancel">Cancella</string>
     <string name="repo_error_no_assets">Nessun archivio tar rootfs trovato nell\'ultima versione</string>
-    <string name="repo_status_ready">PRONTO</string>
     <string name="notification_action_exit">ESCI</string>
-    <string name="repo_status_failed">FALLITO</string>
+    <string name="repo_dl_failed">Fallito, %1$s</string>
     <string name="custom_init_error_absolute">Il percorso deve essere assoluto (inizia con /)</string>
     <string name="custom_init_label">Binario Init personalizzato</string>
     <string name="repo_dl_error_unknown">Errore sconosciuto</string>
@@ -495,14 +490,9 @@
     <string name="gateway_container">Contenitore Gateway</string>
     <string name="gateway_net">Nome LAN</string>
     <string name="gateway_net_hint">lan</string>
-    <string name="gateway_iface">Interfaccia nel Gateway</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">Host Bridge</string>
     <string name="gateway_bridge_hint">ds-lan</string>
-    <string name="gateway_configure_intro">Questi parametri controllano il modo in cui il container si collega alla LAN virtuale del gateway. Le impostazioni predefinite sono adatte a una singola LAN a valle di un unico gateway - modificale solo se utilizzi più segmenti LAN o più di un gateway.</string>
-    <string name="gateway_iface_explain">Il nome dell\'interfaccia con cui questa connessione appare all\'interno del container del gateway (ad es. eth1 in OpenWrt). Deve corrispondere all\'interfaccia su cui il gateway è configurato per fornire il servizio DHCP. Ogni segmento distinto sullo stesso gateway richiede un nome univoco. Predefinito: eth1.</string>
-    <string name="gateway_net_explain">Un\'etichetta per questo segmento LAN. I container che condividono lo stesso gateway e lo stesso nome LAN si collegano allo stesso switch virtuale e possono comunicare tra loro. Utilizza un nome diverso per creare un secondo segmento isolato. Predefinito: lan.</string>
-    <string name="gateway_bridge_explain">Nome dello switch virtuale creato sull\'host Android. Lasciare vuoto per generare automaticamente il nome a partire da quello della LAN (ds-&lt;lan&gt;). Impostare questo campo solo se è necessario un nome specifico per il bridge. Max 15 caratteri.</string>
     <string name="error_gateway_required">Seleziona un container gateway</string>
     <string name="error_gateway_self">Un container non può essere il proprio gateway</string>
     <string name="error_gateway_not_installed">Questo container gateway non è installato</string>
@@ -515,7 +505,6 @@
     <string name="env_placeholder">KEY=VALUE, una per riga. Le righe che iniziano con # vengono ignorate.</string>
     <string name="rootfs_config_loading">Lettura impostazioni consigliate…</string>
     <string name="rootfs_config_loaded_title">Le impostazioni sono state compilate per te</string>
-    <string name="rootfs_config_loaded">Questo archivio include le proprie impostazioni del container, tutte già applicate, inclusi l\'accesso all\'hardware e la modalità privilegiata. Un rootfs proveniente da terzi potrebbe richiedere livelli di accesso superiori a quelli che intendevi concedere. Leggi attentamente la pagina successiva prima di procedere all\'installazione.</string>
     <string name="rootfs_config_review">Revisiona configurazione</string>
     <string name="no_unknown_services">Nessun servizio con stato sconosciuto</string>
     <string name="fab_menu_expanded">Espanso</string>
@@ -524,7 +513,6 @@
     <string name="fab_menu_collapsed">Compresso</string>
     <string name="bind_mounts_intro">Cartelle sul telefono che appaiono all\'interno del contenitore.</string>
     <string name="debugging_section">Debugging</string>
-    <string name="repo_custom_remove">Rimuovere</string>
     <string name="repo_notification_permission_rationale">Droidspaces mostra l\'avanzamento del download, un pulsante Annulla e una notifica su cui è possibile toccare per procedere all\'installazione una volta completato il download. Il download prosegue comunque anche senza questi elementi, semplicemente, non li visualizzerai.</string>
     <string name="storage_location_needs_space">Qui è richiesto almeno %1$d GB di spazio libero.</string>
     <string name="unknown_legend">Sconosciuto</string>
@@ -551,7 +539,8 @@
     <string name="reload_service">Ricarica servizio</string>
     <string name="override_placeholder">[Service]\nEnvironment=FOO=bar</string>
     <string name="add_container">Aggiungi contenitore</string>
-    <string name="repo_banner_text">I tarball del rootfs di \"Droidspaces developers\" sono open source e trasparenti. Puoi scaricare manualmente i file o esaminare le nostre modifiche toccando questa scheda.</string>
+    <string name="repo_banner_title">I tarball del rootfs di \"Droidspaces developers\" sono open source e trasparenti.</string>
+    <string name="repo_banner_tap">Puoi scaricare manualmente i file o esaminare le nostre modifiche toccando questa scheda.</string>
     <string name="network_mode_gateway_desc">Tramite un altro container che funge da router</string>
     <string name="saving_override">Salvataggio dell\'override…</string>
     <string name="experimental_section">Sperimentale</string>
@@ -611,7 +600,8 @@
     <string name="journal_load_error_title">Impossibile caricare i log</string>
     <string name="close_menu">Chiudi menu</string>
     <string name="treat_as_64bit_description">Il tuo sistema operativo è a 32-bit, ma il kernel è a 64-bit. Installa il backend a 64-bit ed elenca invece le immagini rootfs a 64-bit.</string>
-    <string name="rootfs_config_invalid">Impossibile caricare le impostazioni consigliate. Configura manualmente questo contenitore. %1$s</string>
+    <string name="rootfs_config_unreadable">Impossibile caricare le impostazioni consigliate.</string>
+    <string name="rootfs_config_manual">Configura manualmente questo contenitore. %1$s</string>
     <string name="repo_dl_channel_name">Download rootfs</string>
     <string name="container_port">Porta container</string>
     <string name="env_not_key_value">Le righe che non seguono il formato KEY=VALUE sono sottolineate. Correggile o eliminale per salvare.</string>

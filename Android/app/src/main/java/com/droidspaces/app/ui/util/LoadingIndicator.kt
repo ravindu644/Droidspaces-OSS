@@ -18,6 +18,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** A sign of waiting stays this long at least: a reload that answers at once would only flicker. */
+const val MIN_LOADING_MILLIS = 600L
+
 /**
  * Standardized loading indicator sizes.
  */

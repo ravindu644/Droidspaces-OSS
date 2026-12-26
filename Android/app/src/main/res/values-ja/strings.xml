@@ -89,7 +89,6 @@
     <string name="directory_label">ディレクトリ</string>
     <string name="installation_path_label">インストール先のパス</string>
     <string name="no_options_enabled">有効なオプションはこれ以上ありません</string>
-    <string name="options">オプション</string>
     <string name="container_info">コンテナ情報</string>
     <string name="version">バージョン</string>
     <string name="hostname">ホスト名</string>
@@ -227,9 +226,7 @@
     <string name="bind_mounts">Bindマウント</string>
     <string name="add_bind_mount">Bindマウントを追加</string>
     <string name="dns_servers_placeholder">例: 1.1.1.1,8.8.8.8 (空欄可)</string>
-    <string name="dns_servers_hint">数字、ドットとコロンのみ</string>
     <string name="environment_variables">環境変数</string>
-    <string name="environment_variables_configured">%1$d 個の変数が設定済</string>
     <string name="network_mode_none">無し(遮断)</string>
     <string name="port_forward_examples">例: 8080 (単一), 8000-8010 (範囲). 対称割当の場合には宛先を空欄にしてください。</string>
     <string name="container_name_placeholder" translatable="false">kontena-no-namae</string>
@@ -301,7 +298,6 @@
     <string name="custom_init_placeholder">/sbin/init (既定値)</string>
     <string name="custom_init_hint">既定の init (/sbin/init) を利用する場合は空欄</string>
     <string name="custom_init_error_absolute">絶対パスは必須です (/で始まる)</string>
-    <string name="custom_init_warning">自分が何をしているのか完全に理解しているのでなければ本項目を変更しないでください。init実行可能ファイルを誤って設定するとコンテナが起動しなくなります。</string>
     <string name="no_matches">該当なし</string>
     <string name="empty_directory">空のディレクトリ</string>
     <string name="cpu">中央演算処理装置 (CPU):</string>
@@ -338,14 +334,12 @@
     <string name="repo_dl_error_http_data">HTTPデータ・エラー</string>
     <string name="repo_dl_error_not_found">指定したファイルが存在しません (404)</string>
     <string name="repo_dl_error_code">エラーコード %1$d</string>
-    <string name="repo_status_ready">準備完了</string>
     <string name="repo_status_downloading">ダウンロード中</string>
-    <string name="repo_status_failed">失敗しました</string>
+    <string name="repo_dl_failed">失敗しました、%1$s</string>
     <string name="repo_add_custom">カスタム・リポジトリを追加する</string>
     <string name="repo_custom_name_hint">リポジトリ名</string>
     <string name="repo_custom_url_hint">rootfs.json の URL</string>
     <string name="repo_custom_add">購読</string>
-    <string name="repo_custom_remove">削除</string>
     <string name="repo_custom_name_empty">名前は空欄にはできません</string>
     <string name="repo_custom_url_empty">URLは空欄にはできません</string>
 </resources>

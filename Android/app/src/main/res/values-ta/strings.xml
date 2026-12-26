@@ -2,8 +2,6 @@
 <resources>
     <string name="privileged_nocaps_desc">எந்த லினக்ச் திறன்களையும் (முழு ரூட் சக்தி) கைவிட வேண்டாம்.</string>
     <string name="storage_configuration">சேமிப்பக கட்டமைப்பு</string>
-    <string name="custom_init_warning">நீங்கள் என்ன செய்கிறீர்கள் என்பது உங்களுக்குத் தெரியாவிட்டால் இதை மாற்ற வேண்டாம். தவறான init பைனரியை அமைப்பது, கொள்கலன் பூட் செய்வதைத் தடுக்கும்.</string>
-    <string name="environment_variables_configured">%1$d மாறி(கள்) உள்ளமைக்கப்பட்டது</string>
     <string name="dismiss">நிராகரி</string>
     <string name="root_denied">ரூட் அணுகல் மறுக்கப்பட்டது</string>
     <string name="selinux_permissive_option">SELinux இசைவு</string>
@@ -17,7 +15,6 @@
     <string name="save_changes">மாற்றங்களைச் சேமிக்கவும்</string>
     <string name="migrate_dialog_message">\"%1$s\" ஐ ஒரு சிறிய படத்திற்கு மாற்றுவது ஒரு பிரத்யேக ext4 கோப்பு முறைமையை உருவாக்கும். இந்த செயல்பாடு குறுக்கிடப்பட்டால் அழிவுகரமானது. உங்கள் தரவை காப்புப் பிரதி எடுக்கவும்.</string>
     <string name="help_card_title">Droidspacesக்கு புதியதா?</string>
-    <string name="repo_custom_remove">அகற்று</string>
     <string name="backend_attention_required">பின்தளம்: நடவடிக்கை தேவை</string>
     <string name="unknown_legend">தெரியவில்லை</string>
     <string name="view_logs">பதிவுகளைப் பார்க்கவும்</string>
@@ -62,8 +59,6 @@
     <string name="failed_to_action">%1$s %2$s இல் தோல்வியடைந்தது</string>
     <string name="edit_container_title">கொள்கலனைத் திருத்து: %1$s</string>
     <string name="privileged_warning_title">ஆபத்தான பிரதேசம்</string>
-    <string name="gateway_iface">நுழைவாயில் உள்ள இடைமுகம்</string>
-    <string name="gateway_bridge_explain">ஆண்ட்ராய்டு ஓச்டில் உருவாக்கப்பட்ட மெய்நிகர் சுவிட்சின் பெயர். LAN பெயரிலிருந்து (ds-&lt;lan&gt;) தானாகப் பெயரிட காலியாக விடவும். உங்களுக்கு சரியான பாலத்தின் பெயர் தேவைப்பட்டால் மட்டுமே இதை அமைக்கவும். அதிகபட்சம் 15 எழுத்துகள்.</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC கிடைக்கவில்லை</string>
     <string name="select_user">பயனரைத் தேர்ந்தெடுக்கவும்</string>
     <string name="container_setup">கொள்கலன் அமைப்பு</string>
@@ -79,7 +74,8 @@
     <string name="error_gateway_required">நுழைவாயில் கொள்கலனைத் தேர்ந்தெடுக்கவும்</string>
     <string name="feat_init_title">systemd / OpenWrt procd / OpenRC என PID 1</string>
     <string name="ip_address">ஐபி முகவரி</string>
-    <string name="repo_banner_text">\"Droidspaces உருவாக்குபவர்கள்\" கீழ் Rootfs tarballs திறந்த மூல மற்றும் வெளிப்படையானவை. இந்தக் கார்டைத் தட்டுவதன் மூலம் எங்கள் மாற்றங்களை நீங்கள் கைமுறையாகப் பதிவிறக்கலாம் அல்லது ஆய்வு செய்யலாம்.</string>
+    <string name="repo_banner_title">\"Droidspaces உருவாக்குபவர்கள்\" கீழ் Rootfs tarballs திறந்த மூல மற்றும் வெளிப்படையானவை.</string>
+    <string name="repo_banner_tap">இந்தக் கார்டைத் தட்டுவதன் மூலம் எங்கள் மாற்றங்களை நீங்கள் கைமுறையாகப் பதிவிறக்கலாம் அல்லது ஆய்வு செய்யலாம்.</string>
     <string name="disable_ipv6_description">இந்த கொள்கலனில் IPv6 ஐ முடக்கவும். IPv6 ஐ முடக்குவது ஓச்டில் இயங்கும் VPN பயன்பாடுகளை உடைக்கக்கூடும்.</string>
     <string name="error_gateway_self">ஒரு கொள்கலன் அதன் சொந்த நுழைவாயிலாக இருக்க முடியாது</string>
     <string name="custom_init_option">விருப்ப துவக்கம்</string>
@@ -123,7 +119,6 @@
     <string name="gateway_container">நுழைவாயில் கொள்கலன்</string>
     <string name="kernel_requirements">கர்னல் தேவைகள்</string>
     <string name="restore">மீட்டமை</string>
-    <string name="gateway_net_explain">இந்த LAN பிரிவுக்கான சிட்டை. ஒரே கேட்வே மற்றும் லேன் பெயரைப் பகிர்ந்து கொள்ளும் கன்டெய்னர்கள் ஒரே மெய்நிகர் சுவிட்சில் இணைகின்றன, மேலும் ஒன்றையொன்று பார்க்க முடியும். தனிமைப்படுத்தப்பட்ட இரண்டாவது பிரிவைச் சுழற்ற வேறு பெயரைப் பயன்படுத்தவும். இயல்புநிலை: lan.</string>
     <string name="copy">நகலெடு</string>
     <string name="directory_label">அடைவு</string>
     <string name="privileged_disclaimer">இந்த விருப்பங்களை இயக்குவதன் மூலம், உங்கள் சாதனத்தின் பாதுகாப்பை நீங்கள் வேறுபாடின்மை செய்கிறீர்கள். தரவு இழப்பு, ப்ரிக் செய்யப்பட்ட சாதனங்கள் அல்லது வித்தியாசமான பிழைகளுக்கு நாங்கள் பொறுப்பல்ல. இந்த முறைகளைப் பயன்படுத்தும் போது ஏற்பட்ட சிக்கல்களைப் புகாரளிக்க வேண்டாம்.</string>
@@ -156,7 +151,6 @@
     <string name="network_mode_host_short">விருந்தோம்பி</string>
     <string name="repo_dl_error_http_data">HTTP தரவு பிழை</string>
     <string name="uninstall_container_message">இது \"%1$s\" கண்டெய்னரையும் அதன் எல்லா தரவையும் நிரந்தரமாக நீக்கும். இந்தச் செயலைச் செயல்தவிர்க்க முடியாது. \n\nகொள்கலன் இயங்கினால், அது முதலில் நிறுத்தப்படும்.</string>
-    <string name="gateway_iface_explain">இந்த இணைப்பின் இடைமுகப் பெயர் கேட்வே கொள்கலனின் உள்ளே (எ.கா. OpenWrt இல் eth1) எனக் காட்டுகிறது. இது DHCP இல் பணி செய்ய உங்கள் நுழைவாயில் அமைக்கப்பட்ட இடைமுகத்துடன் பொருந்த வேண்டும். ஒரே நுழைவாயிலில் உள்ள ஒவ்வொரு தனிப் பிரிவுக்கும் அதன் சொந்தப் பெயர் தேவை. இயல்புநிலை: eth1.</string>
     <string name="repo_failed_to_load">களஞ்சியத்தை ஏற்ற முடியவில்லை</string>
     <string name="hostname">புரவலன்பெயர்</string>
     <string name="uninstalling_container">நிறுவல் நீக்குகிறது...</string>
@@ -168,7 +162,6 @@
     <string name="daemon_mode_description">Magisk/APatch, GrapheneOS, போன்றவற்றிலிருந்து seccomp பிளாக்சைத் தவிர்க்க, Droidspaces ஒரு நிலையான கணினி-நிலை டீமானாக இயக்கவும். இது பயனர் இடத்திலிருந்து கட்டளைகளைப் பெற்று இயக்குவதன் மூலம் உயர்-சலுகை செயல்பாடுகளை செயல்படுத்துகிறது (மறுதொடக்கம் தேவை).</string>
     <string name="reorder_handle">மறுவரிசைப்படுத்த இழுக்கவும்</string>
     <string name="disk_usage_calculating">கணக்கிடுகிறது…</string>
-    <string name="gateway_configure_intro">கேட்வேயின் மெய்நிகர் LAN இல் இந்தக் கொள்கலன் எவ்வாறு செருகப்படுகிறது என்பதை இவை கட்டுப்படுத்துகின்றன. இயல்புநிலைகள் ஒரு நுழைவாயிலுக்குப் பின்னால் ஒரு லேனுக்கு வேலை செய்கின்றன - பல லேன் பிரிவுகள் அல்லது ஒன்றுக்கு மேற்பட்ட கேட்வேகளை இயக்கும் போது மட்டுமே அவற்றை மாற்றவும்.</string>
     <string name="start">தொடங்கு</string>
     <string name="maximum_size_512gb">அதிகபட்ச அளவு 512 சிபி</string>
     <string name="container_name_label">கொள்கலன் பெயர் *</string>
@@ -236,7 +229,6 @@
     <string name="add_port_forward">துறைமுகம் முன்னோக்கி சேர்க்கவும்</string>
     <string name="custom_init_hint">இயல்புநிலை init (/sbin/init) பயன்படுத்த காலியாக விடவும்</string>
     <string name="restart">மறுதொடக்கம்</string>
-    <string name="options">விருப்பங்கள்</string>
     <string name="search_services">தேடல் சேவைகள்</string>
     <string name="root_access_not_available">ரூட் அணுகல் இல்லை</string>
     <string name="openrc">OpenRC</string>
@@ -352,7 +344,6 @@
     <string name="enter_size_between_4_512_gb">4 முதல் 512 சிபி வரை அளவை உள்ளிடவும்</string>
     <string name="notification_permission_title">அறிவிப்பு இசைவு</string>
     <string name="port_forward_examples">எடுத்துக்காட்டுகள்: 8080 (ஒற்றை), 8000-8010 (வரம்பு). சமச்சீர் மேப்பிங்கிற்கு இலக்கை காலியாக விடவும்.</string>
-    <string name="repo_status_ready">ஆயத்தம்</string>
     <string name="error_iface_too_long">மிக நீளமானது - அதிகபட்சம் 15 எழுத்துகள்</string>
     <string name="use_sparse_image_description">ஒரு சிறிய படக் கோப்பில் கொள்கலனை உருவாக்கவும்</string>
     <string name="notification_action_exit">வெளியேறு</string>
@@ -373,8 +364,7 @@
     <string name="comma">,</string>
     <string name="no_options_enabled">கூடுதல் விருப்பங்கள் எதுவும் இயக்கப்படவில்லை</string>
     <string name="no_services_found">சேவைகள் எதுவும் இல்லை</string>
-    <string name="repo_status_failed">தோல்வியடைந்தது</string>
-    <string name="dns_servers_hint">எண்கள், புள்ளிகள் மற்றும் பெருங்குடல்கள் மட்டுமே</string>
+    <string name="repo_dl_failed">தோல்வியடைந்தது, %1$s</string>
     <string name="add">கூட்டு</string>
     <string name="module_installation_failed">தொகுதி நிறுவல் தோல்வியடைந்தது</string>
     <string name="systemd_services">Systemd சேவைகள்</string>

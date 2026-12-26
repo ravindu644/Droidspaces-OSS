@@ -132,7 +132,6 @@
     <string name="directory_label">디렉터리</string>
     <string name="installation_path_label">설치 경로</string>
     <string name="no_options_enabled">활성화된 추가 옵션이 없습니다</string>
-    <string name="options">옵션</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="container_info">컨테이너 정보</string>
@@ -196,14 +195,9 @@
     <string name="gateway_container">게이트웨이 컨테이너</string>
     <string name="gateway_net">LAN 이름</string>
     <string name="gateway_net_hint">lan</string>
-    <string name="gateway_iface">게이트웨이 내 인터페이스</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">호스트 브리지</string>
     <string name="gateway_bridge_hint">ds-lan</string>
-    <string name="gateway_configure_intro">이 설정은 이 컨테이너가 게이트웨이의 가상 LAN에 연결되는 방식을 제어합니다. 기본값은 단일 게이트웨이 뒤의 단일 LAN에 적합합니다 - 여러 LAN 세그먼트 또는 둘 이상의 게이트웨이를 실행하는 경우에만 변경하세요.</string>
-    <string name="gateway_iface_explain">이 연결이 게이트웨이 컨테이너 내부에 표시되는 인터페이스 이름입니다(예: OpenWrt의 eth1). 게이트웨이가 DHCP를 제공하도록 설정된 인터페이스와 일치해야 합니다. 동일한 게이트웨이의 각 세그먼트는 고유한 이름이 필요합니다. 기본값: eth1.</string>
-    <string name="gateway_net_explain">이 LAN 세그먼트의 라벨입니다. 동일한 게이트웨이와 LAN 이름을 공유하는 컨테이너는 동일한 가상 스위치에 참여하며 서로를 볼 수 있습니다. 격리된 두 번째 세그먼트를 만들려면 다른 이름을 사용하세요. 기본값: lan.</string>
-    <string name="gateway_bridge_explain">Android 호스트에 생성되는 가상 스위치의 이름입니다. 비워두면 LAN 이름에서 자동으로 이름이 지정됩니다(ds-&lt;lan&gt;). 정확한 브리지 이름이 필요한 경우에만 설정하세요. 최대 15자.</string>
     <string name="error_gateway_required">게이트웨이 컨테이너를 선택하세요</string>
     <string name="error_gateway_self">컨테이너는 자기 자신의 게이트웨이가 될 수 없습니다</string>
     <string name="error_gateway_not_installed">이 게이트웨이 컨테이너는 설치되어 있지 않습니다</string>
@@ -243,16 +237,13 @@
     <string name="read_only">읽기 전용</string>
     <string name="dns_servers_label">DNS 서버</string>
     <string name="dns_servers_placeholder">예: 1.1.1.1,8.8.8.8(선택 사항)</string>
-    <string name="dns_servers_hint">숫자, 마침표, 콜론만 사용 가능</string>
     <string name="environment_variables">환경 변수</string>
-    <string name="environment_variables_configured">%1$d개 변수가 구성됨</string>
     <string name="not_configured">구성되지 않음</string>
     <!-- Custom Init -->
     <string name="custom_init_label">사용자 지정 init 바이너리</string>
     <string name="custom_init_placeholder">/sbin/init(기본값)</string>
     <string name="custom_init_hint">기본 init(/sbin/init)을 사용하려면 비워두세요</string>
     <string name="custom_init_error_absolute">경로는 절대 경로여야 합니다(/로 시작)</string>
-    <string name="custom_init_warning">정확히 무엇을 하는지 모른다면 이 값을 변경하지 마세요. 잘못된 init 바이너리를 설정하면 컨테이너가 부팅되지 않습니다.</string>
     <string name="custom_init_option">사용자 지정 init</string>
     <!-- Container Name Screen -->
     <string name="container_setup">컨테이너 설정</string>
@@ -462,7 +453,8 @@
     <string name="repo_title">Rootfs 저장소</string>
     <string name="repo_fab_label">저장소</string>
     <string name="repo_refresh">새로고침</string>
-    <string name="repo_banner_text">\"Droidspaces developers\" 하위의 rootfs tarball은 오픈 소스이며 투명합니다. 이 카드를 눌러 저희의 변경 사항을 직접 다운로드하거나 확인할 수 있습니다.</string>
+    <string name="repo_banner_title">\"Droidspaces developers\" 하위의 rootfs tarball은 오픈 소스이며 투명합니다.</string>
+    <string name="repo_banner_tap">이 카드를 눌러 저희의 변경 사항을 직접 다운로드하거나 확인할 수 있습니다.</string>
     <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">저장소를 불러오지 못했습니다</string>
     <string name="repo_download">다운로드</string>
@@ -476,16 +468,14 @@
     <string name="repo_dl_error_http_data">HTTP 데이터 오류</string>
     <string name="repo_dl_error_not_found">파일을 찾을 수 없습니다(404)</string>
     <string name="repo_dl_error_code">오류 코드 %1$d</string>
-    <string name="repo_status_ready">준비됨</string>
     <string name="repo_status_downloading">다운로드 중</string>
-    <string name="repo_status_failed">실패</string>
+    <string name="repo_dl_failed">실패, %1$s</string>
     <string name="repo_add_custom">사용자 지정 저장소 추가</string>
     <string name="repo_manage_custom">저장소 관리</string>
     <string name="repo_manager_subtitle">사용자 지정 rootfs.json 피드를 구독합니다.</string>
     <string name="repo_custom_name_hint">저장소 이름</string>
     <string name="repo_custom_url_hint">rootfs.json URL</string>
     <string name="repo_custom_add">구독</string>
-    <string name="repo_custom_remove">제거</string>
     <string name="repo_custom_name_empty">이름은 비워둘 수 없습니다</string>
     <string name="repo_custom_url_empty">URL은 비워둘 수 없습니다</string>
     <string name="repo_custom_url_invalid">URL은 https://로 시작해야 합니다</string>

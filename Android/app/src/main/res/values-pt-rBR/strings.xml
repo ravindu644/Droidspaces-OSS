@@ -294,7 +294,6 @@
     <string name="directory_label">Diretório</string>
     <string name="installation_path_label">Caminho para instalação</string>
     <string name="no_options_enabled">Sem opções adicionais habilitadas</string>
-    <string name="options">Opções</string>
     <string name="disk_usage">Uso do Disco</string>
     <string name="disk_usage_used_of_total">%1$s / %2$s usado</string>
     <string name="disk_usage_calculating">Calculando…</string>
@@ -391,15 +390,10 @@
     <string name="network_mode_macvlan_short">Macvlan</string>
     <string name="macvlan_mode_passthru">Passthrough</string>
     <string name="gateway_net_hint">lan</string>
-    <string name="gateway_iface">Interface no Gateway</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">Host Bridge</string>
     <string name="gateway_bridge_hint">ds-lan</string>
     <string name="limit_pids_label">PIDs</string>
-    <string name="gateway_configure_intro">Isso controla como esse container se conecta na LAN virtual do gateway. O padrão funciona para uma só LAN atrás de um gateway - mude apenas se estiver usando vários segmentos de LAN ou mais de um gateway.</string>
-    <string name="gateway_iface_explain">O nome da interface pelo qual esta conexão é identificada DENTRO do container de gateway (por exemplo, eth1 no OpenWrt). Deve coincidir com a interface configurada para distribuir DHCP no gateway. Cada segmento distinto sob o mesmo gateway exige um nome único. Padrão: eth1.</string>
-    <string name="gateway_net_explain">Um rótulo para este segmento de LAN. Os contêineres que compartilham o mesmo gateway e nome de LAN entram no mesmo switch virtual e conseguem ver uns aos outros. Use um nome diferente para criar um segundo segmento isolado. Padrão: lan.</string>
-    <string name="gateway_bridge_explain">Nome do switch virtual criado no host Android. Deixe em branco para nomear automaticamente a partir do nome da LAN (ds-). Defina isto apenas se precisar de um nome exato para a bridge. Máximo de 15 caracteres.</string>
     <string name="error_gateway_required">Escolha um container gateway</string>
     <string name="error_gateway_self">Um container não pode ser seu própio gateway</string>
     <string name="error_gateway_not_installed">Este container gateway não está instalado</string>
