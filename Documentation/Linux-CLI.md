@@ -353,8 +353,8 @@ sudo droidspaces --json show
 
 | Code | Meaning |
 |------|---------|
-| `0` | Success. `check` always exits `0`: read `requirements_met` instead. |
-| `1` | A bad flag value such as `--net=foo`, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
+| `0` | Success. `check --json` always exits `0`: read `requirements_met` instead. |
+| `1` | A bad flag value such as `--net=foo`, no root, a required feature missing in `check`, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
 | `2` | A mistyped command line: an unknown, ambiguous or incomplete option, or a missing or unknown command. The error names the closest real spelling when there is one. |
 | `255` | `start`, `stop` or `restart` failed, or `info`, `enter` or `run` found the container not running. |
 
