@@ -25,7 +25,7 @@ container from breaking the host by mistake. They do not contain a root user who
 - **Root doing root things.** Creating a block device node with `mknod`, mounting the host's
   partitions, and `chroot`ing into them. Root inside is already root on the device; this is
   the design, not an escape.
-- **Privileged Mode and Hardware Access.** They remove isolation on purpose, and what they
+- **Privileged mode and Hardware access.** They remove isolation on purpose, and what they
   expose is documented.
 
 ## Unprivileged containers

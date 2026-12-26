@@ -10,7 +10,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 
 This page is for running containers from a terminal or a script. For the same things through the app, read the [Android app guide](Usage-Android-App.md); for complete projects, see the [recipes](Cool-things-you-can-do.md).
 
-The `droidspaces` binary is the same on Linux and Android, and so are its commands and flags. On Android the app installs it at `/data/local/Droidspaces/bin/droidspaces`; the **Integrate Droidspaces to the system path** setting links it into `/system/bin` after a reboot, so a root shell finds it by name. Most commands need root, and the kernel needs namespaces and a few other features: `droidspaces check` lists what yours has.
+The `droidspaces` binary is the same on Linux and Android, and so are its commands and flags. On Android the app installs it at `/data/local/Droidspaces/bin/droidspaces`; the **Add to system path** setting links it into `/system/bin` after a reboot, so a root shell finds it by name. Most commands need root, and the kernel needs namespaces and a few other features: `droidspaces check` lists what yours has.
 
 ```
 droidspaces [options] <command> [args]

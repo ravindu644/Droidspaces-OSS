@@ -16,7 +16,7 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 - **A real Linux system, not a chroot, not PRoot, not a virtual machine.** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS, OpenWrt and more boot with their own init as PID 1. Services, timers, `reboot` from inside the container, all of it works.
 - **Networking that works out of the box.** NAT mode gives every container its own address and internet, with no setup. Gateway mode routes containers through a router container such as OpenWrt, and macvlan puts one straight on your wired LAN.
 - **A desktop on your phone.** With [Zygone](https://github.com/ravindu644/zygone), a separate root module, a container's desktop comes up on the phone's own screen, with touch, sound and the phone's GPU. [Anland](Documentation/Anland.md) is the other way, through its app.
-- **Containers inside containers.** Docker and Podman run inside a container, and **Allow Sandboxing** lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
+- **Containers inside containers.** Docker and Podman run inside a container, and **Allow sandboxing** lets rootless Docker and Podman, Flatpak and bwrap build their own sandboxes too.
 - **Root inside does not have to be root outside.** An [unprivileged container](Documentation/Features.md#unprivileged-container) runs in a user namespace, so its root is an ordinary user on the device. Pick it when you install, or convert a container later in the app.
 - **Hardware when you want it.** One toggle gives a container the real `/dev`: GPU, USB and block devices. The same binary runs on Linux for x86_64, aarch64, armhf, x86 and riscv64.
 - **Containers that stay up.** On Android a container can start at boot, before you unlock the phone, and keeps running whether the app is open, closed or uninstalled.
@@ -60,7 +60,7 @@ The [Linux installation guide](Documentation/Installation-Linux.md) shows how to
 
 > [!WARNING]
 > Containers are **privileged** by default: root inside one is root on the device, so a hostile root process can reach the host.
-> Do not run code you do not trust in one, use a normal user with `sudo` for daily work, and turn on Hardware Access or Privileged Mode only when you need them.
+> Do not run code you do not trust in one, use a normal user with `sudo` for daily work, and turn on Hardware access or Privileged mode only when you need them.
 >
 > For code you do not trust, make the container [**unprivileged**](Documentation/Features.md#unprivileged-container): root inside is then an ordinary user on the device. The [security policy](SECURITY.md) says what each type promises.
 
@@ -95,6 +95,7 @@ Questions and help go to the [Telegram discussion group](https://t.me/Droidspace
 - [LXC](https://github.com/lxc/lxc), the architectural inspiration.
 - [BusyBox](https://busybox.net/), the static binary the app uses for extraction and setup ([our build](https://github.com/Droidspaces/busybox-droidspaces), the `external/busybox` submodule).
 - [ReTerminal](https://github.com/RohitKushvaha01/ReTerminal), [Termux](https://github.com/termux/termux-app) and [LXC-Manager](https://github.com/Container-On-Android/LXC-Manager), the terminal emulator backend.
+- [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex), the typeface of the app, under the [SIL Open Font License](https://openfontlicense.org).
 - [JetBrains Mono](https://www.jetbrains.com/legalforms/fonts/), the monospace typeface in the app, and its patched [Nerd Fonts](https://www.nerdfonts.com/) build that gives the terminal its icon glyphs, both under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL).
 - [Anthropic](https://www.anthropic.com/), for six months of Claude Ultra through the [Claude for Open Source Program](https://claude.com/contact-sales/claude-for-oss).
 

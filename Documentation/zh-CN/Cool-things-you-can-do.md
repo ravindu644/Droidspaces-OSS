@@ -198,7 +198,7 @@ systemctl enable --now wifi-watchdog
 
 **1. 安装 Zygone。** 在 KernelSU、Magisk 或 APatch 中把它的 zip 作为模块安装，然后重启。下载地址和对手机的测试见它的 [Getting started](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md) 页面。
 
-**2. 打开 Zygone 显示。** 长按容器的卡片，点 **编辑容器配置**，在集成与硬件下打开 **Zygone 显示**，然后保存。无法打开时，它下方的文字会[说明原因](./Features.md#zygone-display)。
+**2. 打开 Zygone 显示。** 点容器卡片上的三个点，再点 **Edit configuration**，在集成与硬件下打开 **Zygone 显示**，然后保存。无法打开时，它下方的文字会[说明原因](./Features.md#zygone-display)。
 
 **3. 在容器中配置桌面：** [Plasma](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma/README.md)、[Plasma Mobile](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma-mobile/README.md) 或 [XFCE](https://github.com/ravindu644/zygone/blob/main/docs/desktops/xfce/README.md)。每个页面都有软件包、让桌面随容器启动的服务文件，以及声音的配置。
 

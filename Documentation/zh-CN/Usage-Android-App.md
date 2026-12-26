@@ -16,9 +16,9 @@ keywords: droidspaces, android, app, guide, containers, panel, terminal, systemd
   <img src="../resources/gallery/01-home.png" width="30%">
 </p>
 
-一张状态卡片会显示后端是否已安装且为最新、版本号，以及守护进程是否在运行。下方是已安装和运行中的容器数量，以及设备的内核版本、SELinux 状态、Android 版本和架构。底部的卡片会打开安装指南。
+一张状态卡片会显示后端是否就绪（**Backend is ready**）、版本号，以及它以守护进程模式（daemon mode）还是直接模式（direct mode）运行。显示后端未安装、已损坏或更新失败时，点它即可安装后端。下方是已安装和运行中的容器数量，以及设备的内核版本、SELinux 状态、Android 版本和架构。底部的一行会打开安装指南。
 
-应用更新后会出现"后端：可升级"。点它即可安装新的后端；运行中的容器不受影响。
+应用更新后，第一次打开时它会自行安装新的后端，卡片上会显示进度；运行中的容器不受影响。显示 **Restart recommended** 时，重启一次即可完成更新。
 
 ## 容器
 
@@ -28,15 +28,17 @@ keywords: droidspaces, android, app, guide, containers, panel, terminal, systemd
   <img src="../resources/gallery/15-start-logs.png" width="30%">
 </p>
 
-每个已安装的容器都有一张卡片，显示名称、状态、主机名、网络模式、镜像大小和资源限制，以及已开启的选项。**启动** 会启动容器。会打开一个日志窗口，实时显示后端的输出；操作结束后可以关闭它。**停止** 和 **重启** 同理。容器运行后，卡片会显示其 PID，按钮会变成 **停止** 和 **重启**。
+每个已安装的容器都有一张卡片，显示发行版图标、名称、状态、网络模式、镜像大小和资源限制。**启动** 会启动容器，之后按钮会变成 **重启** 和 **停止**。操作进行时，卡片上的页面图标（**查看日志**）会闪烁：点它可以实时查看后端的输出，操作结束后也能再次打开。操作失败时它会一直亮着，直到你打开它。点运行中的卡片会打开[容器详情](#容器详情)。
 
-长按卡片可打开菜单：
+点卡片上的三个点可打开菜单：
 
-- **编辑容器配置**：与安装时相同的表单。上面的每项设置都在[容器设置](./Features.md)中有说明。改动在下次启动时生效。集成与硬件下的 **Zygone 显示** 和 **Anland 显示** 是[在手机屏幕上显示桌面](./Graphics-and-Audio.md)的两种方式。
+- **Edit configuration**（编辑配置）：与安装时相同的表单。上面的每项设置都在[容器设置](./Features.md)中有说明。改动在下次启动时生效。集成与硬件下的 **Zygone 显示** 和 **Anland 显示** 是[在手机屏幕上显示桌面](./Graphics-and-Audio.md)的两种方式。
 - **迁移至稀疏镜像**：把目录形式的容器转换为 ext4 镜像文件。
 - **调整稀疏镜像容量**：修改镜像容器的上限。
-- **将容器导出为 tar 归档包**：把 rootfs 及其设置打包成可在另一台手机上安装的 `.tar.gz`。除非你选择包含环境变量，否则它们会被排除，因为其中常常含有敏感信息。
+- **Export as tarball**（导出为 tar 归档包）：把 rootfs 及其设置打包成可在另一台手机上安装的 `.tar.gz`。除非你选择包含环境变量，否则它们会被排除，因为其中常常含有敏感信息。
 - **卸载容器**：如果容器正在运行则先停止，然后删除其 rootfs 和设置。你需要输入容器名确认。残留内容见[卸载](./Uninstallation.md)。
+
+安装、转换、导出、迁移和调整容量会在单独的页面上运行，并显示日志。操作结束之前无法离开该页面，请保持应用打开。失败时，页面会说明原因，**复制日志** 会把完整日志复制到剪贴板。
 
 **+** 按钮用于添加容器，来源可以是 **仓库** 或 **从文件安装**。
 
@@ -81,15 +83,24 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
   <img src="../resources/gallery/10-container-details.png" width="30%">
 </p>
 
-这里只显示运行中的容器，每个都带有运行时间、IP 地址、CPU 和内存。设置了内存或 CPU 限制时，用量会按限制显示。**终端** 可以直接从卡片打开 shell；开启了 [Anland 显示](./Anland.md)的容器，在桌面就绪后旁边会出现一个 **启动** 按钮。开启了 **Zygone 显示** 的容器没有按钮：它的桌面会自己占用手机屏幕，之后由 [Zygone 的应用](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app)把它带回来。点卡片上的其他位置会打开容器详情。
+这里只显示运行中的容器，每个都带有运行时间、IP 地址、CPU 和内存。设置了内存或 CPU 限制时，用量会按限制显示。**终端** 可以直接从卡片打开 shell，或回到已打开的会话；开启了 [Anland 显示](./Anland.md)的容器，在桌面就绪后会多出一行 **Anland desktop**。开启了 **Zygone 显示** 的容器没有这一行：它的桌面会自己占用手机屏幕，之后由 [Zygone 的应用](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app)把它带回来。点容器的名称会打开容器详情。
 
 ### 容器详情
 
-- **容器信息**：发行版、主机名、运行时间、IP 地址、CPU 和内存。
-- **终端**：点 **打开** 获取 shell。已有会话在运行时，卡片会提示，点它即可回到这些会话。
-- **可用用户**：rootfs 中的用户账号。选择一个并点 **复制登录命令**，即可把该用户的 `droidspaces enter` 命令复制到剪贴板，供 Termux 或其他 root shell 使用。
-- **磁盘占用**：已用空间和总空间。
-- **Init 系统**：点 **管理** 控制服务。具体内容取决于 init 系统。
+- 发行版和运行时间。
+- **Anland desktop**：仅当容器启动时开启了 Anland 显示才会出现，与面板上的相同。
+- **Console**（控制台）：容器的启动消息和登录提示。见[控制台](#控制台)。
+- **终端**：打开 shell，或回到已有的会话。
+- **Usage**（用量）：CPU 和内存；使用镜像的容器还会显示磁盘的已用空间和总空间。
+- **Details**（详情）：主机名和 IP 地址。
+- **Login user**（登录用户）：rootfs 中的用户账号。选择一个并点旁边的复制按钮，即可把该用户的 `droidspaces enter` 命令复制到剪贴板，供 Termux 或其他终端应用使用。
+- **Systemd 服务**、**OpenWrt 服务**、**OpenRC 服务** 或 **Runit 服务**：正在运行的服务数量，点它可以控制服务。容器里没有这四种 init 系统时，不会显示这一行。
+
+### 控制台
+
+容器的 init 在这个终端上输出启动和关机消息；如果容器在那里运行登录程序，还会有登录提示。打开时先显示本次运行最近的输出，之后实时显示新内容，并把你的输入传给容器。
+
+点 **Detach** 或返回键即可离开，容器会继续运行，你在那里留下的登录会话下次仍然打开。容器停止后，最后的输出会留在页面上，直到你离开。命令行上对应的是[`console`](../Linux-CLI.md#console)。
 
 ### 管理服务
 
@@ -97,7 +108,7 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
   <img src="../resources/gallery/11-systemd-services.png" width="30%">
 </p>
 
-**Systemd：** 列表显示每个单元及其状态，并可按全部、已启用、已禁用、已屏蔽、静态或异常状态的单元筛选。每个单元都可以启动、停止、重启、启用、禁用或屏蔽，**查看日志** 会显示其 journal。**检查单元** 会打开单元属性、依赖关系和 `systemctl status` 输出，**编辑覆盖配置** 可以为它写入 drop-in，这样无需在容器里使用文本编辑器就能修改服务设置。
+**Systemd：** 列表显示每个单元及其状态，并可按运行中、已启用、已禁用、运行中但未启用、静态、已屏蔽或全部筛选。每个单元都可以启动、停止、重启、启用、禁用或屏蔽，**查看日志** 会显示其 journal。**检查单元** 会打开单元属性、依赖关系和 `systemctl status` 输出，**编辑覆盖配置** 可以为它写入 drop-in，这样无需在容器里使用文本编辑器就能修改服务设置。
 
 **OpenRC**、**OpenWrt (procd)** 和 **runit** 会得到相同的列表，支持启动、停止、重启、启用和禁用，OpenWrt 上还支持重载，runit 上还有一个开机运行开关，用于添加或删除该服务的 `down` 文件。
 
@@ -108,7 +119,7 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
   <img src="../resources/gallery/22-terminal-settings.png" width="30%">
 </p>
 
-内置终端会以你选择的用户身份在容器中打开 shell。标签页以 `user@hostname` 命名；**+** 标签页会打开另一个会话，每次都会询问用户。会话运行在前台服务中，因此离开界面、切换应用和息屏都不会中断；通知里有退出按钮和唤醒锁开关。
+内置终端会以你选择的用户身份在容器中打开 shell。标签页以 `user@hostname` 命名；顶部的 **+** 会打开另一个会话；除非只有 root 一个用户，否则每次都会询问用户。会话运行在前台服务中，因此离开界面、切换应用和息屏都不会中断；通知里的 **End sessions** 会结束所有会话，**Keep awake** 会让 CPU 在息屏时继续运行，**Let sleep** 则取消它。
 
 双指缩放可以改变文字大小。点终端会打开键盘。**设置** 下的 **终端** 页面可以设置字体（支持导入自定义等宽字体）、初始字号、仅对终端页面生效的深色模式、关闭标签页前的确认，以及 **轻触即可打开键盘**。在编辑器里工作时可以关掉后者，这样轻触只会移动光标；终端中会出现一个键盘按钮，用于打开和关闭键盘。
 
@@ -123,7 +134,7 @@ https://raw.githubusercontent.com/Droidspaces/linuxcontainers-mirror/refs/heads/
 
 - **重新安装后端**：重新写入二进制和启动模块。如果主页报告后端已损坏，就用它。
 - **守护进程模式**：默认开启。后端作为系统守护进程在开机时启动，位于 root shell 之外，从而绕过 Magisk 和 APatch 加在 root shell 上的 seccomp 过滤器。保持开启；修改后需要重启。
-- **将 Droidspaces 集成到系统路径中**：通过启动模块把 `droidspaces` 放到每个 root shell 的 `PATH` 中，这样你可以直接输入 `droidspaces`，而不必输入 `/data/local/Droidspaces/bin/droidspaces`。请阅读开关上的警告：在基于 OverlayFS 的模块系统上会导致无限重启。
+- **Add to system path**（加入系统路径）：通过启动模块把 `droidspaces` 放到每个 root shell 的 `PATH` 中，这样你可以直接输入 `droidspaces`，而不必输入 `/data/local/Droidspaces/bin/droidspaces`。请阅读打开后开关下方出现的警告：在基于 OverlayFS 的模块系统上会导致无限重启。
 - **自启动优先级**：设置了开机自启动的容器的启动顺序。拖动即可调整。网关容器要排在使用它做路由的容器之上。
 - **要求**：列出 Droidspaces 所需的内核选项，并提供一个供内核构建者使用的复制按钮；**检查要求** 会针对当前运行的内核执行全部探测。
 

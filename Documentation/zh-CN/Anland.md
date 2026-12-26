@@ -119,7 +119,7 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 - **SELinux 宽容模式：** 保持关闭，先在 SELinux 强制模式下试用 Anland。如果 Anland 在你的设备上无法启动或显示不出任何内容，可以临时启用此选项，排查是否存在兼容性问题。
 - **允许沙箱：** 运行 KDE Plasma 和类似桌面环境时启用。它允许用户命名空间，可以改善 Plasma Wayland 的响应速度。这会削弱容器隔离，因此只对你信任的容器启用。Anland 不需要特权模式、`noseccomp`、`nomask` 或其他特权选项。
 
-启动容器，然后在 **面板** 标签页点它的卡片，打开容器详情。**终端** 下方的 **Anland** 卡片有一个 **启动** 按钮，可以在 Anland 应用中打开桌面。容器启动且 Droidspaces 记录下 broker 套接字后，该按钮变为可用。容器内的合成器启动后，桌面就会出现。
+启动容器，它的 Anland broker 就绪后，**面板** 标签页上的卡片和容器详情页都会出现 **Anland desktop** 一行，点任意一个都可以在 Anland 应用中打开桌面。容器内的合成器启动后，桌面就会出现。
 
 ---
 

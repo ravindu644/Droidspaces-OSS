@@ -8,7 +8,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 
 # 命令行参考
 
-`droidspaces` 二进制在 Linux 和 Android 上是同一个，命令和参数也一样。在 Android 上，应用会把它安装到 `/data/local/Droidspaces/bin/droidspaces`，**将 Droidspaces 集成到系统路径中** 设置会把它放进 root shell 的 `PATH`。
+`droidspaces` 二进制在 Linux 和 Android 上是同一个，命令和参数也一样。在 Android 上，应用会把它安装到 `/data/local/Droidspaces/bin/droidspaces`，**Add to system path** 设置会把它放进 root shell 的 `PATH`。
 
 参数和命令可以以任意顺序出现，短形式和长形式可以互换，`=` 是可选的：`droidspaces -n web start` 和 `droidspaces start --name=web` 等价。`droidspaces docs` 会在分页器中离线显示同一份参考。
 
@@ -20,6 +20,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 | `stop` | 干净地关闭容器。`--name=a,b,c` 可以停止多个。 |
 | `restart` | 停止后再次启动。镜像挂载会保留，因此很快。 |
 | `enter [user]` | 在运行中的容器里打开 shell，默认以 root 身份。 |
+| `console` | 把终端连接到运行中容器的控制台。按 Ctrl+Alt+Q 离开，容器继续运行。 |
 | `run [--] <cmd>` | 在运行中的容器里执行一条命令然后返回。`--user` 选择账号，`--stdin` 把你的输入管道进去。`run` 之后的内容都属于该命令，`--` 可以让命令本身以短横线开头。 |
 | `show` | 列出正在运行的容器。配合 `--json` 时输出 JSON，包含每个容器的发行版、主机名、IP、运行时间、CPU 和内存。 |
 | `info` | 显示容器的设置和状态。配合 `--json` 时输出 JSON。 |
@@ -30,7 +31,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 | `mode` | 如果有守护进程在应答，打印 `daemon`，否则打印 `direct`。 |
 | `docs`、`help`、`version` | 内置文档、参数摘要和版本。 |
 
-除 `check`、`docs`、`help`、`version` 和 `mode` 外，每个命令都需要 root。当恰好只有一个容器在运行时，`stop`、`restart`、`enter`、`run`、`info` 和 `pid` 可以省略 `--name`。
+除 `check`、`docs`、`help`、`version` 和 `mode` 外，每个命令都需要 root。当恰好只有一个容器在运行时，`stop`、`restart`、`enter`、`console`、`run`、`info` 和 `pid` 可以省略 `--name`。
 
 如果守护进程在运行，CLI 会把命令交给它，因此 `droidspaces` 组的成员无需 `sudo` 即可使用 CLI。在环境中设置 `DS_NO_PROXY=1` 会让二进制自己完成工作。
 

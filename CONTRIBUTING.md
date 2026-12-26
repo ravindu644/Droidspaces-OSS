@@ -257,8 +257,8 @@ change in the wrong place is a second bug.
 - State lives in a ViewModel, not in a stateful composable and not in a `util` singleton.
 - Lists render with `LazyColumn` and stable keys.
 - Colors come from `MaterialTheme.colorScheme`, type from `MaterialTheme.typography`, animation
-  timings from `AnimationUtils`. Do not hardcode them. Corner radii, spacing and every other
-  visual value come from [DESIGN.md](./DESIGN.md).
+  timings from `MaterialTheme.motionScheme`. Do not hardcode them. Corner radii, spacing and every
+  other visual value come from [DESIGN.md](./DESIGN.md).
 - Any value that reaches a root shell goes through `ContainerCommandBuilder.quote()` or an
   allow-list validator. No exceptions.
 
@@ -298,104 +298,117 @@ for the case where nothing here fits and you have to build something new.
 | `DraftPageScaffold(title, dirty, canSave, onSave, onClose, confirmLabel) { }` | `ui/component/ContainerConfigHost.kt` | A config page: a draft kept on back while the page's rules pass, a discard prompt when they fail. `confirmLabel` adds an explicit button instead. Built on `ConfigPageScaffold` |
 | `ContainerConfigState` | `util/ContainerConfigState.kt` | The single source of truth for editable config. Add a field here, not to a parallel state class |
 | `ContainerInfo.toConfigState()` / `.withConfig(state)` | `util/ContainerConfigState.kt` | Prefill the form from a container, or write edits back |
-| `InitServiceScreen(containerName, titleRes, isAvailable, fetchRows, filters, ...)` | `ui/screen/InitServiceScreen.kt` | Supporting a new init system. Supply the lambdas, do not write a new screen |
-| `InitServiceRow`, `InitServiceUiStatus`, `InitCommandResult`, `InitServiceMenuAction`, `InitServiceFilterChip` | `ui/screen/InitServiceScreen.kt` | Mapping a manager's service list into the shared screen. Status colors and filter counts derive from these, so they cannot drift |
-| `NetworkModePage(...)` | `ui/component/NetworkModePage.kt` | The network mode list and each mode's settings (NAT, gateway, macvlan). Add a mode's settings here |
-| `UpstreamPickerSheet`, `HostInterfaceSheet`, `AddPortForwardSheet` | `ui/component/NetworkSheets.kt` | Adding to the network page's lists |
-| `EnvironmentVariablesPage`, `PrivilegedModePage`, `BindMountsPage` | `ui/component/` | The config pages that hold a draft |
+| `InitServiceScreen(containerName, titleRes, isAvailable, fetchRows, filters, ...)` | `ui/screen/InitServiceScreen.kt` | Supporting a new init system. Supply the lambdas, do not write a new screen. `unitPages` is for systemd's pages about one unit |
+| `InitServiceRow`, `ServiceAction`, `InitServiceFilterChip`, `StateWord`, `UnitPages` | `ui/screen/InitServiceScreen.kt` | Mapping a manager's service list into the shared screen. An action brings its own words, and a filter's count comes from the predicate that filters, so they cannot drift |
+| `NetworkModePage(...)` | `ui/component/NetworkModePage.kt` | The network mode list and each mode's settings (NAT, gateway, macvlan). Add a mode's settings here. `netModeLabel(mode)`, in the same file, is a mode's name |
+| `UpstreamPickerSheet`, `HostInterfaceSheet`, `GatewayLanSheet`, `AddPortForwardSheet` | `ui/component/NetworkSheets.kt` | Adding to the network page's lists, and a gateway's LAN |
+| `EnvironmentVariablesPage`, `PrivilegedModePage`, `BindMountsPage`, `CorePinPage` | `ui/component/` | The config pages that hold a draft |
+| `ConfigPageScaffold(title, onBack, bottomBar, scrollable, ...) { }` | `ui/component/ContainerConfigHost.kt` | A wizard step, or a config page without a draft: top bar, content and bottom bar |
+| `SwitchBlock(open, switch) { }` | `ui/component/ContainerConfigForm.kt` | A switch whose own settings open under it |
 | `DsDropdown(label, selected, options, displayName, onSelect, ...)` | `ui/component/DsDropdown.kt` | Any select field. Never hand-roll `ExposedDropdownMenuBox` |
-| `DsMenuTheme { }` + `Modifier.dsMenuBorder()` | `ui/component/DsMenuTheme.kt` | Any `DropdownMenu` that needs the opaque menu surface. `DsDropdown` already applies it |
-| `DsTextFieldDefaults.colors()` / `.surfaceColors()` | `ui/component/DsTextFieldDefaults.kt` | Every `OutlinedTextField`. `colors()` on screens, `surfaceColors()` inside dialogs |
-| `MonoField(value, onValueChange, label, ...)` | `ui/component/MonoField.kt` | Every single-line field for a value the backend reads verbatim: paths, interface names, flags, DNS. Number fields and the env editor are their own |
-| `FocusUtils`, `rememberClearFocus()`, `ClearFocusOnClickOutside` | `ui/util/FocusUtils.kt` | IME actions and dismissing the keyboard. `MainActivity` already clears focus on an unconsumed tap on every screen; `ClearFocusOnClickOutside` is only for a sheet that is its own window |
+| `MonoField(value, onValueChange, label, ...)` | `ui/component/MonoField.kt` | Every single-line field for a value the backend reads verbatim: paths, interface names, flags, DNS. Number fields and the env editor are their own. `errorIcon(isError)`, in the same file, is the trailing icon of every field that can be wrong |
+| `FocusUtils`, `rememberClearFocus()` | `ui/util/FocusUtils.kt` | IME actions and dismissing the keyboard. `MainActivity` already clears focus on an unconsumed tap on every screen |
 
 ### Android: dialogs
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `DsDialog(onDismiss, modifier, borderColor, scrollableContent, footer) { }` | `ui/component/DsDialog.kt` | Every dialog. Actions go in `footer`, never in the content, or they get squeezed off a short screen. Never set a width, padding or scroll |
+| `DsDialog(onDismiss, modifier, scrollableContent, footer) { }` | `ui/component/DsDialog.kt` | Every dialog. Actions go in `footer`, never in the content, or they get squeezed off a short screen. Never set a width, padding or scroll |
 | `DialogDismissButton(label, onDismiss)` | `ui/component/DialogFooterRow.kt` | The `footer` of a dialog whose only action is close |
-| `DialogCloseButton(onClick, enabled)` | `ui/component/DialogCloseButton.kt` | The 36.dp close square in a dialog's header row, for info pages that close from the top (terminal log viewer, About) |
-| `DialogFooterRow(dismissLabel, confirmLabel, onDismiss, onConfirm, confirmEnabled, destructive)` | `ui/component/DialogFooterRow.kt` | Every dialog's cancel and confirm row, thirteen call sites. Pass `destructive = true` for a delete or a wipe, never a colour |
-| `FilePickerDialog(onDismiss, onConfirm, title, showFiles)` | `ui/component/FilePickerDialog.kt` | Picking a host path or file |
+| `DialogCloseButton(onClick, enabled)` | `ui/component/DialogCloseButton.kt` | The cross beside the title of what closes from the top: a log sheet, About |
+| `DialogFooterRow(dismissLabel, confirmLabel, onDismiss, onConfirm, confirmEnabled, destructive)` | `ui/component/DialogFooterRow.kt` | The two actions of every dialog and sheet. Pass `destructive = true` for a delete or a wipe, never a colour |
+| `FilePickerDialog(onDismiss, onConfirm, title, showFiles, allowRoot)` | `ui/component/FilePickerDialog.kt` | Picking a host path or file |
 | `HardwareAccessDialog(onConfirm, onDismiss)` | `ui/component/HardwareAccessDialog.kt` | Opt-in flow that needs a typed confirmation phrase |
-| `DsBottomSheet(onDismiss, title, footer, titleAction) { }` | `ui/component/DsBottomSheet.kt` | A short "add" form over the page it adds to. Same footer rule as `DsDialog` |
-| `DiscardEditsDialog(onDiscard, onKeepEditing)` | `ui/component/ContainerConfigHost.kt` | Leaving a page with unapplied edits. `rememberDraftBack` shows it for you |
-| `DangerousWarningCard(title, text)` + `ConfirmPhraseField(value, onValueChange, isError)` | `ui/component/DangerousActionConfirm.kt` | Building a destructive confirmation. Compose these two with `DialogFooterRow` |
-| `TerminalDialog(title, logs, onDismiss, onClear, isBlocking)` | `ui/component/TerminalDialog.kt` | Showing live or streaming command output |
-| `ProgressDialog(message)` / `ErrorLogsDialog(logs)` | `ui/util/DialogUtils.kt` | Blocking spinner, or a failed command's log lines |
+| `DsBottomSheet(onDismiss, title, footer, subtitle, titleAction, locked, ...) { }` | `ui/component/DsBottomSheet.kt` | A short "add" form over the page it adds to. Same footer rule as `DsDialog`. Its buttons leave through `close { }`, so the sheet slides away first |
+| `DiscardEditsDialog(explicit, onDiscard, onKeepEditing)` | `ui/component/ContainerConfigHost.kt` | Leaving a page with unapplied edits. `rememberDraftBack` shows it for you |
+| `ConfirmPhraseField(value, onValueChange, instruction, phrase, ...)` | `ui/component/DangerousActionConfirm.kt` | A confirmation that has to be typed. Compose it with a `WarningBlock` and `DialogFooterRow` |
+| `LogSheet(title, logs, onDismiss, subtitle, onClear, locked)` | `ui/component/LogSheet.kt` | The log of work that goes on without the reader. `locked` keeps it open while that work runs. An operation nobody may leave has `OperationPage` instead |
+| `ProgressDialog(message, detail)` / `ErrorLogsDialog(logs, onDismiss, onViewLogs)` | `ui/util/DialogUtils.kt` | Short work that nobody can leave, or a failed command's log lines |
 | `RootfsRepoSheet(onDismiss, onInstall)` | `ui/component/RootfsRepoSheet.kt` | The rootfs repo browser, search and repo manager included |
 | `BugReportDialog(onDismiss)` | `ui/component/BugReportDialog.kt` | Bug report capture |
+| `NoLeavingLine(containerName, isRunning)` | `ui/component/ExportContainerDialog.kt` | The line in a dialog that starts a long operation: it cannot be left, and stops the container first |
 
-Some dialogs are private to their screen (`UninstallConfirmationDialog` and `SparseSizeDialog`
+Some dialogs are private to their screen (`UninstallConfirmationDialog` and `ImageSizeDialog`
 in `ui/screen/ContainersScreen.kt`, `UserPickerDialog` in `ui/screen/ContainerTerminalScreen.kt`,
 the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import or copy them.
 
-### Android: bars, scaffolds, feedback
+### Android: bars, buttons, menus, feedback
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `PrimaryActionBottomBar(label, icon, onClick, ...)` | `ui/component/PrimaryActionBottomBar.kt` | Any wizard or full screen "Next", "Install", "Continue" bar. Seven screens use it. The overload taking a `content` slot is for buttons that swap their contents |
-| `SaveActionBottomBar(isSaved, isSaving, canSave, onSave, ...)` | `ui/component/SaveActionBottomBar.kt` | A save bar with the save, saving and saved states |
+| `DsTopBar(title, onBack, close, subtitle, low, actions, ...)` | `ui/component/DsTopBar.kt` | The top bar of every page. `close` shows a cross in place of the arrow |
+| `PrimaryActionBottomBar(label, icon, onClick, ...)` | `ui/component/PrimaryActionBottomBar.kt` | Any wizard or full screen "Next", "Install", "Continue" bar. The overload taking a `content` slot is for buttons that swap their contents |
+| `SaveActionBottomBar(isSaved, isSaving, canSave, onSave, ...)` | `ui/component/SaveActionBottomBar.kt` | A save bar with the save, saving, saved and failed states |
+| `DsTonalButton(label, onClick, modifier, icon, enabled, neutral)` | `ui/component/DsButton.kt` | Any second button on a page: Add, Retry. `neutral` is for what is there but not suggested, like Cancel. `ButtonLabel(label, icon)` is the inside of every button |
+| `ConnectedButtons(options, selected, label, onSelect)` | `ui/component/ConnectedButtons.kt` | Picking one of a few short words |
+| `DsRefreshButton(contentDescription, onRefresh, ...)` | `ui/component/DsRefreshButton.kt` | Any refresh icon button. The loading indicator stands in its place while `onRefresh` runs |
+| `DsMenu(expanded, onDismiss, items, destructive, more, ...)` + `DsMenuItem` | `ui/component/DsMenu.kt` | Any menu, the ones behind three dots and the ones that pick a value. It shows every action there is room for; a menu of values stops at six and a half and scrolls. Never a raw `DropdownMenu` |
 | `PullToRefreshWrapper(onRefresh) { ... }` | `ui/component/PullToRefreshWrapper.kt` | Any pull to refresh list or tab body |
-| `showSuccess/showError(snackbarHostState, message)` | `ui/util/SnackbarUtils.kt` | All snackbars. Never call `showSnackbar` directly |
-| `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | `ui/screen/ContainersScreen.kt` | A screen with more than one floating action. Copy that block, never stack FABs. See DESIGN.md "Floating action button" |
+| `showSuccess/showError(snackbarHostState, message)` | `ui/util/SnackbarUtils.kt` | All snackbars, in a `DsSnackbarHost(hostState)`. Never call `showSnackbar` directly |
+| `Context.openUrl(url)`, `Context.copyText(label, text)` | `util/ContextUtils.kt` | Opening a link, also on a phone without a browser, and putting text on the clipboard |
+| `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | Asking for an Android permission, with the reason after a no. `rememberSessionNotificationRequest()` is the one for terminal sessions |
+| `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | `ui/screen/ContainersScreen.kt` | A screen with more than one floating action. Copy that block, never stack FABs. See DESIGN.md "Add button" |
+| `SetupPage`, `SetupFrame`, `SetupHero`, `SetupBody`, `SetupActionBar` | `ui/component/SetupHero.kt` | A page of the first setup, or one that looks like it |
 
 ### Android: cards and list items
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `SettingsGroup { }` + `GroupHeader`, `GroupIntro`, `GroupDivider` | `ui/component/SettingsGroup.kt` | Any settings-style screen: one surface per section, rows flat inside, a header above |
-| `NavRow(title, onClick, icon, value, summary, danger, error)` | `ui/component/SettingsGroup.kt` | A row in a group that opens a page, showing the current value |
-| `RadioRow(title, description, selected, onClick)` | `ui/component/NetworkModePage.kt` | One option of a radio list in a group |
-| `ContainerTypeChoice(unprivileged, onPick, blocker, only)`, `ContainerTypeFacts(unprivileged, converting)` | `ui/component/ContainerTypeFacts.kt` | The container type radio group and what a type gives and costs. The installer and the convert page are both made of these |
-| `FactRow(icon, title, summary)` | `ui/component/ContainerTypeFacts.kt` | A row in a group that only states something |
-| `DsRadioRow(label, selected, onClick, fontFamily, delete)` | `ui/component/DsRadioRow.kt` | One option of a single-select list in a dialog: the font and user pickers |
+| `SettingsGroup { }` + `GroupHeader(text)`, `GroupIntro(text)` | `ui/component/SettingsGroup.kt` | Any group of rows on a page, its header and the helper text between them |
+| `RowGroup { }` / `CappedRowGroup { }` | `ui/component/SettingsGroup.kt` | A group in a dialog or a sheet. The capped one, in `ui/component/ListEntryCards.kt`, is for a list that can grow with fields under it |
+| `Modifier.groupRow()` / `Modifier.groupRow(index, count)`, `GroupGap` | `ui/component/SettingsGroup.kt` | The surface of a row you build yourself, and the gap between two of them. The second form is for a group in a `LazyColumn` |
+| `GroupRow(title, modifier, leading, supporting, error, trailing, ...)` | `ui/component/SettingsGroup.kt` | The layout inside every row. Call it only when none of the rows below fits. `RowIcon(icon)` is its leading icon |
+| `NavRow(title, onClick, icon, value, summary, error, external, ...)` | `ui/component/SettingsGroup.kt` | A row in a group that opens a page, showing the current value. `external` is for one that leaves the app |
+| `RadioRow(title, description, selected, onClick, fontFamily, delete, ...)` | `ui/component/SettingsGroup.kt` | One option of a radio list, on a page or in a dialog |
+| `ContainerTypeChoice(unprivileged, onPick, blocker, only)`, `ContainerTypeFacts(unprivileged, converting, current)` | `ui/component/ContainerTypeFacts.kt` | The container type radio group and what a type gives and costs. The installer and the convert page are both made of these |
+| `FactRow(icon, title, summary, mono)` | `ui/component/SettingsGroup.kt` | A row in a group that only states something |
+| `GroupBlock { }` + `FactLine(label, value, mono)` | `ui/component/SettingsGroup.kt` | Several facts about one thing, in one block without gaps |
+| `IconFact(icon, value, label)` | `ui/component/SettingsGroup.kt` | A bare value beside its icon, in a `FlowRow` of them, where there is no room for labels. `label` is for TalkBack |
 | `DsSearchBar(query, onQueryChange, placeholder, ...)` | `ui/component/DsSearchBar.kt` | The search field above a filterable list |
 | `EntryRow(text, onDelete, ...)` / `AddEntryButton(label, onClick)` | `ui/component/ListEntryCards.kt` | Editable lists: the entries inside a group, the add button under it |
-| `GroupField { }` / `InlineWarning(text)` | `ui/component/ContainerConfigForm.kt` | A text field inside a group, padded like the rows; an error-tinted note inside one |
-| `screenGutter()`, `isCompactWidth()`, `isShortHeight()` | `ui/component/SettingsGroup.kt` | Margins and layout switches for narrow and short windows. See DESIGN.md "Small screens" |
-| `SettingsCard(title, onClick, icon, subtitleContent, trailing, ...)` | `ui/component/SettingsCard.kt` | A standalone card row outside a group |
-| `ToggleCard` | `ui/component/ToggleCard.kt` | A standalone switch card. Inside a group use `SwitchItem` |
+| `EntryGroup(visible) { }`, `GroupAddButton(label, count, onClick)` | `ui/component/NetworkModePage.kt` | The same list on a config page: the group comes and goes with its entries, each of them in an `AnimatedRemoval` |
+| `GroupField { }` | `ui/component/SettingsGroup.kt` | A text field inside a group, padded like the rows |
+| `WarningBlock(meaning, text, title, ...)` + `BlockMeaning` | `ui/component/WarningBlock.kt` | Every coloured box: info, success, caution, danger. A wrong value is an error on its field instead |
+| `screenGutter()`, `rowInset()`, `iconButtonInset()`, `isCompactWidth()`, `isShortHeight()` | `ui/component/SettingsGroup.kt` | Margins and layout switches for narrow and short windows. See DESIGN.md "Small screens" |
+| `Modifier.scrollbar(state, beside)` + `DialogListHeight` | `ui/component/Scrollbar.kt` | A list that scrolls inside a dialog, a sheet or a menu |
+| `rememberCodeScrollState()` | `ui/component/Scrollbar.kt` | Code that scrolls sideways. It opens at the start of its lines, also in Arabic and Persian |
+| `rememberAnimatedEntries(items, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | Any slider. Never restyle a raw `Slider` at the call site |
-| `SwitchItem` | `ui/component/SwitchItem.kt` | The switch row inside a `SettingsGroup`. See the duplicates note below |
-| `ContainerCard(container, actions, ...)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | The expandable container row. Add new actions to `ContainerCardActions`, not as new parameters |
-| `RunningContainerCard(container, onEnter, onTerminalClick, osInfo)` | `ui/component/RunningContainerCard.kt` | Compact running container card on the control panel |
-| `DroidspacesStatusCard(status, version, ...)` + `DroidspacesStatus` | `ui/component/DroidspacesStatusCard.kt` | Backend or module status hero card |
-| `SystemInfoCard`, `ContainerUsersCard`, `HelpCard` | `ui/component/` | Host resource card, container user management, getting started block |
-| `EmptyState(icon, title, description)`, `ErrorState`, `RootUnavailableState` | `ui/component/EmptyState.kt` | Any empty list, backend unavailable state, or missing root state |
+| `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | A setting that is on or off |
+| `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
+| `RunningContainerCard(name, live, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | A running container on the Panel |
+| `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`, `AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | The backend's state on Home, and the app update under it |
+| `SystemInfoCard(refreshTrigger)`, `LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | The device's facts on Home, and the login command row on a container's page |
+| `EmptyState(icon, title, description, onRetry)`, `ErrorState`, `RootUnavailableState`, `KernelUnsupportedState` | `ui/component/EmptyState.kt` | Any empty list, backend unavailable state, missing root state, or kernel the backend cannot run on |
 
 ### Android: status and indicators
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `StatusPill(label, color)` | `ui/component/StatusPill.kt` | Any small status chip or badge |
-| `SectionHeader(text)` | `ui/component/SectionHeader.kt` | Any heading above a group of cards. Spacing goes on the modifier |
-| `CardContentPadding`, `CardHeaderHeight` | `ui/component/CardMetrics.kt` | Any card with a title-and-pill header. Keeps the dividers aligned across tabs, do not retype the values |
-| `LoadingIndicator(size, color, contained)` + `LoadingSize` | `ui/util/LoadingIndicator.kt` | Inline spinners. Pick a `LoadingSize`, never a raw `.size(n.dp)`. `contained` is the primaryContainer bubble for a hero |
+| `DistroIcon(icon, state, ring)` + `DistroIconState` | `ui/component/DistroIcon.kt` | A container's icon, which is also its status. Never a status dot or a pill, and always with the word beside it |
+| `UsageMeter(label, value, fraction, stacked)` | `ui/component/UsageMeter.kt` | How much of something is in use: CPU, RAM, disk |
+| `LoadingIndicator(size, modifier, color)` + `LoadingSize` | `ui/util/LoadingIndicator.kt` | Inline spinners. Pick a `LoadingSize`, never a raw `.size(n.dp)` |
 | `FullScreenLoading(message)` | `ui/util/LoadingIndicator.kt` | Whole screen loading state |
-| `LoadingIndicator`, `ContainedLoadingIndicator`, `MaterialShapes` | `androidx.compose.material3` | The Expressive indicators and shapes come from the library; `ui/util/LoadingIndicator.kt` only wraps the sizes |
-| `TerminalConsole(logs, isProcessing, maxHeight)` | `ui/component/TerminalConsole.kt` | Inline scrolling log view |
-| `ShimmerAnimation(enabled) { ... }` | `ui/component/TerminalConsole.kt` | Skeleton loading effect |
+| `LoadingIndicator`, `MaterialShapes` | `androidx.compose.material3` | The Expressive indicator and shapes come from the library; `ui/util/LoadingIndicator.kt` only wraps the sizes, and `MorphShape` in `ui/component/` is a shape part way between two of them |
+| `TerminalConsole(logs, modifier)` | `ui/component/TerminalConsole.kt` | A log on a page or in a sheet. It scrolls by itself, so `modifier` has to bound its height |
 
 ### Android: theme
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette)` | `ui/theme/Theme.kt` | The single theme root, applied in `MainActivity` |
+| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette)` | `ui/theme/Theme.kt` | The theme, applied in `MainActivity`, which alone sets the system bars. A dark page nests a second one, as `TerminalTheme` does, and the bars' icons follow it |
 | `rememberThemeState()` + `ThemeState` | `ui/theme/ThemeStateHolder.kt` | Reading live theme preferences |
 | `ThemePalette` | `ui/theme/Color.kt` | Adding an accent palette. Here and nowhere else |
 | `MaterialTheme.colorScheme.*` | | All colors. `ui/theme/Color.kt` holds `AMOLED_BLACK`, the palettes, the warning pair and `ColorScheme.isDark` |
-| `ColorScheme.isDark`, `warningContainer`, `onWarningContainer` | `ui/theme/Color.kt` | Dark-mode branches and the amber warning pair. Never re-derive from `luminance()` |
-| `MaterialTheme.typography.*`, `JetBrainsMono` | `ui/theme/Type.kt` | All text styles, and the mono font for terminal, log, and code text |
-| `DsIcons.Logo` | `ui/theme/DsIcons.kt` | The app mark as a tintable icon, wherever the UI means a container or its storage. Never `Icons.Default.Storage` |
-| Corner radii, spacing, type roles | [DESIGN.md](./DESIGN.md) | Every visual value. There is no shape token object, the numbers live in DESIGN.md |
-| `AnimationUtils` | `util/AnimationUtils.kt` | Durations, easing, and tween specs. Never a literal `tween(300)` |
+| `ColorScheme.isDark`, `warningContainer`, `onWarningContainer`, `warning` | `ui/theme/Color.kt` | Dark-mode branches and the amber warning colours. Never re-derive from `luminance()` |
+| `MaterialTheme.typography.*`, `MonoMedium`, `MonoSmall`, `JetBrainsMono` | `ui/theme/Type.kt` | All text styles, the two monospace ones for what a machine wrote, and their font |
+| `DsIcons.Logo` | `ui/theme/DsIcons.kt` | The app mark as a tintable icon, wherever the UI means a container or its storage. Never `Icons.Default.Storage`. `MemoryAlt` and `Zygone` sit beside it |
+| Corner radii, spacing, type roles | [DESIGN.md](./DESIGN.md) | Every visual value. Radii come from `MaterialTheme.shapes`, DESIGN.md says which |
+| `AnimationUtils.blinkSpec()` | `util/AnimationUtils.kt` | The log button's fade while a container starts or stops. Every other timing comes from `MaterialTheme.motionScheme` |
 | `AccentColorPicker`, `ColorPaletteSwatch` | `ui/component/` | The palette picker in settings |
 
-There is no spacing token object. Padding is written as literal dp, following the existing
-conventions: 24.dp for dialog and screen horizontal padding, 16.dp for card inner padding,
-8.dp and 12.dp between rows.
+There is no spacing token object. Padding is written as literal dp, from the scale in DESIGN.md's
+"Spacing".
 
 ### Android: navigation
 
@@ -410,15 +423,14 @@ conventions: 24.dp for dialog and screen horizontal padding, 16.dp for card inne
 | Symbol | Path | Use it when |
 | --- | --- | --- |
 | `ContainerCommandBuilder.quote(value)` | `util/ContainerCommandBuilder.kt` | **Every** dynamic value going into a root command. POSIX single-quote wrap that escapes embedded quotes |
-| `ContainerCommandBuilder.buildStart/Stop/Restart/Usage/GetIpCommand(...)` | same | Driving the backend binary. Do not assemble these by hand |
-| `ContainerCommandBuilder.buildDeleteCommand(path, useSparseImage)` | same | Deleting a container's files on uninstall. Clears the immutable and append-only flags a guest can leave in a directory rootfs, which stop a bare `rm -rf` |
+| `ContainerCommandBuilder.buildStart/Stop/Restart/Show/CheckCommand(...)` | same | Driving the backend binary. Do not assemble these by hand |
 | `ContainerCommandBuilder.getConfigPath(container)` | same | The canonical container config path |
 | `Root.read(cmd, timeoutMs)` | `util/RootExec.kt` | A root command that changes nothing but can wait: it enters a container, asks the daemon, or touches a path the user picked. Its own `su` process, killed at the timeout, never queued |
-| `Root.change(cmd, timeoutMs, onLine)` | same | A root command that changes something. Its own `su` process, one change at a time in order, killed at the timeout. The named timeouts sit at the top of the file |
-| `ContainerOperationExecutor.executeCommand(command, operation, logger, ...)` | `util/ContainerOperationExecutor.kt` | Any long root command whose output must stream into the UI |
-| `ContainerOperationExecutor.checkCommandSuccess(command)` | same | Fire and check, no logging |
-| `ContainerLogger` / `ViewModelLogger(onLog)` | `util/ContainerLogger.kt` | The log sink every installer and executor takes |
-| `ContainerRuntime.scan()` | `util/ContainerRuntime.kt` | Reconciling on-disk containers. The intended gateway to the backend binary |
+| `Root.change(cmd, timeoutMs, container, onLine)` | same | A root command that changes something. Its own `su` process, killed at the timeout. The changes to one `container` run one at a time in order, and so do those to the host, which name none. The named timeouts sit at the top of the file |
+| `ContainerOperationExecutor.executeCommand(command, operation, logger, ...)` | `util/ContainerOperationExecutor.kt` | A backend command whose output streams into a log on screen |
+| `ContainerScripts.run(context, container, script, args, output, log)` + `ScriptOutput` | `util/ContainerScripts.kt` | A whole job on a container. It runs in one shell script that ends with one plain reason when it fails; `assets/operation.sh` says what such a script promises and holds what they share: stop, config writes, sparse images, clean-up |
+| `ViewModelLogger(onLog)` | `util/ContainerLogger.kt` | The log sink `ContainerOperationExecutor` takes |
+| `ContainerViewModel.scan(showIndicator)` | `ui/viewmodel/ContainerViewModel.kt` | Reconciling on-disk containers, then a fresh list |
 | `Constants.getDroidspacesCommand()` | `util/Constants.kt` | Resolving the binary in PATH versus its full path |
 
 The global libsu configuration lives in `DroidspacesApplication.kt`. That is the only place
@@ -443,7 +455,7 @@ caller handles a result whose `timedOut` is set.
 | `ValidationResult` | same | The shared success and error result type |
 | `ContainerManager.sanitizeContainerName(name)` | `util/ContainerManager.kt` | Path shaping only. This is **not** a security validator, pair it with `isSafeContainerName` |
 
-`ContainerInstaller.validateRootfsTarball` fails closed if the validation script is missing.
+`install_container.sh` fails closed if `validate_rootfs.sh` is missing or cannot read the archive.
 `FilePickerUtils.isValidTarball` checks the file extension only and is not a security
 boundary.
 
@@ -454,9 +466,8 @@ boundary.
 | `ContainerManager` | `util/ContainerManager.kt` | Container discovery, config parsing, status, updates, uninstall |
 | `ContainerInfo`, `BindMount`, `PortForward`, `ContainerStatus` | same | The container model. `ContainerInfo.toConfigContent()` is the single config serializer, never hand-write config lines |
 | `RootfsConfig.read(context, uri)` | `util/RootfsConfig.kt` | Reading optional root-level `container.config` recommendations, plus the opt-in `container.env`, before installation, from a 64 KiB prefix of the archive. Uses the shared config parser without loading host environment files |
-| `DaemonModeRepository` | `util/DaemonModeRepository.kt` | Reading and writing the daemon mode flag |
 | `RootfsRepository.fetchAllAssets(context)` + `RootfsAsset` | `util/RootfsRepository.kt` | Fetching official and user rootfs repos |
-| `PreferencesManager.getInstance(context)` | `util/PreferencesManager.kt` | All settings persistence. Collect `daemonModeFlow` and `symlinkEnabledFlow` rather than registering your own preference listener |
+| `PreferencesManager.getInstance(context)` | `util/PreferencesManager.kt` | All settings persistence, the daemon mode flag file included (`setDaemonModeEnabled`). Collect `daemonModeFlow` and `symlinkEnabledFlow` rather than registering your own preference listener |
 | `Constants` | `util/Constants.kt` | Every path, preference key, and default. Never re-declare a literal |
 | `ContributorManager`, `Contributor`, `Language` | `util/` | Contributor list and language model |
 
@@ -465,13 +476,15 @@ boundary.
 | Symbol | Path | Use it when |
 | --- | --- | --- |
 | `DeviceArch.suffix()` / `.displayName()` | `util/DeviceArch.kt` | Any ABI mapping. Matches both the binary suffix and the rootfs repo architecture field |
-| `SystemInfoManager` | `util/SystemInfoManager.kt` | Kernel version, architecture, Android version, SELinux status, root provider version, backend version and mode. All cached |
+| `SystemInfoManager` | `util/SystemInfoManager.kt` | Kernel version, architecture, Android version, SELinux status, backend version and mode. The ones that need a shell are cached |
+| `HostCapabilities` | `util/HostCapabilities.kt` | What the running kernel can do, from one `droidspaces check`: which options to offer, and `coerce(config)` for a config that asks for more |
 | `RootChecker` / `RootStatus` | `util/RootChecker.kt` | Root availability |
-| `StorageChecker` | `util/StorageChecker.kt` | Free space checks |
-| `ResourceLimits` + `LimitSupport` | `util/ResourceLimits.kt` | Device RAM and core totals, which limits the running kernel can enforce (`probe()`), and the display strings for memory, cores and PIDs. Format a limit through it, never by hand |
+| `StorageChecker.probe(context, path, unprivileged)` | `util/StorageChecker.kt` | What a folder can hold, a directory or only an image, and its free space. The rules and their words are `check_storage` in `assets/operation.sh`, which the installer asks too |
+| `ResourceLimits` | `util/ResourceLimits.kt` | Device RAM and core totals, and the display strings for memory, cores and PIDs. Format a limit through it, never by hand |
 | `DroidspacesChecker` / `DroidspacesBackendStatus` | `util/DroidspacesChecker.kt` | Backend install state and update availability |
+| `AnlandUtils.launchWindow(context, containerName, socketPath)` | `util/AnlandUtils.kt` | Opening a container's Anland desktop. False when the Anland app is missing or refuses, so say so |
 | `LocaleHelper` | `util/LocaleHelper.kt` | Language listing and switching |
-| `SELinuxChecker` | `util/SELinuxChecker.kt` | Overlaps `SystemInfoManager.getSELinuxStatus()`. Prefer the latter, it caches |
+| `SELinuxChecker` | `util/SELinuxChecker.kt` | The raw read behind `SystemInfoManager.refreshSELinuxStatus()`. Call that instead, it keeps the answer |
 
 ### Android: init system managers and container introspection
 
@@ -485,13 +498,12 @@ All four init managers share the same shape. The container name is always quoted
 | `ContainerOpenRCManager` | `util/ContainerOpenRCManager.kt` | OpenRC services |
 | `ContainerProcdManager` | `util/ContainerProcdManager.kt` | procd services. The only manager that also allow-lists the action |
 | `ContainerRunitManager` | `util/ContainerRunitManager.kt` | runit services |
-| `ContainerUsersManager` | `util/ContainerUsersManager.kt` | Container user list, cached |
-| `ContainerOSInfoManager` | `util/ContainerOSInfoManager.kt` | Distro name, version, icon, and live usage. `OSInfo.ramLabel(context)` is the one formatter for the RAM text, limit aware |
-| `ContainerUsageCollector` | `util/ContainerUsageCollector.kt` | CPU, RAM, uptime, IP in one call |
+| `ContainerUsersManager` | `util/ContainerUsersManager.kt` | A container's login users and its init system, from one `probe()`. The last answer is saved |
+| `ContainerOSInfoManager` | `util/ContainerOSInfoManager.kt` | Distro name, version, icon, and live CPU, RAM, uptime and IP of every running container from one `fetchAll()`. `OSInfo.ramLabel(context)` is the one formatter for the RAM text, limit aware |
 | `ContainerDiskUsageManager` | `util/ContainerDiskUsageManager.kt` | Sparse image disk usage |
 
-The raw passthrough entry points (`executeSystemctlCommand`, `executeRCCommand`) do no name
-validation. Prefer the wrappers.
+The raw passthrough entry points (`ContainerInitManager.run`, `executeSystemctlCommand`) do no
+name validation. Prefer the wrappers.
 
 ### Android: ViewModels
 
@@ -499,34 +511,36 @@ validation. Prefer the wrappers.
 | --- | --- | --- |
 | `AppStateViewModel` | `ui/viewmodel/AppStateViewModel.kt` | Backend status, root status, backend and module installation |
 | `ContainerViewModel` | `ui/viewmodel/ContainerViewModel.kt` | The container list, counts, refresh and scan |
-| `ContainerOperationsViewModel` | `ui/viewmodel/ContainerOperationsViewModel.kt` | Start, stop, restart, uninstall, export, sparse migrate and resize, plus their logs |
+| `ContainerOperationsViewModel` | `ui/viewmodel/ContainerOperationsViewModel.kt` | Start, stop, restart and uninstall, one at a time per container, plus the log of each one's last action. The long operations are `LongOperationService`'s |
 | `ContainerInstallationViewModel` | `ui/viewmodel/ContainerInstallationViewModel.kt` | The install wizard state, shared across back stack entries |
-| `ContainerUsageViewModel` | `ui/viewmodel/ContainerUsageViewModel.kt` | Live usage polling |
-| `SystemStatsViewModel` | `ui/viewmodel/SystemStatsViewModel.kt` | Per-container OS info |
+| `SystemStatsViewModel` | `ui/viewmodel/SystemStatsViewModel.kt` | Live usage of the running containers, polled while the Panel is on screen |
 | `RootfsRepoViewModel` | `ui/viewmodel/RootfsRepoViewModel.kt` | Repo listing and per-asset download state |
 | `InitServiceViewModel` | `ui/viewmodel/InitServiceViewModel.kt` | Init-system service list, filter and search, shared by systemd, OpenRC, procd and runit |
+| `JournaldViewModel` | `ui/viewmodel/JournaldViewModel.kt` | One systemd unit's journal |
 
 ### Android: terminal
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `TerminalSessionService` + `SessionBinder` | `service/TerminalSessionService.kt` | Creating, fetching, and terminating terminal sessions. Call `detachAllClients()` on screen disposal so the Activity is not retained |
+| `TerminalSessionService` + `SessionBinder` | `service/TerminalSessionService.kt` | Creating, fetching, and terminating terminal sessions. `TerminalPane` lets go of its own session when it leaves the screen, so the Activity is not retained |
 | `TerminalSessionService.globalSessionList` | same | The process-scoped, Compose-observable session registry |
-| `DroidspacesTerminalSession.create(client, containerName, containerUser)` | `ui/terminal/DroidspacesTerminalSession.kt` | The only place a container shell is spawned. It re-validates the container name and user |
+| `DroidspacesTerminalSession.create(client, containerName, containerUser)` / `.createConsole(client, containerName)` | `ui/terminal/DroidspacesTerminalSession.kt` | The only place a container shell is spawned or its console attached. It re-validates the container name and user |
+| `TerminalPane(session, fontSizePx, onFontSizeChanged, onClosed, ...)` + `TerminalTheme { }` | `ui/terminal/TerminalPane.kt` | One session with its extra keys. The terminal's tabs and the console page are both made of it |
 | `TerminalBackEnd`, `TerminalScreenState`, `NoOpTerminalSessionClient` | `ui/terminal/` | Terminal view plumbing |
 | `AnsiColorParser.parseAnsi/stripAnsi` | `util/AnsiColorParser.kt` | Rendering or cleaning ANSI output |
+| `FontInfo` | `util/FontInfo.kt` | The terminal fonts people import: their folder, a safe file name, the font's own name and its `FontFamily` |
 
 ### Android: rootfs download and install
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `RootfsDownloadManager` | `util/RootfsDownloadManager.kt` | Enqueueing, polling, and cancelling a rootfs download, plus battery exemption |
-| `ContainerInstaller.installContainer(...)` | `util/ContainerInstaller.kt` | Installing from a tarball. Validates, checks storage, extracts, writes config, cleans up on failure |
-| `SparseImageInstaller.extract(...)` | `util/SparseImageInstaller.kt` | The sparse image truncate, format, mount, extract, unmount lifecycle |
+| `RootfsDownloadService.start/cancel(...)` + `states` | `service/RootfsDownloadService.kt` | Downloading a rootfs, which goes on with the app in the background. `RootfsRepoViewModel` is what the sheet calls |
+| `LongOperationService.start(context, LongOperation)` | `service/LongOperationService.kt` | Install, convert, export, migrate and resize. One at a time, on a page nobody leaves (`OperationPage`), and picked up again when Android killed the app. A new long job is a new `LongOperation` and a script |
+| `ContainerManager.uninstall(context, container)` | `util/ContainerManager.kt` | Deleting a container and everything the app keeps about it |
 | `BinaryInstaller` | `util/BinaryInstaller.kt` | Installing the backend binary and signalling the daemon |
 | `ModuleInstaller` | `util/ModuleInstaller.kt` | Installing the Magisk module |
 | `SymlinkInstaller` | `util/SymlinkInstaller.kt` | Enabling and disabling the binary symlink |
-| `FilePickerUtils`, `IconUtils` | `util/` | File name resolution, distro icon lookup. `FilePickerUtils.realPath(context, uri)` turns a picked document into a path root can read or write in place, null for pipe-backed providers |
+| `FilePickerUtils`, `IconUtils` | `util/` | File name resolution, distro icon lookup. `FilePickerUtils.openInPlace(context, uri, mode)` opens a picked document and gives an `OpenDocument`, whose `path` root can read or write in place until you `close()` it. Null for a pipe-backed provider, or when root sees another file at that path |
 
 ### C backend: logging
 
@@ -641,7 +655,7 @@ its value.
 | `ds_cgroup_attach`, `ds_cgroup_cleanup_container` | Moving a process in, and cleanup. Both cover the cgroup v2 dir and every v1 hierarchy the container has a cgroup in |
 | `ds_cgroup_ctrl_dir(ctrl, name, dir, size)` | Finding where a container's files for one controller live: its cgroup v2 dir, or the v1 hierarchy that owns the controller, wherever it is mounted. Returns the version. Never hardcode `/sys/fs/cgroup/...` or `/dev/memcg` for a controller file |
 | `ds_cgroup_apply_limits`, `ds_cgroup_get_limits`, `ds_cgroup_get_usage`, `print_cgroup_status` | Setting limits, reading back the ones in force, and usage. Report limits from `ds_cgroup_get_limits`, not from the config, which only says what was asked for |
-| `ds_cgroup_v1_setup`, `ds_cgroup_v1_join` | Giving a v1 container its own cgroup in every v1 hierarchy before the namespace is unshared, and moving the monitor in or out of them |
+| `ds_cgroup_setup(cfg)`, `ds_cgroup_join(name, pid)` | Building this boot's cgroups from nothing, in cgroup v2 and every v1 hierarchy it needs, and moving init into them. The monitor stays outside |
 | `get_workspace_dir`, `get_pids_dir`, `get_net_dir`, `get_logs_dir` | The only sanctioned way to build a workspace path. They switch between the Android and Linux roots |
 | `ensure_workspace` | Creating the tree |
 | `is_container_running`, `is_container_init`, `ds_cmd_get_pid` | Container lookup. A lost pidfile is healed from the monitor's answer, never from inside a guest |
@@ -666,7 +680,7 @@ shell-out on the fast path. The netfilter helpers take an address family (`AF_IN
 | `ds_nl_create_veth_in(ctx, host, peer, netns_fd, mac)` | Creating a veth pair with the peer born inside a namespace under its final name. The only way an interface enters a container: moving one in and renaming it there is a race the guest's netifd loses |
 | `ds_nl_add_rule4`, `ds_nl_del_rule4`, `ds_nl_rule6` | FIB policy rules. Priorities come from `DS_RULE_PRIO_TO_SUBNET`, `DS_RULE_PRIO_TETHER`, `DS_RULE_PRIO_FROM_SUBNET`, which must sit above the OEM reserved range and below Android's VPN range |
 | `ds_nl_get_iface_table`, `ds_nl_get_table_default_oif`, `ds_nl_get_android_default` | Routing table introspection. All three take the address family |
-| `ds_nl_flush_stale_veths`, `ds_nl_list_ifaces`, `ds_nl_count_ifaces_with_prefix` | Enumeration and garbage collection |
+| `ds_nl_list_ifaces`, `ds_nl_count_ifaces_with_prefix` | Enumeration |
 | `ds_ipt_ensure_masquerade`, `ds_ipt_ensure_forward_accept`, `ds_ipt_ensure_input_accept`, `ds_ipt_ensure_mss_clamp` | Installing netfilter rules |
 | `ds_ipt_host_rules_present(family, iface, src_cidr, expect_dnat)` | The fork-free probe for one family's host rule set. The route monitor gates reinstallation on it |
 | `ds_ipt_remove_iface_rules`, `ds_ipt_remove_ds_rules` | Teardown |
@@ -707,25 +721,16 @@ container controls goes through `ds_open_in_root`.
 These exist today. They are on the cleanup list. Extend the shared version, do not add
 another.
 
-- `ToggleCard` and `SwitchItem` are two shapes of the same switch row.
-- `ContainersScreen` has an inline copy of the typed-confirmation gate that
-  `ConfirmPhraseField` already provides. It also inlines error-tinted field colors, because
-  `DsTextFieldDefaults` has no error variant. Add the variant rather than a third copy.
-- `SummaryItem` exists as three private overloads in `InstallationSummaryScreen.kt`. Promote
-  it to `ui/component/` before a second screen wants it.
-- `labelFontSize` on `PrimaryActionBottomBar` has one caller, `RootCheckScreen`, pushing its
-  call to action to 16sp. Either the type scale covers it or the parameter should go. Do not
-  add a second caller.
 - Several installer and checker classes still interpolate paths into shell strings with
-  literal quotes or no quotes at all (`BinaryInstaller`, `ContainerInstaller`,
-  `SparseImageInstaller`, `ModuleInstaller`, `SymlinkInstaller`). They are on the list. Do
-  not copy the pattern; use `ContainerCommandBuilder.quote()`.
-- `AppStateViewModel`, `ContainerOperationsViewModel`, and `FilePickerDialog` execute root
+  literal quotes or no quotes at all (`BinaryInstaller`, `ModuleInstaller`,
+  `SymlinkInstaller`). They are on the list. Do not copy the pattern; use
+  `ContainerCommandBuilder.quote()`.
+- `AppStateViewModel`, `ContainerViewModel`, `CorePinPage` and `FilePickerDialog` execute root
   commands directly. That is the wrong layer. New root calls go through a repository or
   `ContainerOperationExecutor`.
 - Several `util` singletons hold mutable caches and Compose state that belong in a ViewModel
-  (`ContainerOSInfoManager`, `ContainerUsersManager`, `ContainerDiskUsageManager`,
-  `SystemInfoManager`, `TerminalScreenState`).
+  (`ContainerOSInfoManager`, `ContainerDiskUsageManager`, `SystemInfoManager`,
+  `TerminalScreenState`).
 
 ## Adding something new
 

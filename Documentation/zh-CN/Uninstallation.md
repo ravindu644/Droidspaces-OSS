@@ -12,7 +12,7 @@ keywords: uninstall, droidspaces, remove, android, delete, rootfs, cleanup, cont
 
 卸载应用只会移除应用本身。后端、启动模块和所有容器仍保留在 `/data/local/Droidspaces` 下，容器也会继续运行。这是有意设计的，因此更新或重装应用永远不会影响你的容器。若要彻底删除：
 
-1. 在 **容器** 标签页中停止每个容器，然后长按它的卡片并选择 **卸载容器**。这会删除该容器的 rootfs 和设置。对每个容器重复此操作。
+1. 在 **容器** 标签页中点容器卡片上的三个点并选择 **卸载容器**。正在运行的容器会先被停止。这会删除该容器的 rootfs 和设置。对每个容器重复此操作。
 2. 在 root shell（Termux 配合 `su` 或其他方式）中删除后端及其数据：
 
    ```sh

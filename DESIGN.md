@@ -159,7 +159,7 @@ motion:
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
   blink:
     duration: 1400ms
-    timingFunction: cubic-bezier(0.4, 0, 0.6, 1)
+    timingFunction: cubic-bezier(0.4, 0, 0.2, 1)
 components:
   screen:
     backgroundColor: "{colors.background}"
@@ -303,7 +303,7 @@ components:
     rounded: "{rounded.full}"
     height: 56px
   filter-chip:
-    backgroundColor: "{colors.surface-container}"
+    backgroundColor: "{colors.background}"
     textColor: "{colors.on-surface-variant}"
     typography: "{typography.label-large}"
     rounded: "{rounded.small}"
@@ -429,10 +429,12 @@ screen.
 
 ## Colors
 
-Roles come from `MaterialTheme.colorScheme`. `ui/theme/Theme.kt` and `ui/theme/Color.kt` are the
-only files that name a colour. Dynamic colour is on by default, the `ThemePalette` fallbacks
-serve older devices and users who turn it off, and AMOLED is a switch on top of either. All of
-them stay, and a hardcoded colour breaks all of them at once.
+Roles come from `MaterialTheme.colorScheme`, and `ui/theme/Theme.kt` and `ui/theme/Color.kt` name
+its colours. Two files name others, which no role covers: `AnsiColorParser` the 16 terminal colours,
+and `ColorPaletteSwatch` the black and white of its tick, which lies on a palette's colours and not
+on the app's. Dynamic colour is on by default, the `ThemePalette` fallbacks serve older devices and
+users who turn it off, and AMOLED is a switch on top of either. All of them stay, and a hardcoded
+colour breaks all of them at once.
 
 The colour tokens are **Broccoli**, the default fallback palette: light, then `dark-`, then
 `amoled-` for the four surfaces AMOLED changes. A wallpaper replaces every value and keeps every
@@ -655,7 +657,8 @@ Flat. Depth is a step in the surface colour. Two things cast a shadow, at Materi
 because they float over content that scrolls: the add button with its menu, and dropdown menus.
 A row being dragged in a list you can reorder is the third, for as long as the finger is down.
 
-Nothing has an outline, with one exception: a text field, whose outline is what says it is one.
+Nothing has an outline, with two exceptions: a text field, whose outline is what says it is one,
+and a filter chip that is not picked, which is Material's own.
 
 ## Shapes
 
@@ -732,8 +735,9 @@ springs. The one timing the scheme lacks is the log button's blink, `AnimationUt
   Persian. No destination sets its own, except the setup flow: its pages share one frame, so they
   keep fading into each other.
 - **What loops:** the signs under "Waiting" and the log button's blink, nothing else.
-- **`DsRefreshButton`** reloads a list in place. It spins a full turn on every tap, because most
-  reloads finish in milliseconds and the tap would look ignored.
+- **`DsRefreshButton`** reloads a list in place. Google's loading indicator takes the icon's place
+  on every tap, for 600 ms at least, because most reloads finish in milliseconds and the tap would
+  look ignored. The icon itself does not move.
 
 ### Waiting
 
@@ -741,14 +745,15 @@ Four signs, each with one job, so a person learns them once:
 
 | Sign | For |
 | --- | --- |
-| Google's loading indicator: `LoadingIndicator` with a `LoadingSize` | A short wait. 24 in a row, a button or a box, 48 on a page, 96 in the setup hero |
+| Google's loading indicator: `LoadingIndicator` with a `LoadingSize` | A short wait. 24 in a row, a button or a box and before a terminal opens, 48 on a page and in a dialog, 144 in the setup hero |
 | Ring around the distro icon, and in place of the state card's icon | A container that starts, stops or restarts, a backend that updates |
 | Flat bar: `LinearProgressIndicator` with no `progress` | A long operation. The tools report no percentage, so the bar shows none |
 | Wavy bar with a percentage: `LinearWavyProgressIndicator` | A repository download, nothing else |
 
-- 24 is Google's minimum for the loading indicator, so `LoadingSize.Small` goes from 16 to 24. It
+- 24 is Google's minimum for the loading indicator, and `LoadingSize.Small` is no smaller. It
   keeps Google's own timing, and stands still with animations off.
-- **Refresh never empties a list.** The list stays, stays usable, and the refresh button turns.
+- **Refresh never empties a list.** The list stays, stays usable, and the loading indicator stands
+  in the refresh button's place.
   `FullScreenLoading` is for the first load only.
 - **"Checking" is for the very first time** after an install, when nothing is known. After that the
   last known value stands there at once, and changes only when the new answer differs.
@@ -875,7 +880,7 @@ they fix nothing.
 | Updating | tertiary | ring | Updating to 8.0.0 | Containers keep running | |
 | Updated | primary | `download_done` | Backend updated | Now on version 8.0.0 | |
 | Restart recommended | warning | `restart_alt` | Restart recommended | Reboot to finish the update | |
-| Update failed | error | `sync_problem` | Update failed | Tap to try again | Retry |
+| Update failed | error | `sync_problem` | Update failed | Tap to try again | Installer |
 | Damaged | error | `build` | Backend is damaged | Some files are missing. Tap to repair | Installer |
 | Not installed | error | `download` | Backend not installed | Tap to install it | Installer |
 | No root | error | `tag` | Root access needed | Allow Droidspaces in your root manager | Root check |
@@ -893,8 +898,7 @@ with it, and the card keeps its place and height. Restart recommended and Update
 somebody deals with them.
 
 - **Damaged** means some of the module, `droidspaces` and `busybox` are there and some are not.
-  **Not installed** means none are. `DroidspacesChecker` cannot tell them apart yet: it stops at
-  the first missing piece.
+  **Not installed** means none are.
 - **App update** can be true along with any other state. It is then a second card right under the
   first, so it never hides what the backend has to say.
 
@@ -936,9 +940,9 @@ changed and everything is right, then: "Save changes", "Saving..." with the load
 "Saved" in `primaryContainer`, or "Save failed" in `errorContainer`, which can be tapped again. The
 full reason stands in a red box at the top of the form.
 
-**One of a few short words** (a protocol, a theme) is Material's connected button group: a `Row`
-with a 2dp gap of `ToggleButton`s, 48 tall, `secondaryContainer`, the picked one in `primary` and
-fully round. Give `ButtonGroupDefaults.connectedLeadingButtonShapes()` and its two siblings a
+**One of a few short words** (a port's protocol) is Material's connected button group: a `Row` with
+a 2dp gap of `ToggleButton`s, 48 tall, `secondaryContainer`, the picked one in `primary` and fully
+round. Give `ButtonGroupDefaults.connectedLeadingButtonShapes()` and its two siblings a
 `pressedShape` equal to their `shape`, so nothing morphs under the finger.
 
 ### Colored boxes
@@ -993,8 +997,8 @@ Tapping the info of a running container opens Container info. A stopped one has 
 
 - The ring turns around the distro icon and the word changes. That is the only sign of progress: no
   bar, no loading indicator.
-- The buttons stay as they are and the row fades to `0.38f`, keeping its colours. The items of the
-  three-dots menu are disabled too.
+- The buttons stay as they are and the row fades to `0.38f`, keeping its colours. The three dots are
+  disabled too, and an open menu closes.
 - The log button blinks, to say there is something to watch: a 40dp `secondaryContainer` circle
   behind the icon fades in and out, 1.4 s a cycle, with the icon in `onSecondaryContainer`. It is a
   slow fade, never a flash.
@@ -1181,7 +1185,7 @@ included, and a three-dots menu that holds every action. A swipe on the list mov
 filter.
 
 - **No status colour, no pill, no red.** Under Running, all of them run. Where a filter mixes states
-  (Static, All) the row opens with the word: "Stopped, OpenSSH server".
+  (Enabled, Static, All) the row opens with the word: "Stopped, OpenSSH server".
 - **Enabled counts every enabled service,** the running ones too.
 - **"Running, not enabled"** is what was "Abnormal". It is nothing red, only worth knowing.
 - **The menu** has only what applies, in short words: Start or Stop, Restart, Reload, Enable or
@@ -1233,15 +1237,19 @@ icon in `onSurfaceVariant` and a `bodyLarge` label.
 
 What deletes goes last, alone in its own group, icon and label in `error`. It still asks first.
 
-In a menu that picks a value, the current one is filled in `secondaryContainer` with a tick. A long
-menu stops at six and a half items and scrolls inside.
+In a menu that picks a value, the current one is filled in `secondaryContainer` with a tick. It
+opens over the arrows that stand for it at the end of its row, so the row's label stays to read. A
+long one stops at six and a half values and scrolls inside.
+
+A menu of actions shows every one of them. Only when the window has no room for that does it stop,
+in the middle of an item, and scroll inside.
 
 ### Search and filters
 
 `DsSearchBar` is a 56 tall full-radius bar in the row colour, with the search icon and a clear
-button once there is text. Filters are `FilterChip`: `secondaryContainer` when selected, the row
-colour otherwise, no border, the count after the word ("Running 7"). They scroll sideways out to
-the screen's edge.
+button once there is text. Filters are Material's `FilterChip` as it comes: its own outline
+on the screen colour, and the picked one filled in `secondaryContainer` with a tick before its
+word. The count comes after the word ("Running 7"). They scroll sideways out to the screen's edge.
 
 ### Settings screens and forms
 
@@ -1252,7 +1260,7 @@ Settings, the container config form and every page of it are the same thing: `Gr
 | --- | --- |
 | On or off | `SwitchItem` |
 | One of a few options, each worth a line | `RadioRow` in a `selectableGroup()` group, radio in the leading slot |
-| One of two or three short words | A connected button group, see Buttons |
+| One of a few short words | A connected button group, see Buttons |
 | One of many options | `DsDropdown` in a `GroupField` |
 | Free text | `OutlinedTextField` or `MonoField` in a `GroupField` |
 | A number on a range | `DsSlider` in the switch's own row, starting at 72, its value in `titleMedium` above |
@@ -1313,7 +1321,8 @@ filled in too.
 
 A card per image, built like a container card. **Info:** the distro's icon in a `RowIcon`, the
 name, the developer, the description, then size, architecture and date in one line, each with a
-small icon. **Button:** Install, filled, or a neutral Cancel while it downloads.
+small icon. **Button:** Download, tonal, then a neutral Cancel while it downloads, and Install,
+filled, once it is here. After a failure it is Retry, tonal.
 
 - The wavy bar, or "Failed", takes one line right above the button. The developer's name never
   moves, and there is no "Ready", because Install already says it.
@@ -1357,8 +1366,9 @@ fails.
 ### Empty, loading and error states
 
 One layout, `EmptyState`, centred on the screen: a 64dp icon in `onSurfaceVariant`, a `titleLarge`
-title, one `bodyMedium` line, and one tonal button if there is something to do about it. This is the
-only place text is centred, together with the setup flow.
+title, one `bodyMedium` line, and one tonal button if there is something to do about it. Text is
+centred here, under the loading indicator of a page, in the line at the bottom of a long operation
+and on the pages made of `SetupHero.kt`, and nowhere else.
 
 - Empty says what would be here and how to get it: "No containers run at boot", then "Turn on Run at
   boot in a container's configuration to see it here."
@@ -1383,9 +1393,9 @@ title and the button never move between pages: a 240dp hero box, then the text b
 button. The hero keeps its Material shape, in `primaryContainer`, `warningContainer` or
 `errorContainer`.
 
-- **Welcome** is eight pages, "1 of 8" at the top. Next and a swipe turn the page, and only the
-  eighth opens the root check. Nothing skips them. Page 4 is "Real init systems" and names all four:
-  systemd, OpenRC, runit and SysVinit.
+- **Welcome** is eight pages, "1 of 8" at the top and a row of dots at the bottom. Next and a swipe
+  turn the page, and only the eighth opens the root check. Nothing skips them. Page 4 is "Real init
+  systems" and names all four: systemd, OpenRC, runit and SysVinit.
 - **In a short window** the hero is 48 and the title `titleLarge`, or the words would stand below its
   edge.
 - **Root denied:** "Allow Droidspaces in your root manager, then restart the app.", with Restart
@@ -1442,10 +1452,8 @@ Looked at, deliberately left alone. Do not re-open these without a reason the or
 - **Rows are ours, not `SegmentedListItem`.** In material3 1.5.0-alpha18 it has no version without
   a click, it takes its corners from an index and a count, so a row that comes and goes breaks
   them, a group of one gets 4dp corners, and it leaves 12 after the icon instead of 16. The shared
-  rows already handle wrapping, TalkBack and disabled states. The gap is still its
-  `ListItemDefaults.SegmentedGap`.
-- **`ProgressDialog` does not use `DsDialog`.** It has no title and no actions, and cannot be
-  dismissed. It takes the radius and the colour.
+  rows already handle wrapping, TalkBack and disabled states. The gap is ours too, `GroupGap`, with
+  the 2dp of its `ListItemDefaults.SegmentedGap`.
 - **The terminal's keys are 36 tall and its tabs 40.** Both are under the 48dp floor, for the rows
   of text they leave: 45 on a 1080x2400 phone. A key is a seventh of the screen wide and has no gap
   to its neighbours.

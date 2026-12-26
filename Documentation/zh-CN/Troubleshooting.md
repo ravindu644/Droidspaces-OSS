@@ -62,7 +62,7 @@ dumpsys connectivity | sed 's/}}/\n/g' | grep 'InterfaceName: wlan0' | grep -o '
 
 **原因：** 容器内的网络管理器（通常是 systemd-networkd 或 NetworkManager）正在配置手机的接口，因为在主机模式下，这些接口同时也是容器的接口。
 
-**解决方法：** 改用 NAT 模式，容器拥有自己的接口，无法碰手机的接口。如果容器必须留在主机模式，就在容器内屏蔽网络管理器：在 App 中通过容器的 **管理** 界面操作，或使用 `systemctl mask systemd-networkd`。
+**解决方法：** 改用 NAT 模式，容器拥有自己的接口，无法碰手机的接口。如果容器必须留在主机模式，就在容器内屏蔽网络管理器：在 App 的容器详情里通过 **Systemd 服务** 操作，或使用 `systemctl mask systemd-networkd`。
 
 ## 目录形式的容器中二进制文件随机崩溃
 

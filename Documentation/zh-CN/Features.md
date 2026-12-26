@@ -14,7 +14,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 每个容器都有一个 `container.config` 文件，内容由若干 `key=value` 行组成。App 根据配置表单写入它。在 CLI 上，第一次 `start` 传入的参数会被保存进该文件，之后启动只需要 `--name`。之后的 `start` 或 `restart` 传入的参数会更新该文件；`--reset` 会把它恢复为默认值，同时保留容器名和 rootfs。
 
-改动在容器下次启动时生效。在 App 中，容器菜单里有 **编辑容器配置**。
+改动在容器下次启动时生效。在 App 中，容器菜单里有 **Edit configuration**（编辑配置）。
 
 ## 网络
 
@@ -194,7 +194,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 **主机名：** `--hostname=NAME`，键 `hostname`。默认为容器名。
 
-**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中附着到容器控制台，这是排查容器起不来的最佳方式。
+**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中附着到容器控制台，这是排查容器起不来的最佳方式。在后台运行的容器可以用 App 中容器详情页的 [**Console**](./Usage-Android-App.md#控制台)或命令行的 [`console`](../Linux-CLI.md#console) 查看同一个控制台。
 
 ---
 
