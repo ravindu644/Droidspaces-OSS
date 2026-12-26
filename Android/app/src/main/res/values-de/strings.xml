@@ -23,15 +23,9 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">Container</string>
     <string name="running">Laufend</string>
-    <string name="backend_checking">Backend: Überprüft...</string>
-    <string name="backend_installed">Backend: Installiert</string>
-    <string name="backend_update_available">Backend: Update verfügbar</string>
-    <string name="backend_not_installed">Backend: Nicht installiert</string>
     <!-- Backend Status Card -->
     <string name="root_unavailable">Root-Zugriff ist nicht verfügbar.</string>
-    <string name="grant_root_message">Root-Zugriff gewähren, um Droidspaces weiter zu verwenden!</string>
     <string name="unknown">Unbekannt</string>
-    <string name="update_available_message">Backend-Update verfügbar - zum Aktualisieren hier tippen</string>
     <!-- Settings Screen -->
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">Backend neu installieren</string>
@@ -69,28 +63,20 @@
     <string name="stopping_container">Container wird gestoppt...</string>
     <string name="container_uninstalled_success">Container %1$s wurde erfolgreich deinstalliert</string>
     <string name="operation_failed">Vorgang fehlgeschlagen!</string>
-    <string name="operation_completed_success">Vorgang erfolgreich abgeschlossen!</string>
-    <string name="failure_in_operation">Fehler beim %1$s des Containers %2$s</string>
     <string name="uninstall_container_title">Container deinstallieren?</string>
     <string name="uninstall_container_message">Dies wird den Container \"%1$s\" und alle seine Daten dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.\n\nFalls der Container läuft, wird er vorher gestoppt.</string>
     <string name="uninstall">Deinstallieren</string>
     <string name="cancel">Abbrechen</string>
     <string name="remove">Entfernen</string>
     <string name="view_logs">Logs anzeigen</string>
-    <string name="edit_container_configuration">Container-Konfiguration bearbeiten</string>
     <string name="uninstall_container_menu">Container deinstallieren</string>
     <!-- Container Card -->
     <string name="status_running">Läuft</string>
     <string name="status_stopped">Gestoppt</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">Optionen: %1$s</string>
     <string name="start">Start</string>
     <string name="stop">Stopp</string>
     <string name="restart">Neu starten</string>
-    <string name="ipv6_option">IPv6 deaktivieren</string>
-    <string name="storage_option">Speicher</string>
-    <string name="hw_option">HW</string>
-    <string name="version">Version</string>
+    <string name="hw_access_option">HW</string>
     <!-- Container Details Screen -->
     <string name="hostname">Hostname</string>
     <string name="ip_address">IP-Adresse</string>
@@ -160,7 +146,6 @@
     <string name="no_masked_services">Keine maskierten Dienste</string>
     <!-- System Info Card -->
     <string name="kernel">Kernel</string>
-    <string name="selinux_status">SELinux-Status</string>
     <string name="android_version">Android-Version</string>
     <string name="architecture">Architektur</string>
     <string name="supported_abis">Unterstützte ABIs</string>
@@ -180,7 +165,6 @@
 
     <!-- Common -->
     <string name="comma">,</string>
-    <string name="gb_size">%1$dGB</string>
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">Speicher-Konfiguration</string>
     <string name="about_sparse_images">Über Sparse-Images</string>
@@ -225,8 +209,6 @@
     <string name="feat_privileged_desc">Lockerung der Sicherheitsbeschränkungen im Privilegierten Modus für fortgeschrittene Benutzer.</string>
     <string name="feat_autoboot_title">Automatischer Start beim Einschalten</string>
     <string name="feat_autoboot_desc">Container beim Systemstart automatisch starten, auch wenn der Bildschirm gesperrt und die Daten verschlüsselt sind.</string>
-    <string name="backend_attention_required">Backend: Handlung nötig</string>
-    <string name="tap_to_fix_system">Tippen, um Systemkonfiguration zu reparieren</string>
     <string name="kernel_requirements_nongki">Anforderungen an Nicht-GKI-Kernel (&lt;=4.19)</string>
     <string name="kernel_requirements_gki">Anforderungen an GKI-Kernel (&gt;=5.4)</string>
     <string name="guide">Anleitung</string>
@@ -239,18 +221,13 @@
     <string name="generate_bug_report_description">Systeminformationen und Protokolle zur Fehlerbehebung erfassen</string>
     <string name="bug_report_title">Fehlerbericht</string>
     <string name="gpu_option">GPU</string>
-    <string name="selinux_permissive_option">SELinux Permissive</string>
     <string name="volatile_option">Flüchtig</string>
-    <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">Privilegiert</string>
     <string name="installation_setup_summary">Installationsübersicht</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Ordner</string>
     <string name="installation_path_label">Installationspfad</string>
     <string name="no_options_enabled">Keine weiteren Optionen aktiviert</string>
-    <string name="uptime_label">%1$s: %2$s</string>
-    <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="uptime">Laufzeit</string>
     <string name="gpu_access">GPU-Zugriff</string>
     <string name="gpu_access_description">GPU-Knoten in isolierte /dev-Partitionen spiegeln (kein vollständiger Hardware-Passthrough)</string>
     <string name="force_cgroupv1">Cgroup V1 erzwingen</string>
@@ -298,23 +275,18 @@
     <string name="custom_init_placeholder">/sbin/init (Standard)</string>
     <string name="custom_init_hint">Leer lassen, um Standard-Init (/sbin/init) zu verwenden</string>
     <string name="custom_init_error_absolute">Pfad muss absolut sein (mit einem / beginnend)</string>
-    <string name="custom_init_option">Benutzerdefinierte Init</string>
+    <string name="custom_init">Benutzerdefinierte Init</string>
     <string name="done">Fertig</string>
     <string name="filter_absolute_path_hint">Filtern oder absoluten Pfad eingeben…</string>
     <string name="no_matches">Keine Treffer</string>
     <string name="empty_directory">Leeres Verzeichnis</string>
     <string name="select_folder">Ordner auswählen</string>
-    <string name="cpu">CPU:</string>
-    <string name="ram">RAM:</string>
     <string name="terminal_logs">Terminalprotokolle</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
-    <string name="size_range_4_512_hint">4-512</string>
-    <string name="cpu_percent_label">%1$.1f%%</string>
     <string name="please_wait_hint">Bitte warten, während wir Ihre Anfrage bearbeiten...</string>
     <string name="logs_copied">Logs in die Zwischenablage kopiert</string>
     <string name="terminal">Terminal</string>
-    <string name="restore">Zurückkehren</string>
     <string name="open">Öffnen</string>
     <string name="open_terminal">Terminal öffnen</string>
     <string name="select_user_to_enter">Benutzer auswählen, mit welcher der Container aufgerufen werden soll:</string>
@@ -323,15 +295,11 @@
     <string name="notification_title">Droidspaces Terminal</string>
     <string name="notification_channel_name">Terminalsitzungen</string>
     <string name="notification_channel_desc">Aktive Container-Terminalsitzungen</string>
-    <string name="migrate_to_sparse_image">Zu einem Sparse-Image migrieren</string>
-    <string name="resize_sparse_image">Größe des Sparse-Images ändern</string>
-    <string name="export_container">Container als Tarball exportieren</string>
     <string name="migrate_dialog_title">Zum Sparse-Image migrieren</string>
     <string name="resize_dialog_title">Größe des Sparse-Images ändern</string>
     <string name="migrate_dialog_message">Durch die Migration von \"%1$s“ auf ein Sparse-Image wird ein eigenes ext4-Dateisystem erstellt. Dieser Vorgang führt zu Datenverlust, wenn er unterbrochen wird. Bitte sichern Sie Ihre Daten.</string>
     <string name="resize_dialog_message">Die Größe des Sparse-Images für \"%1$s“ wird angepasst. Eine Vergrößerung ist sicherer als eine Verkleinerung. Bitte sichern Sie Ihre Daten.</string>
     <string name="help_card_title">Neu bei Droidspaces?</string>
-    <string name="help_card_message">Hier tippen, um zu erfahren, wie Sie Ihren ersten Linux-Container einrichten!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Privilegierter Modus</string>
     <string name="privileged_nomask_desc">Jail-Masken deaktivieren, um Schreibzugriff auf /proc und /sys zu ermöglichen. Hinweis: /sys bleibt schreibgeschützt, sofern nicht auch der Hardwarezugriff aktiviert ist.</string>

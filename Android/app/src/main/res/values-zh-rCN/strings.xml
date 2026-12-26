@@ -20,7 +20,6 @@
     <string name="loading">加载中…</string>
     <string name="app_name" translatable="false">Droidspaces</string>
     <string name="check_root_access">检查 Root 权限</string>
-    <string name="backend_not_installed">后端：未安装</string>
     <string name="language">语言</string>
     <string name="error_container_name_empty">容器名称不能为空</string>
     <string name="copy_logs">复制日志</string>
@@ -32,9 +31,7 @@
     <string name="cancel">取消</string>
     <string name="remove">移除</string>
     <string name="view_logs">查看日志</string>
-    <string name="edit_container_configuration">编辑容器配置</string>
     <string name="uninstall_container_menu">卸载容器</string>
-    <string name="version">版本</string>
     <string name="edit_container_title">编辑容器：%1$s</string>
     <string name="container_is_running">容器运行中</string>
     <string name="disable_ipv6">禁用 IPV6</string>
@@ -43,12 +40,7 @@
     <string name="get_started">开始使用</string>
     <string name="home_title">主页</string>
     <string name="root_required_message">需要 Root 权限以管理容器。</string>
-    <string name="backend_checking">后端：检查中…</string>
-    <string name="backend_installed">后端：已安装</string>
-    <string name="backend_update_available">后端：可升级</string>
     <string name="root_unavailable">Root 权限不可用。</string>
-    <string name="grant_root_message">请授予 Root 权限以继续使用 Droidspaces！</string>
-    <string name="update_available_message">有可用的后端更新，点击此处更新</string>
     <string name="backend_section">后端</string>
     <string name="reinstall_backend">重新安装后端</string>
     <string name="appearance_section">外观</string>
@@ -83,16 +75,12 @@
     <string name="stopping_container">正在停止…</string>
     <string name="container_uninstalled_success">容器 %1$s 已成功卸载</string>
     <string name="operation_failed">操作失败！</string>
-    <string name="operation_completed_success">操作成功！</string>
-    <string name="failure_in_operation">%1$s 容器 %2$s 失败</string>
     <string name="uninstall_container_title">是否卸载容器？</string>
     <string name="uninstall_container_message">这将永久删除容器“%1$s”及其所有数据。此操作不可撤销。\n\n如果容器正在运行，将先将其停止。</string>
     <string name="status_running">正在运行</string>
     <string name="status_stopped">已停止</string>
-    <string name="pid_label">PID: %1$d</string>
     <string name="hostname">主机名</string>
     <string name="ip_address">IP 地址</string>
-    <string name="uptime">运行时间</string>
     <string name="unable_to_read_container_info">无法读取容器信息</string>
     <string name="disable_ipv6_description">在此容器中禁用 IPv6。这可能会导致宿主机的 VPN 应用异常。</string>
     <string name="selinux_permissive">SELinux 宽容模式</string>
@@ -108,9 +96,8 @@
     <string name="start">启动</string>
     <string name="stop">停止</string>
     <string name="restart">重新启动</string>
-    <string name="ipv6_option">关闭 IPv6</string>
+    <string name="ipv6_off">关闭 IPv6</string>
     <string name="bug_report_title">生成报告</string>
-    <string name="storage_option">存储</string>
     <string name="changes_take_effect_after_restart">重启后生效</string>
     <string name="cat_networking">网络</string>
     <string name="cat_advanced">高级选项</string>
@@ -145,7 +132,6 @@
     <string name="sparse_images_description">稀疏镜像会创建一个专用的 ext4 文件系统镜像文件，并将其作为 loop 设备挂载，从而提供更好的隔离性和兼容性。</string>
     <string name="open_terminal">打开终端</string>
     <string name="requirements_for_droidspaces">Droidspaces 运行要求</string>
-    <string name="resize_sparse_image">调整稀疏镜像容量</string>
     <string name="select_user_to_enter">选择以该用户身份进入容器：</string>
     <string name="sparse_images_recommended">建议在加密存储、F2FS /data 分区或其他可能与直接目录挂载存在兼容性问题的文件系统上运行容器时，使用稀疏镜像。</string>
     <string name="requirements_check_completed_successfully">成功完成运行要求检查</string>
@@ -156,12 +142,9 @@
     <string name="invalid_number">无效的数字</string>
     <string name="maximum_size_512gb">最大容量为 512 GB</string>
     <string name="error_hostname_invalid">主机名只能包含字母、数字和连字符“-”</string>
-    <string name="migrate_to_sparse_image">迁移至稀疏镜像</string>
     <string name="resize_dialog_title">调整稀疏镜像容量</string>
-    <string name="gb_size">%1$dGB</string>
     <string name="about_sparse_images">关于稀疏镜像</string>
     <string name="size_gb">容量（GB）</string>
-    <string name="options_label">选项：%1$s</string>
     <string name="requirements_check_completed_with_errors">运行要求检查已完成，存在错误</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="logs_title">日志：%1$s</string>
@@ -173,12 +156,11 @@
     <string name="use_sparse_image_description">在稀疏镜像文件中创建容器</string>
     <string name="comma">,</string>
     <string name="size_required">必须指定大小</string>
-    <string name="help_card_message">点击此处，了解如何配置 Linux 容器吧！</string>
     <string name="dismiss">关闭</string>
     <string name="tarball_label">打包压缩</string>
     <string name="hostname_placeholder">留空以使用默认值</string>
     <string name="error_ip_collision">此 IP 已分配给“%1$s”</string>
-    <string name="hw_option">硬件</string>
+    <string name="hw_access_option">硬件</string>
     <string name="masked_legend">已屏蔽</string>
     <string name="add_bind_mount">添加绑定挂载点</string>
     <string name="kernel">内核</string>
@@ -227,7 +209,6 @@
     <string name="next_storage">下一步：存储</string>
     <string name="fetching_services">正在获取服务…</string>
     <string name="cat_security">安全与启动</string>
-    <string name="selinux_status">SELinux 状态</string>
     <string name="all_legend">全部</string>
     <string name="architecture">架构</string>
     <string name="no_containers_running">没有运行中的容器</string>
@@ -284,33 +265,21 @@
     <string name="feat_privileged_desc">放宽安全限制以满足资深用户需求。</string>
     <string name="feat_autoboot_title">开机自启动</string>
     <string name="feat_autoboot_desc">支持开机自动启动容器，即使在屏幕锁定且数据尚未解密的状态下依然有效。</string>
-    <string name="backend_attention_required">后端：待处理</string>
-    <string name="tap_to_fix_system">点击修复系统配置</string>
     <string name="kernel_requirements_nongki">non-GKI 内核要求（版本 &lt;=4.19）</string>
     <string name="kernel_requirements_gki">GKI 内核要求（版本 &gt;=5.4）</string>
     <string name="guide">指南</string>
     <string name="gpu_option">GPU</string>
-    <string name="selinux_permissive_option">SELinux 宽容模式</string>
     <string name="volatile_option">非持久化模式（内存模式）</string>
-    <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">特权</string>
-    <string name="uptime_label">%1$s: %2$s</string>
-    <string name="ip_address_label">%1$s: %2$s</string>
     <string name="done">完成</string>
     <string name="filter_absolute_path_hint">筛选或输入绝对路径…</string>
     <string name="no_matches">没有匹配项</string>
     <string name="empty_directory">空目录</string>
     <string name="select_folder">选择文件夹</string>
-    <string name="cpu">CPU:</string>
-    <string name="ram">RAM:</string>
     <string name="terminal_logs">终端日志</string>
     <string name="terminal_label">终端</string>
     <string name="default_size_gb_hint">8</string>
-    <string name="size_range_4_512_hint">4-512</string>
-    <string name="cpu_percent_label">%1$.1f%%</string>
     <string name="please_wait_hint">正在处理您的请求，请稍候…</string>
-    <string name="restore">恢复</string>
-    <string name="export_container">将容器导出为 tar 归档包</string>
     <string name="export_container_title">导出 %1$s</string>
     <string name="export_action">导出</string>
     <plurals name="export_env_body">
@@ -327,7 +296,7 @@
     <string name="custom_init_placeholder">/sbin/init（默认）</string>
     <string name="custom_init_hint">留空则使用默认值（/sbin/init）</string>
     <string name="custom_init_error_absolute">路径必须是以 / 开头的绝对路径</string>
-    <string name="custom_init_option">自定义 init</string>
+    <string name="custom_init">自定义 init</string>
     <string name="notification_title">Droidspaces 终端</string>
     <string name="notification_channel_name">终端会话</string>
     <string name="notification_channel_desc">活动中的容器终端会话</string>
@@ -535,7 +504,6 @@
     <string name="journal_line_count_label">行</string>
     <string name="kernel_unsupported">内核不支持</string>
     <string name="kernel_unsupported_description">此页面已禁用，因为当前内核缺少 Droidspaces 所需的功能</string>
-    <string name="kernel_unsupported_message">点击以了解如何为 Droidspaces 配置内核。</string>
     <string name="add_container">新建容器</string>
     <string name="install_from_file">从文件安装</string>
     <string name="fab_menu_expanded">已展开</string>
@@ -550,7 +518,6 @@
     <string name="experimental_section">实验性</string>
     <string name="treat_as_64bit">使用 64 位后端</string>
     <string name="treat_as_64bit_description">您的操作系统是 32 位的，但内核是 64 位的。请安装 64 位后端，并改为列出 64 位根文件系统。</string>
-    <string name="app_update_message">Droidspaces %1$s 已就绪。点击前往 GitHub 上的发布页。</string>
     <plurals name="upstream_count">
         <item quantity="other">%1$d 个上游</item>
     </plurals>
@@ -602,11 +569,6 @@
     <string name="limit_swap_off">达到内存上限后，设备的交换空间将保持空闲</string>
     <string name="limit_swap_requirement">开启 swap accounting 的 CONFIG_MEMCG_SWAP</string>
     <string name="runit_services">Runit 服务</string>
-    <string name="backend_updating">后端：正在更新</string>
-    <string name="backend_updating_message">正在更新到 %1$s。容器仍在运行。</string>
-    <string name="backend_updated_message">后端已更新为 %1$s</string>
-    <string name="backend_update_failed">后端：更新失败</string>
-    <string name="backend_update_failed_message">自动更新失败。点这里再试一次。</string>
     <string name="unprivileged_option">无特权</string>
     <string name="limit_pin">固定核心</string>
     <string name="limit_pin_off">可在任何核心上运行</string>

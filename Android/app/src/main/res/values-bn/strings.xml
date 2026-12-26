@@ -33,13 +33,8 @@
     <string name="search">অনুসন্ধান করুন</string>
     <string name="container_singular">মূল Tab Screen</string>
     <string name="running">চলমান</string>
-    <string name="backend_update_available">Backend: Update পাওয়া গেছে</string>
     <string name="root_unavailable">Root access এর অস্তিত্ব নেই।</string>
-    <string name="grant_root_message">droidspaces ঘুরে দেখা চালিয়ে যেতে root access দিন !</string>
     <string name="unknown">অজানা</string>
-    <string name="update_available_message">Backend update পাওয়া গেছে, update করতে এখানে ক্লিক করুন</string>
-    <string name="backend_attention_required">Backend: প্রয়োজনীয় পদক্ষেপ নিতে হবে</string>
-    <string name="tap_to_fix_system">System configuration ঠিক করতে tap করুন</string>
     <string name="requirements">প্রয়োজনীয়তা</string>
     <string name="kernel_requirements">Kernel এর প্রয়োজনীয়তা</string>
     <string name="kernel_requirements_nongki">GKI- বিহীন Kernel এর প্রয়োজনীয়তা (&lt;=4.19)</string>

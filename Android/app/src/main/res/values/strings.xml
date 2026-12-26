@@ -51,11 +51,47 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">Container</string>
     <string name="running">Running</string>
-    <string name="backend_checking">Backend: Checking...</string>
-    <string name="backend_installed">Backend: Installed</string>
-    <string name="backend_update_available">Backend: Update available</string>
-    <string name="backend_not_installed">Backend: Not installed</string>
+    <string name="backend_ready">Backend is ready</string>
+    <string name="backend_version">Version %1$s</string>
+    <string name="backend_version_daemon">Version %1$s, daemon mode</string>
+    <string name="backend_version_direct">Version %1$s, direct mode</string>
+    <string name="backend_check">Checking the backend</string>
+    <string name="backend_check_hint">This only takes a moment</string>
+    <string name="backend_updating_to">Updating to %1$s</string>
+    <string name="backend_updating_hint">Containers keep running</string>
+    <string name="backend_updated">Backend updated</string>
+    <string name="backend_updated_hint">Now on version %1$s</string>
+    <string name="restart_recommended">Restart recommended</string>
+    <string name="restart_recommended_hint">Reboot to finish the update</string>
+    <string name="update_failed">Update failed</string>
+    <string name="update_failed_hint">Tap to try again</string>
+    <string name="backend_damaged">Backend is damaged</string>
+    <string name="backend_damaged_hint">Some files are missing. Tap to repair</string>
+    <string name="backend_missing">Backend not installed</string>
+    <string name="backend_missing_hint">Tap to install it</string>
+    <string name="root_needed">Root access needed</string>
+    <string name="root_needed_hint">Allow Droidspaces in your root manager</string>
+    <string name="kernel_unsupported_hint">Tap to see what is missing</string>
+    <string name="app_update_available">App update available</string>
+    <string name="app_update_available_hint">Version %1$s is on GitHub</string>
     <string name="running_for">Running for %1$s</string>
+    <string name="action_starting">Starting</string>
+    <string name="action_stopping">Stopping</string>
+    <string name="action_restarting">Restarting</string>
+    <string name="action_start_failed">Couldn\'t start</string>
+    <string name="action_stop_failed">Couldn\'t stop</string>
+    <string name="action_restart_failed">Couldn\'t restart</string>
+    <string name="action_uninstall_failed">Couldn\'t uninstall</string>
+    <string name="log_starting_now">Starting now</string>
+    <string name="log_stopping_now">Stopping now</string>
+    <string name="log_restarting_now">Restarting now</string>
+    <string name="log_started_at">Started at %1$s</string>
+    <string name="log_stopped_at">Stopped at %1$s</string>
+    <string name="log_restarted_at">Restarted at %1$s</string>
+    <string name="log_start_failed_at">Couldn\'t start at %1$s</string>
+    <string name="log_stop_failed_at">Couldn\'t stop at %1$s</string>
+    <string name="log_restart_failed_at">Couldn\'t restart at %1$s</string>
+    <string name="log_uninstall_failed_at">Couldn\'t uninstall at %1$s</string>
     <string name="duration_days_hours">%1$d d %2$d h</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
@@ -63,18 +99,9 @@
 
     <!-- Backend Status Card -->
     <string name="root_unavailable">Root access is unavailable</string>
-    <string name="grant_root_message">Grant root access to continue exploring droidspaces !</string>
     <string name="unknown">Unknown</string>
     <string name="easter_egg_warning">The backend is fine, no need to spam it 🙂</string>
     <string name="easter_egg_reward">You asked for it 🎵</string>
-    <string name="update_available_message">Backend update available, click here to update</string>
-    <string name="backend_updating">Backend: Updating</string>
-    <string name="backend_updating_message">Updating to %1$s. Containers keep running.</string>
-    <string name="backend_updated_message">Backend updated to %1$s</string>
-    <string name="backend_update_failed">Backend: Update failed</string>
-    <string name="backend_update_failed_message">Automatic update failed. Tap to try again.</string>
-    <string name="backend_attention_required">Backend: Action required</string>
-    <string name="tap_to_fix_system">Tap to fix system configuration</string>
 
     <!-- Settings Screen -->
     <string name="backend_section">Backend</string>
@@ -149,8 +176,6 @@
     <string name="stopping_container">Stopping container...</string>
     <string name="container_uninstalled_success">Container %1$s uninstalled successfully</string>
     <string name="operation_failed">Operation failed!</string>
-    <string name="operation_completed_success">Operation completed successfully!</string>
-    <string name="failure_in_operation">Failure in %1$sing container %2$s</string>
     <string name="uninstall_container_title">Uninstall container?</string>
     <string name="uninstall_container_message">This will permanently delete container \"%1$s\" and all its data. This action cannot be undone.\n\nIf the container is running, it will be stopped first.</string>
     <string name="uninstall">Uninstall</string>
@@ -158,25 +183,22 @@
     <string name="cancel">Cancel</string>
     <string name="remove">Remove</string>
     <string name="view_logs">View logs</string>
-    <string name="edit_container_configuration">Edit Container Configuration</string>
+    <string name="view_logs_of">View logs of %1$s</string>
     <string name="more_options_for">More options for %1$s</string>
+    <string name="edit_configuration">Edit configuration</string>
     <string name="uninstall_container_menu">Uninstall container</string>
 
     <!-- Container Card -->
     <string name="status_running">Running</string>
     <string name="status_stopped">Stopped</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">Options: %1$s</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="restart">Restart</string>
-    <string name="ipv6_option">Disable IPv6</string>
-    <string name="storage_option">Storage</string>
-    <string name="hw_option">HW</string>
+    <string name="ipv6_off">IPv6 off</string>
+    <string name="hw_access_option">HW access</string>
     <string name="gpu_option">GPU</string>
-    <string name="selinux_permissive_option">SELinux Permissive</string>
     <string name="volatile_option">Volatile</string>
-    <string name="cgroup_v1_option">Cgroup V1</string>
+    <string name="cgroupv1_option">Cgroup v1</string>
     <string name="privileged_option">Privileged</string>
     <string name="unprivileged_option">Unprivileged</string>
     <string name="anland_option">Anland</string>
@@ -187,9 +209,6 @@
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Installation path</string>
     <string name="no_options_enabled">No additional options enabled</string>
-    <string name="uptime_label">%1$s: %2$s</string>
-    <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="version">Version</string>
     <string name="summary_turned_on">Turned on</string>
     <string name="summary_limits">Limits</string>
     <string name="summary_memory_swap">%1$s, swap allowed</string>
@@ -201,7 +220,6 @@
     <string name="version_with_rev" translatable="false">%1$s (%2$s)</string>
     <string name="hostname">Hostname</string>
     <string name="ip_address">IP address</string>
-    <string name="uptime">Uptime</string>
     <string name="unable_to_read_container_info">Unable to read container information</string>
     <string name="usage">Usage</string>
     <string name="details">Details</string>
@@ -397,7 +415,7 @@
     <string name="custom_init_placeholder">/sbin/init (default)</string>
     <string name="custom_init_hint">Leave empty to use the default init (/sbin/init)</string>
     <string name="custom_init_error_absolute">Path must be absolute (start with /)</string>
-    <string name="custom_init_option">Custom Init</string>
+    <string name="custom_init">Custom init</string>
     <string name="custom_init_warning_title">Do not change this unless you know exactly what you are doing.</string>
     <string name="custom_init_warning_text">Setting an incorrect init binary will prevent the container from booting.</string>
 
@@ -495,6 +513,8 @@
     <string name="operation_resize_failed">Couldn\'t resize</string>
     <string name="operation_container_stopped">%1$s, stopped</string>
     <string name="operation_keep_open">Keep Droidspaces open until this ends</string>
+    <string name="operation_no_leaving">You can\'t leave until this ends.</string>
+    <string name="operation_stops_container">%1$s will be stopped, and you can\'t leave until this ends.</string>
     <string name="operation_channel_name">Long operations</string>
     <string name="operation_cut_off">This was cut off before it was done. What it left unfinished is cleaned up, so you can start it again.</string>
     <string name="operation_not_started">This could not be started: %1$s</string>
@@ -507,20 +527,18 @@
     <string name="no_matches">No matches</string>
     <string name="empty_directory">Empty directory</string>
     <string name="select_folder">Select folder</string>
-    <string name="cpu">CPU:</string>
-    <string name="ram">RAM:</string>
 
     <!-- Protocols -->
 
     <string name="terminal_logs">Terminal Logs</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
-    <string name="size_range_4_512_hint">4-512</string>
+    <string name="size_range_hint">4 to 512</string>
+    <string name="size_now_hint">%1$d GB now. Enter 4 to 512</string>
 
     <!-- Control Panel Screen -->
     <string name="no_containers_running">No containers running</string>
     <string name="start_container_first">Start a container first to see it here</string>
-    <string name="cpu_percent_label">%1$.1f%%</string>
 
     <!-- Systemd Screen -->
     <string name="systemd_services">Systemd services</string>
@@ -638,10 +656,11 @@
     <string name="no_running_not_enabled_services">Nothing runs without being enabled</string>
     <string name="no_unknown_services">No services with unknown state</string>
     <string name="no_masked_services">No masked services</string>
+    <string name="this_device">This device</string>
 
     <!-- System Info Card -->
     <string name="kernel">Kernel</string>
-    <string name="selinux_status">SELinux Status</string>
+    <string name="selinux">SELinux</string>
     <string name="android_version">Android version</string>
     <string name="architecture">Architecture</string>
     <string name="supported_abis">Supported ABIs</string>
@@ -654,7 +673,6 @@
     <string name="root_access_not_available_description">This page is disabled as root access is unavailable</string>
     <string name="kernel_unsupported">Kernel not supported</string>
     <string name="kernel_unsupported_description">This page is disabled as this kernel is missing features Droidspaces needs</string>
-    <string name="kernel_unsupported_message">Tap to learn how to configure your kernel for Droidspaces.</string>
 
     <!-- Dialog Utils -->
     <string name="operation_failed_title">Operation failed</string>
@@ -670,7 +688,6 @@
 
     <!-- Common -->
     <string name="comma">,</string>
-    <string name="gb_size">%1$dGB</string>
 
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">Storage configuration</string>
@@ -727,7 +744,6 @@
 
     <!-- Terminal -->
     <string name="terminal">Terminal</string>
-    <string name="restore">Restore</string>
     <string name="terminal_summary">An interactive shell</string>
     <string name="open">Open</string>
     <string name="open_terminal">Open terminal</string>
@@ -748,9 +764,7 @@
     <string name="notification_let_sleep">Let sleep</string>
     <string name="notification_channel_name">Terminal Sessions</string>
     <string name="notification_channel_desc">Active container terminal sessions</string>
-    <string name="migrate_to_sparse_image">Migrate to a sparse image</string>
-    <string name="resize_sparse_image">Resize the sparse image</string>
-    <string name="export_container">Export container as tarball</string>
+    <string name="export_as_tarball">Export as tarball</string>
 
     <!-- Sparse Image Management -->
     <string name="export_container_title">Export %1$s</string>
@@ -766,7 +780,7 @@
     <string name="migrate_dialog_message">Migrating \"%1$s\" to a sparse image will create a dedicated ext4 filesystem. This operation is destructive if interrupted. Please backup your data.</string>
     <string name="resize_dialog_message">Resizing the sparse image for \"%1$s\". Increasing size is safer than shrinking. Please backup your data.</string>
     <string name="help_card_title">New to Droidspaces?</string>
-    <string name="help_card_message">Tap here to learn how to setup your first Linux container!</string>
+    <string name="help_card_summary">Set up your first Linux container</string>
     <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Privileged mode</string>
     <string name="privileged_nomask_desc">Disable jail masks to allow write access to /proc and /sys. Note: /sys remains read-only unless Hardware access is also enabled.</string>
@@ -830,7 +844,6 @@
     <string name="experimental_section">Experimental</string>
     <string name="treat_as_64bit">Use the 64-bit backend</string>
     <string name="treat_as_64bit_description">Your OS is 32-bit but the kernel is 64-bit. Install the 64-bit backend and list 64-bit rootfs images instead.</string>
-    <string name="app_update_message">Droidspaces %1$s is ready. Tap to open the release on GitHub.</string>
     <string name="updates_section">Updates</string>
     <string name="check_app_updates">Check for app updates</string>
     <string name="check_app_updates_description">Look for a new release on GitHub when the app opens</string>

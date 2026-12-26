@@ -1,85 +1,109 @@
 package com.droidspaces.app.ui.screen
 
-import com.droidspaces.app.ui.component.LogSheet
-import com.droidspaces.app.ui.component.DsDialog
-import com.droidspaces.app.ui.component.ConfirmPhraseField
-
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.droidspaces.app.ui.component.DsSnackbarHost
-import com.droidspaces.app.ui.util.ProgressDialog
-import com.droidspaces.app.ui.util.FullScreenLoading
-import com.droidspaces.app.ui.util.ErrorLogsDialog
-import com.droidspaces.app.ui.util.AnimatedListEntry
-import com.droidspaces.app.ui.util.rememberAnimatedEntries
-import com.droidspaces.app.ui.util.showError
-import com.droidspaces.app.ui.util.showSuccess
-import androidx.compose.material3.SnackbarHostState
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.droidspaces.app.ui.viewmodel.SystemStatsViewModel
+import com.droidspaces.app.R
 import com.droidspaces.app.service.LongOperation
 import com.droidspaces.app.service.LongOperationService
-import com.droidspaces.app.util.ContainerInfo
-import com.droidspaces.app.util.PreferencesManager
-import com.droidspaces.app.util.FilePickerUtils
+import com.droidspaces.app.ui.component.ConfirmPhraseField
 import com.droidspaces.app.ui.component.ContainerCard
 import com.droidspaces.app.ui.component.ContainerCardActions
 import com.droidspaces.app.ui.component.DialogFooterRow
-import com.droidspaces.app.ui.component.ExportContainerDialog
-import com.droidspaces.app.util.ValidationUtils
+import com.droidspaces.app.ui.component.DsDialog
+import com.droidspaces.app.ui.component.DsSnackbarHost
 import com.droidspaces.app.ui.component.EmptyState
 import com.droidspaces.app.ui.component.ErrorState
+import com.droidspaces.app.ui.component.ExportContainerDialog
 import com.droidspaces.app.ui.component.KernelUnsupportedState
+import com.droidspaces.app.ui.component.LogSheet
+import com.droidspaces.app.ui.component.NoLeavingLine
 import com.droidspaces.app.ui.component.RootUnavailableState
 import com.droidspaces.app.ui.component.RootfsRepoSheet
-import com.droidspaces.app.ui.viewmodel.ContainerViewModel
-import com.droidspaces.app.ui.viewmodel.ContainerOperationsViewModel
-import com.droidspaces.app.ui.viewmodel.UninstallState
-import com.droidspaces.app.ui.viewmodel.SparseOp
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import com.droidspaces.app.R
+import com.droidspaces.app.ui.component.rememberContainerFactIcons
 import com.droidspaces.app.ui.theme.DsIcons
-import androidx.compose.ui.window.Dialog
+import com.droidspaces.app.ui.util.AnimatedListEntry
+import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.ProgressDialog
+import com.droidspaces.app.ui.util.rememberAnimatedEntries
+import com.droidspaces.app.ui.util.showError
+import com.droidspaces.app.ui.util.showSuccess
+import com.droidspaces.app.ui.viewmodel.ContainerAction
+import com.droidspaces.app.ui.viewmodel.ContainerOperationsViewModel
+import com.droidspaces.app.ui.viewmodel.ContainerViewModel
+import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.util.FilePickerUtils
+import com.droidspaces.app.util.ValidationUtils
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.launch
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+/** The Containers tab: a card for every container, and the button that adds one. */
 @Composable
 fun ContainersScreen(
     isBackendAvailable: Boolean,
@@ -89,487 +113,377 @@ fun ContainersScreen(
     onNavigateToEditContainer: (String) -> Unit = {},
     onNavigateToContainerDetails: (String) -> Unit = {},
     containerViewModel: ContainerViewModel,
-    expandedContainerName: String?,
-    onExpandedContainerNameChange: (String?) -> Unit,
-    bottomBarInset: Dp = 0.dp
+    bottomBarInset: Dp = 0.dp,
+    // The tabs stay composed, so being composed does not mean being looked at
+    isVisible: Boolean = true,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val systemStatsViewModel: SystemStatsViewModel = viewModel()
-    val prefsManager = PreferencesManager.getInstance(context)
-
+    val opsViewModel: ContainerOperationsViewModel = viewModel()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Container lifecycle/maintenance operations + their state live in the ViewModel.
-    val opsViewModel: ContainerOperationsViewModel = viewModel()
-
-    // UI-only state (dialog triggers / pending pickers).
-    var showUninstallConfirmation by remember { mutableStateOf<ContainerInfo?>(null) }
-    var pendingSparseOperation by remember { mutableStateOf<Pair<ContainerInfo, SparseOp>?>(null) }
-    var pendingExportContainer by remember { mutableStateOf<ContainerInfo?>(null) }
-    var pendingExportEnv by remember { mutableStateOf(false) }
-    var askExportEnv by remember { mutableStateOf<ContainerInfo?>(null) }
+    var askUninstall by remember { mutableStateOf<ContainerInfo?>(null) }
+    var askImageSize by remember { mutableStateOf<ContainerInfo?>(null) }
+    var askExport by remember { mutableStateOf<ContainerInfo?>(null) }
+    // Saved, because Android's own save page may take this one's memory
+    var exportName by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportEnv by rememberSaveable { mutableStateOf(false) }
     var showRepoSheet by remember { mutableStateOf(false) }
-    var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
-    // File picker launcher - CreateDocument for saving the export archive
     val exportFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/gzip")
+        ActivityResultContracts.CreateDocument("application/gzip")
     ) { uri: Uri? ->
-        val container = pendingExportContainer
-        val includeEnv = pendingExportEnv
-        pendingExportContainer = null
-        if (uri != null && container != null) {
-            LongOperationService.start(context, LongOperation.Export(container.name, uri, includeEnv))
-        }
+        val name = exportName
+        exportName = null
+        if (uri != null && name != null) LongOperationService.start(context, LongOperation.Export(name, uri, exportEnv))
+    }
+    fun export(container: ContainerInfo, includeEnv: Boolean) {
+        exportName = container.name
+        exportEnv = includeEnv
+        exportFileLauncher.launch(exportFileName(container.name))
     }
 
-    // File picker launcher - accept all files, validate internally
-    // We don't filter in the picker (MIME types are unreliable for tar.xz/tar.gz)
-    // FilePickerUtils handles proper filename extraction from any URI type (including recent files)
-    // and validates that the file is a .tar.xz or .tar.gz file
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            scope.launch {
-                val (isValid, fileName) = FilePickerUtils.isValidTarball(context, uri)
-                if (isValid && fileName != null) {
-                    onNavigateToInstallation(uri)
-                } else {
-                    val errorMessage = if (fileName != null) {
-                        context.getString(R.string.file_picker_error, fileName)
-                    } else {
-                        context.getString(R.string.file_picker_error_unknown)
-                    }
-                    scope.showError(snackbarHostState, errorMessage)
-                }
+    // Any file at all: MIME types are unreliable for tar.xz and tar.gz, so the name decides
+    val filePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            val (isValid, fileName) = FilePickerUtils.isValidTarball(context, uri)
+            if (isValid && fileName != null) {
+                onNavigateToInstallation(uri)
+            } else {
+                snackbarHostState.showError(
+                    if (fileName != null) context.getString(R.string.file_picker_error, fileName)
+                    else context.getString(R.string.file_picker_error_unknown)
+                )
             }
         }
     }
 
-    // Get containers from ViewModel - single source of truth (KernelSU pattern)
-    val containers = containerViewModel.containerList
+    fun run(container: ContainerInfo, action: ContainerAction) =
+        opsViewModel.run(container, action, containerViewModel::reload)
+
+    // One object for as long as the screen lives, so that a new list alone draws no card again
+    val factIcons = rememberContainerFactIcons()
+    val cardActions = remember(onNavigateToContainerDetails, onNavigateToEditContainer) {
+        ContainerCardActions(
+            onRun = { container, action -> run(container, action) },
+            onOpen = { onNavigateToContainerDetails(it.name) },
+            onShowLog = { opsViewModel.showLog(it.name) },
+            onEdit = { onNavigateToEditContainer(it.name) },
+            onChangeImage = { askImageSize = it },
+            onExport = {
+                // A stopped container without variables leaves nothing to ask or to say
+                if (it.isRunning || ValidationUtils.countEnvVars(it.envFileContent) > 0) askExport = it else export(it, false)
+            },
+            onUninstall = { askUninstall = it }
+        )
+    }
+
     // Removed cards stay here until they finish leaving, so the empty state waits for them.
-    val entries = rememberAnimatedEntries(containers) { it.name }
+    val entries = rememberAnimatedEntries(containerViewModel.containerList) { it.name }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // Show root unavailable state first, then backend unavailable, then content
+    Box(Modifier.fillMaxSize()) {
+        // The bar floats over the page, so what is centred is centred in what is left
+        val page = Modifier.padding(bottom = bottomBarInset)
+        val usable = isRootAvailable && isBackendAvailable && isKernelSupported
         when {
-            !isRootAvailable -> {
-                RootUnavailableState(modifier = Modifier.padding(bottom = bottomBarInset))
-            }
-            !isBackendAvailable -> {
-                ErrorState(modifier = Modifier.padding(bottom = bottomBarInset))
-            }
-            !isKernelSupported -> {
-                KernelUnsupportedState(modifier = Modifier.padding(bottom = bottomBarInset))
-            }
-            entries.isEmpty() -> {
-                if (containerViewModel.isRefreshing) {
-                    FullScreenLoading(modifier = Modifier.padding(bottom = bottomBarInset))
-                } else {
-                    EmptyState(
-                        icon = DsIcons.Logo,
-                        title = context.getString(R.string.no_containers_installed),
-                        description = context.getString(R.string.install_container_description),
-                        // Reserve the floating tab bar's space so the centered
-                        // content sits in the visible region, not behind the bar.
-                        modifier = Modifier.padding(bottom = bottomBarInset)
-                    )
-                }
-            }
-            else -> {
-                // Show container cards
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .combinedClickable(
-                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                            indication = null,
-                            onClick = {
-                                onExpandedContainerNameChange(null)
-                                fabMenuExpanded = false
-                            }
-                        )
-                        .padding(horizontal = 16.dp),
-                    // Each card carries its own 16dp gap (AnimatedListEntry) on top of this
-                    contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + 16.dp),
-                ) {
-                    items(entries, key = { it.key }) { entry ->
-                        val container = entry.item
-                        // Console button is always visible - logs persist for each container
-                        val isRunning = opsViewModel.runningOperationContainer == container.name
-                        fun run(op: String) = scope.launch {
-                            opsViewModel.executeOperation(
-                                container, op,
-                                onRefresh = { containerViewModel.refresh() },
-                                onClearUsage = { systemStatsViewModel.clearContainerUsage(it) },
-                                onFailureSnackbar = { scope.showError(snackbarHostState, it) }
-                            )
-                        }
-
-                        AnimatedListEntry(entry) {
-                            ContainerCard(
-                                container = container,
-                                isOperationRunning = isRunning,
-                                isExpanded = expandedContainerName == container.name,
-                                actions = ContainerCardActions(
-                                onToggleExpand = {
-                                    onExpandedContainerNameChange(if (expandedContainerName == container.name) null else container.name)
-                                },
-                                 onShowLogs = {
-                                    opsViewModel.showLogViewerFor = container.name
-                                },
-                                onStart = { run("start") },
-                                onStop = { run("stop") },
-                                onRestart = { run("restart") },
-                                onEdit = {
-                                    onExpandedContainerNameChange(null)
-                                    onNavigateToEditContainer(container.name)
-                                },
-                                onEnter = {
-                                    onNavigateToContainerDetails(container.name)
-                                },
-                                onUninstall = {
-                                    onExpandedContainerNameChange(null)
-                                    showUninstallConfirmation = container
-                                },
-                                onMigrate = {
-                                    onExpandedContainerNameChange(null)
-                                    pendingSparseOperation = container to SparseOp.MIGRATE
-                                },
-                                onResize = {
-                                    onExpandedContainerNameChange(null)
-                                    pendingSparseOperation = container to SparseOp.RESIZE
-                                },
-                                onExport = {
-                                    onExpandedContainerNameChange(null)
-                                    // Only a container with env vars has something to decide.
-                                    if (ValidationUtils.countEnvVars(container.envFileContent) > 0) {
-                                        askExportEnv = container
-                                    } else {
-                                        pendingExportEnv = false
-                                        pendingExportContainer = container
-                                        exportFileLauncher.launch(exportFileName(container))
-                                    }
-                                }
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // One FAB, a Material 3 Expressive menu: the plus morphs into a cross and the two
-        // install routes rise above it. Replaces the small FAB stacked on an extended one.
-        if (isBackendAvailable && isRootAvailable && isKernelSupported) {
-            BackHandler(fabMenuExpanded) { fabMenuExpanded = false }
-
-            FloatingActionButtonMenu(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 24.dp, bottom = bottomBarInset + 16.dp),
-                expanded = fabMenuExpanded,
-                button = {
-                    ToggleFloatingActionButton(
-                        modifier = Modifier.semantics {
-                            traversalIndex = -1f
-                            contentDescription = context.getString(R.string.add_container)
-                            stateDescription = context.getString(
-                                if (fabMenuExpanded) R.string.fab_menu_expanded else R.string.fab_menu_collapsed
-                            )
-                        },
-                        checked = fabMenuExpanded,
-                        onCheckedChange = { fabMenuExpanded = !fabMenuExpanded }
-                    ) {
-                        val imageVector by remember {
-                            derivedStateOf { if (checkedProgress > 0.5f) Icons.Default.Close else Icons.Default.Add }
-                        }
-                        Icon(
-                            painter = rememberVectorPainter(imageVector),
-                            contentDescription = null,
-                            modifier = Modifier.animateIcon({ checkedProgress })
-                        )
-                    }
-                }
+            !isRootAvailable -> RootUnavailableState(page)
+            !isBackendAvailable -> ErrorState(modifier = page)
+            !isKernelSupported -> KernelUnsupportedState(page)
+            entries.isEmpty() && containerViewModel.isFirstLoad -> FullScreenLoading(modifier = page)
+            entries.isEmpty() -> EmptyState(
+                icon = DsIcons.Logo,
+                title = stringResource(R.string.no_containers_installed),
+                description = stringResource(R.string.install_container_description),
+                modifier = page
+            )
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                state = listState,
+                // The last card can be scrolled clear of the add button
+                contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + AddButtonSpace)
             ) {
-                FloatingActionButtonMenuItem(
-                    onClick = {
-                        fabMenuExpanded = false
-                        showRepoSheet = true
-                    },
-                    icon = { Icon(Icons.Default.CloudDownload, contentDescription = null) },
-                    text = { Text(context.getString(R.string.repo_fab_label)) }
-                )
-                // Last item, nearest the thumb. TalkBack reaches the close button before the
-                // first item, so the last one offers a close action of its own.
-                FloatingActionButtonMenuItem(
-                    modifier = Modifier.semantics {
-                        isTraversalGroup = true
-                        customActions = listOf(
-                            CustomAccessibilityAction(context.getString(R.string.close_menu)) {
-                                fabMenuExpanded = false
-                                true
-                            }
-                        )
-                    },
-                    onClick = {
-                        fabMenuExpanded = false
-                        filePickerLauncher.launch("*/*")
-                    },
-                    icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
-                    text = { Text(context.getString(R.string.install_from_file)) }
-                )
+                items(entries, key = { it.key }) { entry ->
+                    val container = entry.item
+                    // Only the card an action is about draws again when it begins and ends
+                    val last by remember(container.name) { derivedStateOf { opsViewModel.actions[container.name] } }
+                    AnimatedListEntry(entry) { ContainerCard(container, last, cardActions, factIcons) }
+                }
             }
         }
 
-        // Repo bottom sheet
-        if (showRepoSheet) {
-            val orientation = LocalConfiguration.current.orientation
-            key(orientation) {
-                RootfsRepoSheet(
-                    onDismiss = { showRepoSheet = false },
-                    onInstall = { uri -> onNavigateToInstallation(uri) }
-                )
-            }
+        if (usable) {
+            AddButton(
+                isVisible = isVisible,
+                bottomBarInset = bottomBarInset,
+                onRepository = { showRepoSheet = true },
+                onFile = { filePickerLauncher.launch("*/*") }
+            )
         }
 
-        // SNACKBAR LAYER (Highest Z-index in the root Box)
         DsSnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomBarInset + 16.dp)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = bottomBarInset + if (usable) AddButtonSpace + 16.dp else 16.dp)
         )
+    }
 
-        // Log viewer dialog - console stays open, user must close manually
-        opsViewModel.showLogViewerFor?.let { containerName ->
-            // Load logs from memory first, fallback to cache if empty
-            val memoryLogs = opsViewModel.containerLogs[containerName]?.toList() ?: emptyList()
-            val cachedLogs = if (memoryLogs.isEmpty()) {
-                prefsManager.loadContainerLogs(containerName)
-            } else {
-                emptyList()
-            }
-            val logs = memoryLogs.ifEmpty { cachedLogs }
-            val isBlocking = opsViewModel.runningOperationContainer == containerName // Blocking when operation is running
-            LogSheet(
-                title = context.getString(R.string.logs_title, containerName),
-                logs = logs,
-                onDismiss = {
-                    opsViewModel.showLogViewerFor = null
-                    // Refresh container status when console is closed (KernelSU pattern)
-                    containerViewModel.refresh()
-                },
-                onClear = {
-                    opsViewModel.clearLogsBuffer(containerName)
-                },
-                locked = isBlocking
-            )
-        }
-
-        askExportEnv?.let { container ->
-            ExportContainerDialog(
-                containerName = container.name,
-                envCount = ValidationUtils.countEnvVars(container.envFileContent),
-                onConfirm = { includeEnv ->
-                    askExportEnv = null
-                    pendingExportEnv = includeEnv
-                    pendingExportContainer = container
-                    exportFileLauncher.launch(exportFileName(container))
-                },
-                onDismiss = { askExportEnv = null }
-            )
-        }
-
-        // Uninstall confirmation dialog
-        showUninstallConfirmation?.let { container ->
-            UninstallConfirmationDialog(
-                containerName = container.name,
-                onConfirm = {
-                    showUninstallConfirmation = null
-                    scope.launch {
-                        opsViewModel.executeUninstall(
-                            container,
-                            onSuccess = { msg -> scope.showSuccess(snackbarHostState, msg) },
-                            onRefresh = { containerViewModel.refresh() }
-                        )
-                    }
-                },
-                onDismiss = {
-                    showUninstallConfirmation = null
+    if (showRepoSheet) {
+        key(LocalConfiguration.current.orientation) {
+            RootfsRepoSheet(
+                onDismiss = { showRepoSheet = false },
+                // The sheet is a window of its own, and would lie on the wizard until this page has slid away
+                onInstall = {
+                    showRepoSheet = false
+                    onNavigateToInstallation(it)
                 }
             )
         }
+    }
 
-        // Uninstall progress dialog
-        (opsViewModel.uninstallState as? UninstallState.InProgress)?.let { state ->
-            ProgressDialog(
-                message = state.message
-            )
-        }
+    opsViewModel.openLog?.let { ContainerLogSheet(it, opsViewModel) }
 
-        // Uninstall logs dialog (only on failure)
-        opsViewModel.uninstallLogsDialog?.let { logs ->
-            ErrorLogsDialog(
-                logs = logs,
-                onDismiss = { opsViewModel.dismissUninstallLogs() }
-            )
-        }
+    askExport?.let { container ->
+        ExportContainerDialog(
+            containerName = container.name,
+            isRunning = container.isRunning,
+            envCount = ValidationUtils.countEnvVars(container.envFileContent),
+            onConfirm = { includeEnv ->
+                askExport = null
+                export(container, includeEnv)
+            },
+            onDismiss = { askExport = null }
+        )
+    }
 
-        // Sparse operation size dialog
-        pendingSparseOperation?.let { (container, op) ->
-            SparseSizeDialog(
-                title = context.getString(
-                    if (op == SparseOp.MIGRATE) R.string.migrate_dialog_title
-                    else R.string.resize_dialog_title
-                ),
-                message = context.getString(
-                    if (op == SparseOp.MIGRATE) R.string.migrate_dialog_message
-                    else R.string.resize_dialog_message,
-                    container.name
-                ),
-                initialSize = container.sparseImageSizeGB ?: 8,
-                // Only a resize can be a no-op: a migrate has no image yet, so
-                // picking the default size there is a legitimate choice.
-                currentSize = if (op == SparseOp.RESIZE) container.sparseImageSizeGB else null,
-                onConfirm = { size ->
-                    pendingSparseOperation = null
-                    LongOperationService.start(
-                        context,
-                        if (op == SparseOp.MIGRATE) LongOperation.Migrate(container.name, size)
-                        else LongOperation.Resize(container.name, size)
-                    )
-                },
-                onDismiss = { pendingSparseOperation = null }
-            )
+    askImageSize?.let { container ->
+        ImageSizeDialog(
+            container = container,
+            onConfirm = { size ->
+                askImageSize = null
+                LongOperationService.start(
+                    context,
+                    if (container.useSparseImage) LongOperation.Resize(container.name, size)
+                    else LongOperation.Migrate(container.name, size)
+                )
+            },
+            onDismiss = { askImageSize = null }
+        )
+    }
+
+    askUninstall?.let { container ->
+        UninstallConfirmationDialog(
+            containerName = container.name,
+            onConfirm = {
+                askUninstall = null
+                run(container, ContainerAction.UNINSTALL)
+            },
+            onDismiss = { askUninstall = null }
+        )
+    }
+
+    val uninstalling by remember {
+        derivedStateOf { opsViewModel.actions.entries.find { it.value.busy && it.value.action == ContainerAction.UNINSTALL }?.key }
+    }
+    uninstalling?.let {
+        ProgressDialog(
+            message = stringResource(if (opsViewModel.stoppingFirst) R.string.stopping_container else R.string.uninstalling_container),
+            detail = it
+        )
+    }
+    val uninstalled = opsViewModel.uninstalled
+    LaunchedEffect(uninstalled) {
+        if (uninstalled != null) {
+            snackbarHostState.showSuccess(context.getString(R.string.container_uninstalled_success, uninstalled))
+            opsViewModel.uninstalled = null
         }
     }
+}
+
+/** From the bottom bar to the top of the add button: 16 and its own 56. */
+private val AddButtonSpace = 72.dp
+
+/** The plus, which turns into a cross while the two ways to install a container stand above it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BoxScope.AddButton(isVisible: Boolean, bottomBarInset: Dp, onRepository: () -> Unit, onFile: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    // On another tab it must neither stay open nor keep the back button
+    LaunchedEffect(isVisible) { if (!isVisible) expanded = false }
+    BackHandler(expanded && isVisible) { expanded = false }
+
+    if (expanded) {
+        // A tap anywhere behind closes it. TalkBack has the button itself and "Close menu" for that
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clickable(remember { MutableInteractionSource() }, indication = null) { expanded = false }
+                .clearAndSetSemantics {}
+        )
+    }
+    val description = stringResource(R.string.add_container)
+    val state = stringResource(if (expanded) R.string.fab_menu_expanded else R.string.fab_menu_collapsed)
+    val close = stringResource(R.string.close_menu)
+    FloatingActionButtonMenu(
+        // It brings 16dp of its own on every side
+        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = bottomBarInset),
+        expanded = expanded,
+        button = {
+            ToggleFloatingActionButton(
+                modifier = Modifier.semantics {
+                    traversalIndex = -1f
+                    contentDescription = description
+                    stateDescription = state
+                },
+                checked = expanded,
+                onCheckedChange = { expanded = it }
+            ) {
+                val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) Icons.Outlined.Close else Icons.Outlined.Add } }
+                Icon(rememberVectorPainter(icon), contentDescription = null, modifier = Modifier.animateIcon({ checkedProgress }))
+            }
+        }
+    ) {
+        FloatingActionButtonMenuItem(
+            onClick = {
+                expanded = false
+                onRepository()
+            },
+            icon = { Icon(Icons.Outlined.CloudDownload, contentDescription = null) },
+            text = { Text(stringResource(R.string.repo_fab_label)) }
+        )
+        // Last item, nearest the thumb. TalkBack reaches the close button before the
+        // first item, so the last one offers a close action of its own.
+        FloatingActionButtonMenuItem(
+            modifier = Modifier.semantics {
+                isTraversalGroup = true
+                customActions = listOf(CustomAccessibilityAction(close) { expanded = false; true })
+            },
+            onClick = {
+                expanded = false
+                onFile()
+            },
+            icon = { Icon(Icons.Outlined.FolderOpen, contentDescription = null) },
+            text = { Text(stringResource(R.string.install_from_file)) }
+        )
+    }
+}
+
+/** A container's last action, live while it runs. The one from before the app started comes from its saved log. */
+@Composable
+private fun ContainerLogSheet(name: String, opsViewModel: ContainerOperationsViewModel) {
+    val saved = remember(name) { opsViewModel.savedLog(name) }
+    LogSheet(
+        title = name,
+        logs = opsViewModel.logs[name] ?: saved,
+        onDismiss = opsViewModel::closeLog,
+        subtitle = opsViewModel.actions[name]?.logLine(LocalContext.current),
+        onClear = { opsViewModel.clearLog(name) }
+    )
 }
 
 /** <name>_yyyyMMdd_HHmmss.tar.gz, the name the save dialog suggests. */
-private fun exportFileName(container: ContainerInfo): String {
-    val timestamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
-    return "${container.name}_${timestamp}.tar.gz"
-}
+private fun exportFileName(containerName: String): String =
+    "${containerName}_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.tar.gz"
 
+/** How big the image will be: for a container that has one, or for one that moves into its first. */
 @Composable
-private fun SparseSizeDialog(
-    title: String,
-    message: String,
-    initialSize: Int,
-    onConfirm: (Int) -> Unit,
-    onDismiss: () -> Unit,
-    currentSize: Int? = null
-) {
-    val context = LocalContext.current
-    var sizeText by remember { mutableStateOf(initialSize.toString()) }
-    val size = sizeText.toIntOrNull()
-    val isOutOfRange = size == null || size !in 4..512
-    // The field opens pre-filled with the image's existing size, so confirming
-    // straight away would run a resize that resizes nothing.
-    val isSameSize = currentSize != null && size == currentSize
-    val isValid = !isOutOfRange && !isSameSize
+private fun ImageSizeDialog(container: ContainerInfo, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val resize = container.useSparseImage
+    val current = container.sparseImageSizeGB.takeIf { resize }
+    // A resize starts empty: with the size it has filled in, the first tap on Continue would resize nothing
+    var text by rememberSaveable { mutableStateOf(if (resize) "" else "8") }
+    val size = text.toIntOrNull()
+    val error = when {
+        text.isEmpty() -> null
+        size == null || size !in 4..512 -> stringResource(R.string.enter_size_between_4_512_gb)
+        size == current -> stringResource(R.string.resize_same_as_current, size)
+        else -> null
+    }
 
     DsDialog(
         onDismiss = onDismiss,
         footer = {
             DialogFooterRow(
-                dismissLabel = context.getString(R.string.cancel),
-                confirmLabel = context.getString(R.string.continue_button),
+                dismissLabel = stringResource(R.string.cancel),
+                confirmLabel = stringResource(R.string.continue_button),
                 onDismiss = onDismiss,
-                onConfirm = { size?.let { onConfirm(it) } },
-                confirmEnabled = isValid
+                onConfirm = { size?.let(onConfirm) },
+                confirmEnabled = size != null && error == null
             )
         }
     ) {
-            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            OutlinedTextField(
-                value = sizeText,
-                onValueChange = { if (it.isEmpty() || it.all { c -> c.isDigit() }) sizeText = it },
-                label = { Text(context.getString(R.string.size_gb)) },
-                placeholder = { Text(context.getString(R.string.size_range_4_512_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                isError = !isValid && sizeText.isNotEmpty(),
-                supportingText = {
-                    if (sizeText.isNotEmpty()) {
-                        if (isOutOfRange) {
-                            Text(context.getString(R.string.enter_size_between_4_512_gb))
-                        } else if (isSameSize) {
-                            Text(context.getString(R.string.resize_same_as_current, currentSize))
-                        }
-                    }
-                },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+        Text(
+            stringResource(if (resize) R.string.resize_dialog_title else R.string.migrate_dialog_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            stringResource(if (resize) R.string.resize_dialog_message else R.string.migrate_dialog_message, container.name),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedTextField(
+            value = text,
+            onValueChange = { new -> if (new.all(Char::isDigit)) text = new },
+            label = { Text(stringResource(R.string.size_gb)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = MaterialTheme.shapes.large,
+            isError = error != null,
+            trailingIcon = if (error != null) {
+                { Icon(Icons.Outlined.ErrorOutline, contentDescription = null) }
+            } else null,
+            supportingText = {
+                Text(
+                    error ?: if (current != null) stringResource(R.string.size_now_hint, current)
+                    else stringResource(R.string.size_range_hint)
                 )
-            )
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        NoLeavingLine(container.name, container.isRunning)
     }
-    }
-
+}
 
 @Composable
-private fun UninstallConfirmationDialog(
-    containerName: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    var confirmText by remember { mutableStateOf("") }
-    val isConfirmed = confirmText == containerName
+private fun UninstallConfirmationDialog(containerName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    var confirmText by rememberSaveable { mutableStateOf("") }
 
     DsDialog(
         onDismiss = onDismiss,
         footer = {
             DialogFooterRow(
-                dismissLabel = context.getString(R.string.cancel),
-                confirmLabel = context.getString(R.string.uninstall),
+                dismissLabel = stringResource(R.string.cancel),
+                confirmLabel = stringResource(R.string.uninstall),
                 onDismiss = onDismiss,
                 onConfirm = onConfirm,
-                confirmEnabled = isConfirmed,
+                confirmEnabled = confirmText == containerName,
                 destructive = true
             )
         }
     ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    Icons.Default.Warning, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = context.getString(R.string.uninstall_container_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Text(
-                text = buildAnnotatedString {
-                    val template = context.getString(R.string.uninstall_container_message)
-                    val parts = template.split("%1\$s")
-                    append(parts.getOrElse(0) { "" })
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(containerName) }
-                    append(parts.getOrElse(1) { "" })
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            ConfirmPhraseField(
-                value = confirmText,
-                onValueChange = { confirmText = it },
-                instruction = context.getString(R.string.type_container_name_to_confirm),
-                phrase = containerName,
-                // A container name is case-sensitive; the keyboard must not upper-case it.
-                capitalization = KeyboardCapitalization.None
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.uninstall_container_title), style = MaterialTheme.typography.titleLarge)
+        }
+        // The name stands out by its colour, in a sentence every language builds its own way
+        val message = stringResource(R.string.uninstall_container_message, containerName)
+        val at = message.indexOf(containerName)
+        Text(
+            buildAnnotatedString {
+                append(message)
+                if (at >= 0) addStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface), at, at + containerName.length)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ConfirmPhraseField(
+            value = confirmText,
+            onValueChange = { confirmText = it },
+            instruction = stringResource(R.string.type_container_name_to_confirm),
+            phrase = containerName,
+            // A container name is case-sensitive; the keyboard must not upper-case it.
+            capitalization = KeyboardCapitalization.None
+        )
     }
-    }
-
+}

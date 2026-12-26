@@ -21,15 +21,9 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">Контейнер</string>
     <string name="running">Запущено</string>
-    <string name="backend_checking">Backend: Проверка...</string>
-    <string name="backend_installed">Backend: Установлен</string>
-    <string name="backend_update_available">Backend: Доступно обновление</string>
-    <string name="backend_not_installed">Backend: Не установлен</string>
     <!-- Droidspaces Status Card -->
     <string name="root_unavailable">Root-доступ недоступен.</string>
-    <string name="grant_root_message">Предоставьте root-доступ для продолжения работы с Droidspaces!</string>
     <string name="unknown">Неизвестно</string>
-    <string name="update_available_message">Доступно обновление бэкенда, нажмите здесь для обновления</string>
     <!-- Settings Screen -->
     <string name="backend_section">Бэкенд</string>
     <string name="reinstall_backend">Переустановить бэкенд</string>
@@ -67,27 +61,19 @@
     <string name="stopping_container">Остановка контейнера...</string>
     <string name="container_uninstalled_success">Контейнер %1$s успешно удалён</string>
     <string name="operation_failed">Операция не удалась!</string>
-    <string name="operation_completed_success">Операция успешно завершена!</string>
-    <string name="failure_in_operation">Ошибка при %1$s контейнера %2$s</string>
     <string name="uninstall_container_title">Удалить контейнер?</string>
     <string name="uninstall_container_message">Это навсегда удалит контейнер \"%1$s\" и все его данные. Это действие нельзя отменить.\n\nЕсли контейнер запущен, он будет остановлен первым.</string>
     <string name="uninstall">Удалить</string>
     <string name="cancel">Отмена</string>
     <string name="view_logs">Просмотр логов</string>
-    <string name="edit_container_configuration">Редактировать конфигурацию контейнера</string>
     <string name="uninstall_container_menu">Удалить контейнер</string>
     <!-- Container Card -->
     <string name="status_running">Запущен</string>
     <string name="status_stopped">Остановлен</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">Опции: %1$s</string>
     <string name="start">Запустить</string>
     <string name="stop">Остановить</string>
     <string name="restart">Перезапустить</string>
-    <string name="ipv6_option">IPv6</string>
-    <string name="storage_option">Хранилище</string>
-    <string name="hw_option">HW</string>
-    <string name="version">Версия</string>
+    <string name="hw_access_option">HW</string>
     <!-- Container Details Screen -->
     <string name="hostname">Имя хоста</string>
     <string name="ip_address">IP-адрес</string>
@@ -157,7 +143,6 @@
     <string name="no_masked_services">Нет замаскированных служб</string>
     <!-- System Info Card -->
     <string name="kernel">Ядро</string>
-    <string name="selinux_status">Статус SELinux</string>
     <string name="android_version">Версия Android</string>
     <string name="architecture">Архитектура</string>
     <string name="supported_abis">Поддерживаемые ABI</string>
@@ -177,7 +162,6 @@
 
     <!-- Common -->
     <string name="comma">,</string>
-    <string name="gb_size">%1$d ГБ</string>
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">Конфигурация хранилища</string>
     <string name="about_sparse_images">О sparse images</string>

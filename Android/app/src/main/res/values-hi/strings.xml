@@ -21,15 +21,9 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">कंटेनर</string>
     <string name="running">चल रहा है</string>
-    <string name="backend_checking">Backend: जांच हो रही है...</string>
-    <string name="backend_installed">Backend: स्थापित</string>
-    <string name="backend_update_available">Backend: अपडेट उपलब्ध है</string>
-    <string name="backend_not_installed">Backend: स्थापित नहीं है</string>
     <!-- Droidspaces Status Card -->
     <string name="root_unavailable">रूट एक्सेस उपलब्ध नहीं है।</string>
-    <string name="grant_root_message">Droidspaces का उपयोग जारी रखने के लिए रूट एक्सेस दें!</string>
     <string name="unknown">अज्ञात</string>
-    <string name="update_available_message">बैकएंड अपडेट उपलब्ध है, अपडेट करने के लिए यहां क्लिक करें</string>
     <!-- Settings Screen -->
     <string name="backend_section">बैकएंड</string>
     <string name="reinstall_backend">बैकएंड पुनः इंस्टॉल करें</string>
@@ -67,27 +61,19 @@
     <string name="stopping_container">कंटेनर रोका जा रहा है...</string>
     <string name="container_uninstalled_success">कंटेनर %1$s सफलतापूर्वक अनइंस्टॉल किया गया</string>
     <string name="operation_failed">क्रिया विफल!</string>
-    <string name="operation_completed_success">क्रिया सफलतापूर्वक पूर्ण हुई!</string>
-    <string name="failure_in_operation">%1$sing कंटेनर %2$s में विफलता</string>
     <string name="uninstall_container_title">कंटेनर अनइंस्टॉल करें?</string>
     <string name="uninstall_container_message">यह कंटेनर \"%1$s\" और उसका सारा डेटा स्थायी रूप से हटा देगा। यह क्रिया वापस नहीं की जा सकती।\n\nयदि कंटेनर चल रहा है, तो पहले उसे रोका जाएगा।</string>
     <string name="uninstall">अनइंस्टॉल</string>
     <string name="cancel">रद्द करें</string>
     <string name="view_logs">लॉग देखें</string>
-    <string name="edit_container_configuration">कंटेनर कॉन्फ़िगरेशन संपादित करें</string>
     <string name="uninstall_container_menu">कंटेनर अनइंस्टॉल करें</string>
     <!-- Container Card -->
     <string name="status_running">चल रहा है</string>
     <string name="status_stopped">रुका हुआ</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">विकल्प: %1$s</string>
     <string name="start">शुरू करें</string>
     <string name="stop">रोकें</string>
     <string name="restart">पुनः प्रारंभ करें</string>
-    <string name="ipv6_option">IPv6</string>
-    <string name="storage_option">स्टोरेज</string>
-    <string name="hw_option">HW</string>
-    <string name="version">संस्करण</string>
+    <string name="hw_access_option">HW</string>
     <!-- Container Details Screen -->
     <string name="hostname">होस्टनेम</string>
     <string name="ip_address">IP पता</string>
@@ -157,7 +143,6 @@
     <string name="no_masked_services">कोई मास्क की गई सेवाएँ नहीं</string>
     <!-- System Info Card -->
     <string name="kernel">कर्नेल</string>
-    <string name="selinux_status">SELinux स्थिति</string>
     <string name="android_version">Android संस्करण</string>
     <string name="architecture">आर्किटेक्चर</string>
     <string name="supported_abis">समर्थित ABI</string>
@@ -177,7 +162,6 @@
 
     <!-- Common -->
     <string name="comma">,</string>
-    <string name="gb_size">%1$dGB</string>
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">स्टोरेज कॉन्फ़िगरेशन</string>
     <string name="about_sparse_images">Sparse इमेज के बारे में</string>

@@ -40,17 +40,9 @@
     <!-- Main Tab Screen -->
     <string name="container_singular">컨테이너</string>
     <string name="running">실행 중</string>
-    <string name="backend_checking">백엔드: 확인 중...</string>
-    <string name="backend_installed">백엔드: 설치됨</string>
-    <string name="backend_update_available">백엔드: 업데이트 가능</string>
-    <string name="backend_not_installed">백엔드: 설치되지 않음</string>
     <!-- Backend Status Card -->
     <string name="root_unavailable">루트 액세스를 사용할 수 없습니다.</string>
-    <string name="grant_root_message">droidspaces를 계속 탐색하려면 루트 액세스를 허용하세요!</string>
     <string name="unknown">알 수 없음</string>
-    <string name="update_available_message">백엔드 업데이트가 있습니다. 여기를 눌러 업데이트하세요</string>
-    <string name="backend_attention_required">백엔드: 조치 필요</string>
-    <string name="tap_to_fix_system">눌러서 시스템 설정 수정</string>
     <!-- Settings Screen -->
     <string name="backend_section">백엔드</string>
     <string name="reinstall_backend">백엔드 재설치</string>
@@ -100,8 +92,6 @@
     <string name="stopping_container">컨테이너 중지 중...</string>
     <string name="container_uninstalled_success">컨테이너 %1$s가 성공적으로 제거되었습니다</string>
     <string name="operation_failed">작업 실패!</string>
-    <string name="operation_completed_success">작업이 성공적으로 완료되었습니다!</string>
-    <string name="failure_in_operation">컨테이너 %2$s의 %1$s 작업 실패</string>
     <string name="uninstall_container_title">컨테이너를 제거하시겠습니까?</string>
     <string name="uninstall_container_message">이 작업은 컨테이너 \"%1$s\"와 모든 데이터를 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다.\n\n컨테이너가 실행 중인 경우 먼저 중지됩니다.</string>
     <string name="uninstall">제거</string>
@@ -109,23 +99,17 @@
     <string name="cancel">취소</string>
     <string name="remove">제거</string>
     <string name="view_logs">로그 보기</string>
-    <string name="edit_container_configuration">컨테이너 설정 편집</string>
     <string name="uninstall_container_menu">컨테이너 제거</string>
     <!-- Container Card -->
     <string name="status_running">실행 중</string>
     <string name="status_stopped">중지됨</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">옵션: %1$s</string>
     <string name="start">시작</string>
     <string name="stop">중지</string>
     <string name="restart">재시작</string>
-    <string name="ipv6_option">IPv6 비활성화</string>
-    <string name="storage_option">저장소</string>
-    <string name="hw_option">하드웨어</string>
+    <string name="ipv6_off">IPv6 비활성화</string>
+    <string name="hw_access_option">하드웨어</string>
     <string name="gpu_option">GPU</string>
-    <string name="selinux_permissive_option">SELinux 허용 모드</string>
     <string name="volatile_option">휘발성</string>
-    <string name="cgroup_v1_option">Cgroup V1</string>
     <string name="privileged_option">특권 모드</string>
     <string name="userns_option">사용자 네임스페이스</string>
     <string name="installation_setup_summary">설치 요약</string>
@@ -133,14 +117,10 @@
     <string name="directory_label">디렉터리</string>
     <string name="installation_path_label">설치 경로</string>
     <string name="no_options_enabled">활성화된 추가 옵션이 없습니다</string>
-    <string name="uptime_label">%1$s: %2$s</string>
-    <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="version">버전</string>
     <!-- Running Container Card -->
     <!-- Container Details Screen -->
     <string name="hostname">호스트명</string>
     <string name="ip_address">IP 주소</string>
-    <string name="uptime">가동 시간</string>
     <string name="unable_to_read_container_info">컨테이너 정보를 읽을 수 없습니다</string>
     <string name="checking">확인 중</string>
     <!-- Edit Container Screen -->
@@ -237,7 +217,7 @@
     <string name="custom_init_placeholder">/sbin/init(기본값)</string>
     <string name="custom_init_hint">기본 init(/sbin/init)을 사용하려면 비워두세요</string>
     <string name="custom_init_error_absolute">경로는 절대 경로여야 합니다(/로 시작)</string>
-    <string name="custom_init_option">사용자 지정 init</string>
+    <string name="custom_init">사용자 지정 init</string>
     <!-- Container Name Screen -->
     <string name="container_setup">컨테이너 설정</string>
     <string name="container_name_label">컨테이너 이름 *</string>
@@ -262,17 +242,13 @@
     <string name="no_matches">일치하는 항목 없음</string>
     <string name="empty_directory">빈 디렉터리</string>
     <string name="select_folder">폴더 선택</string>
-    <string name="cpu">CPU:</string>
-    <string name="ram">RAM:</string>
     <!-- Protocols -->
     <string name="terminal_logs">터미널 로그</string>
     <string name="terminal_label">터미널</string>
     <string name="default_size_gb_hint">8</string>
-    <string name="size_range_4_512_hint">4-512</string>
     <!-- Control Panel Screen -->
     <string name="no_containers_running">실행 중인 컨테이너가 없습니다</string>
     <string name="start_container_first">여기에 표시하려면 먼저 컨테이너를 시작하세요</string>
-    <string name="cpu_percent_label">%1$.1f%%</string>
     <!-- Systemd Screen -->
     <string name="systemd_services">Systemd 서비스</string>
     <string name="openwrt_services">OpenWrt 서비스</string>
@@ -330,7 +306,6 @@
     <string name="no_masked_services">마스킹된 서비스가 없습니다</string>
     <!-- System Info Card -->
     <string name="kernel">커널</string>
-    <string name="selinux_status">SELinux 상태</string>
     <string name="android_version">Android 버전</string>
     <string name="architecture">아키텍처</string>
     <string name="supported_abis">지원되는 ABI</string>
@@ -351,7 +326,6 @@
 
     <!-- Common -->
     <string name="comma">,</string>
-    <string name="gb_size">%1$dGB</string>
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">저장소 구성</string>
     <string name="about_sparse_images">스파스 이미지 정보</string>
@@ -384,7 +358,6 @@
     <string name="logs_copied">로그가 클립보드에 복사되었습니다</string>
     <!-- Terminal -->
     <string name="terminal">터미널</string>
-    <string name="restore">복원</string>
     <string name="open">열기</string>
     <string name="open_terminal">터미널 열기</string>
     <string name="select_user_to_enter">컨테이너에 진입할 사용자를 선택하세요:</string>
@@ -395,16 +368,12 @@
     <string name="notification_title">Droidspaces 터미널</string>
     <string name="notification_channel_name">터미널 세션</string>
     <string name="notification_channel_desc">활성 컨테이너 터미널 세션</string>
-    <string name="migrate_to_sparse_image">스파스 이미지로 마이그레이션</string>
-    <string name="resize_sparse_image">스파스 이미지 크기 조정</string>
-    <string name="export_container">컨테이너를 tarball로 내보내기</string>
     <!-- Sparse Image Management -->
     <string name="migrate_dialog_title">스파스 이미지로 마이그레이션</string>
     <string name="resize_dialog_title">스파스 이미지 크기 조정</string>
     <string name="migrate_dialog_message">\"%1$s\"를 스파스 이미지로 마이그레이션하면 전용 ext4 파일 시스템이 생성됩니다. 이 작업은 중단될 경우 파괴적입니다. 데이터를 백업하세요.</string>
     <string name="resize_dialog_message">\"%1$s\"의 스파스 이미지 크기를 조정합니다. 크기를 늘리는 것이 줄이는 것보다 안전합니다. 데이터를 백업하세요.</string>
     <string name="help_card_title">Droidspaces가 처음이신가요?</string>
-    <string name="help_card_message">첫 번째 리눅스 컨테이너를 설정하는 방법을 알아보려면 여기를 누르세요!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">특권 모드</string>
     <string name="privileged_nomask_desc">jail 마스크를 비활성화하여 /proc 및 /sys에 쓰기 액세스를 허용합니다. 참고: 하드웨어 액세스도 활성화되지 않는 한 /sys는 읽기 전용으로 유지됩니다.</string>

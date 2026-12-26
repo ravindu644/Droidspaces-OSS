@@ -1,60 +1,105 @@
 package com.droidspaces.app.ui.screen
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
-import androidx.compose.ui.graphics.Color
 
+import android.net.Uri
+import android.os.Process
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import com.droidspaces.app.ui.component.PullToRefreshWrapper
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
+import com.droidspaces.app.R
+import com.droidspaces.app.ui.component.AppUpdateCard
 import com.droidspaces.app.ui.component.DroidspacesStatus
 import com.droidspaces.app.ui.component.DroidspacesStatusCard
+import com.droidspaces.app.ui.component.DsTopBar
+import com.droidspaces.app.ui.component.GroupGap
+import com.droidspaces.app.ui.component.NavRow
+import com.droidspaces.app.ui.component.PullToRefreshWrapper
+import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.SystemInfoCard
-import com.droidspaces.app.util.DroidspacesBackendStatus
-import com.droidspaces.app.util.SystemInfoManager
+import com.droidspaces.app.ui.component.groupRow
+import com.droidspaces.app.ui.component.isShortHeight
+import com.droidspaces.app.ui.component.rowInset
+import com.droidspaces.app.ui.theme.DsIcons
 import com.droidspaces.app.ui.viewmodel.AppStateViewModel
 import com.droidspaces.app.ui.viewmodel.BackendUpdate
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
-import com.droidspaces.app.ui.component.HelpCard
 import com.droidspaces.app.util.AppUpdateInfo
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import androidx.compose.ui.unit.sp
-import com.droidspaces.app.R
-import com.droidspaces.app.ui.theme.DsIcons
+import com.droidspaces.app.util.DroidspacesBackendStatus
 import com.droidspaces.app.util.HostCapabilities
-import androidx.compose.runtime.collectAsState
-import com.droidspaces.app.util.Constants
+import com.droidspaces.app.util.SystemInfoManager
+import com.droidspaces.app.util.openUrl
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
 private const val EASTER_EGG_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
-enum class TabItem(val titleResId: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Home(R.string.home_title, Icons.Default.Home),
-    Containers(R.string.containers, DsIcons.Logo),
-    ControlPanel(R.string.panel, Icons.Default.Dashboard)
+enum class TabItem(val titleResId: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
+    Home(R.string.home_title, Icons.Outlined.Home, Icons.Filled.Home),
+    Containers(R.string.containers, DsIcons.Logo, DsIcons.Logo),
+    ControlPanel(R.string.panel, Icons.Outlined.Dashboard, Icons.Filled.Dashboard)
 }
 
 /**
@@ -63,7 +108,6 @@ enum class TabItem(val titleResId: Int, val icon: androidx.compose.ui.graphics.v
  * 2. Pull-to-refresh
  * 3. Post-installation (when returning from installation flow)
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MainTabScreen(
     appStateViewModel: AppStateViewModel,
@@ -73,7 +117,9 @@ fun MainTabScreen(
     onRequestedTabConsumed: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onNavigateToInstallation: () -> Unit = {},
-    onNavigateToContainerInstallation: (android.net.Uri) -> Unit = {},
+    onNavigateToRootCheck: () -> Unit = {},
+    onNavigateToRequirements: () -> Unit = {},
+    onNavigateToContainerInstallation: (Uri) -> Unit = {},
     onNavigateToEditContainer: (String) -> Unit = {},
     onNavigateToContainerDetails: (String) -> Unit = {},
     onNavigateToTerminal: (String) -> Unit = {},
@@ -81,46 +127,85 @@ fun MainTabScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // containerViewModel is now passed as parameter to ensure sharing
-
-
-    val tabs = remember { TabItem.values() }
+    val tabs = TabItem.entries
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
 
     // Read once here and handed down as a Boolean, so Home, Containers and the
     // Panel can never disagree. Unknown counts as supported until the probe lands.
     val caps by HostCapabilities.state.collectAsState()
     val isKernelSupported = caps?.requirementsMet != false
-    val selectedTab = tabs[pagerState.currentPage]
+
+    // A tap fades the old tab out, jumps, and fades the new one in, so nothing slides past the tabs
+    // between. The bar shows the tapped tab at once. A swipe has none of this: the page follows the finger.
+    var tappedTab by remember { mutableStateOf<TabItem?>(null) }
+    val selectedTab = tappedTab ?: tabs[pagerState.currentPage]
+    val tabAlpha = remember { Animatable(1f) }
+    val tabScale = remember { Animatable(1f) }
+    val motion = MaterialTheme.motionScheme
+    val lists = listOf(rememberLazyListState(), rememberLazyListState(), rememberLazyListState())
+    LaunchedEffect(tappedTab) {
+        val tab = tappedTab
+        if (tab != null) {
+            tabAlpha.animateTo(0f, motion.fastEffectsSpec())
+            lists[tab.ordinal].toTop()
+            try {
+                pagerState.scrollToPage(tab.ordinal)
+            } finally {
+                // Also when a finger on the pager won over the jump, or the screen would stay empty.
+                // A newer tap keeps its own tab.
+                if (tappedTab == tab) tappedTab = null
+            }
+        } else if (tabAlpha.value < 1f) {
+            tabScale.snapTo(0.97f)
+            launch { tabScale.animateTo(1f, motion.defaultSpatialSpec()) }
+            tabAlpha.animateTo(1f, motion.defaultEffectsSpec())
+        }
+    }
+    // A tab starts at the top again. It goes there once it is out of sight and the new one stands,
+    // so nobody sees it and it takes no time from the fade. A page opened over the tabs changes nothing.
+    LaunchedEffect(Unit) {
+        snapshotFlow { pagerState.settledPage.takeIf { tappedTab == null && tabAlpha.value == 1f && !pagerState.isScrollInProgress } }
+            .filterNotNull()
+            .collect { open -> lists.forEachIndexed { i, list -> if (i != open) list.toTop() } }
+    }
+    fun openTab(tab: TabItem) {
+        if (tab != selectedTab) tappedTab = tab
+    }
+
+    // All three tabs stay composed, or a tap builds a whole one in the middle of its fade. The two out of
+    // sight wait until this page has slid in, whose first frame would otherwise have to build all of them.
+    var composedAhead by remember { mutableIntStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.withResumed {}
+        while (composedAhead < tabs.lastIndex) {
+            composedAhead++
+            withFrameNanos {}
+        }
+    }
 
     // Jump to the tab requested by a launcher shortcut, then clear the request.
     LaunchedEffect(requestedTab) {
         val target = requestedTab ?: return@LaunchedEffect
-        val index = tabs.indexOf(target)
-        if (index >= 0) {
-            pagerState.scrollToPage(index)
-        }
+        pagerState.scrollToPage(target.ordinal)
         onRequestedTabConsumed()
     }
 
-    // Track which container has its action drawer expanded (hoisted for global collapse)
-    var expandedContainerName by rememberSaveable { mutableStateOf<String?>(null) }
-
     // Handle back press - return to Home tab if not already there
     BackHandler(enabled = selectedTab != TabItem.Home) {
-        scope.launch {
-            pagerState.scrollToPage(tabs.indexOf(TabItem.Home))
-        }
+        openTab(TabItem.Home)
     }
 
-    // Track if we've already triggered initial load in this session
-    var hasTriggeredInitialLoad by rememberSaveable { mutableStateOf(false) }
+    // The process that did the initial load. Saved, as Home is composed anew after every page over
+    // it. Not a plain flag: Android brings the page of a killed app back with what was saved, and
+    // the new process has checked nothing yet
+    var loadedBy by rememberSaveable { mutableIntStateOf(0) }
 
     // Initial setup - only runs ONCE per app session
-    // DO NOT use hasTriggeredInitialLoad as a key, because changing it cancels the effect!
+    // DO NOT use loadedBy as a key, because changing it cancels the effect!
     LaunchedEffect(skipInitialRefresh) {
-        if (!hasTriggeredInitialLoad) {
-            hasTriggeredInitialLoad = true
+        if (loadedBy != Process.myPid()) {
+            loadedBy = Process.myPid()
 
             if (!skipInitialRefresh) {
                 // Post-installation: reset and force refresh
@@ -155,20 +240,25 @@ fun MainTabScreen(
         }
     }
 
-    // The card keeps the last settled status through a Checking pass, which is what
-    // stops it flickering during a refresh; the ViewModel already seeds that from the
-    // cached status, so a cold start shows the right card at once.
-    val currentBackendStatus = appStateViewModel.backendStatus
-    var stableDroidspacesStatus by remember { mutableStateOf(currentBackendStatus.toUi()) }
-    LaunchedEffect(currentBackendStatus) {
-        currentBackendStatus.toUi()?.let { stableDroidspacesStatus = it }
+    val backendUpdate = appStateViewModel.backendUpdate
+    val droidspacesStatus = when {
+        !appStateViewModel.isRootAvailable -> DroidspacesStatus.NoRoot
+        backendUpdate == BackendUpdate.Running -> DroidspacesStatus.Updating
+        else -> when (appStateViewModel.backendStatus) {
+            DroidspacesBackendStatus.Checking -> DroidspacesStatus.Checking
+            DroidspacesBackendStatus.NotInstalled -> DroidspacesStatus.NotInstalled
+            DroidspacesBackendStatus.Damaged -> DroidspacesStatus.Damaged
+            // A backend that differs with no failed update behind it was put there by hand, and is left alone
+            DroidspacesBackendStatus.Available, DroidspacesBackendStatus.UpdateAvailable -> when {
+                backendUpdate == BackendUpdate.Failed -> DroidspacesStatus.UpdateFailed
+                !isKernelSupported -> DroidspacesStatus.KernelUnsupported
+                backendUpdate == BackendUpdate.Done && appStateViewModel.installRebootRecommended -> DroidspacesStatus.RestartRecommended
+                backendUpdate == BackendUpdate.Done -> DroidspacesStatus.Updated
+                else -> DroidspacesStatus.Ready
+            }
+        }
     }
-    val droidspacesStatus: DroidspacesStatus = stableDroidspacesStatus ?: DroidspacesStatus.Working
-
-    // UI state from ViewModels
     val isBackendAvailable = appStateViewModel.isBackendAvailable
-    // Only show checking on initial load when we don't have cached status
-    val isChecking = !appStateViewModel.hasCompletedInitialCheck && stableDroidspacesStatus == null
     val containerCount = containerViewModel.containerCount
     val runningCount = containerViewModel.runningCount
 
@@ -194,25 +284,14 @@ fun MainTabScreen(
                 }
                 TabItem.ControlPanel -> {
                     // Control Panel: snappy refresh, but background recovery
-                    val rawList = try {
-                        withContext(Dispatchers.IO) {
-                            com.droidspaces.app.util.ContainerManager.listContainers()
-                        }
-                    } catch (e: java.io.IOException) {
-                        // No answer from the backend: the list on screen stands
-                        return
-                    }
-                    val anyRunning = rawList.any { it.isRunning }
+                    // No answer from the backend: the list on screen stands
+                    if (!containerViewModel.reload()) return
 
-                    if (!anyRunning) {
+                    if (containerViewModel.containerList.none { it.isRunning }) {
                         // Metadata missing for running containers? attempt foreground recovery
                         containerViewModel.scan(showIndicator = true)
                     } else {
-                        // Running containers found, update UI normally (snappy)
-                        withContext(Dispatchers.Main) {
-                            containerViewModel.updateState(rawList)
-                        }
-                        // Then scan in background silently to catch orphans
+                        // Running containers found, so scan in background silently to catch orphans
                         scope.launch {
                             containerViewModel.scan(showIndicator = false)
                         }
@@ -225,154 +304,123 @@ fun MainTabScreen(
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                            indication = null
-                        ) { expandedContainerName = null }
-                    ) {
-                        Icon(
-                            imageVector = DsIcons.Logo,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(24.dp)
-                        )
-                        Text(
-                            text = context.getString(selectedTab.titleResId),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                },
+            DsTopBar(
+                // Home carries the name of the app
+                title = context.getString(if (selectedTab == TabItem.Home) R.string.app_name else selectedTab.titleResId),
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
-                        Icon(imageVector = Icons.Default.Settings, contentDescription = context.getString(R.string.settings))
+                        Icon(Icons.Outlined.Settings, contentDescription = context.getString(R.string.settings))
                     }
-                },
-                windowInsets = WindowInsets.statusBars
+                }
             )
         },
         bottomBar = {
-            // No bottom bar content here to avoid the solid background
+            MainBottomBar(
+                selectedTab = selectedTab,
+                onTabSelected = { tab ->
+                    openTab(tab)
+                }
+            )
         },
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
-        val density = LocalDensity.current
-        // Measured height of the floating bottom bar, system nav inset included.
-        // The tabs draw under it, so anything pinned to their bottom edge offsets
-        // by this. A fixed dp guess fits gesture nav and lands behind the bar on
+        // The tabs draw under the bar, so anything pinned to their bottom edge offsets by its
+        // measured height. A fixed dp guess fits gesture nav and lands behind the bar on
         // three-button nav, whose 48dp inset is much taller.
-        var bottomBarHeight by remember { mutableStateOf(0.dp) }
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                when (tabs[page]) {
-                    TabItem.Home -> {
-                        HomeTabContent(
-                            appUpdate = appStateViewModel.appUpdate,
-                            droidspacesStatus = droidspacesStatus,
-                            backendUpdate = appStateViewModel.backendUpdate,
-                            rebootRecommended = appStateViewModel.installRebootRecommended,
-                            isChecking = isChecking,
+        val bottomBarHeight = innerPadding.calculateBottomPadding()
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .graphicsLayer {
+                    alpha = tabAlpha.value
+                    scaleX = tabScale.value
+                    scaleY = tabScale.value
+                },
+            beyondViewportPageCount = composedAhead
+        ) { page ->
+            when (tabs[page]) {
+                TabItem.Home -> {
+                    HomeTabContent(
+                        appUpdate = appStateViewModel.appUpdate,
+                        droidspacesStatus = droidspacesStatus,
+                        // The counts lead to the other tabs, so they hide when those tabs
+                        // would only show the root or kernel state
+                        showCounts = appStateViewModel.isRootAvailable && isKernelSupported,
+                        onNavigateToInstallation = onNavigateToInstallation,
+                        onNavigateToRootCheck = onNavigateToRootCheck,
+                        onNavigateToRequirements = onNavigateToRequirements,
+                        onNavigateToContainers = { openTab(TabItem.Containers) },
+                        onNavigateToControlPanel = { openTab(TabItem.ControlPanel) },
+                        containerCount = containerCount,
+                        runningCount = runningCount,
+                        onRefresh = { performRefresh(TabItem.Home) },
+                        bottomBarInset = bottomBarHeight,
+                        listState = lists[page]
+                    )
+                }
+
+                TabItem.Containers -> {
+                    PullToRefreshWrapper(onRefresh = { performRefresh(TabItem.Containers) }) {
+                        ContainersScreen(
+                            isVisible = selectedTab == TabItem.Containers,
+                            isBackendAvailable = isBackendAvailable,
                             isRootAvailable = appStateViewModel.isRootAvailable,
                             isKernelSupported = isKernelSupported,
-                            onNavigateToInstallation = onNavigateToInstallation,
-                            onNavigateToContainers = {
-                                scope.launch {
-                                    pagerState.scrollToPage(tabs.indexOf(TabItem.Containers))
-                                }
-                            },
-                            onNavigateToControlPanel = {
-                                scope.launch {
-                                    pagerState.scrollToPage(tabs.indexOf(TabItem.ControlPanel))
-                                }
-                            },
-                            containerCount = containerCount,
-                            runningCount = runningCount,
-                            onRefresh = { performRefresh(TabItem.Home) },
-                            bottomBarInset = bottomBarHeight
+                            onNavigateToInstallation = onNavigateToContainerInstallation,
+                            onNavigateToEditContainer = onNavigateToEditContainer,
+                            onNavigateToContainerDetails = onNavigateToContainerDetails,
+                            containerViewModel = containerViewModel,
+                            bottomBarInset = bottomBarHeight,
+                            listState = lists[page]
                         )
                     }
+                }
 
-                    TabItem.Containers -> {
-                        PullToRefreshWrapper(onRefresh = { performRefresh(TabItem.Containers) }) {
-                            ContainersScreen(
-                                isBackendAvailable = isBackendAvailable,
-                                isRootAvailable = appStateViewModel.isRootAvailable,
-                                isKernelSupported = isKernelSupported,
-                                onNavigateToInstallation = onNavigateToContainerInstallation,
-                                onNavigateToEditContainer = onNavigateToEditContainer,
-                                onNavigateToContainerDetails = onNavigateToContainerDetails,
-                                containerViewModel = containerViewModel,
-                                expandedContainerName = expandedContainerName,
-                                onExpandedContainerNameChange = { expandedContainerName = it },
-                                bottomBarInset = bottomBarHeight
-                            )
-                        }
-                    }
-
-                    TabItem.ControlPanel -> {
-                        PullToRefreshWrapper(onRefresh = { performRefresh(TabItem.ControlPanel) }) {
-                            ControlPanelScreen(
-                                isBackendAvailable = isBackendAvailable,
-                                isRootAvailable = appStateViewModel.isRootAvailable,
-                                isKernelSupported = isKernelSupported,
-                                containerViewModel = containerViewModel,
-                                onNavigateToContainerDetails = onNavigateToContainerDetails,
-                                onNavigateToTerminal = onNavigateToTerminal,
-                                bottomBarInset = bottomBarHeight
-                            )
-                        }
+                TabItem.ControlPanel -> {
+                    PullToRefreshWrapper(onRefresh = { performRefresh(TabItem.ControlPanel) }) {
+                        ControlPanelScreen(
+                            isVisible = selectedTab == TabItem.ControlPanel,
+                            isBackendAvailable = isBackendAvailable,
+                            isRootAvailable = appStateViewModel.isRootAvailable,
+                            isKernelSupported = isKernelSupported,
+                            containerViewModel = containerViewModel,
+                            onNavigateToContainerDetails = onNavigateToContainerDetails,
+                            onNavigateToTerminal = onNavigateToTerminal,
+                            bottomBarInset = bottomBarHeight,
+                            listState = lists[page]
+                        )
                     }
                 }
             }
-
-            // Floating Bottom Bar Overlay
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .onSizeChanged { bottomBarHeight = with(density) { it.height.toDp() } }
-            ) {
-                MainBottomBar(
-                    selectedTab = selectedTab,
-                    onTabSelected = { tab ->
-                        scope.launch {
-                            pagerState.scrollToPage(tabs.indexOf(tab))
-                        }
-                        expandedContainerName = null
-                    }
-                )
-            }
         }
     }
+}
+
+private fun LazyListState.toTop() {
+    if (firstVisibleItemIndex > 0 || firstVisibleItemScrollOffset > 0) requestScrollToItem(0)
 }
 
 @Composable
 private fun HomeTabContent(
     appUpdate: AppUpdateInfo?,
     droidspacesStatus: DroidspacesStatus,
-    backendUpdate: BackendUpdate,
-    rebootRecommended: Boolean,
-    isChecking: Boolean,
-    isRootAvailable: Boolean,
-    isKernelSupported: Boolean,
+    showCounts: Boolean,
     onNavigateToInstallation: () -> Unit,
+    onNavigateToRootCheck: () -> Unit,
+    onNavigateToRequirements: () -> Unit,
     onNavigateToContainers: () -> Unit,
     onNavigateToControlPanel: () -> Unit,
     containerCount: Int,
     runningCount: Int,
     onRefresh: suspend () -> Unit,
-    bottomBarInset: Dp = 0.dp
+    bottomBarInset: Dp,
+    listState: LazyListState
 ) {
     val context = LocalContext.current
-    // Track refresh trigger for SystemInfoCard
+
+    // Goes up after every pull, so the cards read their facts again
     var refreshTrigger by remember { mutableStateOf(0) }
 
     // Taps on a healthy status card do nothing useful, so count them for the
@@ -386,216 +434,103 @@ private fun HomeTabContent(
             refreshTrigger++
         }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = bottomBarInset + 16.dp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset)
         ) {
-            DroidspacesStatusCard(
-                status = droidspacesStatus,
-                backendUpdate = backendUpdate,
-                rebootRecommended = rebootRecommended,
-                version = null,
-                isChecking = isChecking,
-                isRootAvailable = isRootAvailable,
-                refreshTrigger = refreshTrigger,
-                appUpdate = appUpdate,
-                isKernelSupported = isKernelSupported,
-                onClick = {
-                    if (!isRootAvailable || backendUpdate == BackendUpdate.Running) {
-                        // Nothing to tap without root, or while the update runs
-                        return@DroidspacesStatusCard
-                    }
-                    if (droidspacesStatus == DroidspacesStatus.NotInstalled ||
-                        droidspacesStatus == DroidspacesStatus.UpdateAvailable ||
-                        droidspacesStatus == DroidspacesStatus.ModuleMissing
-                    ) {
-                        onNavigateToInstallation()
-                        return@DroidspacesStatusCard
-                    }
-                    if (droidspacesStatus != DroidspacesStatus.Working) return@DroidspacesStatusCard
-                    if (!isKernelSupported) {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.KERNEL_CONFIG_DOC_URL)))
-                        }
-                        return@DroidspacesStatusCard
-                    }
-                    idleTaps++
-                    when (idleTaps) {
-                        5 -> Toast.makeText(context, R.string.easter_egg_warning, Toast.LENGTH_SHORT).show()
-                        10 -> {
-                            idleTaps = 0
-                            Toast.makeText(context, R.string.easter_egg_reward, Toast.LENGTH_SHORT).show()
-                            runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(EASTER_EGG_URL)))
+            item {
+                DroidspacesStatusCard(status = droidspacesStatus, refreshTrigger = refreshTrigger) {
+                    when (droidspacesStatus) {
+                        DroidspacesStatus.NotInstalled, DroidspacesStatus.Damaged, DroidspacesStatus.UpdateFailed -> onNavigateToInstallation()
+                        DroidspacesStatus.NoRoot -> onNavigateToRootCheck()
+                        DroidspacesStatus.KernelUnsupported -> onNavigateToRequirements()
+                        DroidspacesStatus.Ready -> when (++idleTaps) {
+                            5 -> Toast.makeText(context, R.string.easter_egg_warning, Toast.LENGTH_SHORT).show()
+                            10 -> {
+                                idleTaps = 0
+                                Toast.makeText(context, R.string.easter_egg_reward, Toast.LENGTH_SHORT).show()
+                                context.openUrl(EASTER_EGG_URL)
                             }
                         }
+                        else -> {}
                     }
                 }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // The count cards lead to the other tabs, so hide them when those
-            // tabs would only show the root or kernel state.
-            if (isRootAvailable && isKernelSupported) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                // Lands a moment after the app opens, so it unfolds rather than pushing the rest down at once
+                val motion = MaterialTheme.motionScheme
+                AnimatedVisibility(
+                    visible = appUpdate != null,
+                    enter = expandVertically(motion.defaultSpatialSpec(), Alignment.Top) + fadeIn(motion.defaultEffectsSpec()),
+                    exit = shrinkVertically(motion.defaultSpatialSpec(), Alignment.Top) + fadeOut(motion.defaultEffectsSpec())
                 ) {
-                    // Container count card
-                    CountCard(Icons.Default.Layers, MaterialTheme.colorScheme.primary, containerCount, context.getString(R.string.containers), onNavigateToContainers, Modifier.weight(1f))
-
-                    // Running count card
-                    CountCard(Icons.Default.PlayCircle, MaterialTheme.colorScheme.secondary, runningCount, context.getString(R.string.running), onNavigateToControlPanel, Modifier.weight(1f))
+                    appUpdate?.let { AppUpdateCard(it) { context.openUrl(it.releaseUrl) } }
                 }
-
-                Spacer(modifier = Modifier.height(6.dp))
             }
-
-            SystemInfoCard(refreshTrigger = refreshTrigger)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            HelpCard()
-
-            Spacer(modifier = Modifier.height(16.dp))
+            if (showCounts) item {
+                SettingsGroup {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
+                        CountTile(containerCount, context.getString(R.string.containers), onNavigateToContainers, Modifier.weight(1f))
+                        CountTile(runningCount, context.getString(R.string.running), onNavigateToControlPanel, Modifier.weight(1f))
+                    }
+                }
+            }
+            item { SystemInfoCard(refreshTrigger = refreshTrigger) }
+            item {
+                SettingsGroup {
+                    NavRow(
+                        title = context.getString(R.string.help_card_title),
+                        icon = Icons.Outlined.School,
+                        summary = context.getString(R.string.help_card_summary),
+                        external = true,
+                        onClick = { context.openUrl(context.getString(R.string.help_card_url)) }
+                    )
+                }
+            }
         }
     }
 }
 
-/** One of the two 140dp count tiles on Home, leading to the tab it counts. */
+/** One of the two counts on Home, leading to the tab it counts. */
 @Composable
-private fun CountCard(icon: ImageVector, tint: Color, count: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(140.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
-            Column {
-                Text(count.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                Text(
-                    label.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    letterSpacing = 1.sp
+private fun CountTile(count: Int, label: String, onClick: () -> Unit, modifier: Modifier) {
+    Column(modifier.fillMaxHeight().groupRow().clickable(role = Role.Button, onClick = onClick).padding(rowInset(), 16.dp)) {
+        Text(count.toString(), style = MaterialTheme.typography.headlineLarge)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MainBottomBar(selectedTab: TabItem, onTabSelected: (TabItem) -> Unit) {
+    // Null as the label says the same
+    val icon: @Composable (TabItem) -> Unit = { Icon(if (it == selectedTab) it.selectedIcon else it.icon, contentDescription = null) }
+    val label: @Composable (TabItem) -> Unit = {
+        Text(LocalContext.current.getString(it.titleResId), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    val selectedText = MaterialTheme.colorScheme.onSurface
+    if (isShortHeight()) {
+        ShortNavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            TabItem.entries.forEach { tab ->
+                ShortNavigationBarItem(
+                    selected = tab == selectedTab,
+                    onClick = { onTabSelected(tab) },
+                    icon = { icon(tab) },
+                    label = { label(tab) },
+                    colors = ShortNavigationBarItemDefaults.colors(selectedTextColor = selectedText)
+                )
+            }
+        }
+    } else {
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            TabItem.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = tab == selectedTab,
+                    onClick = { onTabSelected(tab) },
+                    icon = { icon(tab) },
+                    label = { label(tab) },
+                    colors = NavigationBarItemDefaults.colors(selectedTextColor = selectedText)
                 )
             }
         }
     }
-}
-
-@Composable
-private fun MainBottomBar(
-    selectedTab: TabItem,
-    onTabSelected: (TabItem) -> Unit
-) {
-    val context = LocalContext.current
-    val tabs = TabItem.entries
-    val selectedIndex = tabs.indexOf(selectedTab)
-    
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.ui.graphics.RectangleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shadowElevation = 0.dp 
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
-                thickness = 1.dp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .height(56.dp)
-            ) {
-                // Background Indicator
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val tabWidth = maxWidth / tabs.size
-                    val offset by androidx.compose.animation.core.animateDpAsState(
-                        targetValue = tabWidth * selectedIndex,
-                        animationSpec = androidx.compose.animation.core.spring(
-                            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioLowBouncy,
-                            stiffness = androidx.compose.animation.core.Spring.StiffnessLow
-                        ),
-                        label = "IndicatorOffset"
-                    )
-
-                    Surface(
-                        modifier = Modifier
-                            .width(tabWidth)
-                            .fillMaxHeight()
-                            .offset(x = offset),
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                    ) {}
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    tabs.forEach { tab ->
-                        val isSelected = selectedTab == tab
-                        val contentColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                            label = "IconColor"
-                        )
-
-                        Surface(
-                            onClick = { onTabSelected(tab) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            color = androidx.compose.ui.graphics.Color.Transparent,
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(if (isSelected) 24.dp else 22.dp),
-                                    tint = contentColor
-                                )
-                                Text(
-                                    text = context.getString(tab.titleResId),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = contentColor,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.navigationBarsPadding())
-        }
-    }
-}
-
-/** The home card's view of the backend; null for Checking, which keeps the last one. */
-private fun DroidspacesBackendStatus.toUi(): DroidspacesStatus? = when (this) {
-    DroidspacesBackendStatus.Checking -> null
-    DroidspacesBackendStatus.Available -> DroidspacesStatus.Working
-    DroidspacesBackendStatus.UpdateAvailable -> DroidspacesStatus.UpdateAvailable
-    DroidspacesBackendStatus.NotInstalled -> DroidspacesStatus.NotInstalled
-    DroidspacesBackendStatus.ModuleMissing -> DroidspacesStatus.ModuleMissing
 }

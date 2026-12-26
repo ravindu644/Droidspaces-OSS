@@ -5,6 +5,8 @@ import android.os.Build
 import android.system.Os
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -18,19 +20,22 @@ object SystemInfoManager {
     private val uname = Os.uname()
     val kernelVersion: String get() = uname.release
     val architecture: String get() = uname.machine
-    val androidVersion = "${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})"
+    val androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
 
     @Volatile private var prefs: PreferencesManager? = null
     @Volatile private var version: String? = null
     @Volatile private var mode: String? = null
 
-    /** What the UI draws first; [refreshSELinuxStatus] corrects it. */
-    @Volatile var cachedSelinuxStatus: String? = null
-        private set
+    /**
+     * The last known SELinux status. Starting a container can change it, so the UI collects
+     * this and keeps no copy; [refreshSELinuxStatus] corrects it for every reader.
+     */
+    val selinuxStatus: StateFlow<String?> get() = _selinuxStatus
+    private val _selinuxStatus = MutableStateFlow<String?>(null)
 
     suspend fun initialize(context: Context) = withContext(Dispatchers.IO) {
         val p = PreferencesManager.getInstance(context).also { prefs = it }
-        if (cachedSelinuxStatus == null) cachedSelinuxStatus = p.cachedSelinuxStatus
+        _selinuxStatus.compareAndSet(null, p.cachedSelinuxStatus)
         HostCapabilities.load(context)
         coroutineScope {
             launch { refreshSELinuxStatus() }
@@ -39,11 +44,10 @@ object SystemInfoManager {
         }
     }
 
-    suspend fun refreshSELinuxStatus(): String = withContext(Dispatchers.IO) {
-        SELinuxChecker.getSELinuxStatus().also {
-            cachedSelinuxStatus = it
-            prefs?.cachedSelinuxStatus = it
-        }
+    suspend fun refreshSELinuxStatus() = withContext(Dispatchers.IO) {
+        val status = SELinuxChecker.getSELinuxStatus()
+        _selinuxStatus.value = status
+        prefs?.cachedSelinuxStatus = status
     }
 
     /**

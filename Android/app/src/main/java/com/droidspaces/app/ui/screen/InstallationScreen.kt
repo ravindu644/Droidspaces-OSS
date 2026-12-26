@@ -36,6 +36,7 @@ private enum class InstallPhase { Installing, Success, Warning, Failed }
 @Composable
 fun InstallationScreen(
     appStateViewModel: AppStateViewModel,
+    isSetupCompleted: Boolean,
     onInstallationComplete: () -> Unit
 ) {
     val context = LocalContext.current
@@ -47,7 +48,7 @@ fun InstallationScreen(
     val rebootRecommended = appStateViewModel.installRebootRecommended
     val kernelUnsupported = HostCapabilities.state.collectAsState().value?.requirementsMet == false
 
-    // The ViewModel outlives this screen and performInstallation() resets the
+    // The ViewModel outlives this screen and install() resets the
     // previous outcome only once the effect below runs, which is after the
     // first frame. Until then, show the loader rather than the stale result.
     var started by rememberSaveable { mutableStateOf(false) }
@@ -73,7 +74,7 @@ fun InstallationScreen(
     // Run the install orchestration (idempotent inside the ViewModel).
     LaunchedEffect(Unit) {
         started = true
-        appStateViewModel.performInstallation()
+        appStateViewModel.install()
     }
 
     Scaffold(

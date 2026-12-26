@@ -17,14 +17,8 @@
     <string name="search">සොයන්න</string>
     <string name="container_singular">කන්ටේනර්</string>
     <string name="running">ධාවනය වේ</string>
-    <string name="backend_checking">Backend: පරීක්ෂා කරමින්...</string>
-    <string name="backend_installed">Backend: ස්ථාපිතයි</string>
-    <string name="backend_update_available">Backend: යාවත්කාලීනයක් පවතී</string>
-    <string name="backend_not_installed">Backend: ස්ථාපනය කර නැත</string>
     <string name="root_unavailable">Root ප්‍රවේශය ලබාගත නොහැක.</string>
-    <string name="grant_root_message">Droidspaces ගවේෂණය කිරීමට Root ප්‍රවේශය ලබා දෙන්න !</string>
     <string name="unknown">හඳුනාගත නොහැක</string>
-    <string name="update_available_message">Backend යාවත්කාලීනයක් පවතී, යාවත්කාලීන කිරීමට මෙතැන ක්ලික් කරන්න</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">Backend එක නැවත ස්ථාපනය කරන්න</string>
     <string name="reinstall_backend_description">Backend එක සහ Boot මොඩියුලය නැවත ස්ථාපනය කරන්න</string>
@@ -66,29 +60,21 @@
     <string name="stopping_container">කන්ටේනරය නවත්වමින්...</string>
     <string name="container_uninstalled_success">%1$s කන්ටේනරය සාර්ථකව අස්ථාපනය කරන ලදී</string>
     <string name="operation_failed">ක්‍රියාව අසාර්ථක විය!</string>
-    <string name="operation_completed_success">ක්‍රියාව සාර්ථකයි !</string>
-    <string name="failure_in_operation">Failure in %1$sing container %2$s</string>
     <string name="uninstall_container_title">කන්ටේනරය අස්ථාපනය කරන්නද?</string>
     <string name="uninstall_container_message">මෙමඟින් \"%1$s\" කන්ටේනරය සහ එහි සියලුම දත්ත ස්ථිරවම මැකී යනු ඇත. මෙම ක්‍රියාව නැවත වෙනස් කළ නොහැක.\n\nකන්ටේනරය ක්‍රියාත්මක වෙමින් පවතී නම්, එය පළමුව නවත්වනු ලැබේ.</string>
     <string name="uninstall">අස්ථාපනය කරන්න</string>
     <string name="cancel">අවලංගු කරන්න</string>
     <string name="view_logs">ලොග් බලන්න</string>
-    <string name="edit_container_configuration">කන්ටේනර් සැකසුම් වෙනස් කරන්න</string>
     <string name="uninstall_container_menu">කන්ටේනරය අස්ථාපනය කරන්න</string>
     <string name="status_running">ධාවනය වේ</string>
     <string name="status_stopped">නවත්වා ඇත</string>
-    <string name="pid_label">PID: %1$d</string>
-    <string name="options_label">විකල්ප: %1$s</string>
     <string name="start">ආරම්භ කරන්න</string>
     <string name="stop">නවත්වන්න</string>
     <string name="restart">ප්‍රතිපණගන්වන්න</string>
-    <string name="ipv6_option">IPv6 නැත</string>
-    <string name="storage_option">ඇන්ඩ්‍රොයිඩ් ආචයනය</string>
-    <string name="hw_option">දාඩාංග</string>
-    <string name="version">අනුවාදය</string>
+    <string name="ipv6_off">IPv6 නැත</string>
+    <string name="hw_access_option">දාඩාංග</string>
     <string name="hostname">සත්කාරක නාමය</string>
     <string name="ip_address">IP ලිපිනය</string>
-    <string name="uptime">ක්‍රියාකාරී කාලය</string>
     <string name="unable_to_read_container_info">කන්ටේනරයේ විස්තර කියවිය නොහැක</string>
     <string name="checking">පරීක්ෂා කරමින්</string>
     <string name="edit_container_title">කන්ටේනරය සංස්කරණය: %1$s</string>
@@ -186,7 +172,6 @@
     <string name="no_static_services">කිසිඳු ස්ථිතික සේවාවක් නොමැත</string>
     <string name="no_masked_services">කිසිඳු maskedසේවාවක් නොමැත</string>
     <string name="kernel">කර්නලය</string>
-    <string name="selinux_status">SELinux තත්ත්වය</string>
     <string name="android_version">Android අනුවාදය</string>
     <string name="architecture">නිර්මාණ ශිල්පය</string>
     <string name="supported_abis">සහාය දක්වන ABI</string>
@@ -200,7 +185,6 @@
     <string name="dismiss">මඟ හරින්න</string>
     <string name="login_command_copied">%1$s පරිශීලකයා සඳහා ලොගින් විධානය පිටපත් කරන ලදී</string>
     <string name="comma">,</string>
-    <string name="gb_size">%1$dGB</string>
     <string name="storage_configuration">ආචයන සැකසුම</string>
     <string name="about_sparse_images">Sparse Images පිළිබඳව</string>
     <string name="sparse_images_recommended">ඔයාගේ Storage එක encrypted නම් හෝ, ඒකේ ගොනු පද්ධතිය F2FS නම්, කන්ටේනර භාවිතා කිරීමේදී විවිඳ ගැටලු මතුවෙන්න පුළුවන්. එවැනි ගැටළු සියල්ලම මඟ හරවා ගන්න පුළුවන් sparse image එකක් ඇතුලේ ඔයාගේ කන්ටේනරය ස්ථාපනය කිරීමෙන්.</string>
@@ -231,14 +215,11 @@
     <string name="select_user_to_enter">කන්ටේනරයට ඇතුළු වීමට පරිශීලකයා තෝරන්න:</string>
     <string name="notification_permission_title">Notifications සඳහා අවසරය</string>
     <string name="notification_permission_rationale">Droidspaces ටර්මිනලය පසුබිමේ ක්‍රියා කරවීම සඳහා මෙම උපාංගයෙන් notification අවසරය අත්‍යාවශ්‍ය වේ. නැතහොත්, ඇන්ඩ්‍රොයිඩ් මගින් ඔබ විවෘත කළ ටර්මිනල වසා දැමීමට ඉඩ ඇත.</string>
-    <string name="migrate_to_sparse_image">Sparse image ක්‍රමයට මාරු වෙන්න</string>
-    <string name="resize_sparse_image">Sparse image එකේ ප්‍රමාණය වෙනස් කරන්න</string>
     <string name="migrate_dialog_title">Sparse image ක්‍රමයට මාරු වෙන්න</string>
     <string name="resize_dialog_title">Sparse image එකේ ප්‍රමාණය වෙනස් කරන්න</string>
     <string name="migrate_dialog_message">මෙහිදී, ඔබගේ \"%1$s\" කන්ටේනරය, ඇන්ඩ්‍රොයිහි /data ෆෝල්ඩරයේ සෘජුවම ගබඩා කරනවා වෙනුවට, තනි img ගොනුවක් තුළ ගබඩා කෙරේ. ක්‍රියාවලිය සිදුවන අතරතුර බාධා කළහොත් විනාශකාරී විය හැක.</string>
     <string name="resize_dialog_message">මෙහිදී, \"%1$s\" කන්ටේනරයේ sparse image එකෙහි ප්‍රමාණය වෙනස් කෙරේ. ප්‍රමාණය වැඩි කිරීම හැකිලීමට වඩා ආරක්ෂිත වේ. මෙය සිදු කිරීමට පෙර, කරුණාකර ඔබගේ දත්ත backup කර ගන්න.</string>
     <string name="help_card_title">Droidspaces වලට අලුත් ද?</string>
-    <string name="help_card_message">ඔබේ පළමු Linux කන්ටේනරය සකසන්නේ කෙසේදැයි ඉගෙන ගැනීමට මෙතන ක්ලික් කරන්න!</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="reboot_recommended">SELinux නීති ක්රියාත්මක කිරීම සහ boot වීමේදී daemon ආරම්භ කිරීම සඳහා ඔබගේ උපාංගය restart කිරීම නිර්දේශ කෙරේ.</string>
     <string name="app_name" translatable="false">Droidspaces</string>
