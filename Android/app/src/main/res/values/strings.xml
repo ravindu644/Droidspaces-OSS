@@ -55,6 +55,11 @@
     <string name="backend_installed">Backend: Installed</string>
     <string name="backend_update_available">Backend: Update available</string>
     <string name="backend_not_installed">Backend: Not installed</string>
+    <string name="running_for">Running for %1$s</string>
+    <string name="duration_days_hours">%1$d d %2$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_seconds">%1$d s</string>
 
     <!-- Backend Status Card -->
     <string name="root_unavailable">Root access is unavailable</string>
@@ -151,8 +156,10 @@
     <string name="uninstall">Uninstall</string>
     <string name="type_container_name_to_confirm">Type the container name exactly to confirm:</string>
     <string name="cancel">Cancel</string>
+    <string name="remove">Remove</string>
     <string name="view_logs">View logs</string>
     <string name="edit_container_configuration">Edit Container Configuration</string>
+    <string name="more_options_for">More options for %1$s</string>
     <string name="uninstall_container_menu">Uninstall container</string>
 
     <!-- Container Card -->
@@ -182,8 +189,6 @@
     <string name="no_options_enabled">No additional options enabled</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="container_info">Container Info</string>
-    <string name="distribution">Distribution</string>
     <string name="version">Version</string>
     <string name="summary_turned_on">Turned on</string>
     <string name="summary_limits">Limits</string>
@@ -198,13 +203,18 @@
     <string name="ip_address">IP address</string>
     <string name="uptime">Uptime</string>
     <string name="unable_to_read_container_info">Unable to read container information</string>
-    <string name="disk_usage">Disk Usage</string>
-    <string name="disk_usage_used_of_total">%1$s / %2$s used</string>
-    <string name="disk_usage_calculating">Calculating…</string>
-    <string name="systemd">Systemd</string>
+    <string name="usage">Usage</string>
+    <string name="details">Details</string>
+    <string name="cpu_label">CPU</string>
+    <string name="disk">Disk</string>
+    <string name="login_user">Login user</string>
+    <string name="services_running">%1$d running</string>
+    <string name="anland_desktop">Anland desktop</string>
+    <string name="anland_desktop_summary">Linux apps on this screen</string>
+    <string name="console">Console</string>
+    <string name="console_summary">Boot messages and login</string>
+    <string name="detach">Detach</string>
     <string name="checking">Checking</string>
-    <string name="not_available">Not Available</string>
-    <string name="manage">Manage</string>
 
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Edit container: %1$s</string>
@@ -230,7 +240,6 @@
     <string name="run_at_boot_description">Start container on boot</string>
     <string name="enable_anland">Anland display</string>
     <string name="enable_anland_description">Show a Wayland desktop in the Anland app</string>
-    <string name="launch_anland_window">Launch</string>
     <string name="anland_not_installed">Not available. Needs the Anland 5.x app installed. Anland 6.x is not supported.</string>
     <string name="anland_needs_gpu">Needs GPU access or Hardware access.</string>
     <string name="anland_needs_android_11">Not available. Anland needs Android 11 or newer.</string>
@@ -274,6 +283,7 @@
     <string name="limit_pin">Pin to cores</string>
     <string name="limit_pin_off">Runs on any core</string>
     <string name="limit_pin_value">Cores %1$s</string>
+    <string name="limit_pin_range">%1$s to %2$s</string>
     <string name="limit_pin_intro">Pick which cores the container runs on. Limit CPU sets how much time it gets, this sets where. A higher clock means a bigger core. With none picked, it runs on any core.</string>
     <string name="limit_pin_core">Core %1$d</string>
     <string name="limit_pin_clock">Up to %1$s GHz</string>
@@ -289,8 +299,8 @@
     <string name="disable_ipv6_forced">Held on. This kernel has no IPv6 NAT (CONFIG_IP6_NF_NAT), so NAT containers are IPv4 only.</string>
     <string name="memory_kb">%1$s KB</string>
     <string name="memory_mb">%1$d MB</string>
-    <string name="memory_mb_decimal">%1$s MB</string>
     <string name="memory_gb">%1$s GB</string>
+    <string name="used_of_total">%1$s of %2$s</string>
     <plurals name="cpu_cores">
         <item quantity="one">%1$s core</item>
         <item quantity="other">%1$s cores</item>
@@ -510,25 +520,18 @@
     <!-- Control Panel Screen -->
     <string name="no_containers_running">No containers running</string>
     <string name="start_container_first">Start a container first to see it here</string>
-    <string name="cpu_usage_label">CPU Usage</string>
-    <string name="ram_usage_label">RAM Usage</string>
     <string name="cpu_percent_label">%1$.1f%%</string>
-    <string name="ram_used_label">%1$s (%2$.1f%%)</string>
-    <string name="ram_used_of_limit_label">%1$s / %2$s (%3$.0f%%)</string>
-    <string name="sessions_running_plural">%1$d sessions running · tap to restore</string>
-    <string name="session_running_singular">1 session running · tap to restore</string>
 
     <!-- Systemd Screen -->
     <string name="systemd_services">Systemd services</string>
     <string name="openwrt_services">OpenWrt services</string>
-    <string name="openwrt">OpenWrt</string>
     <string name="openrc_services">OpenRC services</string>
-    <string name="openrc">OpenRC</string>
     <string name="runit_services">Runit services</string>
-    <string name="runit">runit</string>
     <string name="init_system">Init system</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit not available</string>
     <string name="init_system_not_available_desc">This container does not have systemd, OpenWrt/procd, runit, or OpenRC installed</string>
+    <string name="no_answer">No answer</string>
+    <string name="no_answer_description">%1$s didn\'t answer in time. It may be busy or still starting.</string>
     <string name="fetching_services">Fetching services...</string>
     <string name="fetching_distros">Fetching distros from the rootfs repo...</string>
 
@@ -536,18 +539,23 @@
     <string name="enabled_legend">Enabled</string>
     <string name="disabled_legend">Disabled</string>
     <string name="static_legend">Static</string>
-    <string name="abnormal_legend">Abnormal</string>
+    <string name="running_not_enabled_legend">Running, not enabled</string>
     <string name="unknown_legend">Unknown</string>
     <string name="masked_legend">Masked</string>
     <string name="all_legend">All</string>
+    <string name="state_stopped_enabled">Stopped, enabled</string>
+    <string name="state_stopped_disabled">Stopped, disabled</string>
+    <string name="state_stopped_static">Stopped, static</string>
+    <string name="state_with_description">%1$s, %2$s</string>
+    <string name="state_not_at_boot">Doesn\'t run at boot</string>
+    <string name="state_running_not_at_boot">Running, doesn\'t run at boot</string>
     <string name="unmask">Unmask</string>
     <string name="template_needs_instance">Template, needs an instance to start</string>
     <string name="enable_service">Enable</string>
     <string name="disable_service">Disable</string>
-    <string name="restart_service">Restart service</string>
-    <string name="toggle_run_at_boot">Toggle run-at-boot</string>
-    <string name="reload_service">Reload service</string>
-    <string name="mask_service">Mask service</string>
+    <string name="dont_run_at_boot">Don\'t run at boot</string>
+    <string name="reload">Reload</string>
+    <string name="mask">Mask</string>
     <string name="inspect_unit">Inspect unit</string>
     <string name="edit_override">Edit override</string>
     <string name="property_description">Description</string>
@@ -561,7 +569,10 @@
     <string name="property_started_at">Started at</string>
     <string name="property_restart_policy">Restart policy</string>
     <string name="property_memory">Memory</string>
-    <string name="property_cpu_time">CPU Time (ns)</string>
+    <string name="property_cpu">CPU time</string>
+    <string name="cpu_time_ms">%1$s ms</string>
+    <string name="cpu_time_s">%1$s s</string>
+    <string name="reading_unit">Reading the unit...</string>
     <string name="unit_detail_load_error_title">Couldn\'t load unit details</string>
     <string name="unit_detail_load_error_message">The unit may no longer exist, or the container may be unreachable.</string>
     <string name="fetching_logs">Fetching logs...</string>
@@ -576,6 +587,9 @@
     <string name="override_saved">Override saved. Restart the unit to apply the change.</string>
     <string name="failed_to_save_override">Failed to save override</string>
     <string name="override_removed">Override removed.</string>
+    <string name="remove_override_title">Remove this override?</string>
+    <string name="remove_override_body">%1$s goes back to its own settings. The text of the override is gone after that.</string>
+    <string name="discard_override_body">What you changed in this override has not been saved yet.</string>
     <string name="failed_to_remove_override">Failed to remove override</string>
     <string name="failed_to_load_override">Could not read the override, the container did not answer</string>
     <string name="edit_override_title">Edit override · %1$s</string>
@@ -584,17 +598,44 @@
     <string name="override_placeholder">[Service]\nEnvironment=FOO=bar</string>
     <string name="saving_override">Saving override…</string>
     <string name="applying_override">Applying override…</string>
-    <string name="action_successful">%1$s %2$s successful</string>
-    <string name="failed_to_action">Failed to %1$s %2$s</string>
+    <string name="service_start_running">Starting %1$s...</string>
+    <string name="service_start_done">%1$s started</string>
+    <string name="service_start_failed">Couldn\'t start %1$s</string>
+    <string name="service_stop_running">Stopping %1$s...</string>
+    <string name="service_stop_done">%1$s stopped</string>
+    <string name="service_stop_failed">Couldn\'t stop %1$s</string>
+    <string name="service_restart_running">Restarting %1$s...</string>
+    <string name="service_restart_done">%1$s restarted</string>
+    <string name="service_restart_failed">Couldn\'t restart %1$s</string>
+    <string name="service_reload_running">Reloading %1$s...</string>
+    <string name="service_reload_done">%1$s reloaded</string>
+    <string name="service_reload_failed">Couldn\'t reload %1$s</string>
+    <string name="service_enable_running">Enabling %1$s...</string>
+    <string name="service_enable_done">%1$s enabled</string>
+    <string name="service_enable_failed">Couldn\'t enable %1$s</string>
+    <string name="service_disable_running">Disabling %1$s...</string>
+    <string name="service_disable_done">%1$s disabled</string>
+    <string name="service_disable_failed">Couldn\'t disable %1$s</string>
+    <string name="service_mask_running">Masking %1$s...</string>
+    <string name="service_mask_done">%1$s masked</string>
+    <string name="service_mask_failed">Couldn\'t mask %1$s</string>
+    <string name="service_unmask_running">Unmasking %1$s...</string>
+    <string name="service_unmask_done">%1$s unmasked</string>
+    <string name="service_unmask_failed">Couldn\'t unmask %1$s</string>
+    <string name="service_boot_on_running">Setting %1$s to run at boot...</string>
+    <string name="service_boot_on_done">%1$s runs at boot now</string>
+    <string name="service_boot_on_failed">Couldn\'t set %1$s to run at boot</string>
+    <string name="service_boot_off_running">Setting %1$s not to run at boot...</string>
+    <string name="service_boot_off_done">%1$s doesn\'t run at boot any more</string>
+    <string name="service_boot_off_failed">Couldn\'t change %1$s</string>
     <string name="error_unknown">Error: %1$s</string>
-    <string name="actioning_service">%1$sing %2$s...</string>
     <string name="no_services_found">No services found</string>
     <string name="repo_not_found_in_repo">\"%1$s\" not found in the repository</string>
     <string name="no_running_services">No running services</string>
     <string name="no_enabled_services">No enabled services</string>
     <string name="no_disabled_services">No disabled services</string>
     <string name="no_static_services">No static services</string>
-    <string name="no_abnormal_services">No abnormal services</string>
+    <string name="no_running_not_enabled_services">Nothing runs without being enabled</string>
     <string name="no_unknown_services">No services with unknown state</string>
     <string name="no_masked_services">No masked services</string>
 
@@ -620,14 +661,10 @@
     <string name="no_output_available">No output available</string>
     <string name="dismiss">Dismiss</string>
     <string name="please_wait_hint">Please wait while we process your request...</string>
-    <string name="available_users">Available Users</string>
 
     <!-- Container Users Card -->
     <string name="login_command_copied">Login command copied for user %1$s</string>
-    <string name="refresh_users">Refresh users</string>
-    <string name="no_local_users_found">No local users found</string>
-    <string name="select_user">Select User</string>
-    <string name="copy_login">Copy login</string>
+    <string name="copy_login_command">Copy login command for %1$s</string>
 
     <!-- Process List Screen -->
 
@@ -691,9 +728,11 @@
     <!-- Terminal -->
     <string name="terminal">Terminal</string>
     <string name="restore">Restore</string>
-    <string name="terminal_card_desc">Open an interactive shell inside this container</string>
+    <string name="terminal_summary">An interactive shell</string>
     <string name="open">Open</string>
     <string name="open_terminal">Open terminal</string>
+    <string name="terminal_new_tab">New tab</string>
+    <string name="terminal_close_tab">Close %1$s</string>
     <string name="select_user_to_enter">Select the user to enter the container as:</string>
 
     <!-- Notification Permission -->
@@ -704,9 +743,9 @@
 
     <!-- Terminal Session Notification -->
     <string name="notification_title">Droidspaces Terminal</string>
-    <string name="notification_action_exit">EXIT</string>
-    <string name="notification_wakelock_on">Wake lock: ON</string>
-    <string name="notification_wakelock_off">Wake lock: OFF</string>
+    <string name="notification_end_sessions">End sessions</string>
+    <string name="notification_keep_awake">Keep awake</string>
+    <string name="notification_let_sleep">Let sleep</string>
     <string name="notification_channel_name">Terminal Sessions</string>
     <string name="notification_channel_desc">Active container terminal sessions</string>
     <string name="migrate_to_sparse_image">Migrate to a sparse image</string>

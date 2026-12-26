@@ -2,11 +2,19 @@ package com.droidspaces.app.ui.terminal.virtualkeys;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.SuperscriptSpan;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -129,8 +137,8 @@ public final class VirtualKeysView extends GridLayout {
    * #DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR}.
    */
   private int mButtonActiveBackgroundColor;
-  /** Defines whether text for the extra keys button should be all capitalized automatically. */
-  private boolean mButtonTextAllCaps = true;
+  /** The font of the keys, or null for the system's. */
+  @Nullable private Typeface mTypeface;
   /**
    * Defines the duration in milliseconds before a press turns into a long press. The default
    * duration used is the one returned by a call to {@link ViewConfiguration#getLongPressTimeout()}
@@ -228,29 +236,50 @@ public final class VirtualKeysView extends GridLayout {
             .collect(Collectors.toSet());
   }
 
-  /** Get {@link #mButtonTextColor}. */
-  public int getButtonTextColor() {
-    return mButtonTextColor;
+  /** Set the font of the keys. Takes effect with the next {@link #reload}. */
+  public void setTypeface(@Nullable Typeface typeface) {
+    mTypeface = typeface;
   }
 
-  /** Set {@link #mButtonTextColor}; Kotlin writes it as `buttonTextColor = x`. */
-  public void setButtonTextColor(int buttonTextColor) {
-    mButtonTextColor = buttonTextColor;
+  /** What every key looks like, in the row and as a popup: 14sp where it fits, in words and not in capitals. */
+  private void styleKey(Button button, CharSequence text) {
+    button.setText(text);
+    button.setAllCaps(false);
+    button.setMaxLines(1);
+    // Smaller on a narrow screen or with a large font, where "Home" is wider than its key
+    DisplayMetrics screen = getResources().getDisplayMetrics();
+    float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14, screen);
+    button.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.min(size, screen.widthPixels / 7f / 3));
+    if (mTypeface != null) button.setTypeface(mTypeface);
+    button.setPadding(0, 0, 0, 0);
   }
 
-  /** Get {@link #mButtonActiveTextColor}. */
-  public int getButtonActiveTextColor() {
-    return mButtonActiveTextColor;
+  /** A held key, and a Ctrl or Alt that is on, are filled and fully round. The others are plain. */
+  void paintKey(View key, boolean active) {
+    GradientDrawable fill = new GradientDrawable();
+    fill.setColor(active ? mButtonActiveBackgroundColor : mButtonBackgroundColor);
+    fill.setCornerRadius(key.getResources().getDisplayMetrics().density * 100); // clamped to half the key
+    key.setBackground(fill);
+    ((Button) key).setTextColor(active ? mButtonActiveTextColor : mButtonTextColor);
   }
 
-  /** Get {@link #mButtonBackgroundColor}. */
-  public int getButtonBackgroundColor() {
-    return mButtonBackgroundColor;
+  /** The finger is gone. A Ctrl or Alt that was held long enough to lock stays filled. */
+  private void releaseKey(View key, VirtualKeyButton buttonInfo) {
+    paintKey(
+        key,
+        isSpecialButton(buttonInfo)
+            && mSpecialButtons.get(SpecialButton.valueOf(buttonInfo.getKey())).isActive);
   }
 
-  /** Get {@link #mButtonActiveBackgroundColor}. */
-  public int getButtonActiveBackgroundColor() {
-    return mButtonActiveBackgroundColor;
+  /** A key's own sign, and small in its upper corner the one that a swipe up types. */
+  private static CharSequence keyText(VirtualKeyButton buttonInfo) {
+    if (buttonInfo.getPopup() == null) return buttonInfo.getDisplay();
+    SpannableString text =
+        new SpannableString(buttonInfo.getDisplay() + "\u2009" + buttonInfo.getPopup().getDisplay());
+    int second = buttonInfo.getDisplay().length() + 1;
+    text.setSpan(new SuperscriptSpan(), second, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    text.setSpan(new RelativeSizeSpan(0.75f), second, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    return text;
   }
 
   /** Set {@link #mLongPressTimeout}. */
@@ -304,10 +333,9 @@ public final class VirtualKeysView extends GridLayout {
           button = new Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
         }
 
-        button.setText(buttonInfo.getDisplay());
-        button.setTextColor(mButtonTextColor);
-        button.setAllCaps(mButtonTextAllCaps);
-        button.setPadding(0, 0, 0, 0);
+        styleKey(button, keyText(buttonInfo));
+        button.setContentDescription(buttonInfo.getDisplay());
+        releaseKey(button, buttonInfo);
 
         button.setOnClickListener(
             view -> {
@@ -319,7 +347,7 @@ public final class VirtualKeysView extends GridLayout {
             (view, event) -> {
               switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                  view.setBackgroundColor(mButtonActiveBackgroundColor);
+                  paintKey(view, true);
                   // Start long press scheduled executors which will be stopped in
                   // next MotionEvent
                   startScheduledExecutors(view, buttonInfo, button);
@@ -330,23 +358,23 @@ public final class VirtualKeysView extends GridLayout {
                     // Show popup on swipe up
                     if (mPopupWindow == null && event.getY() < 0) {
                       stopScheduledExecutors();
-                      view.setBackgroundColor(mButtonBackgroundColor);
+                      paintKey(view, false);
                       showPopup(view, buttonInfo.getPopup());
                     }
                     if (mPopupWindow != null && event.getY() > 0) {
-                      view.setBackgroundColor(mButtonActiveBackgroundColor);
+                      paintKey(view, true);
                       dismissPopup();
                     }
                   }
                   return true;
 
                 case MotionEvent.ACTION_CANCEL:
-                  view.setBackgroundColor(mButtonBackgroundColor);
+                  releaseKey(view, buttonInfo);
                   stopScheduledExecutors();
                   return true;
 
                 case MotionEvent.ACTION_UP:
-                  view.setBackgroundColor(mButtonBackgroundColor);
+                  releaseKey(view, buttonInfo);
                   stopScheduledExecutors();
                   // If ACTION_UP up was not from a repetitive key or was with a
                   // key with a popup
@@ -476,18 +504,15 @@ public final class VirtualKeysView extends GridLayout {
       if (button == null) return;
     } else {
       button = new Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
-      button.setTextColor(mButtonTextColor);
     }
-    button.setText(extraButton.getDisplay());
-    button.setAllCaps(mButtonTextAllCaps);
-    button.setPadding(0, 0, 0, 0);
+    styleKey(button, extraButton.getDisplay());
     button.setMinHeight(0);
     button.setMinWidth(0);
     button.setMinimumWidth(0);
     button.setMinimumHeight(0);
     button.setWidth(width);
     button.setHeight(height);
-    button.setBackgroundColor(mButtonActiveBackgroundColor);
+    paintKey(button, true);
     mPopupWindow = new PopupWindow(this);
     mPopupWindow.setWidth(LayoutParams.WRAP_CONTENT);
     mPopupWindow.setHeight(LayoutParams.WRAP_CONTENT);
@@ -513,7 +538,6 @@ public final class VirtualKeysView extends GridLayout {
     if (state == null) return null;
     state.setIsCreated(true);
     Button button = new Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
-    button.setTextColor(state.isActive ? mButtonActiveTextColor : mButtonTextColor);
     if (needUpdate) {
       state.buttons.add(button);
     }

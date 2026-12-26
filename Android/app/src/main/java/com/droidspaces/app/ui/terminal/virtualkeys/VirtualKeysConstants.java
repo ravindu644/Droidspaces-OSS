@@ -54,62 +54,22 @@ public class VirtualKeysConstants {
       Arrays.asList("UP", "DOWN", "LEFT", "RIGHT", "BKSP", "DEL");
   public static class VirtualKeyDisplayMap extends HashMap<String, String> {}
 
-  /*
-   * Multiple maps are available to quickly change
-   * the style of the keys.
-   */
-
-  public static class EXTRA_KEY_DISPLAY_MAPS {
-    /** Keys are displayed in a natural looking way, like "→" for "RIGHT" */
-    public static final VirtualKeyDisplayMap CLASSIC_ARROWS_DISPLAY =
-        new VirtualKeyDisplayMap() {
-          {
-            // classic arrow keys (for ◀ ▶ ▲ ▼ @see arrowVariationDisplay)
-            put("LEFT", "←"); // U+2190 ← LEFTWARDS ARROW
-            put("RIGHT", "→"); // U+2192 → RIGHTWARDS ARROW
-            put("UP", "↑"); // U+2191 ↑ UPWARDS ARROW
-            put("DOWN", "↓"); // U+2193 ↓ DOWNWARDS ARROW
-          }
-        };
-
-    public static final VirtualKeyDisplayMap WELL_KNOWN_CHARACTERS_DISPLAY =
-        new VirtualKeyDisplayMap() {
-          {
-            // well known characters // https://en.wikipedia.org/wiki/{Enter_key,
-            // Tab_key,
-            // Delete_key}
-            put("ENTER", "↲"); // U+21B2 ↲ DOWNWARDS ARROW WITH TIP LEFTWARDS
-            put("TAB", "↹"); // U+21B9 ↹ LEFTWARDS ARROW TO BAR OVER RIGHTWARDS ARROW TO
-            // BAR
-            put("BKSP", "⌫"); // U+232B ⌫ ERASE TO THE LEFT sometimes seen and easy to
-            // understand
-            put("DEL", "⌦"); // U+2326 ⌦ ERASE TO THE RIGHT not well known but easy to
-            // understand
-            put("DRAWER", "☰"); // U+2630 ☰ TRIGRAM FOR HEAVEN not well known but easy to
-            // understand
-            put("KEYBOARD", "⌨"); // U+2328 ⌨ KEYBOARD not well known but easy to understand
-            put("PASTE", "⎘"); // U+2398
-          }
-        };
-
-    public static final VirtualKeyDisplayMap NICER_LOOKING_DISPLAY =
-        new VirtualKeyDisplayMap() {
-          {
-            // nicer looking for most cases
-            put("-", "―"); // U+2015 ― HORIZONTAL BAR
-          }
-        };
-
-    /** Some classic symbols everybody knows */
-    public static final VirtualKeyDisplayMap DEFAULT_CHAR_DISPLAY =
-        new VirtualKeyDisplayMap() {
-          {
-            putAll(CLASSIC_ARROWS_DISPLAY);
-            putAll(WELL_KNOWN_CHARACTERS_DISPLAY);
-            putAll(NICER_LOOKING_DISPLAY);
-            // all other characters are displayed as themselves
-          }
-        };
-  }
-
+  /** How a key is written, for every key that is not written as itself. */
+  public static final VirtualKeyDisplayMap DISPLAY =
+      new VirtualKeyDisplayMap() {
+        {
+          put("ESC", "Esc");
+          put("TAB", "Tab");
+          put("CTRL", "Ctrl");
+          put("ALT", "Alt");
+          put("HOME", "Home");
+          put("END", "End");
+          put("PGUP", "PgUp");
+          put("PGDN", "PgDn");
+          put("LEFT", "\u2190");
+          put("RIGHT", "\u2192");
+          put("UP", "\u2191");
+          put("DOWN", "\u2193");
+        }
+      };
 }

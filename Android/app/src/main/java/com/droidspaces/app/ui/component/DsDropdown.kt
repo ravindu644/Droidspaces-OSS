@@ -1,11 +1,6 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -67,18 +62,10 @@ fun <T> DsDropdown(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         ) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(displayName(option), style = MaterialTheme.typography.bodyLarge) },
-                    onClick = {
-                        onSelect(option)
-                        expanded = false
-                    },
-                    // Filled as well as ticked, as in DsMenu. The slot stays, so every text starts on one line
-                    modifier = if (option == menuSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier,
-                    leadingIcon = {
-                        if (option == menuSelected) Icon(Icons.Outlined.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
-                    }
-                )
+                PickMenuItem(displayName(option), option == menuSelected, MaterialTheme.typography.bodyLarge) {
+                    onSelect(option)
+                    expanded = false
+                }
             }
         }
     }

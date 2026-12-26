@@ -49,6 +49,7 @@ import com.droidspaces.app.ui.screen.OverrideEditorScreen
 import com.droidspaces.app.ui.screen.ProcdScreen
 import com.droidspaces.app.ui.screen.OpenRCScreen
 import com.droidspaces.app.ui.screen.RunitScreen
+import com.droidspaces.app.ui.screen.ContainerConsoleScreen
 import com.droidspaces.app.ui.screen.ContainerTerminalScreen
 import com.droidspaces.app.ui.viewmodel.ContainerInstallationViewModel
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
@@ -134,6 +135,9 @@ sealed class Screen(val route: String) {
         fun createRoute(containerName: String) = "runit/${Uri.encode(containerName)}"
     }
 
+    data object Console : Screen("console/{containerName}") {
+        fun createRoute(containerName: String) = "console/${Uri.encode(containerName)}"
+    }
     data object Terminal : Screen("terminal/{containerName}") {
         fun createRoute(containerName: String) = "terminal/${Uri.encode(containerName)}"
     }
@@ -650,6 +654,9 @@ fun DroidspacesNavigation(
                                 navController.navigate(Screen.Runit.createRoute(containerName))
                         }
                     },
+                    onNavigateToConsole = {
+                        navController.navigate(Screen.Console.createRoute(containerName))
+                    },
                     onNavigateToTerminal = {
                         navController.navigate(Screen.Terminal.createRoute(containerName))
                     }
@@ -722,6 +729,13 @@ fun DroidspacesNavigation(
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             RunitScreen(
                 containerName = containerName,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.Console.route) { backStackEntry ->
+            ContainerConsoleScreen(
+                containerName = backStackEntry.arguments?.getString("containerName") ?: "",
                 onNavigateBack = { navController.popBackStack() }
             )
         }

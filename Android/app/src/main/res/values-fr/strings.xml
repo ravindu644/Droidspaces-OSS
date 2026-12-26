@@ -87,17 +87,12 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">Stockage</string>
     <string name="hw_option">HW</string>
-    <string name="container_info">Infos du conteneur</string>
-    <string name="distribution">Distribution</string>
     <string name="version">Version</string>
     <!-- Container Details Screen -->
     <string name="hostname">Nom d\'hôte</string>
     <string name="ip_address">Adresse IP</string>
     <string name="unable_to_read_container_info">Impossible de lire les informations du conteneur</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">Vérification</string>
-    <string name="not_available">Indisponible</string>
-    <string name="manage">Gérer</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Modifier le conteneur : %1$s</string>
     <string name="container_is_running">Le conteneur est en cours d\'exécution</string>
@@ -140,7 +135,6 @@
     <!-- Systemd Screen -->
     <string name="systemd_services">Services systemd</string>
     <string name="openrc_services">Services OpenRC</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Système d\'Init</string>
     <string name="init_system_not_available">Systemd/OpenRC non disponible</string>
     <string name="init_system_not_available_desc">Ce conteneur n\'a pas systemd ou OpenRC installé</string>
@@ -149,24 +143,17 @@
     <string name="enabled_legend">Activé</string>
     <string name="disabled_legend">Désactivé</string>
     <string name="static_legend">Anormal</string>
-    <string name="abnormal_legend">Anormal</string>
     <string name="masked_legend">Masqué</string>
     <string name="all_legend">Tous</string>
     <string name="unmask">Unmask</string>
     <string name="enable_service">Activer</string>
     <string name="disable_service">Désactiver</string>
-    <string name="restart_service">Redémarrer le service</string>
-    <string name="mask_service">Masquer le service</string>
-    <string name="action_successful">%1$s %2$s réussi</string>
-    <string name="failed_to_action">Échec de %1$s %2$s</string>
     <string name="error_unknown">Erreur : %1$s</string>
-    <string name="actioning_service" translatable="false">%1$sing %2$s...</string>
     <string name="no_services_found">Aucun service trouvé</string>
     <string name="no_running_services">Aucun service en cours</string>
     <string name="no_enabled_services">Aucun service activé</string>
     <string name="no_disabled_services">Aucun service désactivé</string>
     <string name="no_static_services">Aucun service anormal</string>
-    <string name="no_abnormal_services">Aucun service anormal</string>
     <string name="no_masked_services">Aucun service masqué</string>
     <!-- System Info Card -->
     <string name="kernel">Noyau</string>
@@ -184,13 +171,8 @@
     <string name="operation_failed_title">Opération échouée</string>
     <string name="no_output_available">Aucune sortie disponible</string>
     <string name="dismiss">Fermer</string>
-    <string name="available_users">Utilisateurs disponibles</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">Commande de connexion copiée pour l\'utilisateur %1$s</string>
-    <string name="refresh_users">Actualiser les utilisateurs</string>
-    <string name="no_local_users_found">Aucun utilisateur local trouvé</string>
-    <string name="select_user">Sélectionner un utilisateur</string>
-    <string name="copy_login">Copier la connexion</string>
     <!-- Process List Screen -->
 
     <!-- Common -->

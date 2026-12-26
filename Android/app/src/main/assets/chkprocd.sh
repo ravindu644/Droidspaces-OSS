@@ -1,7 +1,6 @@
 #!/bin/sh
 # chkprocd.sh - OpenWrt/procd service query tool
-# Output format for --all:
-#   name|description|enabled|running
+# Output, one line per service: name|enabled|running|description
 # where enabled is enabled/disabled and running is running/stopped/unknown.
 
 INITD_DIR="/etc/init.d"
@@ -66,21 +65,13 @@ _running_state() {
     echo unknown
 }
 
-case "$1" in
-    --all)
-        for svc in $(_all_services); do
-            desc=$(_get_desc "$svc")
-            if _is_enabled "$svc"; then
-                enabled="enabled"
-            else
-                enabled="disabled"
-            fi
-            running=$(_running_state "$svc")
-            echo "${svc}|${desc}|${enabled}|${running}"
-        done
-        ;;
-    *)
-        echo "usage: $0 --all" >&2
-        exit 2
-        ;;
-esac
+for svc in $(_all_services); do
+    desc=$(_get_desc "$svc")
+    if _is_enabled "$svc"; then
+        enabled="enabled"
+    else
+        enabled="disabled"
+    fi
+    running=$(_running_state "$svc")
+    echo "${svc}|${enabled}|${running}|${desc}"
+done

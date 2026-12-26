@@ -83,6 +83,7 @@
     <string name="uninstall_container_message">Questo eliminerà definitivamente il contenitore \"%1$s\" e tutti i suoi dati. Questa azione non può essere annullata.\n\nSe il contenitore è in esecuzione, verrà prima arrestato.</string>
     <string name="uninstall">Disinstalla</string>
     <string name="cancel">Annulla</string>
+    <string name="remove">Rimuovere</string>
     <string name="view_logs">Visualizza log</string>
     <string name="edit_container_configuration">Modifica configurazione contenitore</string>
     <string name="uninstall_container_menu">Disinstalla Contenitore</string>
@@ -102,18 +103,13 @@
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Percorso di installazione</string>
     <string name="no_options_enabled">Nessuna opzione aggiuntiva abilitata</string>
-    <string name="container_info">Info contenitore</string>
-    <string name="distribution">Distribuzione</string>
     <string name="version">Versione</string>
     <!-- Container Details Screen -->
     <string name="hostname">Hostname</string>
     <string name="ip_address">Indirizzo IP</string>
     <string name="uptime">Uptime</string>
     <string name="unable_to_read_container_info">Impossibile leggere le informazioni del contenitore</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">Verifica in corso</string>
-    <string name="not_available">Non disponibile</string>
-    <string name="manage">Gestisci</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Modifica Contenitore: %1$s</string>
     <string name="container_is_running">Il contenitore è in esecuzione</string>
@@ -197,7 +193,6 @@
     <!-- Systemd Screen -->
     <string name="systemd_services">Servizi Systemd</string>
     <string name="openrc_services">Servizi OpenRC</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Sistema di Init</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC non disponibile</string>
     <string name="init_system_not_available_desc">Questo container non ha systemd, OpenWrt/procd o OpenRC installati</string>
@@ -206,24 +201,17 @@
     <string name="enabled_legend">Abilitato</string>
     <string name="disabled_legend">Disabilitato</string>
     <string name="static_legend">Statico</string>
-    <string name="abnormal_legend">Anomalo</string>
     <string name="masked_legend">Mascherato</string>
     <string name="all_legend">Tutti</string>
     <string name="unmask">Smaschera</string>
     <string name="enable_service">Abilita</string>
     <string name="disable_service">Disabilita</string>
-    <string name="restart_service">Riavvia servizio</string>
-    <string name="mask_service">Maschera servizio</string>
-    <string name="action_successful">%1$s %2$s completato con successo</string>
-    <string name="failed_to_action">Impossibile %1$s %2$s</string>
     <string name="error_unknown">Errore: %1$s</string>
-    <string name="actioning_service" translatable="false">%1$s %2$s in corso...</string>
     <string name="no_services_found">Nessun servizio trovato</string>
     <string name="no_running_services">Nessun servizio in esecuzione</string>
     <string name="no_enabled_services">Nessun servizio abilitato</string>
     <string name="no_disabled_services">Nessun servizio disabilitato</string>
     <string name="no_static_services">Nessun servizio statico</string>
-    <string name="no_abnormal_services">Nessun servizio anomalo</string>
     <string name="no_masked_services">Nessun servizio mascherato</string>
     <!-- System Info Card -->
     <string name="kernel">Kernel</string>
@@ -241,13 +229,8 @@
     <string name="operation_failed_title">Operazione fallita</string>
     <string name="no_output_available">Nessun output disponibile</string>
     <string name="dismiss">Ignora</string>
-    <string name="available_users">Utenti disponibili</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">Comando di login copiato per l\'utente %1$s</string>
-    <string name="refresh_users">Aggiorna utenti</string>
-    <string name="no_local_users_found">Nessun utente locale trovato</string>
-    <string name="select_user">Seleziona utente</string>
-    <string name="copy_login">Copia login</string>
     <!-- Process List Screen -->
 
     <!-- Common -->
@@ -284,7 +267,6 @@
     <string name="logs_copied">Log copiati negli appunti</string>
     <!-- Terminal -->
     <string name="terminal">Terminale</string>
-    <string name="terminal_card_desc">Apri una shell interattiva all\'interno di questo contenitore</string>
     <string name="open">Apri</string>
     <string name="open_terminal">Apri Terminale</string>
     <string name="select_user_to_enter">Seleziona l\'utente con cui accedere al contenitore:</string>
@@ -327,11 +309,7 @@
     <string name="terminal_label">Terminale</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
-    <string name="cpu_usage_label">Utilizzo CPU</string>
-    <string name="ram_usage_label">Utilizzo RAM</string>
     <string name="cpu_percent_label">%1$.1f%%</string>
-    <string name="sessions_running_plural">%1$d sessioni in esecuzione · toccare per ripristinare</string>
-    <string name="session_running_singular">1 sessione in esecuzione · toccare per ripristinare</string>
     <string name="please_wait_hint">Attendi mentre elaboriamo la tua richiesta...</string>
     <string name="restore">Ripristina</string>
     <string name="export_container">Esporta il contenitore come tarball</string>
@@ -371,10 +349,8 @@
     <string name="repo_install">Installa</string>
     <string name="repo_dl_error_file_error">Errore file system</string>
     <string name="repo_fab_label">Repository</string>
-    <string name="notification_wakelock_off">Wake lock: OFF</string>
     <string name="custom_init_hint">Lascia vuoto per usare init predefinito (/sbin/init)</string>
     <string name="notification_channel_desc">Sessioni terminale contenitore attive</string>
-    <string name="notification_wakelock_on">Wake lock: ON</string>
     <string name="custom_init_placeholder">/sbin/init (predefinito)</string>
     <string name="repo_title">Repository Rootfs</string>
     <string name="notification_channel_name">Sessioni Terminale</string>
@@ -385,7 +361,6 @@
     <string name="repo_status_downloading">Download</string>
     <string name="repo_cancel">Cancella</string>
     <string name="repo_error_no_assets">Nessun archivio tar rootfs trovato nell\'ultima versione</string>
-    <string name="notification_action_exit">ESCI</string>
     <string name="repo_dl_failed">Fallito, %1$s</string>
     <string name="custom_init_error_absolute">Il percorso deve essere assoluto (inizia con /)</string>
     <string name="custom_init_label">Binario Init personalizzato</string>
@@ -425,9 +400,6 @@
     <string name="accent_color">Colore Accent</string>
     <string name="type_container_name_to_confirm">Digita esattamente il nome del container per confermare:</string>
     <string name="userns_option">Sandboxing</string>
-    <string name="disk_usage">Utilizzo Disco</string>
-    <string name="disk_usage_used_of_total">%1$s / %2$s usato</string>
-    <string name="disk_usage_calculating">Calcolo in corso…</string>
     <string name="disable_ipv6_description_isolated">Disabilita IPv6 in questo container.</string>
     <string name="allow_userns">Consenti Sandboxing</string>
     <string name="allow_userns_description">Consente l\'esecuzione di Docker, Podman, Flatpak, bwrap e sandbox del browser senza privilegi all\'interno del container. Ciò riduce l\'isolamento; pertanto, abilita questa funzione solo per i container di cui ti fidi.</string>
@@ -461,7 +433,6 @@
     <string name="disable_ipv6_forced">Un attimo. Questo kernel è privo di NAT IPv6 (CONFIG_IP6_NF_NAT), pertanto i container NAT supportano solo IPv4.</string>
     <string name="memory_kb">%1$s KB</string>
     <string name="memory_mb">%1$d MB</string>
-    <string name="memory_mb_decimal">%1$s MB</string>
     <string name="memory_gb">%1$s GB</string>
     <plurals name="cpu_cores">
         <item quantity="one">%1$s core</item>
@@ -531,12 +502,10 @@
     </plurals>
     <string name="path_in_container_hint">Una cartella all\'interno del container, come /mnt/music. Non la radice / stessa, e senza virgole , o due punti :</string>
     <string name="sparse_image_section">Immagine Sparse</string>
-    <string name="ram_used_of_limit_label">%1$s / %2$s (%3$.0f%%)</string>
     <string name="bind_path_separator">I percorsi non possono contenere , o :</string>
     <string name="journal_line_count_title">Conteggio Line</string>
     <string name="network_mode_macvlan_desc">Direttamente su una LAN cablata</string>
     <string name="export_action">Esporta</string>
-    <string name="reload_service">Ricarica servizio</string>
     <string name="override_placeholder">[Service]\nEnvironment=FOO=bar</string>
     <string name="add_container">Aggiungi contenitore</string>
     <string name="repo_banner_title">I tarball del rootfs di \"Droidspaces developers\" sono open source e trasparenti.</string>
@@ -636,13 +605,11 @@
         <item quantity="other">Regole porta %1$d</item>
     </plurals>
     <string name="optional">Opzionale</string>
-    <string name="ram_used_label">%1$s (%2$.1f%%)</string>
     <string name="port_forward_same_port">%1$s, stessa porta all\'interno</string>
     <string name="property_restart_policy">Politica di Riavvio</string>
     <string name="path_in_container">Percorso nel container</string>
     <string name="allow">Permetti</string>
     <string name="unit_detail_load_error_title">Impossibile caricare i dettagli dell\'unità</string>
-    <string name="openwrt">OpenWrt</string>
     <string name="repo_custom_url_empty">L\'URL non può essere vuoto</string>
     <string name="export_env_include_desc">Disattivalo per gli archivi che condividi. Attivalo per i tuoi backup.</string>
     <string name="storage_location_free">%1$s, %2$d GB liberi</string>
@@ -656,7 +623,6 @@
     <string name="override_removed">Override rimosso.</string>
     <string name="repo_add_custom">Aggiungi Repository Personalizzato</string>
     <string name="kernel_unsupported_message">Tocca per scoprire come configurare il kernel per Droidspaces.</string>
-    <string name="property_cpu_time">Tempo CPU (ns)</string>
     <string name="not_now">Non adesso</string>
     <string name="inspect_unit">Ispeziona unità</string>
     <string name="gateway_lan">Gateway LAN</string>
@@ -670,7 +636,6 @@
     <string name="anland_option">Anland</string>
     <string name="enable_anland">Anland Display</string>
     <string name="enable_anland_description">Mostra un desktop Wayland nell\'app Anland</string>
-    <string name="launch_anland_window">Lancia</string>
     <string name="anland_not_installed">Non disponibile. Richiede l\'installazione dell\'app Anland 5.x. Anland 6.x non è supportata.</string>
     <string name="anland_needs_gpu">Richiede Accesso GPU o Accesso Hardware.</string>
 </resources>

@@ -12,7 +12,6 @@
     <string name="view_logs">查看日誌</string>
     <string name="hostname_placeholder">留空以使用預設值</string>
     <string name="error_ip_collision">此IP 已指派給“%1$s ”</string>
-    <string name="abnormal_legend">異常</string>
     <string name="backend_not_installed">後端: 未安裝</string>
     <string name="unable_to_read_container_info">無法讀取容器資訊</string>
     <string name="use_sparse_image">使用稀疏映像檔</string>
@@ -30,13 +29,10 @@
     <string name="add_bind_mount">新增綁定掛載點</string>
     <string name="daemon_mode">守護程式模式</string>
     <string name="kernel">核心</string>
-    <string name="failed_to_action">失敗%1$s %2$s</string>
     <string name="add_upstream_interface">新增上游網路介面</string>
     <string name="edit_container_title">編輯容器：%1$s</string>
-    <string name="select_user">選擇使用者</string>
     <string name="container_setup">容器設定</string>
     <string name="uninstall_container_menu">解除安裝容器</string>
-    <string name="no_local_users_found">未找到本地用戶</string>
     <string name="container_path_placeholder">例如：/mnt/sdcard</string>
     <string name="installing_droidspaces">正在安裝Droidspaces</string>
     <string name="saved">已儲存</string>
@@ -55,7 +51,6 @@
     <string name="changes_take_effect_after_restart">更改將在重新啟動後生效</string>
     <string name="backend_not_available">後端不可用</string>
     <string name="no_enabled_services">沒有已啟用的服務</string>
-    <string name="copy_login">複製登入命令</string>
     <string name="installation_path_label">安裝路徑</string>
     <string name="login_command_copied">已複製用戶 %1$s 的登入指令</string>
     <string name="backend_checking">後端：正在檢查…</string>
@@ -71,7 +66,6 @@
     <string name="install_container">安裝容器</string>
     <string name="install_container_description">請使用下方按鈕安裝容器</string>
     <string name="enabled_legend">已启用</string>
-    <string name="available_users">可用用戶</string>
     <string name="port_forwarding">連接埠轉送</string>
     <string name="update_available_message">有可用的後端更新，點擊此處更新</string>
     <string name="octet_label">第%1$d位元組</string>
@@ -113,7 +107,6 @@
     <string name="next_configuration">下一步：配置</string>
     <string name="volatile_mode">揮發性模式</string>
     <string name="size_gb">容量（GB）</string>
-    <string name="not_available">不可用</string>
     <string name="uninstall">解除安裝</string>
     <string name="options_label">選項：%1$s</string>
     <string name="no_masked_services">沒有已封鎖的服務</string>
@@ -139,7 +132,6 @@
     <string name="disable_service">停用</string>
     <string name="dynamic_color">使用系統預設方案</string>
     <string name="root_access_not_available_description">由於無法取得Root 權限，此頁面已停用</string>
-    <string name="distribution">發行版本</string>
     <string name="reinstall_backend">重新安裝後端</string>
     <string name="failure_in_operation">%2$s 容器 %1$s 失敗</string>
     <string name="dns_servers_placeholder">例如：1.1.1.1,8.8.8.8（可選）</string>
@@ -153,6 +145,7 @@
     <string name="operation_failed_title">操作失敗</string>
     <string name="dark_theme">深色模式</string>
     <string name="cancel">取消</string>
+    <string name="remove">移除</string>
     <string name="unmask">取消封鎖</string>
     <string name="selinux_permissive">SELinux 寬容模式</string>
     <string name="disable_ipv6">禁用 IPv6</string>
@@ -169,18 +162,15 @@
     <string name="amoled_mode">AMOLED模式</string>
     <string name="all_legend">全部</string>
     <string name="language">語言</string>
-    <string name="systemd">Systemd</string>
     <string name="search">搜尋</string>
     <string name="backend_update_available">後端：可升級</string>
     <string name="architecture">架構</string>
     <string name="follow_system_theme">遵循系統主題</string>
-    <string name="manage">管理</string>
     <string name="run_at_boot_description">啟動時啟動容器</string>
     <string name="generate_bug_report_description">收集系統資訊和日誌以進行偵錯</string>
     <string name="no_containers_running">沒有容器正在運行</string>
     <string name="gpu_access">GPU 存取</string>
     <string name="root_required_message">需要Root 權限才能管理容器。</string>
-    <string name="no_abnormal_services">沒有異常服務</string>
     <string name="no_disabled_services">沒有已禁用的服務</string>
     <string name="edit_container_configuration">編輯容器設定</string>
     <string name="home_title">首頁</string>
@@ -191,7 +181,6 @@
     <string name="minimum_size_4gb">最小容量為4 GB</string>
     <string name="running">執行中</string>
     <string name="generate_bug_report">建立錯誤報告</string>
-    <string name="action_successful">%1$s %2$s成功</string>
     <string name="cat_integration">整合與硬體</string>
     <string name="saving">正在儲存...</string>
     <string name="error_port_width_mismatch">主機/容器連接埠範圍寬度不匹配</string>
@@ -218,7 +207,6 @@
     <string name="module_installation_failed">模組安裝失敗</string>
     <string name="systemd_services">Systemd 服務</string>
     <string name="openrc_services">OpenRC 服務</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Init 系統</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit 不可用</string>
     <string name="init_system_not_available_desc">此容器未安裝 systemd 或 OpenWrt/procd,runit,OpenRC</string>
@@ -227,16 +215,12 @@
     <string name="symlink_integration_description">在 /system/bin 目錄下建立鏈接，以便在 Android root shell 中存取 droidspaces 命令。警告：如果您的掛載系統是 OverlayFS 元模組，啟用此選項會導致無限重新啟動。僅在使用基於 Magic Mount 或基於核心的nomount掛載系統時才使用此選項（需要重新啟動）。</string>
     <string name="installation_setup_summary">安裝概要</string>
     <string name="checking_root">正在檢查root存取權限...</string>
-    <string name="refresh_users">重新整理用戶</string>
     <string name="upstream_interface_hint">將網路存取固定到指定介面。留空則自動偵測目前作用中的上游介面。</string>
-    <string name="mask_service">屏蔽服務</string>
     <string name="size_required">必須指定大小</string>
     <string name="bind_mounts">綁定掛載點</string>
     <string name="error_unknown">錯誤：%1$s</string>
     <string name="cat_advanced">進階選項</string>
     <string name="system_default">系統預設</string>
-    <string name="restart_service">重啟服務</string>
-    <string name="container_info">容器資訊</string>
     <string name="ram">RAM:</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="cpu">CPU:</string>
@@ -252,11 +236,7 @@
     <string name="terminal_label">終端</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_4_512_hint">4-512</string>
-    <string name="cpu_usage_label">CPU 使用率</string>
-    <string name="ram_usage_label">RAM 使用率</string>
     <string name="cpu_percent_label">%1$.1f%%</string>
-    <string name="sessions_running_plural">%1$d 個 會話正在運行· 點擊恢復</string>
-    <string name="session_running_singular">1個會話正在運行· 點擊恢復</string>
     <string name="logs_title">日誌: %1$s</string>
     <string name="copy_logs">複製日誌</string>
     <string name="error_container_name_empty">容器名稱不能為空</string>
@@ -271,7 +251,6 @@
     <string name="logs_copied">日誌已複製到剪貼簿</string>
     <string name="terminal">終端</string>
     <string name="restore">恢復</string>
-    <string name="terminal_card_desc">在這個容器內開啟一個互動式 shell。</string>
     <string name="open">開啟</string>
     <string name="open_terminal">打開終端</string>
     <string name="select_user_to_enter">選擇要進入容器的使用者：</string>
@@ -333,9 +312,6 @@
     <string name="custom_init_error_absolute">必須使用絕對路徑（以 / 開頭)</string>
     <string name="custom_init_option">自定義Init</string>
     <string name="notification_title">Droidspaces 終端</string>
-    <string name="notification_action_exit">離開</string>
-    <string name="notification_wakelock_on">喚醒鎖定：開啟</string>
-    <string name="notification_wakelock_off">喚醒鎖定：關閉</string>
     <string name="notification_channel_name">終端會話</string>
     <string name="notification_channel_desc">啟動的容器終端會話</string>
     <string name="repo_title">Rootfs 倉庫</string>
@@ -385,9 +361,7 @@
     <string name="error_gateway_bridge_taken">網橋已被 \'%1$s\' 使用。請使用其他區域網路名稱。</string>
     <string name="error_gateway_iface_taken">介面已被其他區段 (\'%1$s\') 使用。請使用其他介面。</string>
     <string name="openwrt_services">OpenWrt 服務</string>
-    <string name="openwrt">OpenWrt</string>
     <string name="unknown_legend">未知</string>
-    <string name="reload_service">重載服務</string>
     <string name="no_unknown_services">沒有狀態未知的服務</string>
     <string name="gateway_settings_description">將此容器的流量路由到另一個充當路由器的容器（例如 OpenWrt）。</string>
     <string name="gateway_container">網關容器</string>
@@ -395,9 +369,6 @@
     <string name="gateway_net_hint">lan</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">主機網橋</string>
-    <string name="disk_usage">磁碟使用情況</string>
-    <string name="disk_usage_used_of_total">%1$s / %2$s 已使用</string>
-    <string name="disk_usage_calculating">正在計算…</string>
     <string name="userns_option">沙盒化</string>
     <string name="allow_userns">允許沙盒化</string>
     <string name="allow_userns_description">允許無特權的 Docker、Podman、Flatpak、bwrap 及瀏覽器沙盒在容器內運作。這會削弱隔離性，因此請僅針對您信任的容器啟用此功能。</string>
@@ -418,7 +389,6 @@
     <string name="property_started_at">開始於</string>
     <string name="property_restart_policy">重啟策略</string>
     <string name="property_memory">記憶體</string>
-    <string name="property_cpu_time">CPU 時間 (ns)</string>
     <string name="unit_detail_load_error_title">無法載入詳細地單元訊息</string>
     <string name="unit_detail_load_error_message">該單元可能已不存在，或該容器可能無法存取。</string>
     <string name="properties_section">屬性</string>
@@ -527,10 +497,7 @@
     <string name="force_cgroupv1_not_supported">不可用。此核心僅支援 cgroup v1，因此無需進行強制設定。</string>
     <string name="disable_ipv6_forced">請稍候。此核心未啟用 IPv6 NAT (CONFIG_IP6_NF_NAT)，因此 NAT 容器僅支援 IPv4。</string>
     <string name="memory_kb">%1$s KB</string>
-    <string name="memory_mb_decimal">%1$s MB</string>
     <string name="backend_installed_unsupported_kernel">Droidspaces 後端已成功安裝，但目前核心不支援 Droidspaces。</string>
-    <string name="ram_used_label">%1$s (%2$.1f%%)</string>
-    <string name="ram_used_of_limit_label">%1$s / %2$s (%3$.0f%%)</string>
     <string name="kernel_unsupported">核心不支援</string>
     <string name="kernel_unsupported_description">此頁面已停用，因為該核心缺少 Droidspaces 所需的功能</string>
     <string name="kernel_unsupported_message">點擊以了解如何為 Droidspaces 配置核心。</string>
@@ -623,7 +590,6 @@
     <string name="keep_editing">繼續編輯</string>
     <string name="anland_option">Anland</string>
     <string name="enable_anland">Anland 顯示模式</string>
-    <string name="launch_anland_window">啟動</string>
     <string name="anland_not_installed">無法使用，需要Anland 5.x版本，不支援6.x版本。</string>
     <string name="anland_needs_gpu">需要「GPU 存取」或「硬體存取」。</string>
     <string name="enable_anland_description">在 Anland 應用程式中顯示 Wayland 桌面</string>
@@ -632,8 +598,6 @@
     <string name="limit_swap_off">在達到記憶體上限時停止，不使用裝置上的交換空間</string>
     <string name="limit_swap_requirement">設置 CONFIG_MEMCG_SWAP 以啟用交換空間</string>
     <string name="runit_services">Runit 服務</string>
-    <string name="runit">runit</string>
-    <string name="toggle_run_at_boot">切換 run-at-boot</string>
     <string name="limit_pin">釘選至核心</string>
     <string name="limit_pin_off">在任何核心上執行</string>
     <string name="limit_pin_value">核心 %1$s</string>

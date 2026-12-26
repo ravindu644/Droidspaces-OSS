@@ -3,6 +3,8 @@ package com.droidspaces.app.ui.component
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import com.droidspaces.app.R
 
@@ -62,7 +63,7 @@ fun rememberPermissionRequest(
                 )
             }
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(text = title, style = MaterialTheme.typography.titleLarge)
             Text(
                 text = rationale,
                 style = MaterialTheme.typography.bodyMedium,
@@ -79,4 +80,23 @@ fun rememberPermissionRequest(
             else -> launcher.launch(permission)
         }
     }
+}
+
+/**
+ * Asks for the notification a terminal's or a console's session needs, before that session starts.
+ * Samsung's SecFgsManagerController suppresses the notification of an app without the permission,
+ * then kills TerminalSessionService, and its binder cycles between null and not null in a crash
+ * loop. Whatever the answer is, the caller goes on, and asks again next time.
+ */
+@Composable
+fun rememberSessionNotificationRequest(): ((Boolean) -> Unit) -> Unit {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return { it(true) }
+    val context = LocalContext.current
+    return rememberPermissionRequest(
+        permission = android.Manifest.permission.POST_NOTIFICATIONS,
+        title = context.getString(R.string.notification_permission_title),
+        rationale = context.getString(R.string.notification_permission_rationale),
+        settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    )
 }

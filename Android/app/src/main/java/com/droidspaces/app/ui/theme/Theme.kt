@@ -1,16 +1,13 @@
 package com.droidspaces.app.ui.theme
 
 import android.os.Build
-import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 
 /** Light: white rows on a tinted screen, as in Android's Settings. Material has it the other way round. */
@@ -31,6 +28,13 @@ private fun ColorScheme.amoled(): ColorScheme = copy(
     surfaceContainerLow = surfaceContainerLowest,
     surfaceContainer = surfaceContainerLow,
 )
+
+/**
+ * How many dark themes are on screen: the app's own, and the one a page brings along, like the black
+ * terminal's in a light app. The window has one set of system bars, so only its activity sets them,
+ * by this. A count, because a page that slides away is still there when the next one is.
+ */
+val LocalDarkThemes = staticCompositionLocalOf { mutableIntStateOf(0) }
 
 @Composable
 fun DroidspacesTheme(
@@ -53,17 +57,12 @@ fun DroidspacesTheme(
         }
     }
 
-    // Transparent bars, icons matching the theme. The navigation bar is dark() or
-    // light() rather than auto(): auto() hands the OS a MODE_NIGHT_AUTO style, and on
-    // API 29+ that turns the navigation-bar contrast scrim back on, a grey band over
-    // the app's own bar on three-button phones.
-    val activity = context as? ComponentActivity
-    SideEffect {
-        val transparent = Color.Transparent.toArgb()
-        activity?.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(transparent, transparent) { darkTheme },
-            navigationBarStyle = if (darkTheme) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
-        )
+    if (darkTheme) {
+        val darkThemes = LocalDarkThemes.current
+        DisposableEffect(darkThemes) {
+            darkThemes.intValue++
+            onDispose { darkThemes.intValue-- }
+        }
     }
 
     MaterialTheme(

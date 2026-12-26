@@ -1,23 +1,37 @@
 package com.droidspaces.app.util
 
-import com.droidspaces.app.R
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import com.droidspaces.app.R
+import java.text.NumberFormat
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Live container status (OS name, hostname, IP, uptime, CPU, RAM) from one
- * `show --json` call, with in-memory and persistent caching so cards render
- * instantly on the next app start.
+ * Live container status (OS name, hostname, IP, uptime, CPU, RAM) from one `show --json` call.
+ * The name of the OS and the hostname are kept between starts of the app, so cards render at
+ * once. The rest is true for one run of a container only, and ends with it, see [live].
  */
 object ContainerOSInfoManager {
     private const val TAG = "ContainerOSInfoManager"
 
     // In-memory cache for OS info (container name -> OSInfo)
-    private val cache = mutableMapOf<String, OSInfo>()
+    // The Panel's poll and each container's icon fetch write it from their own threads
+    private val cache = ConcurrentHashMap<String, OSInfo>()
+
+    /**
+     * The last reading of each container, for as long as that run of it lasts: a new run has another
+     * address, uptime and usage.
+     */
+    val live = mutableStateMapOf<String, OSInfo>()
+
+    // The init pid of the last run that ended, by container. A reading that began before the end
+    // comes in after it. Main thread only
+    private val ended = HashMap<String, Int>()
 
     // Increments every time the icon cache is updated, Composables observe this to re-read icons
     val iconCacheVersion = mutableIntStateOf(0)
@@ -43,15 +57,34 @@ object ContainerOSInfoManager {
         val ramPercent: Double? = null,
         /** The memory limit in force. Null when unlimited, and then [ramPercent] is of the host's RAM. */
         val ramLimitKb: Long? = null,
-        val anlandSocket: String? = null
+        val anlandSocket: String? = null,
+        /** The init's. Another one is another run. */
+        val pid: Int? = null
     ) {
-        /** "13.50 MB / 1.50 GB (1%)" under a limit, "13.50 MB (0.2%)" of the host without one.
-         * Each side picks its own unit, the way fastfetch prints memory. */
-        fun ramLabel(context: Context): String? {
-            val used = ResourceLimits.formatMemoryUsage(context, ramUsedKb ?: return null)
-            val percent = ramPercent ?: 0.0
-            return if (ramLimitKb != null) context.getString(R.string.ram_used_of_limit_label, used, ResourceLimits.formatMemoryUsage(context, ramLimitKb), percent)
-            else context.getString(R.string.ram_used_label, used, percent)
+        /** The address can still be on its way: nothing was read yet, or the container is in its first minute. */
+        val isSettling: Boolean get() = uptime?.contains('m') != true
+
+        /** "412 MB of 1 GB" under a limit, "412 MB" of the host without one. */
+        fun ramLabel(context: Context): String? =
+            ramUsedKb?.let { ResourceLimits.usageLabel(context, it, ramLimitKb) }
+
+        fun cpuLabel(): String? = cpuUsage?.let { NumberFormat.getPercentInstance().format(it / 100) }
+
+        /**
+         * "Running for 5 h 22 min", from the backend's "5h 22m 14s": the two largest units, and
+         * seconds only in the first minute. Just "Running" while the uptime is not known.
+         */
+        fun runningFor(context: Context): String {
+            val parts = Regex("(\\d+)([dhms])").findAll(uptime.orEmpty())
+                .associate { it.groupValues[2] to it.groupValues[1].toInt() }
+            val duration = when {
+                "d" in parts -> context.getString(R.string.duration_days_hours, parts["d"], parts["h"] ?: 0)
+                "h" in parts -> context.getString(R.string.duration_hours_minutes, parts["h"], parts["m"] ?: 0)
+                "m" in parts -> context.getString(R.string.duration_minutes, parts["m"])
+                "s" in parts -> context.getString(R.string.duration_seconds, parts["s"])
+                else -> return context.getString(R.string.running)
+            }
+            return context.getString(R.string.running_for, duration)
         }
     }
 
@@ -71,11 +104,13 @@ object ContainerOSInfoManager {
             val osInfo = parseOSRelease(result.out)
             val existing = cache[containerName]
             if (existing != null) {
-                // Merge into existing full entry, preserve hostname + all live data
+                // Merge into the existing entry, whose hostname this read does not have
                 val updated = existing.copy(
                     prettyName = osInfo.prettyName ?: existing.prettyName,
                     name = osInfo.name ?: existing.name
                 )
+                // Every card reads its icon again when the version changes, so not for the same answer
+                if (updated == existing) return@withContext
                 cache[containerName] = updated
                 PreferencesManager.getInstance(appContext).saveContainerOSInfo(containerName, updated)
             } else {
@@ -116,15 +151,35 @@ object ContainerOSInfoManager {
                 .associate { it.getString("name") to toOSInfo(it, ramTotalKb) }
             val prefs = PreferencesManager.getInstance(appContext)
             out.forEach { (name, info) ->
-                cache[name] = info
+                val lasting = OSInfo(info.prettyName, null, null, null, null, info.hostname, null)
+                if (cache.put(name, lasting) == lasting) return@forEach
                 // Only persist if we got valid OS info; don't overwrite with a failed fetch
-                if (info.prettyName != null) prefs.saveContainerOSInfo(name, info)
+                if (info.prettyName != null) prefs.saveContainerOSInfo(name, lasting)
             }
+            withContext(Dispatchers.Main) { live.putAll(out.filter { (name, info) -> name !in ended || ended[name] != info.pid }) }
             out
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching container status", e)
             null
         }
+    }
+
+    /** Drops the reading of every container that has another init pid now, or none. [pids] is by name. */
+    fun endRuns(pids: Map<String, Int?>) {
+        live.filter { (name, info) -> name in pids && pids[name] != info.pid }.forEach { (name, info) ->
+            live.remove(name)
+            info.pid?.let { ended[name] = it }
+            ContainerUsersManager.forgetServices(name)
+        }
+    }
+
+    /**
+     * Asks which runs are over, for a page that comes back with old readings on it: a container may
+     * have been restarted from outside, or by itself. Much faster than a reading, which measures
+     * the CPU for a while.
+     */
+    suspend fun endRunsThatAreOver() {
+        endRuns(live.keys.toList().mapNotNull { name -> ContainerManager.checkContainerStatus(name)?.let { name to it.second } }.toMap())
     }
 
     private fun toOSInfo(obj: JSONObject, ramTotalKb: Long): OSInfo {
@@ -149,7 +204,8 @@ object ContainerOSInfoManager {
             cpuUsage = (if (cpuLimitPermill > 0) cpuPermill * 100.0 / cpuLimitPermill else cpuPermill / 10.0).coerceIn(0.0, 100.0),
             ramUsedKb = if (ramTotalKb > 0) ramUsedKb else null,
             ramPercent = if (ramTotalKb > 0) (ramUsedKb.toDouble() / ramBaseKb * 100.0).coerceIn(0.0, 100.0) else null,
-            ramLimitKb = ramLimitKb.takeIf { it > 0 }
+            ramLimitKb = ramLimitKb.takeIf { it > 0 },
+            pid = obj.optInt("pid").takeIf { it > 0 }
         )
     }
 
@@ -179,6 +235,7 @@ object ContainerOSInfoManager {
     /** Forgets one container, in memory and in the persistent cache. */
     fun clearCache(containerName: String, appContext: Context? = null) {
         cache.remove(containerName)
+        live.remove(containerName)
         (appContext ?: context)?.let { PreferencesManager.getInstance(it).clearContainerOSInfo(containerName) }
     }
 

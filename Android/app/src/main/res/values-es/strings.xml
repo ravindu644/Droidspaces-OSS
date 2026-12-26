@@ -79,16 +79,11 @@
     <string name="ipv6_option">Deshabilitar IPv6</string>
     <string name="storage_option">Almacenamiento</string>
     <string name="hw_option">HW</string>
-    <string name="container_info">Info del contenedor</string>
-    <string name="distribution">Distribución</string>
     <string name="version">Versión</string>
     <string name="hostname">Hostname</string>
     <string name="ip_address">Dirección IP</string>
     <string name="unable_to_read_container_info">No se pudo leer la información del contenedor</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">Verificando</string>
-    <string name="not_available">No disponible</string>
-    <string name="manage">Administrar</string>
     <string name="edit_container_title">Editar contenedor: %1$s</string>
     <string name="container_is_running">El contenedor está en ejecución</string>
     <string name="changes_take_effect_after_restart">Los cambios surtirán efecto tras reiniciar</string>
@@ -125,7 +120,6 @@
     <string name="start_container_first">Inicia un contenedor primero para verlo aquí</string>
     <string name="systemd_services">Servicios Systemd</string>
     <string name="openrc_services">Servicios OpenRC</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Sistema de Inicio</string>
     <string name="init_system_not_available">Systemd/OpenRC no disponible</string>
     <string name="init_system_not_available_desc">Este contenedor no tiene systemd ni OpenRC instalado</string>
@@ -134,24 +128,17 @@
     <string name="enabled_legend">Habilitado</string>
     <string name="disabled_legend">Deshabilitado</string>
     <string name="static_legend">Anormal</string>
-    <string name="abnormal_legend">Anormal</string>
     <string name="masked_legend">Enmascarado</string>
     <string name="all_legend">Todos</string>
     <string name="unmask">Desenmascarar</string>
     <string name="enable_service">Habilitar</string>
     <string name="disable_service">Deshabilitar</string>
-    <string name="restart_service">Reiniciar servicio</string>
-    <string name="mask_service">Enmascarar servicio</string>
-    <string name="action_successful">%1$s de %2$s exitoso</string>
-    <string name="failed_to_action">Error al %1$sar %2$s</string>
     <string name="error_unknown">Error: %1$s</string>
-    <string name="actioning_service" translatable="false">Procesando %1$s en %2$s…</string>
     <string name="no_services_found">No se encontraron servicios</string>
     <string name="no_running_services">No hay servicios en ejecución</string>
     <string name="no_enabled_services">No hay servicios habilitados</string>
     <string name="no_disabled_services">No hay servicios deshabilitados</string>
     <string name="no_static_services">No hay servicios con estado anormal</string>
-    <string name="no_abnormal_services">No hay servicios con estado anormal</string>
     <string name="no_masked_services">No hay servicios enmascarados</string>
     <string name="kernel">Kernel</string>
     <string name="selinux_status">Estado de SELinux</string>
@@ -166,12 +153,7 @@
     <string name="operation_failed_title">Operación fallida</string>
     <string name="no_output_available">No hay salida disponible</string>
     <string name="dismiss">Descartar</string>
-    <string name="available_users">Usuarios disponibles</string>
     <string name="login_command_copied">Comando de inicio copiado para el usuario %1$s</string>
-    <string name="refresh_users">Actualizar usuarios</string>
-    <string name="no_local_users_found">No se encontraron usuarios locales</string>
-    <string name="select_user">Seleccionar usuario</string>
-    <string name="copy_login">Copiar login</string>
     <string name="comma">,</string>
     <string name="gb_size">%1$d GB</string>
     <string name="storage_configuration">Configuración de almacenamiento</string>
@@ -242,9 +224,6 @@
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
     <string name="uptime">Tiempo activo</string>
-    <string name="disk_usage">Empleo de disco</string>
-    <string name="disk_usage_used_of_total">%1$s / %2$s utilizado</string>
-    <string name="disk_usage_calculating">Calculando…</string>
     <string name="gpu_access">Acceso a GPU</string>
     <string name="gpu_access_description">Nodos de GPU del espejo interno al /dev aislado (traspaso de hardware incompleto)</string>
 </resources>

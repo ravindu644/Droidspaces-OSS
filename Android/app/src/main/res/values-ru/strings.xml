@@ -87,17 +87,12 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">Хранилище</string>
     <string name="hw_option">HW</string>
-    <string name="container_info">Информация о контейнере</string>
-    <string name="distribution">Дистрибутив</string>
     <string name="version">Версия</string>
     <!-- Container Details Screen -->
     <string name="hostname">Имя хоста</string>
     <string name="ip_address">IP-адрес</string>
     <string name="unable_to_read_container_info">Не удалось прочитать информацию о контейнере</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">Проверка</string>
-    <string name="not_available">Недоступно</string>
-    <string name="manage">Управление</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Редактировать контейнер: %1$s</string>
     <string name="container_is_running">Контейнер запущен</string>
@@ -140,7 +135,6 @@
     <!-- Systemd Screen -->
     <string name="systemd_services">Службы Systemd</string>
     <string name="openrc_services">Службы OpenRC</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Система Init</string>
     <string name="init_system_not_available">Systemd/OpenRC недоступен</string>
     <string name="init_system_not_available_desc">В этом контейнере не установлен systemd или OpenRC</string>
@@ -149,24 +143,17 @@
     <string name="enabled_legend">Включено</string>
     <string name="disabled_legend">Отключено</string>
     <string name="static_legend">Аномальное</string>
-    <string name="abnormal_legend">Аномальное</string>
     <string name="masked_legend">Замаскировано</string>
     <string name="all_legend">Все</string>
     <string name="unmask">Снять маску</string>
     <string name="enable_service">Включить</string>
     <string name="disable_service">Отключить</string>
-    <string name="restart_service">Перезапустить службу</string>
-    <string name="mask_service">Замаскировать службу</string>
-    <string name="action_successful">%1$s %2$s выполнено успешно</string>
-    <string name="failed_to_action">Не удалось %1$s %2$s</string>
     <string name="error_unknown">Ошибка: %1$s</string>
-    <string name="actioning_service" translatable="false">%1$s %2$s...</string>
     <string name="no_services_found">Службы не найдены</string>
     <string name="no_running_services">Нет запущенных служб</string>
     <string name="no_enabled_services">Нет включённых служб</string>
     <string name="no_disabled_services">Нет отключённых служб</string>
     <string name="no_static_services">Нет служб с аномальным состоянием</string>
-    <string name="no_abnormal_services">Нет служб с аномальным состоянием</string>
     <string name="no_masked_services">Нет замаскированных служб</string>
     <!-- System Info Card -->
     <string name="kernel">Ядро</string>
@@ -184,13 +171,8 @@
     <string name="operation_failed_title">Операция не удалась</string>
     <string name="no_output_available">Нет доступного вывода</string>
     <string name="dismiss">Закрыть</string>
-    <string name="available_users">Доступные пользователи</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">Команда входа скопирована для пользователя %1$s</string>
-    <string name="refresh_users">Обновить пользователей</string>
-    <string name="no_local_users_found">Локальные пользователи не найдены</string>
-    <string name="select_user">Выбрать пользователя</string>
-    <string name="copy_login">Копировать команду входа</string>
     <!-- Process List Screen -->
 
     <!-- Common -->

@@ -87,17 +87,12 @@
     <string name="ipv6_option">Disabilitar IPv6</string>
     <string name="storage_option">Armazenamento</string>
     <string name="hw_option">HW</string>
-    <string name="container_info">Informações do Container</string>
-    <string name="distribution">Distribuição</string>
     <string name="version">Versão</string>
     <!-- Container Details Screen -->
     <string name="hostname">Hostname</string>
     <string name="ip_address">Endereço IP</string>
     <string name="unable_to_read_container_info">Não foi possível ler as informações do container</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">Verificando</string>
-    <string name="not_available">Não disponível</string>
-    <string name="manage">Gerenciar</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Editar container: %1$s</string>
     <string name="container_is_running">O container está em execução</string>
@@ -140,7 +135,6 @@
     <!-- Systemd Screen -->
     <string name="systemd_services">Serviços Systemd</string>
     <string name="openrc_services">Serviços OpenRC</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Sistema de Init</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC indisponível</string>
     <string name="init_system_not_available_desc">Este container não tem systemd, OpenWrt/procd ouOpenRC instalado</string>
@@ -149,24 +143,17 @@
     <string name="enabled_legend">Habilitado</string>
     <string name="disabled_legend">Desabilitado</string>
     <string name="static_legend">Anormal</string>
-    <string name="abnormal_legend">Anormal</string>
     <string name="masked_legend">Mascarado</string>
     <string name="all_legend">Todos</string>
     <string name="unmask">Desmascarar</string>
     <string name="enable_service">Habilitar</string>
     <string name="disable_service">Desabilitar</string>
-    <string name="restart_service">Reiniciar serviço</string>
-    <string name="mask_service">Mascarar serviço</string>
-    <string name="action_successful">%1$s %2$s com sucesso</string>
-    <string name="failed_to_action">Falha ao %1$s %2$s</string>
     <string name="error_unknown">Erro: %1$s</string>
-    <string name="actioning_service" translatable="false">%1$s %2$s...</string>
     <string name="no_services_found">Nenhum serviço encontrado</string>
     <string name="no_running_services">Nenhum serviço em execução</string>
     <string name="no_enabled_services">Nenhum serviço habilitado</string>
     <string name="no_disabled_services">Nenhum serviço desabilitado</string>
     <string name="no_static_services">Nenhum serviço com estado anormal</string>
-    <string name="no_abnormal_services">Nenhum serviço com estado anormal</string>
     <string name="no_masked_services">Nenhum serviço mascarado</string>
     <!-- System Info Card -->
     <string name="kernel">Kernel</string>
@@ -184,13 +171,8 @@
     <string name="operation_failed_title">Operação Falhou</string>
     <string name="no_output_available">Nenhuma saída disponível</string>
     <string name="dismiss">Descartar</string>
-    <string name="available_users">Usuários Disponíveis</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">Comando de login copiado para o usuário %1$s</string>
-    <string name="refresh_users">Atualizar usuários</string>
-    <string name="no_local_users_found">Nenhum usuário local encontrado</string>
-    <string name="select_user">Selecionar Usuário</string>
-    <string name="copy_login">Copiar login</string>
     <!-- Process List Screen -->
 
     <!-- Common -->
@@ -294,9 +276,6 @@
     <string name="directory_label">Diretório</string>
     <string name="installation_path_label">Caminho para instalação</string>
     <string name="no_options_enabled">Sem opções adicionais habilitadas</string>
-    <string name="disk_usage">Uso do Disco</string>
-    <string name="disk_usage_used_of_total">%1$s / %2$s usado</string>
-    <string name="disk_usage_calculating">Calculando…</string>
     <string name="disable_ipv6_description_isolated">Disabilite IPV6 neste container.</string>
     <string name="gpu_access">Acesso GPU</string>
     <string name="daemon_mode">Modo Daemon</string>
@@ -316,12 +295,10 @@
     <string name="allow_userns">Permitir Sandboxing</string>
     <string name="help_card_title">Novo no Droidspaces?</string>
     <string name="help_card_message">Clique aqui para aprender a configurar seu primeiro container Linux!</string>
-    <string name="terminal_card_desc">Abra uma shell interativa dentro desse container</string>
     <string name="allow_userns_description">Permite que sandboxes: Flatpak, Bwrap, Podman, Docker e navegadores executem no container. Isso enfraquece a isolação, então habilite apenas para containers que confia.</string>
     <string name="allow_userns_description_not_supported">Não disponível. Esse kernel não possui suporte a namespaces (CONFIG_USER_NS).</string>
     <string name="enable_anland">Display Anland</string>
     <string name="enable_anland_description">Mostrar um desktop Wayland no app Anland</string>
-    <string name="launch_anland_window">Executar</string>
     <string name="anland_not_installed">Não disponível. Necessita Anland app 5.x instalado. Anland 6.x não é suportado.</string>
     <string name="anland_needs_gpu">Necessita Acesso a GPU ou ao Hardware.</string>
     <string name="reorder_handle">Arraste para reodernar</string>
@@ -354,7 +331,6 @@
     <string name="disable_ipv6_forced">Não disponível. Este kernel não tem NAT IPv6 (CONFIG_IP6_NF_NAT), então os contêineres NAT são apenas IPv4.</string>
     <string name="memory_kb">%1$s KB</string>
     <string name="memory_mb">%1$d MB</string>
-    <string name="memory_mb_decimal">%1$s MB</string>
     <string name="memory_gb">%1$s GB</string>
     <plurals name="cpu_cores">
         <item quantity="one">%1$s core</item>

@@ -87,17 +87,12 @@
     <string name="ipv6_option">IPv6</string>
     <string name="storage_option">स्टोरेज</string>
     <string name="hw_option">HW</string>
-    <string name="container_info">कंटेनर जानकारी</string>
-    <string name="distribution">डिस्ट्रिब्यूशन</string>
     <string name="version">संस्करण</string>
     <!-- Container Details Screen -->
     <string name="hostname">होस्टनेम</string>
     <string name="ip_address">IP पता</string>
     <string name="unable_to_read_container_info">कंटेनर जानकारी पढ़ने में असमर्थ</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">जांच हो रही है</string>
-    <string name="not_available">उपलब्ध नहीं</string>
-    <string name="manage">प्रबंधित करें</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">कंटेनर संपादित करें: %1$s</string>
     <string name="container_is_running">कंटेनर चल रहा है</string>
@@ -140,7 +135,6 @@
     <!-- Systemd Screen -->
     <string name="systemd_services">Systemd सेवाएँ</string>
     <string name="openrc_services">OpenRC सेवाएँ</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">इनिट सिस्टम</string>
     <string name="init_system_not_available">Systemd/OpenRC उपलब्ध नहीं</string>
     <string name="init_system_not_available_desc">इस कंटेनर में systemd या OpenRC स्थापित नहीं है</string>
@@ -149,24 +143,17 @@
     <string name="enabled_legend">सक्रिय</string>
     <string name="disabled_legend">निष्क्रिय</string>
     <string name="static_legend">असामान्य</string>
-    <string name="abnormal_legend">असामान्य</string>
     <string name="masked_legend">मास्क की गई</string>
     <string name="all_legend">सभी</string>
     <string name="unmask">अनमास्क</string>
     <string name="enable_service">सक्रिय करें</string>
     <string name="disable_service">निष्क्रिय करें</string>
-    <string name="restart_service">सेवा पुनः प्रारंभ करें</string>
-    <string name="mask_service">सेवा मास्क करें</string>
-    <string name="action_successful">%1$s %2$s सफल</string>
-    <string name="failed_to_action">%1$s %2$s विफल</string>
     <string name="error_unknown">त्रुटि: %1$s</string>
-    <string name="actioning_service" translatable="false">%1$sing %2$s...</string>
     <string name="no_services_found">कोई सेवाएँ नहीं मिलीं</string>
     <string name="no_running_services">कोई चल रही सेवाएँ नहीं</string>
     <string name="no_enabled_services">कोई सक्रिय सेवाएँ नहीं</string>
     <string name="no_disabled_services">कोई निष्क्रिय सेवाएँ नहीं</string>
     <string name="no_static_services">कोई असामान्य सेवाएँ नहीं</string>
-    <string name="no_abnormal_services">कोई असामान्य सेवाएँ नहीं</string>
     <string name="no_masked_services">कोई मास्क की गई सेवाएँ नहीं</string>
     <!-- System Info Card -->
     <string name="kernel">कर्नेल</string>
@@ -184,13 +171,8 @@
     <string name="operation_failed_title">क्रिया विफल</string>
     <string name="no_output_available">कोई आउटपुट उपलब्ध नहीं</string>
     <string name="dismiss">बंद करें</string>
-    <string name="available_users">उपलब्ध उपयोगकर्ता</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">उपयोगकर्ता %1$s के लिए लॉगिन कमांड कॉपी किया गया</string>
-    <string name="refresh_users">उपयोगकर्ता रीफ्रेश करें</string>
-    <string name="no_local_users_found">कोई स्थानीय उपयोगकर्ता नहीं मिला</string>
-    <string name="select_user">उपयोगकर्ता चुनें</string>
-    <string name="copy_login">लॉगिन कॉपी करें</string>
     <!-- Process List Screen -->
 
     <!-- Common -->

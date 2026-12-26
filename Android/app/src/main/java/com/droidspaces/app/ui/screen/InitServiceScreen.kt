@@ -1,128 +1,117 @@
 package com.droidspaces.app.ui.screen
 
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import com.droidspaces.app.ui.component.DsMenuItem
-import com.droidspaces.app.ui.component.DsMenu
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Cached
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.droidspaces.app.ui.component.CardContentPadding
-import com.droidspaces.app.ui.component.CardHeaderHeight
-import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.R
+import com.droidspaces.app.ui.component.DsMenu
+import com.droidspaces.app.ui.component.DsMenuItem
+import com.droidspaces.app.ui.component.DsRefreshButton
+import com.droidspaces.app.ui.component.DsSearchBar
 import com.droidspaces.app.ui.component.DsSnackbarHost
-import com.droidspaces.app.ui.component.StatusPill
-import com.droidspaces.app.ui.util.*
-import com.droidspaces.app.util.AnimationUtils
+import com.droidspaces.app.ui.component.DsTopBar
+import com.droidspaces.app.ui.component.EmptyState
+import com.droidspaces.app.ui.component.ErrorState
+import com.droidspaces.app.ui.component.GroupGap
+import com.droidspaces.app.ui.component.GroupRow
+import com.droidspaces.app.ui.component.groupRow
+import com.droidspaces.app.ui.component.iconButtonInset
+import com.droidspaces.app.ui.component.screenGutter
+import com.droidspaces.app.ui.theme.MonoMedium
+import com.droidspaces.app.ui.util.ErrorLogsDialog
+import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.ProgressDialog
+import com.droidspaces.app.ui.util.rememberClearFocus
+import com.droidspaces.app.ui.util.showError
+import com.droidspaces.app.ui.util.showSuccess
 import com.droidspaces.app.ui.viewmodel.InitScreenState
 import com.droidspaces.app.ui.viewmodel.InitServiceViewModel
 import com.droidspaces.app.util.CommandResult
+import com.droidspaces.app.util.ServiceInfo
 import com.droidspaces.app.util.ServiceStatus
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import com.droidspaces.app.ui.component.DsSearchBar
-import androidx.compose.material3.LocalContentColor
 
-// One screen drives all four init systems: each maps its manager's ServiceInfo to a row
-// whose actions are already bound to that manager.
-
-/**
- * An overflow-menu action. [Command] fires a suspend action (restart / mask /
- * reload / …) through the shared executeAction pipeline (progress dialog +
- * snackbar + refetch). [Navigate] opens a dedicated screen (e.g. unit
- * inspection, override.conf editor) and does not touch the command pipeline.
- */
-sealed class InitServiceMenuAction(val labelRes: Int, val icon: ImageVector) {
-    class Command(
-        labelRes: Int,
-        icon: ImageVector,
-        val run: suspend () -> CommandResult,
-    ) : InitServiceMenuAction(labelRes, icon)
-
-    class Navigate(
-        labelRes: Int,
-        icon: ImageVector,
-        val onClick: () -> Unit,
-    ) : InitServiceMenuAction(labelRes, icon)
+/** What can be done with a service: its word in the menu, and a whole sentence for each phase. */
+enum class ServiceAction(
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    @StringRes val running: Int,
+    @StringRes val done: Int,
+    @StringRes val failed: Int,
+) {
+    START(R.string.start, Icons.Outlined.PlayArrow, R.string.service_start_running, R.string.service_start_done, R.string.service_start_failed),
+    STOP(R.string.stop, Icons.Outlined.Stop, R.string.service_stop_running, R.string.service_stop_done, R.string.service_stop_failed),
+    RESTART(R.string.restart, Icons.Outlined.RestartAlt, R.string.service_restart_running, R.string.service_restart_done, R.string.service_restart_failed),
+    RELOAD(R.string.reload, Icons.Outlined.Cached, R.string.service_reload_running, R.string.service_reload_done, R.string.service_reload_failed),
+    ENABLE(R.string.enable_service, Icons.Outlined.CheckCircle, R.string.service_enable_running, R.string.service_enable_done, R.string.service_enable_failed),
+    DISABLE(R.string.disable_service, Icons.Outlined.Block, R.string.service_disable_running, R.string.service_disable_done, R.string.service_disable_failed),
+    MASK(R.string.mask, Icons.Outlined.Lock, R.string.service_mask_running, R.string.service_mask_done, R.string.service_mask_failed),
+    UNMASK(R.string.unmask, Icons.Outlined.LockOpen, R.string.service_unmask_running, R.string.service_unmask_done, R.string.service_unmask_failed),
+    BOOT_ON(R.string.run_at_boot, Icons.Outlined.PowerSettingsNew, R.string.service_boot_on_running, R.string.service_boot_on_done, R.string.service_boot_on_failed),
+    BOOT_OFF(R.string.dont_run_at_boot, Icons.Outlined.PowerSettingsNew, R.string.service_boot_off_running, R.string.service_boot_off_done, R.string.service_boot_off_failed),
 }
 
-/** One service row plus the actions applicable to it. */
-data class InitServiceRow(
-    val name: String,
-    val description: String,
-    val isRunning: Boolean,
-    val isEnabled: Boolean,
-    val isMasked: Boolean,
-    val isStatic: Boolean,
-    val status: ServiceStatus,
-    val startStop: suspend () -> CommandResult,
-    val enableDisable: suspend () -> CommandResult,
-    /** Non-null only when the service is masked (systemd). */
-    val unmask: (suspend () -> CommandResult)?,
-    val menu: List<InitServiceMenuAction>,
-)
+/** One service and the actions that apply to it, in the menu's order, bound to its init system. */
+class InitServiceRow(val info: ServiceInfo, val actions: List<Pair<ServiceAction, suspend () -> CommandResult>>)
+
+/** How much a filter's rows say about their state: nothing where all of them share it. */
+enum class StateWord { NONE, SHORT, FULL }
 
 /**
  * A filter chip. [predicate] is used both to filter the list and to compute the
  * chip's count, so counts and filtering can never drift.
  */
-data class InitServiceFilterChip(
+class InitServiceFilterChip(
     val id: String,
     val labelRes: Int,
     val emptyRes: Int,
-    val predicate: (InitServiceRow) -> Boolean,
+    val stateWord: StateWord = StateWord.NONE,
+    val predicate: (ServiceInfo) -> Boolean,
 )
 
-private sealed class InitActionState {
-    data object Idle : InitActionState()
-    data class InProgress(val serviceName: String, val actionName: String) : InitActionState()
-}
+/** The pages about one unit, which only systemd has. Each takes the unit's full name. */
+class UnitPages(val inspect: (String) -> Unit, val logs: (String) -> Unit, val editOverride: (String) -> Unit)
+
+internal fun ServiceInfo.isTemplate() = name.endsWith("@.service")
 
 /**
- * Generic init-system service management screen. Behaviour is identical across
- * systemd / OpenRC / procd; the differences (title, availability probe, service
- * fetch/mapping, and the filter set) are supplied by the caller.
+ * The services of one container. Behaviour is identical across systemd / OpenRC / procd / runit;
+ * the differences (title, availability probe, service fetch/mapping, and the filter set) are
+ * supplied by the caller.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun InitServiceScreen(
     containerName: String,
@@ -132,357 +121,271 @@ fun InitServiceScreen(
     fetchRows: suspend (String) -> List<InitServiceRow>,
     filters: List<InitServiceFilterChip>,
     defaultFilterId: String,
+    unitPages: UnitPages? = null,
     viewModel: InitServiceViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-
     val screenState = viewModel.screenState
-    val selectedFilterId = viewModel.selectedFilterId
-    val searchQuery = viewModel.searchQuery
-    var actionState by remember { mutableStateOf<InitActionState>(InitActionState.Idle) }
-    var logsDialogContent by remember { mutableStateOf<List<String>?>(null) }
+    var working by remember { mutableStateOf<String?>(null) }
+    var failure by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
 
-    var actionJob by remember { mutableStateOf<Job?>(null) }
+    suspend fun reload() {
+        if (!viewModel.fetchServices(containerName, isAvailable, fetchRows).await())
+            scope.showError(snackbarHostState, context.getString(R.string.no_answer_description, containerName))
+    }
 
-    fun fetchServices() = viewModel.fetchServices(containerName, isAvailable, fetchRows)
-
-    fun executeAction(serviceName: String, actionName: String, action: suspend () -> CommandResult) {
-        actionJob?.cancel()
+    fun execute(service: String, action: ServiceAction, run: suspend () -> CommandResult) {
         viewModel.cancelFetch()
-        actionState = InitActionState.InProgress(serviceName, actionName)
-        actionJob = scope.launch {
+        working = context.getString(action.running, service)
+        scope.launch {
             try {
-                val result = action()
-                actionState = InitActionState.Idle
-                if (result.isSuccess) {
-                    scope.showSuccess(snackbarHostState, context.getString(R.string.action_successful, actionName, serviceName))
-                    fetchServices()
-                } else {
-                    val allLogs = result.output + result.error
-                    if (allLogs.isNotEmpty()) logsDialogContent = allLogs
-                    else scope.showError(snackbarHostState, context.getString(R.string.failed_to_action, actionName, serviceName))
+                val result = run()
+                val printed = result.output + result.error
+                when {
+                    result.isSuccess -> scope.showSuccess(snackbarHostState, context.getString(action.done, service))
+                    printed.isNotEmpty() -> failure = service to printed
+                    else -> scope.showError(snackbarHostState, context.getString(action.failed, service))
                 }
             } catch (e: Exception) {
-                actionState = InitActionState.Idle
-                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (e is CancellationException) throw e
                 scope.showError(snackbarHostState, context.getString(R.string.error_unknown, e.message ?: context.getString(R.string.unknown)))
+            } finally {
+                working = null
             }
+            // After a failure too: a restart that failed has stopped the service all the same
+            reload()
         }
     }
 
     LaunchedEffect(Unit) { viewModel.loadOnce(defaultFilterId, isAvailable, fetchRows, containerName) }
 
-    val allRows = (screenState as? InitScreenState.Ready)?.rows ?: emptyList()
-    val matches = remember(allRows, searchQuery) {
-        if (searchQuery.isBlank()) allRows else allRows.filter { it.name.contains(searchQuery, ignoreCase = true) }
-    }
-    val counts = remember(matches) {
-        filters.associate { chip -> chip.id to matches.count(chip.predicate) }
-    }
-    // A search leaves only the filters it has hits in. The last one is All, which stays for no hits.
-    val shownFilters = if (searchQuery.isBlank()) filters
-        else filters.filter { counts.getValue(it.id) > 0 }.ifEmpty { filters.takeLast(1) }
-
-    val clearFocus = rememberClearFocus()
-
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(context.getString(titleRes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, context.getString(R.string.back)) } },
-                actions = { IconButton(onClick = { fetchServices() }, enabled = screenState !is InitScreenState.Loading && actionState is InitActionState.Idle) { Icon(Icons.Default.Refresh, context.getString(R.string.refresh)) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-            )
+            DsTopBar(stringResource(titleRes), onBack = onNavigateBack) {
+                DsRefreshButton(
+                    stringResource(R.string.refresh),
+                    onRefresh = { reload() },
+                    enabled = screenState !is InitScreenState.Loading,
+                    refreshing = viewModel.reloading
+                )
+            }
         },
         snackbarHost = { DsSnackbarHost(snackbarHostState) }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (screenState) {
-                is InitScreenState.Loading -> FullScreenLoading(message = context.getString(R.string.fetching_services))
-                is InitScreenState.NotAvailable -> InitServiceNotAvailable()
-                is InitScreenState.Ready -> {
-                    // A page is an index into shownFilters, so a new set of filters needs a new pager.
-                    // It opens on the selected filter, or on All when the search has hidden that one.
-                    val pagerState = key(shownFilters.map { it.id }) {
-                        rememberPagerState(
-                            initialPage = shownFilters.indexOfFirst { it.id == selectedFilterId }.takeIf { it >= 0 } ?: shownFilters.lastIndex,
-                            pageCount = { shownFilters.size }
-                        )
-                    }
-                    // Only a page the user moved to is their choice. The one a pager opens on may be
-                    // the fallback above, and saving that would lose their filter after the search.
-                    LaunchedEffect(pagerState) {
-                        snapshotFlow { pagerState.currentPage }.drop(1).collect { viewModel.selectedFilterId = shownFilters[it].id }
-                    }
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        DsSearchBar(searchQuery, { viewModel.searchQuery = it }, context.getString(R.string.search_services), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                        InitServiceFilterChipsRow(
-                            filters = shownFilters,
-                            counts = counts,
-                            selectedFilterId = shownFilters[pagerState.currentPage].id,
-                            onFilterSelected = { id ->
-                                clearFocus()
-                                val idx = shownFilters.indexOfFirst { it.id == id }
-                                if (idx >= 0) scope.launch {
-                                    // Animate only for adjacent hops; jump directly for distant
-                                    // ones so we don't flip through every page in between.
-                                    if (kotlin.math.abs(idx - pagerState.currentPage) <= 1) {
-                                        pagerState.animateScrollToPage(idx)
-                                    } else {
-                                        pagerState.scrollToPage(idx)
-                                    }
-                                }
-                            }
-                        )
-                        key(pagerState) {
-                            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
-                                val pageFilter = shownFilters[page]
-                                val rows = matches.filter(pageFilter.predicate)
-                                    .sortedWith(compareByDescending<InitServiceRow> { it.isRunning }.thenBy { it.name })
-                                if (rows.isEmpty()) {
-                                    InitServiceEmptyState(emptyRes = pageFilter.emptyRes, modifier = Modifier.fillMaxSize())
-                                } else {
-                                    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                        items(rows, key = { it.name }) { row ->
-                                            InitServiceCard(row = row, onAction = { actionName, act -> executeAction(row.name, actionName, act) })
-                                        }
-                                    }
-                                }
-                            }
+                is InitScreenState.Loading -> FullScreenLoading(message = stringResource(R.string.fetching_services))
+                is InitScreenState.NotAvailable -> ErrorState(
+                    title = stringResource(R.string.init_system_not_available),
+                    description = stringResource(R.string.init_system_not_available_desc)
+                )
+                is InitScreenState.NoAnswer -> ErrorState(
+                    title = stringResource(R.string.no_answer),
+                    description = stringResource(R.string.no_answer_description, containerName),
+                    onRetry = { scope.launch { reload() } }
+                )
+                is InitScreenState.Ready -> ServiceList(screenState.rows, filters, viewModel, unitPages, ::execute)
+            }
+        }
+    }
+
+    working?.let { ProgressDialog(message = it) }
+    failure?.let { (service, printed) ->
+        ErrorLogsDialog(
+            logs = printed,
+            onDismiss = { failure = null },
+            onViewLogs = unitPages?.let { { failure = null; it.logs(service) } }
+        )
+    }
+}
+
+/** The search bar, the filters and a page of rows for each filter. */
+@Composable
+private fun ServiceList(
+    allRows: List<InitServiceRow>,
+    filters: List<InitServiceFilterChip>,
+    viewModel: InitServiceViewModel,
+    unitPages: UnitPages?,
+    onAction: (String, ServiceAction, suspend () -> CommandResult) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val clearFocus = rememberClearFocus()
+    val searchQuery = viewModel.searchQuery
+    val matches = remember(allRows, searchQuery) {
+        allRows.filter { it.info.name.contains(searchQuery.trim(), ignoreCase = true) }
+            .sortedWith(compareByDescending<InitServiceRow> { it.info.isRunning }.thenBy { it.info.name })
+    }
+    val pages = remember(matches) {
+        filters.associate { chip -> chip.id to matches.filter { chip.predicate(it.info) } }
+    }
+    // A search leaves only the filters it has hits in. The last one is All, which stays for no hits.
+    val shownFilters = if (searchQuery.isBlank()) filters
+        else filters.filter { pages.getValue(it.id).isNotEmpty() }.ifEmpty { filters.takeLast(1) }
+
+    // A page is an index into shownFilters, so a new set of filters needs a new pager.
+    // It opens on the selected filter, or on All when the search has hidden that one.
+    val pagerState = key(shownFilters.map { it.id }) {
+        rememberPagerState(
+            initialPage = shownFilters.indexOfFirst { it.id == viewModel.selectedFilterId }.takeIf { it >= 0 } ?: shownFilters.lastIndex,
+            pageCount = { shownFilters.size }
+        )
+    }
+    // Only a page the user moved to is their choice. The one a pager opens on may be
+    // the fallback above, and saving that would lose their filter after the search.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.drop(1).collect { viewModel.selectedFilterId = shownFilters[it].id }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        DsSearchBar(
+            searchQuery,
+            { viewModel.searchQuery = it },
+            stringResource(R.string.search_services),
+            Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp)
+        )
+        FilterChips(
+            filters = shownFilters,
+            counts = shownFilters.map { pages.getValue(it.id).size },
+            selected = pagerState.currentPage,
+            onSelect = { index ->
+                clearFocus()
+                scope.launch {
+                    // Animate only for adjacent hops; jump directly for distant
+                    // ones so we don't flip through every page in between.
+                    if (kotlin.math.abs(index - pagerState.currentPage) <= 1) pagerState.animateScrollToPage(index)
+                    else pagerState.scrollToPage(index)
+                }
+            }
+        )
+        key(pagerState) {
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
+                val filter = shownFilters[page]
+                val rows = pages.getValue(filter.id)
+                if (rows.isEmpty()) {
+                    EmptyState(Icons.Outlined.SearchOff, stringResource(filter.emptyRes), description = null)
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = screenGutter(), end = screenGutter(), bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(GroupGap)
+                    ) {
+                        itemsIndexed(rows, key = { _, row -> row.info.name }) { index, row ->
+                            ServiceRow(row, filter.stateWord, unitPages, onAction, Modifier.groupRow(index, rows.size))
                         }
                     }
                 }
             }
         }
     }
-
-    (actionState as? InitActionState.InProgress)?.let { state -> ProgressDialog(message = context.getString(R.string.actioning_service, state.actionName, state.serviceName)) }
-    logsDialogContent?.let { logs -> ErrorLogsDialog(logs = logs, onDismiss = { logsDialogContent = null }) }
 }
 
 @Composable
-private fun InitServiceFilterChipsRow(
-    filters: List<InitServiceFilterChip>,
-    counts: Map<String, Int>,
-    selectedFilterId: String,
-    onFilterSelected: (String) -> Unit
-) {
-    val context = LocalContext.current
-    val listState = rememberLazyListState()
+private fun FilterChips(filters: List<InitServiceFilterChip>, counts: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selected)
     // Keep the highlighted chip on-screen when the filter changes (swipe or tap) or a search changes the row.
-    LaunchedEffect(selectedFilterId, filters.map { it.id }) {
-        val idx = filters.indexOfFirst { it.id == selectedFilterId }
-        if (idx >= 0) listState.animateScrollToItem(idx)
-    }
+    LaunchedEffect(selected, filters.map { it.id }) { listState.animateScrollToItem(selected) }
     LazyRow(
         state = listState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        // A chip has 8 of its 48dp touch area above and below it, which makes the gaps 12
+        contentPadding = PaddingValues(horizontal = screenGutter(), vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(filters) { chip ->
-            val count = counts[chip.id] ?: 0
-            val isSelected = selectedFilterId == chip.id
+        itemsIndexed(filters) { index, chip ->
             FilterChip(
-                selected = isSelected,
-                onClick = { onFilterSelected(chip.id) },
-                label = { Text("${context.getString(chip.labelRes)} ($count)", style = MaterialTheme.typography.labelLarge) },
-                shape = RoundedCornerShape(12.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
-                border = FilterChipDefaults.filterChipBorder(selected = isSelected, enabled = true,
-                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                    selectedBorderColor = MaterialTheme.colorScheme.primary)
+                selected = index == selected,
+                onClick = { onSelect(index) },
+                label = { Text("${stringResource(chip.labelRes)} ${counts[index]}", style = MaterialTheme.typography.labelLarge) },
+                leadingIcon = if (index == selected) {
+                    { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else null
             )
         }
     }
 }
 
-/**
- * The status hues. These are a deliberate traffic light rather than theme roles:
- * six of these states can sit in the legend row at once, and primary/tertiary
- * move with dynamic colour and the palette picker, so roles would collide.
- */
 @Composable
-fun statusColorFor(status: ServiceStatus): Color = when (status) {
-    ServiceStatus.ENABLED_RUNNING -> Color(0xFF4CAF50)
-    ServiceStatus.ENABLED_STOPPED -> Color(0xFFFFCA28)
-    ServiceStatus.DISABLED_STOPPED -> Color(0xFFEF5350)
-    ServiceStatus.ABNORMAL -> Color(0xFFFF7043)
-    ServiceStatus.STATIC -> Color(0xFF607D8B)
-    ServiceStatus.MASKED -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    ServiceStatus.UNKNOWN -> Color(0xFF90A4AE)
-}
-
-private fun statusLabelRes(status: ServiceStatus): Int = when (status) {
-    ServiceStatus.ENABLED_RUNNING -> R.string.running
-    ServiceStatus.ENABLED_STOPPED -> R.string.enabled_legend
-    ServiceStatus.DISABLED_STOPPED -> R.string.disabled_legend
-    ServiceStatus.ABNORMAL -> R.string.abnormal_legend
-    ServiceStatus.STATIC -> R.string.static_legend
-    ServiceStatus.MASKED -> R.string.masked_legend
-    ServiceStatus.UNKNOWN -> R.string.unknown_legend
-}
-
-/**
- * A 48dp action pill on a [container] fill. An [accent] tints the icon, label
- * and border; without one the pill is the neutral grey of a secondary action.
- */
-@Composable
-private fun PillButton(icon: ImageVector, label: String, accent: Color?, container: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = container,
-        border = BorderStroke(1.dp, (accent ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.2f))
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-        ) {
-            Icon(icon, null, Modifier.size(18.dp), tint = accent ?: LocalContentColor.current)
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent ?: Color.Unspecified)
-        }
-    }
-}
-
-@Composable
-private fun InitServiceCard(
+private fun ServiceRow(
     row: InitServiceRow,
-    onAction: (String, suspend () -> CommandResult) -> Unit
+    stateWord: StateWord,
+    unitPages: UnitPages?,
+    onAction: (String, ServiceAction, suspend () -> CommandResult) -> Unit,
+    modifier: Modifier,
 ) {
-    val context = LocalContext.current
-    var showMenu by remember { mutableStateOf(false) }
-    val statusColor = statusColorFor(row.status)
-
-    Surface(
-        modifier = Modifier.fillMaxWidth().animateContentSize(AnimationUtils.mediumSpec()),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+    val name = row.info.name
+    // The list holds nothing but services, so the suffix goes. A sentence about one keeps the full name
+    val title = name.removeSuffix(".service")
+    // Null until the first tap: a row that is only scrolled past builds no menu
+    var expanded by remember { mutableStateOf<Boolean?>(null) }
+    GroupRow(
+        title = title,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        supporting = supportingText(row.info, stateWord),
+        titleStyle = MonoMedium,
+        endPadding = iconButtonInset()
     ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(CardContentPadding).height(CardHeaderHeight),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = row.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = JetBrainsMono
-                    ),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                StatusPill(
-                    label = context.getString(statusLabelRes(row.status)).uppercase(),
-                    color = statusColor
+        Box {
+            IconButton(onClick = { expanded = true }) {
+                Icon(
+                    Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.more_options_for, title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (row.description.isNotEmpty()) {
-                    Text(
-                        text = row.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                    )
-                }
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    // The wrapper sits tighter than the 16.dp buttons inside it on purpose.
-                    // Matching the two radii flattens the nested look, do not "fix" it.
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
-                        val unmask = row.unmask
-                        if (row.isMasked && unmask != null) {
-                            val label = context.getString(R.string.unmask)
-                            PillButton(Icons.Default.LockOpen, label, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f), Modifier.weight(1f)) { onAction(label, unmask) }
-                        } else {
-                            // A bare systemd template (getty@.service) has no instance to start
-                            if (!row.name.endsWith("@.service")) {
-                                val label = context.getString(if (row.isRunning) R.string.stop else R.string.start)
-                                PillButton(
-                                    if (row.isRunning) Icons.Default.Stop else Icons.Default.PlayArrow, label,
-                                    if (row.isRunning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                    (if (row.isRunning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer).copy(alpha = 0.4f),
-                                    Modifier.weight(1f)
-                                ) { onAction(label, row.startStop) }
-                            } else if (row.isStatic) {
-                                // Nothing to enable either, so say why there are no buttons
-                                Text(
-                                    text = context.getString(R.string.template_needs_instance),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                                    modifier = Modifier.weight(1f).align(Alignment.CenterVertically).padding(horizontal = 12.dp)
-                                )
-                            }
-                            if (!row.isStatic) {
-                                val toggle = context.getString(if (row.isEnabled) R.string.disable_service else R.string.enable_service)
-                                PillButton(if (row.isEnabled) Icons.Default.Block else Icons.Default.CheckCircle, toggle, null, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), Modifier.weight(1f)) { onAction(toggle, row.enableDisable) }
-                            }
-                            if (row.menu.isNotEmpty()) {
-                                Box {
-                                    Surface(onClick = { showMenu = true }, modifier = Modifier.size(48.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))) {
-                                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.MoreVert, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                                    }
-                                    DsMenu(showMenu, { showMenu = false }, row.menu.map { item ->
-                                        DsMenuItem(context.getString(item.labelRes), rememberVectorPainter(item.icon)) {
-                                            when (item) {
-                                                is InitServiceMenuAction.Command -> onAction(context.getString(item.labelRes), item.run)
-                                                is InitServiceMenuAction.Navigate -> item.onClick()
-                                            }
-                                        }
-                                    })
-                                }
-                            }
+            expanded?.let { open ->
+                DsMenu(
+                    expanded = open,
+                    onDismiss = { expanded = false },
+                    items = row.actions.map { (action, run) ->
+                        DsMenuItem(stringResource(action.label), rememberVectorPainter(action.icon)) { onAction(name, action, run) }
+                    },
+                    more = if (unitPages == null) emptyList() else buildList {
+                        add(DsMenuItem(stringResource(R.string.inspect_unit), rememberVectorPainter(Icons.Outlined.Info)) { unitPages.inspect(name) })
+                        // A masked unit never runs, so it has no logs, and an override would change nothing
+                        if (!row.info.isMasked) {
+                            add(DsMenuItem(stringResource(R.string.view_logs), rememberVectorPainter(Icons.AutoMirrored.Outlined.Article)) { unitPages.logs(name) })
+                            add(DsMenuItem(stringResource(R.string.edit_override), rememberVectorPainter(Icons.Outlined.Edit)) { unitPages.editOverride(name) })
                         }
                     }
-                }
+                )
             }
         }
     }
 }
 
+/** The line under a service's name: what it is, after the word for its state where the filter mixes states. */
 @Composable
-private fun InitServiceNotAvailable() {
-    val context = LocalContext.current
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(32.dp)) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f), modifier = Modifier.size(120.dp), border = BorderStroke(2.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.2f))) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Warning, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.error) }
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(context.getString(R.string.init_system_not_available), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text(context.getString(R.string.init_system_not_available_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-            }
-        }
+private fun supportingText(service: ServiceInfo, stateWord: StateWord): String? {
+    if (service.isTemplate() && !service.isMasked) return stringResource(R.string.template_needs_instance)
+    val about = when {
+        service.isMasked -> ""
+        !service.runsAtBoot -> stringResource(R.string.state_not_at_boot)
+        else -> service.description
     }
-}
-
-@Composable
-private fun InitServiceEmptyState(emptyRes: Int, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
-            Text(text = context.getString(emptyRes), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
-        }
+    val running = service.isRunning && service.status != ServiceStatus.ABNORMAL
+    val state = when {
+        stateWord == StateWord.NONE -> return about.ifEmpty { null }
+        running && !service.isMasked -> stringResource(if (service.runsAtBoot) R.string.running else R.string.state_running_not_at_boot)
+        stateWord == StateWord.SHORT -> stringResource(R.string.status_stopped)
+        else -> stringResource(
+            when (service.status) {
+                ServiceStatus.MASKED -> R.string.masked_legend
+                ServiceStatus.UNKNOWN -> R.string.unknown_legend
+                ServiceStatus.STATIC -> R.string.state_stopped_static
+                ServiceStatus.ABNORMAL -> R.string.running_not_enabled_legend
+                ServiceStatus.ENABLED_STOPPED -> R.string.state_stopped_enabled
+                else -> R.string.state_stopped_disabled
+            }
+        )
+    }
+    return when {
+        about.isEmpty() || running && !service.runsAtBoot -> state
+        !service.runsAtBoot -> "$state\n$about"
+        running || stateWord == StateWord.SHORT || service.status == ServiceStatus.UNKNOWN ->
+            stringResource(R.string.state_with_description, state, about)
+        // A state of two words has the line to itself
+        else -> "$state\n$about"
     }
 }

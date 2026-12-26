@@ -107,6 +107,7 @@
     <string name="uninstall">제거</string>
     <string name="type_container_name_to_confirm">확인을 위해 컨테이너 이름을 정확히 입력하세요:</string>
     <string name="cancel">취소</string>
+    <string name="remove">제거</string>
     <string name="view_logs">로그 보기</string>
     <string name="edit_container_configuration">컨테이너 설정 편집</string>
     <string name="uninstall_container_menu">컨테이너 제거</string>
@@ -134,8 +135,6 @@
     <string name="no_options_enabled">활성화된 추가 옵션이 없습니다</string>
     <string name="uptime_label">%1$s: %2$s</string>
     <string name="ip_address_label">%1$s: %2$s</string>
-    <string name="container_info">컨테이너 정보</string>
-    <string name="distribution">배포판</string>
     <string name="version">버전</string>
     <!-- Running Container Card -->
     <!-- Container Details Screen -->
@@ -143,13 +142,7 @@
     <string name="ip_address">IP 주소</string>
     <string name="uptime">가동 시간</string>
     <string name="unable_to_read_container_info">컨테이너 정보를 읽을 수 없습니다</string>
-    <string name="disk_usage">디스크 사용량</string>
-    <string name="disk_usage_used_of_total">%2$s 중 %1$s 사용됨</string>
-    <string name="disk_usage_calculating">계산 중…</string>
-    <string name="systemd">Systemd</string>
     <string name="checking">확인 중</string>
-    <string name="not_available">사용 불가</string>
-    <string name="manage">관리</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">컨테이너 편집: %1$s</string>
     <string name="container_is_running">컨테이너가 실행 중입니다</string>
@@ -279,17 +272,11 @@
     <!-- Control Panel Screen -->
     <string name="no_containers_running">실행 중인 컨테이너가 없습니다</string>
     <string name="start_container_first">여기에 표시하려면 먼저 컨테이너를 시작하세요</string>
-    <string name="cpu_usage_label">CPU 사용량</string>
-    <string name="ram_usage_label">RAM 사용량</string>
     <string name="cpu_percent_label">%1$.1f%%</string>
-    <string name="sessions_running_plural">%1$d개 세션 실행 중 · 탭하여 복원</string>
-    <string name="session_running_singular">1개 세션 실행 중 · 탭하여 복원</string>
     <!-- Systemd Screen -->
     <string name="systemd_services">Systemd 서비스</string>
     <string name="openwrt_services">OpenWrt 서비스</string>
-    <string name="openwrt">OpenWrt</string>
     <string name="openrc_services">OpenRC 서비스</string>
-    <string name="openrc">OpenRC</string>
     <string name="init_system">Init 시스템</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC 사용 불가</string>
     <string name="init_system_not_available_desc">이 컨테이너에는 systemd, OpenWrt/procd 또는 OpenRC가 설치되어 있지 않습니다</string>
@@ -298,16 +285,12 @@
     <string name="enabled_legend">활성화됨</string>
     <string name="disabled_legend">비활성화됨</string>
     <string name="static_legend">정적</string>
-    <string name="abnormal_legend">비정상</string>
     <string name="unknown_legend">알 수 없음</string>
     <string name="masked_legend">마스킹됨</string>
     <string name="all_legend">전체</string>
     <string name="unmask">마스킹 해제</string>
     <string name="enable_service">활성화</string>
     <string name="disable_service">비활성화</string>
-    <string name="restart_service">서비스 재시작</string>
-    <string name="reload_service">서비스 리로드</string>
-    <string name="mask_service">서비스 마스킹</string>
     <string name="inspect_unit">유닛 검사</string>
     <string name="edit_override">오버라이드 편집</string>
     <string name="property_description">설명</string>
@@ -321,7 +304,6 @@
     <string name="property_started_at">시작 시각</string>
     <string name="property_restart_policy">재시작 정책</string>
     <string name="property_memory">메모리</string>
-    <string name="property_cpu_time">CPU 시간(ns)</string>
     <string name="unit_detail_load_error_title">유닛 세부 정보를 불러올 수 없습니다</string>
     <string name="unit_detail_load_error_message">유닛이 더 이상 존재하지 않거나 컨테이너에 연결할 수 없을 수 있습니다.</string>
     <string name="properties_section">속성</string>
@@ -337,17 +319,13 @@
     <string name="override_placeholder">[Service]\nEnvironment=FOO=bar</string>
     <string name="saving_override">오버라이드 저장 중…</string>
     <string name="applying_override">오버라이드 적용 중…</string>
-    <string name="action_successful">%1$s %2$s 성공</string>
-    <string name="failed_to_action">%2$s %1$s 실패</string>
     <string name="error_unknown">오류: %1$s</string>
-    <string name="actioning_service" translatable="false">%2$s %1$s 중...</string>
     <string name="no_services_found">서비스를 찾을 수 없습니다</string>
     <string name="repo_not_found_in_repo">저장소에서 %1$s를 찾을 수 없습니다</string>
     <string name="no_running_services">실행 중인 서비스가 없습니다</string>
     <string name="no_enabled_services">활성화된 서비스가 없습니다</string>
     <string name="no_disabled_services">비활성화된 서비스가 없습니다</string>
     <string name="no_static_services">정적 서비스가 없습니다</string>
-    <string name="no_abnormal_services">비정상 서비스가 없습니다</string>
     <string name="no_unknown_services">상태를 알 수 없는 서비스가 없습니다</string>
     <string name="no_masked_services">마스킹된 서비스가 없습니다</string>
     <!-- System Info Card -->
@@ -367,13 +345,8 @@
     <string name="no_output_available">출력 없음</string>
     <string name="dismiss">닫기</string>
     <string name="please_wait_hint">요청을 처리하는 동안 기다려 주세요...</string>
-    <string name="available_users">사용 가능한 사용자</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">사용자 %1$s의 로그인 명령이 복사되었습니다</string>
-    <string name="refresh_users">사용자 새로고침</string>
-    <string name="no_local_users_found">로컬 사용자를 찾을 수 없습니다</string>
-    <string name="select_user">사용자 선택</string>
-    <string name="copy_login">로그인 복사</string>
     <!-- Process List Screen -->
 
     <!-- Common -->
@@ -412,7 +385,6 @@
     <!-- Terminal -->
     <string name="terminal">터미널</string>
     <string name="restore">복원</string>
-    <string name="terminal_card_desc">이 컨테이너 내에서 대화형 셸 열기</string>
     <string name="open">열기</string>
     <string name="open_terminal">터미널 열기</string>
     <string name="select_user_to_enter">컨테이너에 진입할 사용자를 선택하세요:</string>
@@ -421,9 +393,6 @@
     <string name="notification_permission_rationale">Droidspaces는 백그라운드에서 터미널 세션을 계속 실행하기 위해 지속적인 알림을 표시해야 합니다. 이 권한이 없으면 Android(특히 삼성 기기)가 터미널 서비스를 예기치 않게 종료할 수 있습니다.</string>
     <!-- Terminal Session Notification -->
     <string name="notification_title">Droidspaces 터미널</string>
-    <string name="notification_action_exit">종료</string>
-    <string name="notification_wakelock_on">웨이크락: 켜짐</string>
-    <string name="notification_wakelock_off">웨이크락: 꺼짐</string>
     <string name="notification_channel_name">터미널 세션</string>
     <string name="notification_channel_desc">활성 컨테이너 터미널 세션</string>
     <string name="migrate_to_sparse_image">스파스 이미지로 마이그레이션</string>
