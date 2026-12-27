@@ -445,6 +445,7 @@ caller handles a result whose `timedOut` is set.
 | Symbol | Path | Use it when |
 | --- | --- | --- |
 | `ContainerInitManager.isSafeServiceName(name)` | `util/ContainerInitManager.kt` | Any service or unit name that came from inside a container, before it reaches a shell. Fails closed |
+| `ContainerUsersManager.SAFE_USER` | `util/ContainerUsersManager.kt` | Any user name that came from inside a container, before it reaches a shell. The lists that object gives out are filtered by it already |
 | `ValidationUtils.validateContainerName` / `isSafeContainerName` / `normalizeContainerName` | `util/ValidationUtils.kt` | Container names. Normalize first, then validate. Both fail closed |
 | `ValidationUtils.validateHostname` / `sanitizeHostname` | same | Hostnames |
 | `ValidationUtils.validateConfigValues(config)` | same | Before writing a config. Rejects control characters in single-line values |

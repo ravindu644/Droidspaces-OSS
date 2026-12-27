@@ -2,6 +2,7 @@ package com.droidspaces.app.ui.terminal
 
 import com.droidspaces.app.util.Constants
 import com.droidspaces.app.util.ContainerCommandBuilder
+import com.droidspaces.app.util.ContainerUsersManager
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
@@ -36,11 +37,11 @@ object DroidspacesTerminalSession {
 
     // Container names allow letters, digits, spaces, '_', '.', '-' (mirrors
     // ValidationUtils.validateContainerName), none are shell metacharacters, so
-    // a validated name is safe inside the "..." payload. A username discovered
-    // from the container's /etc/passwd is NOT validated elsewhere, so it is
-    // checked here too.
+    // a validated name is safe inside the "..." payload. A username comes from
+    // the container's /etc/passwd. ContainerUsersManager already drops unsafe
+    // ones, and it is checked here again, where it reaches the shell.
     private val SAFE_NAME = Regex("^[a-zA-Z0-9_\\s.-]+$")
-    private val SAFE_USER = Regex("^[A-Za-z0-9_.@:+-]+$")
+    private val SAFE_USER = ContainerUsersManager.SAFE_USER
 
     fun create(
         sessionClient: TerminalSessionClient,

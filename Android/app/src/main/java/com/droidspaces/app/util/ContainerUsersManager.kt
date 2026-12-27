@@ -17,6 +17,13 @@ object ContainerUsersManager {
     /** [initSystem] is "systemd", "procd", "openrc", "runit" or "none". [runningServices] is null until they are counted. */
     data class Probe(val initSystem: String, val users: List<String>, val runningServices: Int? = null)
 
+    /**
+     * The user names that may go into a root command. Names come out of a container, whose root can
+     * write any line into /etc/passwd, so one that does not match is left out of every list here.
+     * One that starts with a dash is an option to `droidspaces enter`.
+     */
+    val SAFE_USER = Regex("^[A-Za-z0-9_.@+][A-Za-z0-9_.@+-]*$")
+
     private val servicesOf = ConcurrentHashMap<String, Int>()
 
     fun forgetServices(containerName: String) {
@@ -30,7 +37,7 @@ object ContainerUsersManager {
             val users = obj.getJSONArray("users")
             Probe(
                 obj.getString("init"),
-                (0 until users.length()).map(users::getString),
+                (0 until users.length()).map(users::getString).filter(SAFE_USER::matches),
                 servicesOf[containerName]
             )
         }
@@ -58,7 +65,7 @@ object ContainerUsersManager {
         result.out.joinToString("").trim()
             .split(",")
             .map { it.trim() }
-            .filter { it.isNotEmpty() }
+            .filter(SAFE_USER::matches)
     }
 
     // Each `run` joins the container's namespaces, so the details page asks for
@@ -84,7 +91,7 @@ object ContainerUsersManager {
         val out = result.out.map { it.trim() }.filter { it.isNotEmpty() }
 
         val init = out.firstOrNull()?.takeIf { it in INIT_SYSTEMS } ?: return@withContext null
-        Probe(init, out.drop(1))
+        Probe(init, out.drop(1).filter(SAFE_USER::matches))
     }
 }
 
