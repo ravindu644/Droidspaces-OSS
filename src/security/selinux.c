@@ -48,6 +48,11 @@ void ds_set_selinux_permissive(int enable) {
   snprintf(marker, sizeof(marker), "%s/selinux.enforcing", get_pids_dir());
   read_file("/proc/sys/kernel/random/boot_id", boot_id, sizeof(boot_id));
 
+  /* Enforcing while the marker is still there: someone else switched it back.
+   * Gone with it, or a permissive they set later would pass for ours */
+  if (status == 1)
+    unlink(marker);
+
   if (enable) {
     if (status == 1) {
       ds_log("Setting SELinux to permissive...");
