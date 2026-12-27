@@ -8,7 +8,7 @@ keywords: droidspaces, recipes, android, server, tailscale, ufw, fail2ban, docke
 
 # 实用配方
 
-四样人们会在手机上用 Droidspaces 搭建的东西。每一项都假设容器已经能启动并能上网，[安装指南](./Installation-Android.md)可以带你走到这一步。命令针对 Debian 和 Ubuntu；其他发行版也有相同的软件包，只是名称不同。
+人们会在手机上用 Droidspaces 搭建的四样东西。每一项都假设容器已经能启动并能上网，[安装指南](./Installation-Android.md)可以带你走到这一步。命令针对 Debian 和 Ubuntu；其他发行版也有相同的软件包，只是名称不同。
 
 ## 把手机变成随处可访问的家庭服务器
 
@@ -93,7 +93,7 @@ docker run --rm hello-world
 
 Minimal、bspwm 和 OpenWrt 镜像不包含它。本配方剩下的部分适用于这些镜像，以及你自己准备的 rootfs。
 
-**开始之前：** 容器需要自己的网络栈，因此要用 NAT 模式（默认）或网关模式；在主机模式下 Docker 无法创建自己的网桥。它需要 ext4 文件系统来存放 Docker 的 `overlay2` 存储，稀疏镜像 rootfs 正好提供这一点。在 Debian 和 Ubuntu 上，App 的安装器已经把 `iptables` 切换到 legacy 后端，这是 Android 内核所要求的；对于你自己准备的 rootfs，请手动执行：
+**开始之前：** 容器需要自己的网络栈，因此要用 NAT 模式（默认）或网关模式；在主机模式下 Docker 无法创建自己的网桥。它需要 ext4 文件系统来存放 Docker 的 `overlay2` 存储，稀疏镜像 rootfs 正好提供这一点。在 Debian 和 Ubuntu 上，应用的安装器已经把 `iptables` 切换到 legacy 后端，这是 Android 内核所要求的；对于你自己准备的 rootfs，请手动执行：
 
 ```bash
 update-alternatives --set iptables /usr/sbin/iptables-legacy
@@ -133,7 +133,7 @@ docker run --rm hello-world
 
 ## 让 Wi-Fi 保持唤醒
 
-息屏后 Android 会让 Wi-Fi 无线电进入省电模式，容器里的服务器会变得迟钝或掉线。系统没有对应设置，所以用一个很小的容器每分钟把它关掉。
+息屏后 Android 会让 Wi-Fi 无线电进入省电模式，容器里的服务器会变得迟钝或掉线。系统没有对应设置，所以用一个很小的容器每分钟把省电模式关掉一次。
 
 容器必须处于主机模式：其他任何模式都看不到手机的 `wlan0`。可以专门用一个最小的 Alpine 容器来做这件事。
 

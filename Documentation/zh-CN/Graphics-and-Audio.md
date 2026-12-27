@@ -18,7 +18,7 @@ keywords: zygone, wayland, desktop, display, gpu, access, turnip, adreno, mali, 
 
 - **[Zygone 显示](./Features.md#zygone-显示)** 把手机的屏幕和扬声器交给容器。多个容器可以同时开启它，但同一时间只显示一个桌面。
 - **[GPU 访问](./Features.md#gpu-访问)** 把 GPU 的设备节点交给容器，供自己打开 GPU 的驱动使用，例如 Adreno 上的 Turnip。VirGL 和 CPU 渲染不需要它。它在特权容器和[非特权](./Features.md#非特权容器)容器中都能用。**硬件访问** 也包含 GPU，但非特权容器不能使用它。
-- **[环境变量](./Features.md#环境变量)** 用 `DESKTOP_USER` 指定运行桌面的用户：见[不以 root 运行的桌面](https://github.com/ravindu644/zygone/blob/main/docs/DESKTOPS.md#a-desktop-that-is-not-root)。GPU 驱动的变量不要放在这里，因为桌面是一个 systemd 服务。Zygone 的 GPU 页面有专门的文件。
+- **[环境变量](./Features.md#环境变量)** 用 `DESKTOP_USER` 指定运行桌面的用户：见[不以 root 运行的桌面](https://github.com/ravindu644/zygone/blob/main/docs/DESKTOPS.md#a-desktop-that-is-not-root)。GPU 驱动的变量不要放在这里，因为桌面是一个 systemd 服务。Zygone 的 GPU 页面说明了该把它们写进哪个文件。
 
 非 root 用户需要加入 `droidspaces-gpu` 组才能打开 GPU 节点：在容器内执行 `usermod -aG droidspaces-gpu <user>`。
 

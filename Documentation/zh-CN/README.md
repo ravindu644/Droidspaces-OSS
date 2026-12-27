@@ -25,7 +25,7 @@ Droidspaces 在已 root 的 Android 手机或 Linux PC 上，以容器方式运�
 
 **Android**
 
-- 已 root 的设备。**推荐 KernelSU**，Magisk 和 APatch 也可以。
+- 已 root 的设备，Android 8.0 或更新版本。**推荐 KernelSU**，Magisk 和 APatch 也可以。
 - 内核需启用 Droidspaces 所需的选项。多数原厂内核都没有。参见[内核配置指南](Kernel-Configuration.md)，或从[社区支持的设备](community-supported-devices.md)列表中挑选手机，该列表会链接到现成的内核。
 - 内核 3.10 或更新。如果发行版带有较新的 systemd，参见[该选哪个内核版本](Kernel-Configuration.md#该选哪个内核版本)。
 - 可选，用于在手机屏幕上显示桌面：[Zygone](https://github.com/ravindu644/zygone)，它需要 Android 10 或更新版本。
@@ -38,7 +38,7 @@ Droidspaces 在已 root 的 Android 手机或 Linux PC 上，以容器方式运�
 
 **Android**
 
-1. 从[最新发行版](https://github.com/ravindu644/Droidspaces-OSS/releases/latest)安装 APK，授予 root 权限，打开应用，让它安装后端。它提示时重启。
+1. 从[最新版本](https://github.com/ravindu644/Droidspaces-OSS/releases/latest)安装 APK，授予 root 权限，打开应用，让它安装后端。它提示时重启。
 2. 打开 **容器** 标签页，点击 **+**，再点 **仓库**。选择一个发行版，点 **下载**，再点 **安装**，然后按向导完成设置。
 3. 点击 **启动**。打开 **面板** 标签页，点 **终端** 即可获得一个 shell。
 

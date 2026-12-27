@@ -27,7 +27,7 @@ keywords: uninstall, droidspaces, remove, android, delete, rootfs, cleanup, cont
 
 如果你曾把 Droidspaces 加入 vendor 镜像以做原生 init 集成，也需要一并撤销，参见 [init/README_CN.md](../../init/README_CN.md)。
 
-App 下载的 rootfs tarball 仍留在你的下载文件夹中。
+应用下载的 rootfs tarball 仍留在你的下载文件夹中。
 
 ## Linux
 
@@ -36,12 +36,13 @@ sudo droidspaces stop --all               # 所有正在运行的容器
 sudo systemctl disable --now droidspaces droidspaces-containers  # 你安装的单元
 sudo rm -f /etc/systemd/system/droidspaces.service /etc/systemd/system/droidspaces-containers.service
 sudo systemctl daemon-reload
+sudo groupdel droidspaces                 # 如果你为守护进程创建过它
 sudo rm -rf /var/lib/Droidspaces
 sudo apt remove droidspaces               # 如果是从 .deb 安装的
 sudo rm -f /usr/local/bin/droidspaces     # 如果是从 tarball 安装的
 ```
 
-你自己创建的 rootfs 目录和镜像在你自己放置的位置。
+你自己创建的 rootfs 目录和镜像仍在你当初存放的位置。
 
 ---
 

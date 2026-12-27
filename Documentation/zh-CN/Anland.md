@@ -55,27 +55,30 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 想要一个可以直接导入的 rootfs，请使用 [Droidspaces-rootfs-Desktop-builder](https://github.com/Goldzxcbug/Droidspaces-rootfs-Desktop-builder)。
 
 > [!IMPORTANT]
-> 该构建器目前支持 KDE Plasma、GNOME 和 niri 桌面。
+> 该构建器目前支持 KDE Plasma、KDE Plasma Mobile、GNOME、Niri、Hyprland、Mango 和 Denial。
 
 1. Fork 该项目。
-2. 打开它的 GitHub **Actions** 页面，找到 `编译并发布Droidspaces Rootfs` 工作流。
+2. 打开它的 GitHub **Actions** 页面，找到 `编译并发布 Droidspaces RootFS` 工作流。
 3. 手动运行该工作流，显示后端选择 `anland-wayland`。
 4. 等待构建完成。
 5. 打开项目的 **Releases** 页面，下载生成的 rootfs 包，并导入 Droidspaces。
-6. 如果 KDE 桌面没有配置为自动启动，请以普通用户进入容器，运行与你的桌面对应的命令：
+6. 如果桌面没有配置为自动启动，请以普通用户进入容器，运行与你的桌面对应的命令：
 
    ```bash
    startplasma-wayland       # KDE Plasma
    startplasmamobile         # KDE Plasma Mobile
    gnome-session --session=gnome
    niri-anland
+   hyprland-anland
+   mango-anland
+   denial-anland
    ```
 
 ## 第 2 步：安装 Anland 应用
 
 1. 从 [Anland 发布页面](https://github.com/superturtlee/anland/releases)上最新的 5.x 版本中下载 `anland-v5.apk`。Droidspaces 只支持 Anland 5.x，6.x 版本无法与它配合使用。
 2. 在 Android 设备上安装 APK。
-3. 授予它 Root 权限。使用 KernelSU 或 APatch 时，在管理器应用中允许它。使用 Magisk 时，打开一次 Anland 并接受 root 授权提示。
+3. 授予它 root 权限。使用 KernelSU 或 APatch 时，在管理器应用中允许它。使用 Magisk 时，打开一次 Anland 并接受 root 授权提示。
 
 ## 第 3 步：配置容器
 
@@ -91,7 +94,7 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 - **SELinux 宽容模式：** 保持关闭，先在 SELinux 强制模式下试用 Anland。如果 Anland 在你的设备上无法启动或显示不出任何内容，可以临时启用此选项，排查是否存在兼容性问题。
 - **允许沙箱：** 运行 KDE Plasma 和类似桌面环境时启用。它允许用户命名空间，可以改善 Plasma Wayland 的响应速度。这会削弱容器隔离，因此只对你信任的容器启用。Anland 不需要特权模式、`noseccomp`、`nomask` 或其他特权选项。
 
-启动容器，它的 Anland broker 就绪后，**面板** 标签页上的卡片和容器详情页都会出现 **Anland 桌面** 一行，点任意一个都可以在 Anland 应用中打开桌面。容器内的合成器启动后，桌面就会出现。
+启动容器。它的 Anland broker 就绪后，**面板** 标签页上的卡片和容器详情页都会出现 **Anland 桌面**，点任意一个都可以在 Anland 应用中打开桌面。容器内的合成器启动后，桌面就会出现。
 
 ## 更多 Anland 指南
 

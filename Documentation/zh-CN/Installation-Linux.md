@@ -33,7 +33,7 @@ sudo install -m 755 droidspaces-v*/x86_64/droidspaces /usr/local/bin/droidspaces
 sudo droidspaces check
 ```
 
-`[MUST HAVE]` 下的每一行都必须通过。底部的 `[OPTIONAL]` 项覆盖网桥、Macvlan、IPv6 NAT 和资源限制等功能；缺少某一项只会禁用对应功能。
+`[MUST HAVE]` 下的每一行都必须通过。底部的 `[OPTIONAL]` 项涉及网桥、Macvlan、IPv6 NAT 和资源限制等功能；缺少某一项只会禁用对应功能。
 
 ## 第 3 步：获取 rootfs
 
@@ -103,7 +103,7 @@ sudo droidspaces --name=ubuntu --rootfs=/srv/ubuntu/rootfs --unprivileged start
 
 ## 可选：运行守护进程
 
-在 Linux 上，CLI 无需守护进程也能工作。运行守护进程后，`droidspaces` 用户组的成员无需 `sudo` 即可使用 CLI，并且它会随系统干净地重启。仓库中有一个 systemd 单元：
+在 Linux 上，CLI 无需守护进程也能工作。运行守护进程后，`droidspaces` 用户组的成员无需 `sudo` 即可使用 CLI，守护进程也会随系统正常重启。仓库中有一个 systemd 单元：
 
 ```bash
 sudo groupadd droidspaces
@@ -127,7 +127,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now droidspaces-containers
 ```
 
-它不需要守护进程。`sudo systemctl stop droidspaces-containers` 可以手动停止所有容器；之后请再次启动该单元，因为只有当它处于活动状态时，systemd 才会在关机时运行它。
+它不需要守护进程。该单元同样期望二进制位于 `/usr/bin/droidspaces`，如果你的位置不同，请修改 `ExecStop`。`sudo systemctl stop droidspaces-containers` 可以手动停止所有容器；之后请再次启动该单元，因为只有当它处于活动状态时，systemd 才会在关机时运行它。
 
 ---
 

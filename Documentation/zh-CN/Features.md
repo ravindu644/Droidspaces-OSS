@@ -2,19 +2,19 @@
 title: 容器设置
 section: Guides
 order: 4
-desc: 按 App 显示顺序介绍 Droidspaces 的每一项容器设置：每个开关或参数做什么、什么时候打开，以及它对内核有什么要求。
+desc: 按应用显示顺序介绍 Droidspaces 的每一项容器设置：每个开关或参数做什么、什么时候打开，以及它对内核有什么要求。
 keywords: droidspaces, settings, features, network, mode, hardware, access, gpu, volatile, bind, mount, resource, limits, privileged, unprivileged, user, namespace, sandboxing, run, at, boot
 -->
 
 # 容器设置
 
-下面每一项设置在 App 的容器配置里是一个开关，在命令行上是一个参数。它们按 App 显示的顺序排列。每一项都给出 CLI 参数，以及它写入容器配置文件的键名，因此本页同时服务于 App 和 CLI 用户。
+下面每一项设置在应用的容器配置里是一个开关，在命令行上是一个参数。它们按应用显示的顺序排列。每一项都给出 CLI 参数，以及它写入容器配置文件的键名，因此本页同时服务于应用和 CLI 用户。
 
 ## 设置如何保存
 
-每个容器都有一个 `container.config` 文件，内容由若干 `key=value` 行组成。App 根据配置表单写入它。在 CLI 上，第一次 `start` 传入的参数会被保存进该文件，之后启动只需要 `--name`。之后的 `start` 或 `restart` 传入的参数会更新该文件；`--reset` 会把它恢复为默认值，同时保留容器名、rootfs，以及容器是否为非特权容器。
+每个容器都有一个 `container.config` 文件，内容由若干 `key=value` 行组成。应用根据配置表单写入它。在 CLI 上，第一次 `start` 传入的参数会被保存进该文件，之后启动只需要 `--name`。之后的 `start` 或 `restart` 传入的参数会更新该文件；`--reset` 会把它恢复为默认值，同时保留容器名、rootfs，以及容器是否为非特权容器。
 
-改动在容器下次启动时生效。在 App 中，容器菜单里有 **编辑配置**。
+改动在容器下次启动时生效。在应用中，容器菜单里有 **编辑配置**。
 
 ## 网络
 
@@ -34,15 +34,16 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 ### 静态 IP 地址
 
-`--nat-ip=IP`，键 `static_nat_ip`。仅限 NAT 模式。容器在 `172.28.0.0/16` 范围内的地址。留空时，第一次启动会根据容器名选一个空闲地址并保存在这里，因此之后每次启动都保持不变。想要某个特定地址时再设置它。
+`--nat-ip=IP`，键 `static_nat_ip`。仅限 NAT 模式。容器在 `172.28.0.0/16` 范围内的地址，最后两个数字都必须在 1 到 254 之间。留空时，第一次启动会根据容器名选一个空闲地址并保存在这里，因此之后每次启动都保持不变。想要某个特定地址时再设置它。
 
-### 上行接口
+### 上游网络接口
 
-`--upstream=IFACE[,IFACE...]`，键 `upstream_interfaces`。仅限 NAT 模式。留空时容器跟随宿主机当前使用的连接。设置后，容器的互联网只经列出的接口出去，使用列表中第一个已启用且有路由的接口。支持通配符，`rmnet*` 是给移动数据接口命名的方式，它的编号每次重连后都会变化。
+`--upstream=IFACE[,IFACE...]`，键 `upstream_interfaces`。仅限 NAT 模式。留空时容器跟随宿主机当前使用的连接。设置后，容器的互联网只经列出的接口出去，使用列表中第一个已启用且有路由的接口。支持通配符。移动数据要写成 `rmnet*`，因为它的接口编号在重连后会变化。
 
 - `tun0`：容器只能通过手机上运行的 VPN 应用访问互联网。VPN 断开时，容器即离线。
-- `rmnet*`：手机用着 Wi-Fi，但容器留在移动数据上。为此需要在开发者选项中打开"始终保持移动数据连接"。
+- `rmnet*`：手机用着 Wi-Fi，但容器留在移动数据上。为此需要在开发者选项中打开"始终开启移动数据网络"。
 - `wlan0,rmnet*`：有 Wi-Fi 时走 Wi-Fi，否则走移动数据。
+- `eth0`：在同时连接了以太网和 Wi-Fi 的电脑上，电脑自己用 Wi-Fi，容器仍留在以太网上。
 
 ### 端口转发
 
@@ -52,28 +53,28 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 ### 网关容器与网关 LAN
 
-`--gateway=NAME`，键 `gateway_container`。仅限网关模式。为本容器做路由的那个容器。在 App 中，**网关局域网** 下的 **局域网** 会打开下面三个字段。对于一个网关后面只有一个 LAN 的情况，它们的默认值就够用：
+`--gateway=NAME`，键 `gateway_container`。仅限网关模式。为本容器做路由的那个容器。在应用中，**网关局域网** 下的 **局域网** 会打开下面三个字段。对于一个网关后面只有一个 LAN 的情况，它们的默认值就够用：
 
 - **网关内的接口**：`--gateway-iface=IFACE`，键 `gateway_lan_ifname`，默认 `eth1`。这条链路在网关容器内的名称。它必须是网关提供 DHCP 服务的那个接口。
 - **局域网名称**：`--gateway-net=NAME`，键 `gateway_net`，默认 `lan`。同一网关上 LAN 名称相同的容器共享一台虚拟交换机。换一个名称就会得到一个独立的网段。
-- **主机桥**：`--gateway-bridge=BR`，键 `gateway_bridge`，默认为 `ds-` 加上 LAN 名称。这台交换机在宿主机上的名称，最多 15 个字符。
+- **主机网桥**：`--gateway-bridge=BR`，键 `gateway_bridge`，默认为 `ds-` 加上 LAN 名称。这台交换机在宿主机上的名称，最多 15 个字符。
 
-### 宿主机接口与 Macvlan 模式
+### 主机接口与 Macvlan 模式
 
 `--macvlan-parent=IF`，键 `macvlan_parent`；`--macvlan-mode=MODE`，键 `macvlan_mode`。仅限 Macvlan 模式。**主机接口** 是容器所在的有线接口，通常是 USB 以太网适配器，要填写它的准确名称。**Macvlan 模式** 决定该接口上的容器之间如何互相访问：
 
 - **桥接（默认）**：直接互通。
-- **专用网络**：完全不互通，只能访问 LAN。
+- **私有**：完全不互通，只能访问 LAN。
 - **VEPA**：经由 LAN 交换机再返回，需要交换机支持 hairpin。
-- **穿透**：整个接口都交给这一个容器，手机会失去该接口上的网络。
+- **透传**：整个接口都交给这一个容器，手机会失去该接口上的网络。
 
 ### 禁用 IPv6
 
-`--disable-ipv6`，键 `disable_ipv6`。在容器内关闭 IPv6。在 NAT 模式下，只要内核支持 IPv6 NAT，容器通常同时获得 IPv6 和 IPv4；不支持时 App 会强制打开此开关。在主机模式下，该设置会作用于宿主机自身的网络栈，可能破坏手机上的 VPN 应用。
+`--disable-ipv6`，键 `disable_ipv6`。在容器内关闭 IPv6。在 NAT 模式下，只要内核支持 IPv6 NAT，容器通常同时获得 IPv6 和 IPv4；不支持时应用会强制打开此开关。在主机模式下，该设置会作用于宿主机自身的网络栈，可能破坏手机上的 VPN 应用。
 
 ### DNS 服务器
 
-`--dns=SERVER[,SERVER...]`，键 `dns_servers`。不设置时，NAT、主机和无模式的容器使用 Cloudflare 和 Google 的公共解析器：`1.1.1.1`、`8.8.8.8` 和 `2606:4700:4700::1111`。网关和 Macvlan 容器使用其 LAN 的 DHCP 服务器下发的 DNS；当网关负责过滤广告或解析本地名称时，这正是你想要的，所以只有确实要覆盖它时才设置这里。
+`--dns=SERVER[,SERVER...]`，键 `dns_servers`。不设置时，NAT、主机和无网络模式的容器使用 Cloudflare 和 Google 的公共解析器：`1.1.1.1`、`8.8.8.8` 和 `2606:4700:4700::1111`。网关和 Macvlan 容器使用其 LAN 的 DHCP 服务器下发的 DNS；当网关负责过滤广告或解析本地名称时，这正是你想要的，所以只有确实要覆盖它时才设置这里。
 
 ## 集成与硬件
 
@@ -89,9 +90,9 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 > [!CAUTION]
 >
-> 这里面包含裸块设备。容器内一次错误的 `dd` 或 `mkfs` 会毁掉手机的分区。只对信任的容器使用它，并且不要上报在开启它时出现的问题。App 要求你输入确认语句，正是出于这个原因。
+> 这里面包含裸块设备。容器内一次错误的 `dd` 或 `mkfs` 会毁掉手机的分区。只对信任的容器使用它，并且不要上报在开启它时出现的问题。应用要求你输入确认语句，正是出于这个原因。
 
-即使打开硬件访问，六个宿主机虚拟终端 `tty1` 到 `tty6` 仍然隐藏，因为 systemd 容器否则会把登录提示打到宿主机控制台上。`--allow-vts` 可以暴露它们，App 没有对应开关。
+即使打开硬件访问，六个宿主机虚拟终端 `tty1` 到 `tty6` 仍然隐藏，因为 systemd 容器否则会把登录提示打到宿主机控制台上。`--allow-vts` 可以暴露它们，应用没有对应开关。
 
 ### GPU 访问
 
@@ -113,7 +114,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 `--zygone`，键 `enable_zygone`。仅限 Android。通过独立的 root 模块 [Zygone](https://github.com/ravindu644/zygone)，把容器的桌面显示在手机自己的屏幕上。容器启动时，Zygone 的文件夹 `/data/local/zygone/guest` 会挂载到容器内的 `/run/zygone`，里面有供桌面连接的 Wayland 套接字和声音管道。容器接下来需要什么，见[显示、音频与桌面](./Graphics-and-Audio.md)。
 
-在 App 中，只有满足以下全部条件才能打开这个开关，这一行会说明缺的是哪一项：
+在应用中，只有满足以下全部条件才能打开这个开关，这一行会说明缺的是哪一项：
 
 - 手机运行 Android 10 或更新版本。
 - 已安装 Zygone 模块。没有安装时，开关下方的 **如何安装 Zygone** 会打开 Zygone 的安装指南。
@@ -143,7 +144,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 - **限制 CPU**：`--cpus=1.5` 给容器一个半核心的计算时间，分摊到所有核心上。
 - **固定核心**：`--cpuset-cpus=0-3` 让容器只在 0 到 3 号核心上运行，`0-3,6` 这样的列表也可以。限制 CPU 决定它得到多少时间，这一项决定它在哪里运行，两者可以组合使用。在容器内，nproc、htop、fastfetch 和 `/proc/cpuinfo` 只能看到固定的核心，从 0 开始编号，并显示它们的真实频率。如果同时设置了限制 CPU，它们看到的固定核心数量等于该限制向上取整的结果。`--cpuset-cpus=` 后面什么都不写会取消固定。
 
-每个限制都需要内核中对应的 cgroup 控制器：`CONFIG_MEMCG`、`CONFIG_CFS_BANDWIDTH`、`CONFIG_CPUSETS` 和 `CONFIG_CGROUP_PIDS`。内核无法执行某项限制时，App 会把它置灰并指出缺少的选项；CLI 会在启动时跳过它并给出警告。原厂 Android 内核常常缺少 CPU 和进程这两项。Android 自身就使用 cpuset，因此固定核心在每部手机上都可用。如果固定的核心在设备上不存在，或者在 Android 上当时处于离线状态，也会以同样的方式跳过。在 Android 上，容器运行期间离线的固定核心会从固定列表中去掉，直到下次启动；如果所有固定核心都离线，容器在下次启动之前会在任意核心上运行。`droidspaces info` 会打印当前生效的限制和当前用量。
+每个限制都需要内核中对应的 cgroup 控制器：`CONFIG_MEMCG`、`CONFIG_CFS_BANDWIDTH`、`CONFIG_CPUSETS` 和 `CONFIG_CGROUP_PIDS`。内核无法执行某项限制时，应用会把它置灰并指出缺少的选项；CLI 会在启动时跳过它并给出警告。原厂 Android 内核常常缺少 CPU 和进程这两项。Android 自身就使用 cpuset，因此固定核心在每部手机上都可用。如果固定的核心在设备上不存在，或者在 Android 上当时处于离线状态，也会以同样的方式跳过。在 Android 上，容器运行期间离线的固定核心会从固定列表中去掉，直到下次启动；如果所有固定核心都离线，容器在下次启动之前会在任意核心上运行。`droidspaces info` 会打印当前生效的限制和当前用量。
 
 有一个缺口：直接通过 `sysinfo()` 向内核查询、而不读取 `/proc` 的程序，看到的仍是宿主机的内存和负载。OpenWrt 的 LuCI 就是这样。限制本身依然照常执行。
 
@@ -153,18 +154,18 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 `--unprivileged`，键 `unprivileged`。容器在用户命名空间中运行：容器内的 root 在设备上只是普通用户，容器内的用户 0 到 65535 对应宿主机的 1024000000 到 1024065535。其他容器都是特权容器：容器内的 root 就是设备的 root，由 Droidspaces 加以限制。凡是你不完全信任的东西，都用非特权容器运行。[安全策略](../../SECURITY.md)说明了每种类型的承诺。
 
-这不是一个开关，因为它描述的是 rootfs：非特权容器的文件必须归该范围内的用户所有。因此 App 会在创建 rootfs 时询问，对已经存在的 rootfs 则进行转换。
+这不是一个开关，因为它描述的是 rootfs：非特权容器的文件必须归该范围内的用户所有。因此应用会在创建 rootfs 时询问，对已经存在的 rootfs 则进行转换。
 
 - 安装时，向导的 **容器类型** 步骤提供 **特权** 和 **非特权** 两个选项。默认选中特权。
-- 安装之后，**编辑配置** 中安全与启动顶部的 **容器类型** 会显示当前是哪一种，点它可以打开同样的选择。选中另一种类型后，**转换为非特权模式** 或 **转换为特权模式** 按钮会变为可用。转换会停止容器，更改 rootfs 中每个文件的所有者，并显示日志。通常只需几秒钟，并且可以在同一页面转换回去。如果某个文件无法更改，转换会把容器恢复原状，并在日志中指出该文件。如果转换被中断，或者无法恢复原状，容器将无法启动，此时该页面会再次提供同样的转换，以便完成它。
+- 安装之后，**编辑配置** 中安全与启动顶部的 **容器类型** 会显示当前是哪一种，点它可以打开同样的选择。选中另一种类型后，**转换为非特权容器** 或 **转换为特权容器** 按钮会变为可用。转换会停止容器，更改 rootfs 中每个文件的所有者，并显示日志。通常只需几秒钟，并且可以在同一页面转换回去。如果某个文件无法更改，转换会把容器恢复原状，并在日志中指出该文件。如果转换被中断，或者无法恢复原状，容器将无法启动，此时该页面会再次提供同样的转换，以便完成它。
 
-你需要为此放弃的是：从设备共享进来的文件保留原来的所有者，因此其中大多数无法从容器内修改，除非你通过[挂载的 owner 选项或 ACL](#bind-挂载) 为某个容器用户授予访问权限。另外有五项设置会被关闭：**硬件访问**、**Android 存储**、**主机** 网络模式、**强制 Cgroup V1** 和 **特权模式**。对于这样的容器，App 会把它们置灰或不显示。在命令行上，它们会恢复为默认值并给出警告，而且会这样保存：`--net=host` 变为 NAT，`--hw-access`、`--force-cgroupv1`、`--privileged` 和 `--enable-android-storage` 会被跳过。Android 只把共享存储提供给它自己的 uid。
+你需要为此放弃的是：从设备共享进来的文件保留原来的所有者，因此其中大多数无法从容器内修改，除非你通过[挂载的 owner 选项或 ACL](#bind-挂载) 为某个容器用户授予访问权限。另外有五项设置会被关闭：**硬件访问**、**Android 存储**、**主机** 网络模式、**强制 Cgroup V1** 和 **特权模式**。对于这样的容器，应用会把它们置灰或不显示。在命令行上，它们会恢复为默认值并给出警告，而且会这样保存：`--net=host` 变为 NAT，`--hw-access`、`--force-cgroupv1`、`--privileged` 和 `--enable-android-storage` 会被跳过。Android 只把共享存储提供给它自己的 uid。
 
-在容器内，内核会拒绝需要宿主机 root 的操作。还有三类调用也会被拒绝，因为内核把它们交给一些设置来控制，而 Android 对这些设置放得很宽：读取宿主机的内核日志（`dmesg`）、BPF 和 `perf_event_open`，systemd-nspawn 和 Docker 也是这样做的。rootfs 以 `nodev` 挂载，因为其中的设备节点会归容器的 root 所有，可以被它打开；App 在安装和转换时把 rootfs 移入该范围，也会同时删除设备节点；overlay whiteout 会保留。容器无法创建新的设备节点。
+在容器内，内核会拒绝需要宿主机 root 的操作。还有三类调用也会被拒绝，因为内核把它们交给一些设置来控制，而 Android 对这些设置放得很宽：读取宿主机的内核日志（`dmesg`）、BPF 和 `perf_event_open`，systemd-nspawn 和 Docker 也是这样做的。rootfs 以 `nodev` 挂载，因为其中的设备节点会归容器的 root 所有，可以被它打开；应用在安装和转换时把 rootfs 移入该范围，也会同时删除设备节点；overlay whiteout 会保留。容器无法创建新的设备节点。
 
-需要 `CONFIG_USER_NS`、`CONFIG_SECCOMP_FILTER`，以及使用 cgroup v2 的宿主机。缺少时，App 会禁用该选项并说明缺的是哪一项。许多 Android 4.x 内核还需要[一个小补丁](./Kernel-Configuration.md#4x-内核上的非特权容器)，这样的容器才能有网络。
+需要 `CONFIG_USER_NS`、`CONFIG_SECCOMP_FILTER`，以及使用 cgroup v2 的宿主机。缺少时，应用会禁用该选项并说明缺的是哪一项。许多 Android 4.x 内核还需要[一个小补丁](./Kernel-Configuration.md#4x-内核上的非特权容器)，这样的容器才能有网络。
 
-命令行没有转换工具；[Linux 安装指南](./Installation-Linux.md#可选非特权容器)介绍了如何为这种模式解压 rootfs。它只启动文件已经归该范围所有的 rootfs，否则会拒绝；反过来，归该范围所有的 rootfs 在没有这个选项时也会被拒绝。rootfs 上层的每个目录都必须允许其他用户进入（`chmod o+x`），因为容器的 root 必须逐级走到那里；启动时会指出第一个不满足的目录。使用 `--volatile` 时，同样的要求改为针对工作目录。
+命令行没有转换工具；[Linux 安装指南](./Installation-Linux.md#可选非特权容器)介绍了如何为这种模式解压 rootfs。命令行只启动文件已经归该范围所有的 rootfs，否则会拒绝；反过来，归该范围所有的 rootfs 在没有这个选项时也会被拒绝。rootfs 上层的每个目录都必须允许其他用户进入（`chmod o+x`），因为容器的 root 必须逐级走到那里；启动时会指出第一个不满足的目录。使用 `--volatile` 时，同样的要求改为针对工作目录。
 
 如果某个自定义 bind 挂载的源目录下面还挂载着其他文件系统，容器关机时会记录一次卸载失败，因为容器无法卸载这些内层挂载在它那里的副本；关机仍会完成。
 
@@ -188,7 +189,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 `--volatile`，键 `volatile_mode`。所有写入都进入 RAM，并在容器停止时丢弃；rootfs 永远不会改变。适合试用软件包、每次启动都要干净环境，或者故意搞坏东西。需要内核支持 OverlayFS。位于 f2fs 上的目录形式 rootfs 不能作为基底，会被拒绝，而 Android 的数据分区通常就是 f2fs，因此在 Android 上请使用稀疏镜像。
 
-### 强制使用 Cgroup V1
+### 强制 Cgroup V1
 
 `--force-cgroupv1`，键 `force_cgroupv1`。即使宿主机提供 v2，也让容器使用旧版 cgroup v1 层级。用于旧的 Android 内核（4.9 及更早），它们的 cgroup v2 缺少 systemd 期望的控制器，会导致 systemd 误判环境并启动失败。除非 systemd 容器在这类内核上无法启动，否则不要打开。
 
@@ -202,17 +203,17 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 - `shared`：容器内的挂载会传播到宿主机。
 - `full`：以上全部。
 
-每一项都是容器隔离上的一个洞。日常使用都不需要它们；Flatpak、bwrap 和 rootless Docker 单独用允许沙箱就够了。开启特权模式时发现的问题我们不予受理，App 也会要求你确认这一点。
+每一项都是容器隔离上的一个洞。日常使用都不需要它们；Flatpak、bwrap 和 rootless Docker 单独用允许沙箱就够了。开启特权模式时发现的问题我们不予受理，应用也会要求你确认这一点。
 
 ### 开机自启动
 
-键 `run_at_boot`，配合 `run_at_boot_priority`。仅限 App。手机开机时、在锁屏之前，通过 App 安装的启动模块拉起容器。容器按 **设置**、**自启动优先级** 中设定的顺序启动；把网关容器排在使用它做路由的容器之前。
+键 `run_at_boot`，配合 `run_at_boot_priority`。仅限应用。手机开机时、在锁屏之前，通过应用安装的启动模块拉起容器。容器按 **设置**、**自启动优先级** 中设定的顺序启动；把网关容器排在使用它做路由的容器之前。
 
 ## 高级选项
 
 ### 环境变量
 
-`--env=PATH`，键 `env_file`。一个由 `KEY=value` 行组成的文件，每行一个，`#` 开头为注释。这些变量会为容器的 init 以及每个 `enter` 和 `run` 会话设置。App 会替你编辑该文件。
+`--env=PATH`，键 `env_file`。一个由 `KEY=value` 行组成的文件，每行一个，`#` 开头为注释。这些变量会为容器的 init 以及每个 `enter` 和 `run` 会话设置。应用会替你编辑该文件。
 
 在容器内，它们位于 `/run/droidspaces.env`，登录 shell 通过 `/etc/profile.d` 读取。在 `zsh`、`fish` 或其他跳过它的 shell 中，容器启动后执行一次 `source /run/droidspaces.env`。由 systemd 启动的服务拿不到这些变量。
 
@@ -220,7 +221,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 `--bind=SRC:DEST[:ro][:owner[=UID]]`，键 `bind_mounts`。让宿主机的目录在容器内 `DEST` 处可见，加 `:ro` 则为只读（也接受默认的 `:rw`）。可以重复该参数，或用逗号分隔多个条目。目标必须是容器内的绝对路径，且不能是 `/`，源也不能是宿主机的 `/`。启动时缺失的源会被跳过并给出警告，而不是让启动失败。无法识别的选项会被拒绝。
 
-在[非特权容器](#非特权容器)中，挂载进来的文件夹里的文件保留它们在宿主机上的所有者，而这些所有者不属于容器，因此在容器内它们全都显示为 `nobody`，容器的 root 也只能做"其他用户"可以做的事。App 中的 **为容器用户授予访问权限**，即命令行上的 `:owner`，可以为其中一个所有者改变这一点：该文件夹在宿主机上的所有者会成为容器的 root（`:owner=1000` 则让它成为用户 1000），该用户在那里写入的内容在宿主机上归文件夹的所有者所有。其他所有者仍显示为 `nobody`。这就是 systemd-nspawn 的 `rootidmap`。
+在[非特权容器](#非特权容器)中，挂载进来的文件夹里的文件保留它们在宿主机上的所有者，而这些所有者不属于容器，因此在容器内它们全都显示为 `nobody`，容器的 root 也只能做"其他用户"可以做的事。应用中的 **为容器用户授予访问权限**，即命令行上的 `:owner`，可以为其中一个所有者改变这一点：该文件夹在宿主机上的所有者会成为容器的 root（`:owner=1000` 则让它成为用户 1000），该用户在那里写入的内容在宿主机上归文件夹的所有者所有。其他所有者仍显示为 `nobody`。这就是 systemd-nspawn 的 `rootidmap`。
 
 - 属于宿主机 root 的文件夹不会被映射：否则容器的 root 就会以宿主机 root 的身份写入。它会照常挂载，并给出警告。
 - 它需要 Linux 5.12 或更新版本，以及允许 idmapped mount 的文件系统：ext4 和 vfat 从 5.12 开始支持，f2fs（Android 的 `/data`）要到更晚的版本才支持，不过 Android 的 5.15 内核已经带有该支持。`droidspaces check` 会向内核查询，并报告为 `idmapped_binds`。无法做到时，文件夹会照常挂载，并给出警告。
@@ -246,7 +247,7 @@ setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
 
 安装容器时选定一次。
 
-**稀疏镜像**：rootfs 存放在一个 ext4 镜像文件里，由 Droidspaces 在启动时 loop 挂载。CLI 上对应 `--rootfs-img=PATH`，也可以接受块设备。无论宿主机使用什么文件系统，镜像的行为都一致，这在 Android 的 f2fs 上很重要；迁移容器时也只有一个文件需要复制。镜像的超级块表明需要时，会用 `e2fsck` 检查。你选择的大小是上限；文件随容器占用空间增长。App 之后可以 **调整稀疏镜像容量**，也可以用 **迁移至稀疏镜像** 把目录形式的容器转换过去。
+**稀疏镜像**：rootfs 存放在一个 ext4 镜像文件里，由 Droidspaces 在启动时 loop 挂载。CLI 上对应 `--rootfs-img=PATH`，也可以接受块设备。无论宿主机使用什么文件系统，镜像的行为都一致，这在 Android 的 f2fs 上很重要；迁移容器时也只有一个文件需要复制。镜像的超级块表明需要时，会用 `e2fsck` 检查。你选择的大小是上限；文件随容器占用空间增长。应用之后可以 **调整稀疏镜像容量**，也可以用 **迁移至稀疏镜像** 把目录形式的容器转换过去。
 
 **目录**：rootfs 就是一个普通目录，CLI 上是 `--rootfs=PATH`。从宿主机查看更简单。在 Android 上，只有在无法使用镜像时才用它。
 
@@ -254,11 +255,11 @@ setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
 
 ## 没有开关的设置项
 
-**init 系统：** 任何能作为 PID 1 运行的 init 都可以：systemd、OpenRC、runit、s6、SysVinit、OpenWrt 的 procd。容器的 `/sbin/init` 必须存在，或者你用自定义 init 二进制指定另一个。App 的容器详情能识别 systemd、OpenRC、procd 和 runit，并让你管理它们的服务。
+**init 系统：** 任何能作为 PID 1 运行的 init 都可以：systemd、OpenRC、runit、s6、SysVinit、OpenWrt 的 procd。容器的 `/sbin/init` 必须存在，或者你用自定义 init 二进制指定另一个。应用的容器详情能识别 systemd、OpenRC、procd 和 runit，并让你管理它们的服务。
 
 **主机名：** `--hostname=NAME`，键 `hostname`。默认为容器名。
 
-**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中附着到容器控制台，这是排查容器起不来的最佳方式。在后台运行的容器有同样的控制台：[`console`](./Linux-CLI.md#console) 可以附着上去，再离开，不会停止任何东西。在 App 中，它是容器详情页上的 [**控制台**](./Usage-Android-App.md#控制台)。
+**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中连接到容器控制台，这是排查容器起不来的最佳方式。在后台运行的容器有同样的控制台：[`console`](./Linux-CLI.md#console) 可以连接上去，再断开，不会停止任何东西。在应用中，它是容器详情页上的 [**控制台**](./Usage-Android-App.md#控制台)。
 
 ---
 

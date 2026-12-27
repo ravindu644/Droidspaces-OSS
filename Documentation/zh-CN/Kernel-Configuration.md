@@ -164,11 +164,11 @@ patch -p1 < /path/to/patchfile.patch
 
 ### 第 4 步：构建、刷入、检查
 
-按你设备的常规方式构建并刷入，然后打开 Droidspaces 应用，依次进入 **设置**、**要求**、**检查要求**。`[MUST HAVE]` 和 `[RECOMMENDED]` 下的所有项都应该通过。
+按你设备的常规方式构建并刷入，然后打开 Droidspaces 应用，依次进入 **设置**、**要求**、**检查要求**。`[MUST HAVE]` 下的所有项都应该通过，`[RECOMMENDED]` 下凡是你的内核版本足够新的项也应该通过：**Cgroup v2 support** 需要 4.5，**Cgroup namespace** 需要 4.6，**New mount API** 需要 5.2，**Owner-mapped bind mounts** 需要 5.12。
 
 ## GKI 内核（5.4 及更新）
 
-Google 的 Generic Kernel Image 保持固定的内核 ABI，以便针对原厂内核构建的厂商模块继续加载。Droidspaces 需要的若干选项 `CONFIG_SYSVIPC`、`CONFIG_IPC_NS` 和 `CONFIG_POSIX_MQUEUE` 会向核心结构体添加字段并移动 ABI。直接开启它们，厂商模块会拒绝加载，手机就会无限重启。下面的补丁把这些字段移入 ABI 已经预留的填充区，因此可以在不改变任何偏移的情况下开启这些选项。
+Google 的 Generic Kernel Image 保持固定的内核 ABI，以便针对原厂内核构建的厂商模块继续加载。Droidspaces 需要的若干选项 `CONFIG_SYSVIPC`、`CONFIG_IPC_NS` 和 `CONFIG_POSIX_MQUEUE` 会向核心结构体添加字段并改变 ABI。直接开启它们，厂商模块会拒绝加载，手机就会无限重启。下面的补丁把这些字段移入 ABI 已经预留的填充区，因此可以在不改变任何偏移的情况下开启这些选项。
 
 ### 第 1 步：kABI 补丁
 
@@ -248,17 +248,17 @@ CONFIG_TMPFS_XATTR=y
 
 ### 第 3 步：构建、刷入、检查
 
-用 Bazel、AOSP 构建脚本或纯 `make` 构建（取决于你的源码树），然后刷入结果。由于 ABI 没有移动，原厂厂商模块仍能正常工作。然后打开 Droidspaces 应用，依次进入 **设置**、**要求**、**检查要求**。
+用 Bazel、AOSP 构建脚本或纯 `make` 构建（取决于你的源码树），然后刷入结果。由于 ABI 没有改变，原厂自带的厂商模块仍能正常工作。然后打开 Droidspaces 应用，依次进入 **设置**、**要求**、**检查要求**。
 
 <a id="cpu-and-process-limits-on-gki"></a>
 
 ### GKI 上的 CPU 和进程限制
 
-`--cpus` 需要的 `CONFIG_CFS_BANDWIDTH` 和 `--pids-limit` 需要的 `CONFIG_CGROUP_PIDS` 会改变调度器和 cgroup 结构体的大小，而几乎所有导出的内核函数都会引用这些结构体。在 5.15 GKI 树上，它们改变了大约四千个导出符号的校验和，没有任何填充技巧能覆盖这一点。原厂厂商模块随后会拒绝加载，设备无限重启。
+`--cpus` 需要的 `CONFIG_CFS_BANDWIDTH` 和 `--pids-limit` 需要的 `CONFIG_CGROUP_PIDS` 会改变调度器和 cgroup 结构体的大小，而几乎所有导出的内核函数都会引用这些结构体。在 5.15 GKI 树上，它们改变了大约四千个导出符号的校验和，没有任何填充技巧能覆盖这一点。原厂自带的厂商模块随后会拒绝加载，设备无限重启。
 
 只有当你能够用同一份源码树和配置重新构建设备上的每一个内核模块，并把它们放进 `vendor_boot`、`vendor_dlkm` 和 `system_dlkm`，与新 `boot.img` 一起一次性刷入时，才开启它们。只要有任何模块是没有源码的预编译文件，你就做不到。不要通过禁用 `CONFIG_MODVERSIONS` 或强制加载模块来绕过检查；结构体确实变了。
 
-没有这两个选项，其他一切仍然可用。`--cpus` 和 `--pids-limit` 会被跳过并给出警告，App 会把这两个开关置灰。内存限制和固定核心需要 `CONFIG_MEMCG` 和 `CONFIG_CPUSETS`，GKI 已经具备。要让受限容器不进入 swap，还需要 `CONFIG_MEMCG_SWAP`，并在 5.8 之前的内核命令行上加上 `swapaccount=1`（除非设置了 `CONFIG_MEMCG_SWAP_ENABLED`）；否则容器仍可能越过限制溢入 swap，启动日志会说明这一点，App 也会把 **允许交换空间（swap）** 置灰。
+没有这两个选项，其他一切仍然可用。`--cpus` 和 `--pids-limit` 会被跳过并给出警告，应用会把这两个开关置灰。内存限制和固定核心需要 `CONFIG_MEMCG` 和 `CONFIG_CPUSETS`，GKI 已经具备。要让受限容器不进入 swap，还需要 `CONFIG_MEMCG_SWAP`，并在 5.8 之前的内核命令行上加上 `swapaccount=1`（除非设置了 `CONFIG_MEMCG_SWAP_ENABLED`）；否则容器仍可能越过限制溢入 swap，启动日志会说明这一点，应用也会把 **允许交换空间（swap）** 置灰。
 
 ## 如果你无法刷写内核
 
@@ -281,7 +281,7 @@ CONFIG_TMPFS_XATTR=y
 
 ## 检查会看什么
 
-`droidspaces check` 和 App 的"要求"页面探测的是正在运行的内核，而不是它的配置。每项探测需要什么，以及缺少它时会失去什么：
+`droidspaces check` 和应用的"要求"页面探测的是正在运行的内核，而不是它的配置。每项探测需要什么，以及缺少它时会失去什么：
 
 | 探测项 | 选项 | 缺少时 |
 |-------|--------|------------|
@@ -292,7 +292,8 @@ CONFIG_TMPFS_XATTR=y
 | devtmpfs | `CONFIG_DEVTMPFS` | 硬件访问模式只能得到普通的 `/dev`，其中没有宿主机的 GPU 和其他硬件节点。 |
 | Cgroup v2 | `CONFIG_CGROUPS`、内核 4.5 或更新 | 容器得到的是 cgroup v1，而 systemd 258 及更新版本拒绝在其上启动。[非特权容器](./Features.md#非特权容器)不可用。 |
 | Cgroup 命名空间 | `CONFIG_CGROUPS`、内核 4.6 或更新 | 容器看到的 cgroup 位于宿主机路径下，而不是在根目录。 |
-| 新挂载 API | 内核 5.2，`fsopen()` 及相关系统调用 | systemd 259 及更新版本会把服务凭据放在普通目录中，`ProtectProc=` 不起作用。在这类容器中，Droidspaces 会对这些调用返回 EPERM，让 systemd 走这些回退路径而不是失败，并为每个单元和登录 shell 设置 `LIBMOUNT_FORCE_MOUNT2=always`，让 `mount` 继续使用传统调用。经过环境重置运行的 `mount`（例如 `sudo`）需要把该变量传递下去。更旧的 systemd 不受影响。 |
+| 新挂载 API | 内核 5.2，`fsopen()` 及相关系统调用 | systemd 259 及更新版本会把服务凭据放在普通目录中，`ProtectProc=` 不起作用。在这类容器中，Droidspaces 会对这些调用返回 EPERM，让 systemd 走这些回退路径而不是失败，并为每个单元和登录 shell 设置 `LIBMOUNT_FORCE_MOUNT2=always`，让 `mount` 继续使用传统调用。如果 `mount` 是经由会重置环境变量的程序（例如 `sudo`）运行的，就需要把该变量传递下去。更旧的 systemd 不受影响。 |
+| 映射所有者的 Bind 挂载 | 内核 5.12 或更新 | 带 `:owner` 的挂载（应用中的 **为容器用户授予访问权限**）会在没有所有者映射的情况下建立，并给出警告。参见 [Bind 挂载](Features.md#bind-挂载)。 |
 | Loop 设备、ext4 | `CONFIG_BLK_DEV_LOOP`、`CONFIG_EXT4_FS` | 稀疏镜像容器无法挂载。 |
 | PTY、devpts、epoll、signalfd | Android 上始终存在 | 交互式会话失败。 |
 | 网络命名空间、veth、网桥 | `CONFIG_NET_NS`、`CONFIG_VETH`、`CONFIG_BRIDGE` | 只有主机模式可用。仅缺少网桥时，NAT 会使用直连 veth，网关模式不可用。 |

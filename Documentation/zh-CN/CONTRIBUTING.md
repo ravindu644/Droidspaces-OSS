@@ -321,7 +321,7 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `DsMenu(expanded, onDismiss, items, destructive, more, ...)` + `DsMenuItem` | `ui/component/DsMenu.kt` | 任何菜单，包括三点菜单和用来选值的菜单。空间放得下的操作它会全部显示；选值的菜单最多显示六个半条目，其余靠滚动。绝不要直接用 `DropdownMenu` |
 | `PullToRefreshWrapper(onRefresh) { ... }` | `ui/component/PullToRefreshWrapper.kt` | 任何下拉刷新的列表或标签页内容 |
 | `showSuccess/showError(snackbarHostState, message)` | `ui/util/SnackbarUtils.kt` | 所有 Snackbar，显示在 `DsSnackbarHost(hostState)` 里。不要直接调用 `showSnackbar` |
-| `Context.openUrl(url)`、`Context.copyText(label, text)` | `util/ContextUtils.kt` | 打开链接（没有浏览器时不会崩溃），以及把文字放进剪贴板 |
+| `Context.openUrl(url)`、`Context.copyText(label, text)`、`Context.copyLog(label, lines)` | `util/ContextUtils.kt` | 打开链接（没有浏览器时不会崩溃），以及把文字或整份日志放进剪贴板 |
 | `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | 申请 Android 权限，被拒绝后说明理由。终端会话用 `rememberSessionNotificationRequest()`。长时操作之前用 `rememberOperationNotificationGate()`，放在流程的第一步，没有这项权限就不会继续 |
 | `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | `ui/screen/ContainersScreen.kt` | 有不止一个悬浮操作的界面。照搬那段代码，绝不要堆叠多个 FAB。见 DESIGN.md "Add button" |
 | `SetupPage`、`SetupFrame`、`SetupHero`、`SetupBody`、`SetupActionBar` | `ui/component/SetupHero.kt` | 首次设置流程的页面，或外观与之相同的页面 |
@@ -352,8 +352,8 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `rememberAnimatedEntries(items, loading, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | 卡片会增减的 `LazyColumn`，或只在某些时候才出现在分组里的行 |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | 任何滑块。绝不要在调用处给裸的 `Slider` 重新定样式 |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | 只有开和关的设置 |
-| `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | **容器** 标签页上的一个容器。新增操作加进 `ContainerCardActions`，不要新增参数。`icons` 由 `rememberContainerFactIcons()` 创建，整个列表只创建一次 |
-| `RunningContainerCard(name, live, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | **面板** 上的一个运行中容器 |
+| `ContainerCard(container, checking, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | **容器** 标签页上的一个容器。新增操作加进 `ContainerCardActions`，不要新增参数。`icons` 由 `rememberContainerFactIcons()` 创建，整个列表只创建一次 |
+| `RunningContainerCard(name, live, waiting, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | **面板** 上的一个运行中容器 |
 | `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`、`AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | **主页** 上的后端状态，以及它下方的应用更新 |
 | `SystemInfoCard(refreshTrigger)`、`LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | **主页** 上的设备信息，以及容器页面上的登录命令行 |
 | `EmptyState(icon, title, description, onRetry)`、`ErrorState`、`RootUnavailableState`、`KernelUnsupportedState` | `ui/component/EmptyState.kt` | 任何空列表、后端不可用、无 root，或后端无法运行的内核 |
@@ -449,7 +449,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
-| `DeviceArch.suffix()` / `.displayName()` | `util/DeviceArch.kt` | 任何 ABI 映射。它同时对应二进制后缀和 rootfs 仓库的架构字段 |
+| `DeviceArch.suffix(context)` / `.displayName(context)` | `util/DeviceArch.kt` | 任何 ABI 映射。它同时对应二进制后缀和 rootfs 仓库的架构字段 |
 | `SystemInfoManager` | `util/SystemInfoManager.kt` | 内核版本、架构、Android 版本、SELinux 状态、后端版本与模式。需要 shell 的几项带缓存 |
 | `HostCapabilities` | `util/HostCapabilities.kt` | 当前内核能做什么，来自一次 `droidspaces check`：该提供哪些选项，以及用 `coerce(config)` 修正要求过高的配置 |
 | `RootChecker` / `RootStatus` | `util/RootChecker.kt` | root 可用性 |
@@ -603,7 +603,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | --- | --- |
 | `ds_config_load` / `ds_config_load_by_name` | 加载配置。优先用按名字的版本，不要自己拼路径 |
 | `ds_config_save` / `ds_config_save_by_name` | 保存 |
-| `ds_config_add_bind(cfg, src, dest, ro)` | 添加挂载点的唯一方式。会自动扩容、去重和校验 |
+| `ds_config_add_bind(cfg, src, dest, ro, map_owner, owner_uid)` | 添加挂载点的唯一方式。会自动扩容、去重和校验 |
 | `ds_config_free` | 释放。它会调用三个按列表的释放函数 |
 | `sort_bind_mounts(cfg)` | 应用挂载前调用，保证父目录先于子目录挂载 |
 | `parse_privileged(value, cfg)` | 把 `--privileged` 解析成 `DS_PRIV_*` 位掩码 |
@@ -618,7 +618,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | 符号 | 何时使用 |
 | --- | --- |
 | `domount`、`bind_mount` | 挂载。用它们代替裸的 `mount(2)` |
-| `ds_apply_jail_mask(hw_access, privileged_mask)` | 遮蔽 `/proc` 和 `/sys` 条目 |
+| `ds_apply_jail_mask(hw_access, privileged_mask, sandboxing)` | 遮蔽 `/proc` 和 `/sys` 条目 |
 | `setup_dev`、`create_devices`、`setup_devpts` | 设备节点配置 |
 | `setup_custom_binds(cfg, rootfs)` | 应用 `cfg->binds` |
 | `setup_volatile_overlay`、`cleanup_volatile_overlay`、`check_volatile_mode` | 易失模式 |
@@ -634,7 +634,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `ds_feature_needs(offsetof(struct ds_config, field))` | 通用的特性扫描。新增全局守护进程时在这里加一个两行的封装，而不是另写扫描器 |
 | `ds_seccomp_apply_minimal`、`ds_seccomp_keyring_shim` | seccomp 过滤器 |
 | `ds_ksu_neutralize_root_escape` | KernelSU 加固。必须在 `ds_seccomp_apply_minimal` **之前**运行，否则后者的 magic reboot 拦截会挡掉它需要的那次 reboot 调用 |
-| `ds_seccomp_harden(cfg)` | 为进入容器的进程做加固。按顺序执行上面三项；之后再丢弃 capability |
+| `ds_seccomp_harden(cfg)` | 为进入容器的进程做加固。先执行 `ds_ksu_neutralize_root_escape`，再执行那两个过滤器；之后再丢弃 capability |
 | `ds_apply_capability_hardening` | capability 丢弃 |
 
 ### C 后端：网络

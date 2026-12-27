@@ -8,7 +8,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 
 # 命令行参考
 
-本页介绍如何在终端或脚本中运行容器。想用 App 做同样的事，请看 [Android 应用指南](./Usage-Android-App.md)；完整的项目示例见[实用配方](./Cool-things-you-can-do.md)。
+本页介绍如何在终端或脚本中运行容器。想在应用里做同样的事，请看 [Android 应用指南](./Usage-Android-App.md)；完整的项目示例见[实用配方](./Cool-things-you-can-do.md)。
 
 `droidspaces` 二进制在 Linux 和 Android 上是同一个，命令和参数也一样。在 Android 上，应用会把它安装到 `/data/local/Droidspaces/bin/droidspaces`；打开 **加入系统路径** 设置并重启后，它会被链接到 `/system/bin`，root shell 就能直接按名字找到它。多数命令需要 root，内核则需要具备命名空间和其他一些特性：`droidspaces check` 会列出你的内核有哪些。
 
@@ -41,7 +41,7 @@ droidspaces [options] run [--] <cmd> [args]
 | [`show`](#show) | 列出正在运行的容器。 |
 | [`info`](#info) | 显示运行中容器的设置和实时状态。 |
 | [`pid`](#pid) | 打印容器 init 的 PID。 |
-| [`scan`](#scan) | 重新登记宿主侧记录丢失的运行中容器。 |
+| [`scan`](#scan) | 重新登记宿主机侧记录丢失的运行中容器。 |
 | [`check`](#check) | 探测内核是否具备 Droidspaces 使用的一切。 |
 | [`daemon`](#daemon) | 启动后台守护进程。 |
 | [`mode`](#mode) | 说明命令是否经由守护进程执行。 |
@@ -52,7 +52,7 @@ droidspaces [options] run [--] <cmd> [args]
 - **工作目录**存放每个容器的配置、PID 文件和日志：在 Linux 上是 `/var/lib/Droidspaces`，在 Android 上是 `/data/local/Droidspaces`。
 - **参数会在 `start` 时保存。** 每次启动都会把容器的配置连同你给出的参数写入 `<workspace>/Containers/<name>/container.config`，因此之后的命令只需要容器名。见[配置文件](#配置文件)。
 - **守护进程。** `droidspaces daemon` 正在运行时，除 `check`、`help`、`version` 和 `mode` 外，每个命令都会交给它执行。守护进程接受 root 和 `droidspaces` 组的成员，因此这些用户无需 `sudo`。没有守护进程时，二进制自己完成工作，并且需要 root。`mode` 会告诉你当前是哪种情况。
-- **运行中的容器由它自己应答。** 命令从运行中容器的 monitor 进程读取它的配置，也就是它启动时使用的配置，因此对 `container.config` 的修改要到下次启动或重启时才生效。
+- **运行中的容器由它自己应答。** 命令从运行中容器的监控进程读取它的配置，也就是它启动时使用的配置，因此对 `container.config` 的修改要到下次启动或重启时才生效。
 
 ## start
 
@@ -154,7 +154,7 @@ droidspaces --name=NAME pid    # 宿主机看到的容器 init 的 PID，或 NON
 droidspaces scan
 ```
 
-找出宿主侧配置或 PID 文件丢失的运行中容器并重新登记，依据是每个容器的 monitor 进程所持有的信息：它启动时使用的配置和 init 的 PID。不会从容器内部读取任何内容。它还会删除过期的 PID 文件，卸载 `/mnt/Droidspaces` 下不再有容器使用的镜像 rootfs 挂载，并在发现没有 monitor 的容器 init 时给出警告，附上用来停止它的 `kill -KILL` 命令。当命令按名称找不到容器时，会自动执行一次扫描。
+找出宿主机侧配置或 PID 文件丢失的运行中容器并重新登记，依据是每个容器的监控进程所持有的信息：它启动时使用的配置和 init 的 PID。不会从容器内部读取任何内容。它还会删除过期的 PID 文件，卸载 `/mnt/Droidspaces` 下不再有容器使用的镜像 rootfs 挂载，并在发现没有监控进程的容器 init 时给出警告，附上用来停止它的 `kill -KILL` 命令。没有指定名称的命令在找不到任何运行中的容器时，会自动执行一次扫描。
 
 ## check
 
@@ -169,12 +169,12 @@ droidspaces --json check    # 每项探测为 0 或 1，见 JSON 输出
 
 ```
 droidspaces daemon                 # 在后台启动
-droidspaces daemon --foreground    # 保持附着，供服务管理器使用
+droidspaces daemon --foreground    # 保持在前台，供服务管理器使用
 ```
 
 需要 root；如果已经有守护进程在应答，它会拒绝启动。`init/` 中的 systemd 单元和 Android init 服务运行的都是 `droidspaces daemon --foreground`。
 
-收到 `SIGUSR2` 时，守护进程会用磁盘上的二进制替换自己，前提是那个二进制能够运行。容器和已打开的会话会继续运行。App 在更新后端后会发送这个信号，因为从 Magisk 或 APatch 的 root shell 启动的守护进程会继承该 shell 的系统调用过滤器。在 Linux 上，`systemctl restart droidspaces` 的作用相同。
+收到 `SIGUSR2` 时，守护进程会用磁盘上的二进制替换自己，前提是那个二进制能够运行。容器和已打开的会话会继续运行。应用在更新后端后会发送这个信号，因为从 Magisk 或 APatch 的 root shell 启动的守护进程会继承该 shell 的系统调用过滤器。在 Linux 上，`systemctl restart droidspaces` 的作用相同。
 
 ## mode
 
@@ -213,7 +213,7 @@ droidspaces version    # 版本，例如 v7.2.0
 | `--port` | `HOST[:CONTAINER][/tcp\|udp\|tcp6\|udp6]`，默认 `tcp`，范围写作 `a-b:a-b`，可重复或用逗号分隔，仅 NAT | `port_forwards` |
 | `--gateway`, `--gateway-container` | 充当路由器的运行中容器，网关模式必需 | `gateway_container` |
 | `--gateway-iface` | LAN 接口在网关内的名称，默认 `eth1` | `gateway_lan_ifname` |
-| `--gateway-net` | LAN 段名称，默认 `lan` | `gateway_net` |
+| `--gateway-net` | LAN 网段名称，默认 `lan` | `gateway_net` |
 | `--gateway-bridge` | 宿主机网桥名称，默认 `ds-<gateway-net>` | `gateway_bridge` |
 | `--macvlan-parent` | 宿主机网卡，Macvlan 模式必需 | `macvlan_parent` |
 | `--macvlan-mode` | `bridge`（默认）、`private`、`vepa`、`passthru` | `macvlan_mode` |
@@ -257,7 +257,7 @@ droidspaces version    # 版本，例如 v7.2.0
 | 参数 | 值 | 配置键 |
 |------|-------|------------|
 | `-E`, `--env` | 由 `KEY=value` 行组成的文件，每次启动、`enter` 和 `run` 时都会重新读取；含有 `.` 或 `..` 部分的路径会被拒绝 | `env_file` |
-| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro][:owner[=UID]]`，可重复或用逗号分隔；再次给出已保存的 `SRC:DEST` 时，以这次的选项为准，这次没写的选项会被去掉；在非特权容器中，`:owner` 会[映射文件夹的属主](./Features.md#bind-挂载) | `bind_mounts` |
+| `-B`, `--bind`, `--bind-mount` | `SRC:DEST[:ro][:owner[=UID]]`，可重复或用逗号分隔；再次给出已保存的 `SRC:DEST` 时，以这次的选项为准，这次没写的选项会被去掉；在非特权容器中，`:owner` 会[映射文件夹的所有者](./Features.md#bind-挂载) | `bind_mounts` |
 | `--init` | init 二进制的绝对路径，不能含空格，默认 `/sbin/init` | `custom_init` |
 | `-f`, `--foreground` | 把你的终端连接到容器的控制台；按 Ctrl+Alt+Q 会停止容器。不在终端中启动时会关闭它 | `foreground` |
 | `--reset` | 将配置重置为默认值，保留容器名、rootfs 和 `--unprivileged` | |
@@ -272,7 +272,7 @@ droidspaces version    # 版本，例如 v7.2.0
 
 ## 配置文件
 
-一个普通的 `key=value` 文件，每行一个键，键名来自上面的表格。Droidspaces 只读取一个文件：`--config` 指定的文件；没有指定时，如果给出了 `--rootfs` 或 `--rootfs-img`，则是 rootfs 所在目录中的 `container.config`；否则是 `<workspace>/Containers/<name>/container.config`。`start` 会保存到它所使用的文件，并且总会保存到工作目录中的那一份。
+一个普通的 `key=value` 文件，每行一个键，键名来自上面的表格，另外还有第一次启动时添加的 `uuid`。Droidspaces 只读取一个文件：`--config` 指定的文件；没有指定时，如果给出了 `--rootfs` 或 `--rootfs-img`，则是 rootfs 所在目录中的 `container.config`；否则是 `<workspace>/Containers/<name>/container.config`。`start` 会保存到它所使用的文件，并且总会保存到工作目录中的那一份。
 
 ```ini
 name=web
@@ -287,7 +287,7 @@ cpu_period=100000
 allow_sandboxing=1
 ```
 
-Droidspaces 把布尔值写成 `0` 或 `1`，读取时也接受 `true`/`false`、`yes`/`no` 和 `on`/`off`。后端不认识的键（例如 App 的 `run_at_boot`）会原样保留。容器运行时，它启动时使用的配置可以在容器内的 `/run/droidspaces/container.config` 看到。这份副本是只读的，供容器内的脚本读取：修改它不会产生任何效果，因为主机从不读取它。
+Droidspaces 把布尔值写成 `0` 或 `1`，读取时也接受 `true`/`false`、`yes`/`no` 和 `on`/`off`。后端不认识的键（例如应用的 `run_at_boot`）会原样保留。容器运行时，它启动时使用的配置可以在容器内的 `/run/droidspaces/container.config` 看到。这份副本是只读的，供容器内的脚本读取：修改它不会产生任何效果，因为宿主机从不读取它。
 
 ## JSON 输出
 
@@ -318,7 +318,7 @@ Droidspaces 把布尔值写成 `0` 或 `1`，读取时也接受 `true`/`false`�
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
 ```
 
-每项探测一个键：`root`、`kernel_version`、`pid_ns`、`mnt_ns`、`uts_ns`、`ipc_ns`、`pivot_root`、`procfs`、`sysfs`、`seccomp` 是必需的；`epoll`、`signalfd`、`pty`、`devpts`、`loop`、`ext4`、`cgroup2`、`cgroup_ns`、`mount_api`、`devtmpfs` 是推荐的；`fuse`、`tun`、`overlayfs`、`net_ns`、`bridge`、`veth`、`macvlan`、`ipv6_nat`、`memory_limit`、`swap_limit`、`cpu_limit`、`cpu_accounting`、`pids_limit`、`cpu_pinning`、`user_ns` 是可选的。所有必需的探测都通过时，`requirements_met` 为 `1`。在 Android 上还有两个不属于内核探测的键：安装了 Zygone 模块时 `zygone` 为 `1`，它的守护进程正在提供屏幕时 `zygone_daemon` 为 `1`。
+每项探测一个键：`root`、`kernel_version`、`pid_ns`、`mnt_ns`、`uts_ns`、`ipc_ns`、`pivot_root`、`procfs`、`sysfs`、`seccomp` 是必需的；`epoll`、`signalfd`、`pty`、`devpts`、`loop`、`ext4`、`cgroup2`、`cgroup_ns`、`mount_api`、`idmapped_binds`、`devtmpfs` 是推荐的；`fuse`、`tun`、`overlayfs`、`net_ns`、`bridge`、`veth`、`macvlan`、`ipv6_nat`、`memory_limit`、`swap_limit`、`cpu_limit`、`cpu_accounting`、`pids_limit`、`cpu_pinning`、`user_ns` 是可选的。所有必需的探测都通过时，`requirements_met` 为 `1`。在 Android 上还有两个不属于内核探测的键：安装了 Zygone 模块时 `zygone` 为 `1`，它的守护进程正在提供屏幕时 `zygone_daemon` 为 `1`。
 
 ## 示例
 
@@ -362,7 +362,7 @@ sudo droidspaces --json show
 
 | 路径 | 内容 |
 |------|----------|
-| `<workspace>/Containers/<name>/` | 容器的配置；对于由 App 安装的容器，还包括其 rootfs |
+| `<workspace>/Containers/<name>/` | 容器的配置；对于由应用安装的容器，还包括其 rootfs |
 | `<workspace>/Logs/<name>/log` | 每次启动、停止和重启的日志 |
 | `<workspace>/Logs/<name>/console` | 容器在控制台上输出的内容 |
 | `<workspace>/Logs/droidspacesd.log` | 守护进程日志 |
@@ -373,7 +373,7 @@ sudo droidspaces --json show
 | 退出码 | 含义 |
 |------|---------|
 | `0` | 成功。`check --json` 总是以 `0` 退出：请改看 `requirements_met`。 |
-| `1` | 参数值有误（例如 `--net=foo`）、没有 root、`check` 发现缺少必需特性、找不到该名称的容器、`pid` 打印了 `NONE`、`stop` 列表或 `stop --all` 中有容器失败，或守护进程拒绝了你。 |
+| `1` | 参数值有误（例如 `--net=foo`）、没有 root、`check` 发现缺少必需特性、`start` 没有可启动的 rootfs、没有运行中的容器或有多个运行中的容器时未指定名称、`pid` 打印了 `NONE`、`stop` 列表或 `stop --all` 中有容器失败，或守护进程拒绝了你。 |
 | `2` | 命令行输入有误：未知、有歧义或不完整的参数，或者缺少命令、命令未知。如果有相近的正确写法，错误信息会给出最接近的那个。 |
 | `255` | `start`、`stop` 或 `restart` 失败，或者 `info`、`enter`、`console` 或 `run` 发现容器没有运行。 |
 

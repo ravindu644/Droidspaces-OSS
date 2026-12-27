@@ -43,7 +43,7 @@ keywords: droidspaces, troubleshooting, systemd, hang, fix, network, dns, selinu
 
 **原因：** Android 的 paranoid networking（存在于许多 4.14 及更早的内核中）只允许特定用户组中的进程打开网络 socket：`aid_inet`（3003）、`aid_net_raw`（3004）和 `aid_net_admin`（3005）。
 
-**解决方法：** 通过 App 安装的容器已经包含这些组，root 也在 `aid_inet` 和 `aid_net_raw` 中。对于你自己准备的 rootfs，请把这些组加入 `/etc/group`，并把你的用户放进去。编译内核时，`CONFIG_ANDROID_PARANOID_NETWORK=n` 会移除该限制。
+**解决方法：** 通过应用安装的容器已经包含这些组，root 也在 `aid_inet` 和 `aid_net_raw` 中。对于你自己准备的 rootfs，请把这些组加入 `/etc/group`，并把你的用户放进去。编译内核时，`CONFIG_ANDROID_PARANOID_NETWORK=n` 会移除该限制。
 
 ## 地址能通，但域名无法解析
 
@@ -77,7 +77,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** 容器内的网络管理器（通常是 systemd-networkd 或 NetworkManager）正在配置手机的接口，因为在主机模式下，这些接口同时也是容器的接口。
 
-**解决方法：** 改用 NAT 模式，容器拥有自己的接口，无法碰手机的接口。如果容器必须留在主机模式，就在容器内屏蔽网络管理器：在 App 的容器详情里通过 **Systemd 服务** 操作，或使用 `systemctl mask systemd-networkd`。
+**解决方法：** 改用 NAT 模式，容器拥有自己的接口，无法碰手机的接口。如果容器必须留在主机模式，就在容器内屏蔽网络管理器：在应用的容器详情里通过 **Systemd 服务** 操作，或使用 `systemctl mask systemd-networkd`。
 
 ## 目录形式的容器中二进制文件随机崩溃
 
@@ -85,7 +85,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** `/data/local/Droidspaces` 下的目录会获得通用的 SELinux 标签，随后内核会干扰 rootfs 内的某些文件操作。一旦发生，损坏是永久性的。
 
-**解决方法：** 安装到稀疏镜像中。镜像内部的标签属于镜像自己的文件系统，不受宿主机策略约束。App 的 **迁移至稀疏镜像** 可以对现有容器执行此操作，但已经损坏的 rootfs 需要重装。把 SELinux 切换为宽容模式只会隐藏新的拒绝记录，不会修复任何东西。
+**解决方法：** 安装到稀疏镜像中。镜像内部的标签属于镜像自己的文件系统，不受宿主机策略约束。应用的 **迁移至稀疏镜像** 可以对现有容器执行此操作，但已经损坏的 rootfs 需要重装。把 SELinux 切换为宽容模式只会隐藏新的拒绝记录，不会修复任何东西。
 
 ## rootfs 镜像在 Android 上挂载失败
 
@@ -109,7 +109,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** 内核本身的 bug。这个年代的厂商内核各自带着不同的回移补丁，也各自缺少不同的上游修复；systemd 用到的内核功能比其他 init 系统多，所以通常最先撞上。不同内核卡在不同的地方，而进程卡在内核里时，Droidspaces 无法绕过。
 
-**检查：** 处于 `D` 或 `R` 状态、对 `kill -9` 没有反应的进程就是卡在了内核里。在宿主上以 root 身份对其中一个执行 `cat /proc/<pid>/stack`，可以看到它卡住的函数。拿这个调用栈去上游搜索，或者交给维护你内核的人。
+**检查：** 处于 `D` 或 `R` 状态、对 `kill -9` 没有反应的进程就是卡在了内核里。在宿主机上以 root 身份对其中一个执行 `cat /proc/<pid>/stack`，可以看到它卡住的函数。拿这个调用栈去上游搜索，或者交给维护你内核的人。
 
 **解决方法：** 修复内核。为调用栈里的函数打上上游修复，或者换一个已经包含该修复的内核。
 
@@ -161,7 +161,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** 这些文件保留它们在宿主机上的所有者，而这些所有者不在容器的 ID 范围内，因此对这些文件来说，容器的用户（包括 root）都是"其他用户"。
 
-**解决方法：** 在 Linux 5.12 或更新版本上，如果文件系统允许，用 `:owner` 挂载该文件夹，在 App 中对应 **为容器用户授予访问权限**。否则，在宿主机一侧用 ACL 为需要它的用户授权。两种方法都在 [Bind 挂载](./Features.md#bind-挂载)中有说明。
+**解决方法：** 在 Linux 5.12 或更新版本上，如果文件系统允许，用 `:owner` 挂载该文件夹，在应用中对应 **为容器用户授予访问权限**。否则，在宿主机一侧用 ACL 为需要它的用户授权。两种方法都在 [Bind 挂载](./Features.md#bind-挂载)中有说明。
 
 ## 非特权容器在 4.x 内核上没有网络
 
@@ -177,7 +177,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** procd 在它的 `ujail` 沙箱中启动 dnsmasq 和 odhcpd，而该沙箱用 `mknod` 构建自己的 `/dev`。[非特权容器](./Features.md#非特权容器)无法创建设备节点，因此每个在 jail 中运行的服务都会失败。`/sbin/ujail` 不存在时，procd 会不使用 jail 直接运行服务。
 
-**解决方法：** 通过 App 安装的 OpenWrt 容器带有一个启动脚本 `/etc/init.d/droidspaces-ujail`，它会在 `mknod` 被拒绝时把 `ujail` 移开，在 `mknod` 可用时再放回去，因此无论往哪个方向转换都能适应。对于在该脚本出现之前安装的 OpenWrt 容器，请在容器内运行 `mv /sbin/ujail /sbin/ujail.droidspaces-off` 并重启它；把容器转换为特权容器之前，再把它移回去。
+**解决方法：** 通过应用安装的 OpenWrt 容器带有一个启动脚本 `/etc/init.d/droidspaces-ujail`，它会在 `mknod` 被拒绝时把 `ujail` 移开，在 `mknod` 可用时再放回去，因此无论往哪个方向转换都能适应。对于在该脚本出现之前安装的 OpenWrt 容器，请在容器内运行 `mv /sbin/ujail /sbin/ujail.droidspaces-off` 并重启它；把容器转换为特权容器之前，再把它移回去。
 
 ## 终端中的图标显示为叉号或空方框
 
@@ -185,7 +185,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **原因：** 这些工具会输出 Unicode 私有使用区中的 Nerd Font 字形，只有包含这些字形的字体才能显示它们。7.6.0 之后的版本默认使用包含它们的字体。更旧的版本，或者你导入的非 Nerd Font 自定义字体，则不包含。
 
-**解决方法：** 更新 App，或者在终端外观设置中打开 **字体系列** 并选择默认字体，或者从 [nerdfonts.com](https://www.nerdfonts.com/font-downloads) 导入一个 Nerd Font Mono 的 `.ttf`。然后打开一个新会话，因为字体只对新会话生效。`printf '\uf07b \uf015\n'` 应该打印出一个文件夹和一座房子。不要选 "Propo" 变体，它们不是等宽字体。
+**解决方法：** 更新应用，或者打开 **设置**、**终端**、**字体系列** 并选择默认字体，或者从 [nerdfonts.com](https://www.nerdfonts.com/font-downloads) 导入一个 Nerd Font Mono 的 `.ttf`。然后打开一个新会话，因为字体只对新会话生效。`printf '\uf07b \uf015\n'` 应该打印出一个文件夹和一座房子。不要选 "Propo" 变体，它们不是等宽字体。
 
 ## 更新后桌面不再出现
 
@@ -198,9 +198,9 @@ ip -6 route add default via fe80::1 dev eth0
 ## 获取帮助
 
 1. 运行 `droidspaces check`，记下所有标记为缺失的项。
-2. 查看容器日志：App 中容器卡片上的日志图标，或工作目录中的 `Logs/<name>/`。
-3. 在 CLI 上，用 `--foreground` 启动，以便在终端里观察启动过程，或者附着到运行中容器的[控制台](./Linux-CLI.md#console)。
-4. 在 App 的 **设置** 中，**生成错误报告** 会把日志和设备信息收集到一个文件中。
+2. 查看容器日志：应用中容器卡片上的日志图标，或工作目录中的 `Logs/<name>/`。
+3. 在 CLI 上，用 `--foreground` 启动，以便在终端里观察启动过程，或者连接到运行中容器的[控制台](./Linux-CLI.md#console)。
+4. 在应用的 **设置** 中，**生成错误报告** 会把日志和设备信息收集到一个文件中。
 5. 在 [Telegram 讨论组](https://t.me/DroidspacesDiscussion)提问，或附上该文件开一个 [GitHub issue](https://github.com/ravindu644/Droidspaces-OSS/issues)。
 
 ---
