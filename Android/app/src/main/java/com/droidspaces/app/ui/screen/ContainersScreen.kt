@@ -212,7 +212,7 @@ fun ContainersScreen(
                     val container = entry.item
                     // Only the card an action is about draws again when it begins and ends
                     val last by remember(container.name) { derivedStateOf { opsViewModel.actions[container.name] } }
-                    AnimatedListEntry(entry) { ContainerCard(container, last, cardActions, factIcons) }
+                    AnimatedListEntry(entry) { ContainerCard(container, containerViewModel.isFirstLoad, last, cardActions, factIcons) }
                 }
             }
         }

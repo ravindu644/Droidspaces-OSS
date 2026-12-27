@@ -45,6 +45,7 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
 
     // Reads are numbered as they begin. Actions on several containers end side by side and each
     // reads the list, so the one that comes in last need not be the newest
+    private var lastLoad = 0
     private var lastRead = 0
     private var shownRead = 0
 
@@ -73,20 +74,21 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private suspend fun load(): Boolean {
+        val mine = ++lastLoad
         isRefreshing = true
-        var answered = false
         try {
             readList()
-            answered = true
+            return true
         } catch (e: CancellationException) {
-            // Another read took over, and the flag is its own to clear
             throw e
         } catch (e: Exception) {
             // Keep the containers we have
             Log.e(TAG, "Failed to fetch container list", e)
+            return false
+        } finally {
+            // Unless another load took over, and the flag is its own to clear
+            if (mine == lastLoad) isRefreshing = false
         }
-        isRefreshing = false
-        return answered
     }
 
     private suspend fun readList() {
@@ -136,8 +138,14 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
      */
     fun refresh() = fetchContainerList()
 
-    init {
-        // Trigger initial fetch on creation to prime state
+    /** Somebody comes to the app, or back to it: containers may have stopped or restarted meanwhile. */
+    fun startVisit() {
+        ContainerOSInfoManager.forgetReadings()
         fetchContainerList()
+    }
+
+    init {
+        // A swipe from recents ends this ViewModel and not always the process
+        startVisit()
     }
 }

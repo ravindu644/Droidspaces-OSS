@@ -13,8 +13,9 @@ import org.json.JSONObject
 
 /**
  * Live container status (OS name, hostname, IP, uptime, CPU, RAM) from one `show --json` call.
- * The name of the OS and the hostname are kept between starts of the app, so cards render at
- * once. The rest is true for one run of a container only, and ends with it, see [live].
+ * The name of the OS and the hostname are kept between starts of the app, the first for the icons
+ * and the second for the terminal's tabs. The rest is true for one run of a container only, and
+ * ends with it, see [live].
  */
 object ContainerOSInfoManager {
     private const val TAG = "ContainerOSInfoManager"
@@ -29,9 +30,11 @@ object ContainerOSInfoManager {
      */
     val live = mutableStateMapOf<String, OSInfo>()
 
-    // The init pid of the last run that ended, by container. A reading that began before the end
-    // comes in after it. Main thread only
-    private val ended = HashMap<String, Int>()
+    // The init pid the backend last gave for each container, and when. Main thread only
+    private val told = HashMap<String, Pair<Int?, Long>>()
+
+    // When the last visit's readings were dropped. Main thread only
+    private var forgotten = System.nanoTime()
 
     // Increments every time the icon cache is updated, Composables observe this to re-read icons
     val iconCacheVersion = mutableIntStateOf(0)
@@ -140,6 +143,7 @@ object ContainerOSInfoManager {
      */
     suspend fun fetchAll(appContext: Context): Map<String, OSInfo>? = withContext(Dispatchers.IO) {
         context = appContext.applicationContext
+        val began = System.nanoTime()
         try {
             val result = Root.read(ContainerCommandBuilder.buildShowCommand())
             if (!result.isSuccess) return@withContext null
@@ -156,7 +160,7 @@ object ContainerOSInfoManager {
                 // Only persist if we got valid OS info; don't overwrite with a failed fetch
                 if (info.prettyName != null) prefs.saveContainerOSInfo(name, lasting)
             }
-            withContext(Dispatchers.Main) { live.putAll(out.filter { (name, info) -> name !in ended || ended[name] != info.pid }) }
+            withContext(Dispatchers.Main) { keep(out, began) }
             out
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching container status", e)
@@ -164,13 +168,39 @@ object ContainerOSInfoManager {
         }
     }
 
+    /**
+     * Takes [readings] into [live]. One takes a while, so it can be of a run that ended meanwhile:
+     * against an answer about the pid that came after it [began], the pid has to be the same. One
+     * that Android froze with the app comes in hours later, and is of the last visit.
+     */
+    internal fun keep(readings: Map<String, OSInfo>, began: Long) {
+        if (began < forgotten) return
+        live.putAll(readings.filter { (name, info) ->
+            val (pid, at) = told[name] ?: return@filter true
+            at < began || pid == info.pid
+        })
+    }
+
     /** Drops the reading of every container that has another init pid now, or none. [pids] is by name. */
     fun endRuns(pids: Map<String, Int?>) {
-        live.filter { (name, info) -> name in pids && pids[name] != info.pid }.forEach { (name, info) ->
-            live.remove(name)
-            info.pid?.let { ended[name] = it }
-            ContainerUsersManager.forgetServices(name)
+        val now = System.nanoTime()
+        pids.forEach { (name, pid) ->
+            told[name] = pid to now
+            if (live[name]?.pid != pid) {
+                live.remove(name)
+                ContainerUsersManager.forgetServices(name)
+            }
         }
+    }
+
+    /**
+     * Drops every reading. For somebody who comes back to the app: the process can outlive a visit
+     * by hours, and what it read then says nothing about now.
+     */
+    fun forgetReadings() {
+        live.keys.toList().forEach(ContainerUsersManager::forgetServices)
+        live.clear()
+        forgotten = System.nanoTime()
     }
 
     /**

@@ -761,9 +761,13 @@ Four signs, each with one job, so a person learns them once:
   `FullScreenLoading` is for the first load only.
 - **"Checking" is for the very first time** after an install, when nothing is known. After that the
   last known value stands there at once, and changes only when the new answer differs.
-- **What belongs to one run of a container ends with it:** its address, uptime, CPU, memory and count
-  of services. After a start or a restart they say "Checking" in the same place and height until this
-  run has been read, never what the last one had.
+- **What belongs to one run of a container ends with it:** its hostname, address, uptime, CPU, memory
+  and count of services. After a start or a restart they say "Checking" in the same place and height
+  until this run has been read, never what the last one had. The same after a minute or more away from
+  the app, when nobody can tell which run it was.
+- **Whether a container runs is asked at every start of the app.** Until the answer is in, its card
+  says "Checking" with its buttons faded, and the Panel shows the loading indicator, not "No
+  containers running".
 
 ### Smooth before pretty
 

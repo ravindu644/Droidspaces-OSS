@@ -35,6 +35,7 @@ import com.droidspaces.app.ui.component.KernelUnsupportedState
 import com.droidspaces.app.ui.component.RootUnavailableState
 import com.droidspaces.app.ui.component.RunningContainerCard
 import com.droidspaces.app.ui.util.AnimatedListEntry
+import com.droidspaces.app.ui.util.FullScreenLoading
 import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
@@ -94,6 +95,8 @@ fun ControlPanelScreen(
             !isRootAvailable -> RootUnavailableState(page)
             !isBackendAvailable -> ErrorState(modifier = page)
             !isKernelSupported -> KernelUnsupportedState(page)
+            // The saved list a new start shows does not know what runs
+            entries.isEmpty() && containerViewModel.isFirstLoad -> FullScreenLoading(modifier = page)
             entries.isEmpty() -> EmptyState(
                 icon = Icons.Outlined.Dashboard,
                 title = stringResource(R.string.no_containers_running),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -72,9 +73,12 @@ import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.FilePickerUtils
 import com.droidspaces.app.ui.util.FullScreenLoading
 import com.droidspaces.app.R
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droidspaces.app.ui.viewmodel.AppStateViewModel
 import android.net.Uri
+import android.os.SystemClock
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.droidspaces.app.ui.screen.JournaldScreen
@@ -187,6 +191,9 @@ private fun NavHostController.back() {
     if (previousBackStackEntry != null) popBackStack()
 }
 
+/** Away for longer than this, somebody comes back to other containers than they left. */
+private const val NEW_VISIT_MILLIS = 60_000L
+
 /** These share one frame, so they fade into each other. */
 private val setupRoutes = setOf(Screen.Welcome.route, Screen.RootCheck.route, Screen.Installation.route)
 
@@ -213,6 +220,13 @@ fun DroidspacesNavigation(
     // every screen.
     val sharedContainerViewModel: ContainerViewModel = viewModel()
     val sharedAppStateViewModel: AppStateViewModel = viewModel()
+
+    // The process outlives a visit, so without this the pages come back with what was true hours ago
+    var leftAt by remember { mutableLongStateOf(Long.MAX_VALUE) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { leftAt = SystemClock.elapsedRealtime() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (SystemClock.elapsedRealtime() - leftAt > NEW_VISIT_MILLIS) sharedContainerViewModel.startVisit()
+    }
 
     // The installer and the converter run on this APK's backend. Until it is in place they
     // go through the backend installer, which goes on to where the user was heading.

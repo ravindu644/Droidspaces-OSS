@@ -82,7 +82,7 @@ fun ContainerDetailsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // The name of the OS and the hostname outlast a run, so they are there before the first reading of this one
+    // The distribution outlasts a run, so it is there before the first reading of this one
     val known = remember { ContainerOSInfoManager.getCachedOSInfo(container.name, context) }
     var asked by remember { mutableStateOf(false) }
 
@@ -136,7 +136,8 @@ fun ContainerDetailsScreen(
         topBar = { DsTopBar(container.name, onBack = onNavigateBack) },
         snackbarHost = { DsSnackbarHost(snackbarHostState) }
     ) { padding ->
-        val info = ContainerOSInfoManager.live[container.name] ?: known
+        val live = ContainerOSInfoManager.live[container.name]
+        val info = live ?: known
         // A new container's saved entry holds only its distro, for the icon. Uptime comes with every live answer
         val unreadable = asked && info?.uptime == null
         val missing = stringResource(if (asked) R.string.unknown else R.string.checking)
@@ -217,7 +218,7 @@ fun ContainerDetailsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        FactLine(stringResource(R.string.hostname), info?.hostname ?: missing, mono = info?.hostname != null)
+                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null)
                         FactLine(
                             stringResource(R.string.ip_address),
                             info?.ipAddress ?: if (info?.isSettling != false) stringResource(R.string.checking) else missing,

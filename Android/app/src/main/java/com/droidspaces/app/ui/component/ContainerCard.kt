@@ -94,21 +94,24 @@ data class ContainerCardActions(
 /**
  * A container on the Containers tab: what it is over what can be done with it. [last] is the last
  * action on it. While that runs nothing on the card moves: the ring turns, the word changes, the
- * buttons fade and the log button blinks.
+ * buttons fade and the log button blinks. [checking] is until the backend has said whether the
+ * container runs: the saved list a new start shows does not know.
  */
 @Composable
-fun ContainerCard(container: ContainerInfo, last: ActionState?, actions: ContainerCardActions, icons: ContainerFactIcons, modifier: Modifier = Modifier) {
+fun ContainerCard(
+    container: ContainerInfo, checking: Boolean, last: ActionState?, actions: ContainerCardActions, icons: ContainerFactIcons, modifier: Modifier = Modifier
+) {
     val busy = last?.busy == true
     val running = if (busy) last!!.wasRunning else container.isRunning
     SettingsGroup(modifier) {
-        Info(container, running, busy, last, actions, icons)
-        Buttons(running, busy) { actions.onRun(container, it) }
+        Info(container, running, checking, busy, last, actions, icons)
+        Buttons(running, busy || checking) { actions.onRun(container, it) }
     }
 }
 
 @Composable
 private fun Info(
-    container: ContainerInfo, running: Boolean, busy: Boolean, last: ActionState?, actions: ContainerCardActions, icons: ContainerFactIcons
+    container: ContainerInfo, running: Boolean, checking: Boolean, busy: Boolean, last: ActionState?, actions: ContainerCardActions, icons: ContainerFactIcons
 ) {
     val context = LocalContext.current
     // A failed start says nothing any more once the container runs, however it got there
@@ -120,6 +123,7 @@ private fun Info(
     val word = when {
         busy -> last!!.action.running
         failed -> last!!.action.failed
+        checking -> R.string.checking
         running -> R.string.status_running
         else -> R.string.status_stopped
     }
