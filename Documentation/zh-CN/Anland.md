@@ -84,14 +84,14 @@ Anland 是为 KDE Plasma Wayland 这类 Wayland 合成器设计的。Anland 负�
 ### 必需设置
 
 1. 打开 **GPU 访问**。**硬件访问** 也能满足这一要求，但 GPU 访问就足够了，而且[非特权容器](./Features.md#非特权容器)只能使用 GPU 访问。
-2. 打开 **Anland 显示**。这会关闭 **Zygone display**（Zygone 显示），因为一个容器只用一条显示路径。
+2. 打开 **Anland 显示**。这会关闭 **Zygone 显示**，因为一个容器只用一条显示路径。
 
 ### 推荐设置
 
 - **SELinux 宽容模式：** 保持关闭，先在 SELinux 强制模式下试用 Anland。如果 Anland 在你的设备上无法启动或显示不出任何内容，可以临时启用此选项，排查是否存在兼容性问题。
 - **允许沙箱：** 运行 KDE Plasma 和类似桌面环境时启用。它允许用户命名空间，可以改善 Plasma Wayland 的响应速度。这会削弱容器隔离，因此只对你信任的容器启用。Anland 不需要特权模式、`noseccomp`、`nomask` 或其他特权选项。
 
-启动容器，它的 Anland broker 就绪后，**面板** 标签页上的卡片和容器详情页都会出现 **Anland desktop**（Anland 桌面）一行，点任意一个都可以在 Anland 应用中打开桌面。容器内的合成器启动后，桌面就会出现。
+启动容器，它的 Anland broker 就绪后，**面板** 标签页上的卡片和容器详情页都会出现 **Anland 桌面** 一行，点任意一个都可以在 Anland 应用中打开桌面。容器内的合成器启动后，桌面就会出现。
 
 ## 更多 Anland 指南
 

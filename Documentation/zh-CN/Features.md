@@ -14,7 +14,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 每个容器都有一个 `container.config` 文件，内容由若干 `key=value` 行组成。App 根据配置表单写入它。在 CLI 上，第一次 `start` 传入的参数会被保存进该文件，之后启动只需要 `--name`。之后的 `start` 或 `restart` 传入的参数会更新该文件；`--reset` 会把它恢复为默认值，同时保留容器名、rootfs，以及容器是否为非特权容器。
 
-改动在容器下次启动时生效。在 App 中，容器菜单里有 **Edit configuration**（编辑配置）。
+改动在容器下次启动时生效。在 App 中，容器菜单里有 **编辑配置**。
 
 ## 网络
 
@@ -52,9 +52,9 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 ### 网关容器与网关 LAN
 
-`--gateway=NAME`，键 `gateway_container`。仅限网关模式。为本容器做路由的那个容器。在 App 中，**局域网网关** 下的 **LAN** 会打开下面三个字段。对于一个网关后面只有一个 LAN 的情况，它们的默认值就够用：
+`--gateway=NAME`，键 `gateway_container`。仅限网关模式。为本容器做路由的那个容器。在 App 中，**网关局域网** 下的 **局域网** 会打开下面三个字段。对于一个网关后面只有一个 LAN 的情况，它们的默认值就够用：
 
-- **Interface in the gateway**（网关内的接口）：`--gateway-iface=IFACE`，键 `gateway_lan_ifname`，默认 `eth1`。这条链路在网关容器内的名称。它必须是网关提供 DHCP 服务的那个接口。
+- **网关内的接口**：`--gateway-iface=IFACE`，键 `gateway_lan_ifname`，默认 `eth1`。这条链路在网关容器内的名称。它必须是网关提供 DHCP 服务的那个接口。
 - **局域网名称**：`--gateway-net=NAME`，键 `gateway_net`，默认 `lan`。同一网关上 LAN 名称相同的容器共享一台虚拟交换机。换一个名称就会得到一个独立的网段。
 - **主机桥**：`--gateway-bridge=BR`，键 `gateway_bridge`，默认为 `ds-` 加上 LAN 名称。这台交换机在宿主机上的名称，最多 15 个字符。
 
@@ -116,7 +116,7 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 在 App 中，只有满足以下全部条件才能打开这个开关，这一行会说明缺的是哪一项：
 
 - 手机运行 Android 10 或更新版本。
-- 已安装 Zygone 模块。没有安装时，开关下方的 **How to install Zygone**（如何安装 Zygone）会打开 Zygone 的安装指南。
+- 已安装 Zygone 模块。没有安装时，开关下方的 **如何安装 Zygone** 会打开 Zygone 的安装指南。
 - Zygone 的守护进程正在运行。
 
 已经打开的开关随时可以关闭。打开它会关闭 **Anland 显示**，反过来也一样。
@@ -155,8 +155,8 @@ keywords: droidspaces, settings, features, network, mode, hardware, access, gpu,
 
 这不是一个开关，因为它描述的是 rootfs：非特权容器的文件必须归该范围内的用户所有。因此 App 会在创建 rootfs 时询问，对已经存在的 rootfs 则进行转换。
 
-- 安装时，向导的 **容器类型** 步骤提供 **特权** 和 **无特权** 两个选项。默认选中特权。
-- 安装之后，**Edit configuration** 中安全与启动顶部的 **容器类型** 会显示当前是哪一种，点它可以打开同样的选择。选中另一种类型后，**转换为非特权模式** 或 **转换为特权模式** 按钮会变为可用。转换会停止容器，更改 rootfs 中每个文件的所有者，并显示日志。通常只需几秒钟，并且可以在同一页面转换回去。如果某个文件无法更改，转换会把容器恢复原状，并在日志中指出该文件。如果转换被中断，或者无法恢复原状，容器将无法启动，此时该页面会再次提供同样的转换，以便完成它。
+- 安装时，向导的 **容器类型** 步骤提供 **特权** 和 **非特权** 两个选项。默认选中特权。
+- 安装之后，**编辑配置** 中安全与启动顶部的 **容器类型** 会显示当前是哪一种，点它可以打开同样的选择。选中另一种类型后，**转换为非特权模式** 或 **转换为特权模式** 按钮会变为可用。转换会停止容器，更改 rootfs 中每个文件的所有者，并显示日志。通常只需几秒钟，并且可以在同一页面转换回去。如果某个文件无法更改，转换会把容器恢复原状，并在日志中指出该文件。如果转换被中断，或者无法恢复原状，容器将无法启动，此时该页面会再次提供同样的转换，以便完成它。
 
 你需要为此放弃的是：从设备共享进来的文件保留原来的所有者，因此其中大多数无法从容器内修改，除非你通过[挂载的 owner 选项或 ACL](#bind-挂载) 为某个容器用户授予访问权限。另外有五项设置会被关闭：**硬件访问**、**Android 存储**、**主机** 网络模式、**强制 Cgroup V1** 和 **特权模式**。对于这样的容器，App 会把它们置灰或不显示。在命令行上，它们会恢复为默认值并给出警告，而且会这样保存：`--net=host` 变为 NAT，`--hw-access`、`--force-cgroupv1`、`--privileged` 和 `--enable-android-storage` 会被跳过。Android 只把共享存储提供给它自己的 uid。
 
@@ -258,7 +258,7 @@ setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
 
 **主机名：** `--hostname=NAME`，键 `hostname`。默认为容器名。
 
-**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中附着到容器控制台，这是排查容器起不来的最佳方式。在后台运行的容器有同样的控制台：[`console`](./Linux-CLI.md#console) 可以附着上去，再离开，不会停止任何东西。在 App 中，它是容器详情页上的 [**Console**（控制台）](./Usage-Android-App.md#控制台)。
+**前台模式：** CLI 上的 `--foreground` 会把你的终端在整个启动过程中附着到容器控制台，这是排查容器起不来的最佳方式。在后台运行的容器有同样的控制台：[`console`](./Linux-CLI.md#console) 可以附着上去，再离开，不会停止任何东西。在 App 中，它是容器详情页上的 [**控制台**](./Usage-Android-App.md#控制台)。
 
 ---
 

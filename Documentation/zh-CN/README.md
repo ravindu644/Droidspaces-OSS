@@ -57,8 +57,8 @@ Droidspaces 在已 root 的 Android 手机或 Linux PC 上，以容器方式运�
     <td width="33%" align="center"><img src="../resources/gallery/09-panel.png" width="100%"><br>面板</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="../resources/gallery/27-edit-configuration.png" width="100%"><br>Edit configuration（编辑配置）</td>
-    <td width="33%" align="center"><img src="../resources/gallery/25-console.png" width="100%"><br>Console（控制台）</td>
+    <td width="33%" align="center"><img src="../resources/gallery/27-edit-configuration.png" width="100%"><br>编辑配置</td>
+    <td width="33%" align="center"><img src="../resources/gallery/25-console.png" width="100%"><br>控制台</td>
     <td width="33%" align="center"><img src="../resources/gallery/11-systemd-services.png" width="100%"><br>Systemd 服务</td>
   </tr>
 </table>

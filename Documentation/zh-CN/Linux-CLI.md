@@ -10,7 +10,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 
 本页介绍如何在终端或脚本中运行容器。想用 App 做同样的事，请看 [Android 应用指南](./Usage-Android-App.md)；完整的项目示例见[实用配方](./Cool-things-you-can-do.md)。
 
-`droidspaces` 二进制在 Linux 和 Android 上是同一个，命令和参数也一样。在 Android 上，应用会把它安装到 `/data/local/Droidspaces/bin/droidspaces`；打开 **Add to system path**（加入系统路径）设置并重启后，它会被链接到 `/system/bin`，root shell 就能直接按名字找到它。多数命令需要 root，内核则需要具备命名空间和其他一些特性：`droidspaces check` 会列出你的内核有哪些。
+`droidspaces` 二进制在 Linux 和 Android 上是同一个，命令和参数也一样。在 Android 上，应用会把它安装到 `/data/local/Droidspaces/bin/droidspaces`；打开 **加入系统路径** 设置并重启后，它会被链接到 `/system/bin`，root shell 就能直接按名字找到它。多数命令需要 root，内核则需要具备命名空间和其他一些特性：`droidspaces check` 会列出你的内核有哪些。
 
 ```
 droidspaces [options] <command> [args]
