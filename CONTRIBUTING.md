@@ -396,7 +396,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette)` | `ui/theme/Theme.kt` | The theme, applied in `MainActivity`, which alone sets the system bars. A dark page nests a second one, as `TerminalTheme` does, and the bars' icons follow it |
+| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette, systemFont)` | `ui/theme/Theme.kt` | The theme, applied in `MainActivity`, which alone sets the system bars. A dark page nests a second one, as `TerminalTheme` does, and the bars' icons follow it |
 | `rememberThemeState()` + `ThemeState` | `ui/theme/ThemeStateHolder.kt` | Reading live theme preferences |
 | `ThemePalette` | `ui/theme/Color.kt` | Adding an accent palette. Here and nowhere else |
 | `MaterialTheme.colorScheme.*` | | All colors. `ui/theme/Color.kt` holds `AMOLED_BLACK`, the palettes, the warning pair and `ColorScheme.isDark` |

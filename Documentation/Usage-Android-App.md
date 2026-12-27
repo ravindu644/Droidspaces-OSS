@@ -186,6 +186,7 @@ A shell in the container, in tabs.
 - **Language**: the app's language.
 - **Follow system theme**, **Dark theme** and **AMOLED mode**: light or dark, and pure black for OLED screens. **Dark theme** shows only when **Follow system theme** is off.
 - **System colors**: Android 12 and newer. With it off, you pick an **Accent color**.
+- **Use system font**: the font set on your phone in place of the app's own. The terminal and logs keep theirs.
 - **Terminal**: the terminal settings above.
 
 **Updates**: **Check for app updates** looks for a new release on GitHub when the app opens, and shows it on Home. It is off until you turn it on.

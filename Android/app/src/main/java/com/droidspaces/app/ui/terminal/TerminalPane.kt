@@ -41,7 +41,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -88,6 +90,7 @@ fun TerminalTheme(content: @Composable () -> Unit) {
         dynamicColor = theme.useDynamicColor,
         amoledMode = true,
         themePalette = theme.themePalette,
+        systemFont = theme.useSystemFont,
         content = content
     )
 }
@@ -265,6 +268,8 @@ fun TerminalPane(
             }
         }
 
+        val keyTypeface = LocalFontFamilyResolver.current
+            .resolve(MaterialTheme.typography.labelLarge.fontFamily, FontWeight.Medium).value as Typeface
         val keyColor = colors.onSurfaceVariant.toArgb()
         val heldKeyColor = colors.onSecondaryContainer.toArgb()
         val heldKeyFill = colors.secondaryContainer.toArgb()
@@ -275,7 +280,7 @@ fun TerminalPane(
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
                     TerminalScreenState.virtualKeysView = WeakReference(this)
                     setButtonColors(keyColor, heldKeyColor, android.graphics.Color.TRANSPARENT, heldKeyFill)
-                    setTypeface(ResourcesCompat.getFont(ctx, R.font.google_sans_flex_medium))
+                    setTypeface(keyTypeface)
                     try {
                         reload(VirtualKeysInfo(VIRTUAL_KEYS_LAYOUT, VirtualKeysConstants.DISPLAY, VirtualKeysConstants.CONTROL_CHARS_ALIASES))
                     } catch (e: JSONException) {

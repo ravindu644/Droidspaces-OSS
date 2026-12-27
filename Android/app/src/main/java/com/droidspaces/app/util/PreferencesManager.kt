@@ -73,6 +73,8 @@ class PreferencesManager private constructor(context: Context) {
 
     var themePalette: String by pref(KEY_THEME_PALETTE, "BROCCOLI")
 
+    var useSystemFont: Boolean by pref(KEY_USE_SYSTEM_FONT, false)
+
     // Terminal-only dark mode - independent of the app-wide theme, so the rest
     // of the app can stay light while the terminal page renders dark.
     var terminalDarkTheme: Boolean by pref(KEY_TERMINAL_DARK_THEME, false)
@@ -360,6 +362,7 @@ class PreferencesManager private constructor(context: Context) {
         private const val KEY_TERMINAL_TAP_KEYBOARD = "terminal_tap_keyboard"
         private const val KEY_TERMINAL_KEYBOARD_LEFT = "terminal_keyboard_button_left"
         private const val KEY_THEME_PALETTE = "theme_palette"
+        private const val KEY_USE_SYSTEM_FONT = "use_system_font"
         private const val KEY_DAEMON_MODE_ENABLED = "daemon_mode_enabled"
         private const val KEY_SYMLINK_ENABLED = "symlink_enabled"
         private const val KEY_TREAT_AS_64BIT = "treat_as_64bit"

@@ -342,7 +342,7 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
-| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette)` | `ui/theme/Theme.kt` | 唯一的主题根，在 `MainActivity` 中应用 |
+| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette, systemFont)` | `ui/theme/Theme.kt` | 唯一的主题根，在 `MainActivity` 中应用 |
 | `rememberThemeState()` + `ThemeState` | `ui/theme/ThemeStateHolder.kt` | 读取实时主题偏好 |
 | `ThemePalette` | `ui/theme/Color.kt` | 新增强调色方案。只在这里加 |
 | `MaterialTheme.colorScheme.*` | | 所有颜色。`ui/theme/Color.kt` 保存 `AMOLED_BLACK`、各调色板、警告色对以及 `ColorScheme.isDark` |

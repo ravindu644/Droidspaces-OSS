@@ -147,6 +147,8 @@
     <string name="amoled_mode_summary">Pure black background</string>
     <string name="system_colors">System colors</string>
     <string name="system_colors_summary">Match your wallpaper</string>
+    <string name="system_font">Use system font</string>
+    <string name="system_font_summary">Match your phone\'s font</string>
     <string name="accent_color">Accent color</string>
     <string name="daemon_mode">Daemon mode</string>
     <string name="daemon_mode_summary">Keeps the backend running. Applies after a reboot</string>

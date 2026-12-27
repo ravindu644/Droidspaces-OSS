@@ -25,7 +25,7 @@ val JetBrainsMono = FontFamily(
     Font(R.font.jetbrains_mono_bold_italic, FontWeight.Bold, FontStyle.Italic)
 )
 
-private fun style(size: Int, lineHeight: Int, weight: FontWeight, family: FontFamily = GoogleSansFlex) = TextStyle(
+private fun style(size: Int, lineHeight: Int, weight: FontWeight, family: FontFamily) = TextStyle(
     fontFamily = family,
     fontWeight = weight,
     fontSize = size.sp,
@@ -37,23 +37,28 @@ private fun style(size: Int, lineHeight: Int, weight: FontWeight, family: FontFa
 )
 
 // The weight is part of the style, so a call site names a style and nothing else
-val Typography = Typography(
-    displayLarge = style(57, 64, FontWeight.Medium),
-    displayMedium = style(45, 52, FontWeight.Medium),
-    displaySmall = style(36, 44, FontWeight.Medium),
-    headlineLarge = style(32, 40, FontWeight.Medium),
-    headlineMedium = style(28, 36, FontWeight.Medium),
-    headlineSmall = style(24, 32, FontWeight.Medium),
-    titleLarge = style(22, 28, FontWeight.Medium),
-    titleMedium = style(16, 24, FontWeight.Medium),
-    titleSmall = style(14, 20, FontWeight.SemiBold),
-    bodyLarge = style(16, 24, FontWeight.Normal),
-    bodyMedium = style(14, 20, FontWeight.Normal),
-    bodySmall = style(12, 16, FontWeight.Normal),
-    labelLarge = style(14, 20, FontWeight.Medium),
-    labelMedium = style(12, 16, FontWeight.Medium),
-    labelSmall = style(11, 16, FontWeight.Medium)
+private fun typography(family: FontFamily) = Typography(
+    displayLarge = style(57, 64, FontWeight.Medium, family),
+    displayMedium = style(45, 52, FontWeight.Medium, family),
+    displaySmall = style(36, 44, FontWeight.Medium, family),
+    headlineLarge = style(32, 40, FontWeight.Medium, family),
+    headlineMedium = style(28, 36, FontWeight.Medium, family),
+    headlineSmall = style(24, 32, FontWeight.Medium, family),
+    titleLarge = style(22, 28, FontWeight.Medium, family),
+    titleMedium = style(16, 24, FontWeight.Medium, family),
+    titleSmall = style(14, 20, FontWeight.SemiBold, family),
+    bodyLarge = style(16, 24, FontWeight.Normal, family),
+    bodyMedium = style(14, 20, FontWeight.Normal, family),
+    bodySmall = style(12, 16, FontWeight.Normal, family),
+    labelLarge = style(14, 20, FontWeight.Medium, family),
+    labelMedium = style(12, 16, FontWeight.Medium, family),
+    labelSmall = style(11, 16, FontWeight.Medium, family)
 )
+
+val Typography = typography(GoogleSansFlex)
+
+/** For "Use system font": the one picked on the phone, not always Roboto. The machine's values stay as they are. */
+val SystemTypography = typography(FontFamily.Default)
 
 /**
  * A value a machine wrote: an address, a kernel version, a unit name. Such a value reads from left to

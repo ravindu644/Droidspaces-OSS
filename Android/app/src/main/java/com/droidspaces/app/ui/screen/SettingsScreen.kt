@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LowPriority
 import androidx.compose.material.icons.outlined.Palette
@@ -310,6 +311,13 @@ fun SettingsScreen(
                         onPaletteSelected = { prefsManager.themePalette = it.name }
                     )
                 }
+                SwitchItem(
+                    icon = Icons.Outlined.FontDownload,
+                    title = context.getString(R.string.system_font),
+                    summary = context.getString(R.string.system_font_summary),
+                    checked = themeState.useSystemFont,
+                    onCheckedChange = { prefsManager.useSystemFont = it }
+                )
                 NavRow(
                     icon = Icons.Outlined.Terminal,
                     title = context.getString(R.string.terminal),

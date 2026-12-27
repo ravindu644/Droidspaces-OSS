@@ -153,6 +153,7 @@ private fun ComponentActivity.ThemeWrapper(content: @Composable () -> Unit) {
             dynamicColor = themeState.useDynamicColor,
             amoledMode = themeState.amoledMode,
             themePalette = themeState.themePalette,
+            systemFont = themeState.useSystemFont,
             content = content
         )
     }

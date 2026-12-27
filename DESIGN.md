@@ -526,6 +526,10 @@ not red either.
 ## Typography
 
 Google Sans Flex for words, JetBrains Mono for what the machine wrote. Two families, no third.
+"Use system font" in Settings, off by default, puts the phone's own font in place of Google Sans
+Flex: `FontFamily.Default`, which is the font picked on the phone where the phone lets people pick.
+It can be wider, and may come in one weight only. JetBrains Mono stays. Only the terminal has a font
+picker, for its own text.
 
 The weight lives in `ui/theme/Type.kt`, so a call site names a style and nothing else: no
 `fontWeight`, no `fontSize`, no `letterSpacing`, no `.uppercase()`.

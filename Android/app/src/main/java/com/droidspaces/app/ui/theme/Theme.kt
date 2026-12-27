@@ -43,6 +43,7 @@ fun DroidspacesTheme(
     dynamicColor: Boolean = true,
     amoledMode: Boolean = false,
     themePalette: ThemePalette = ThemePalette.BROCCOLI,
+    systemFont: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -69,7 +70,7 @@ fun DroidspacesTheme(
         colorScheme = colorScheme,
         // Its springs do not visibly overshoot: nothing in this app bounces
         motionScheme = MotionScheme.standard(),
-        typography = Typography,
+        typography = if (systemFont) SystemTypography else Typography,
         content = content
     )
 }
