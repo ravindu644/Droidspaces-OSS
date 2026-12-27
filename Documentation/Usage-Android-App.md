@@ -49,6 +49,10 @@ The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 
 ### Long operations
 
+<p align="center">
+  <img src="resources/gallery/26-install-progress.png" width="30%">
+</p>
+
 Installing, converting, exporting, migrating and resizing each run on a page of their own that shows the log. You cannot leave it until the operation ends: keep the app open. If it fails, the page says why, and **Copy logs** puts the whole log on the clipboard. The log stays under **View logs** on the container's card.
 
 ### Repository
@@ -116,6 +120,10 @@ The page of one running container, top to bottom.
 - **Systemd services**, **OpenWrt services**, **OpenRC services** or **Runit services**: how many services run. Tap it to control them. The row is missing when the container has none of the four init systems.
 
 ### Console
+
+<p align="center">
+  <img src="resources/gallery/25-console.png" width="30%">
+</p>
 
 The terminal the container's init writes its boot and shutdown messages on, with a login prompt if the container runs one there. It opens with the last lines of this run, then shows what comes, and passes on what you type.
 
