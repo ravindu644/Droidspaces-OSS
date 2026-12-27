@@ -1109,6 +1109,9 @@ From top to bottom:
   start.
 - **The dialog before it says what happens:** "Ubuntu 24.04 will be stopped, and you can't leave
   until this ends." For a stopped container: "You can't leave until this ends."
+- **Notifications** are asked for at the first step towards one, before that dialog and before a
+  save dialog. There is no going on without them: the other answer is Cancel, which leaves
+  everything as it was.
 - A new container joins the list only once it is installed.
 
 ### Panel

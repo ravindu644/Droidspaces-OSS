@@ -524,6 +524,7 @@
     <string name="operation_resize_failed">Couldn\'t resize</string>
     <string name="operation_container_stopped">%1$s, stopped</string>
     <string name="operation_keep_open">Keep Droidspaces open until this ends</string>
+    <string name="operation_notification_rationale">Droidspaces needs to show a notification for this. It says what is running and keeps it going while the screen is off. Without one, some phones, especially Samsung ones, stop the work halfway.</string>
     <string name="operation_no_leaving">You can\'t leave until this ends.</string>
     <string name="operation_stops_container">%1$s will be stopped, and you can\'t leave until this ends.</string>
     <string name="operation_channel_name">Long operations</string>

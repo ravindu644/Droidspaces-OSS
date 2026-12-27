@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,12 +31,17 @@ fun rememberPermissionRequest(
     title: String,
     rationale: String,
     settingsIntent: Intent,
+    @StringRes dismissLabel: Int = R.string.not_now,
 ): ((Boolean) -> Unit) -> Unit {
     val context = LocalContext.current
     val activity = context as? Activity
     var showRationale by remember { mutableStateOf(false) }
     var onResult by remember { mutableStateOf<(Boolean) -> Unit>({}) }
+    // Android answers a second request with "no" at once while its prompt for the first is on the
+    // way, so a double tap would put the reason over a page that the first answer already opened
+    var asking by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
         if (granted) onResult(true) else showRationale = true
     }
 
@@ -48,12 +54,13 @@ fun rememberPermissionRequest(
             onDismiss = dismiss,
             footer = {
                 DialogFooterRow(
-                    dismissLabel = context.getString(R.string.not_now),
+                    dismissLabel = context.getString(dismissLabel),
                     confirmLabel = context.getString(R.string.allow),
                     onDismiss = dismiss,
                     onConfirm = {
                         showRationale = false
                         if (activity?.shouldShowRequestPermissionRationale(permission) == true) {
+                            asking = true
                             launcher.launch(permission)
                         } else {
                             context.startActivity(settingsIntent)
@@ -72,12 +79,16 @@ fun rememberPermissionRequest(
         }
     }
 
-    return { callback ->
+    return request@{ callback ->
+        if (asking) return@request
         onResult = callback
         when {
             ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> callback(true)
             activity?.shouldShowRequestPermissionRationale(permission) == true -> showRationale = true
-            else -> launcher.launch(permission)
+            else -> {
+                asking = true
+                launcher.launch(permission)
+            }
         }
     }
 }
@@ -89,14 +100,36 @@ fun rememberPermissionRequest(
  * loop. Whatever the answer is, the caller goes on, and asks again next time.
  */
 @Composable
-fun rememberSessionNotificationRequest(): ((Boolean) -> Unit) -> Unit {
+fun rememberSessionNotificationRequest(): ((Boolean) -> Unit) -> Unit =
+    rememberNotificationRequest(R.string.notification_permission_rationale)
+
+/**
+ * Asks for the notification a long operation needs, at the first step on the way to it: before a
+ * save dialog, a size, or the page that starts it. Samsung ends the operation's service when the
+ * app may not show one, the wake lock goes with it, and the work stops halfway with the screen off.
+ * So there is no going on without it: call the returned function with what comes next, and that
+ * runs only once the permission is there. Cancel leaves everything as it was, and so does the way
+ * through Settings, after which the user taps again.
+ */
+@Composable
+fun rememberOperationNotificationGate(): (() -> Unit) -> Unit {
+    val request = rememberNotificationRequest(R.string.operation_notification_rationale, R.string.cancel)
+    return { next -> request { granted -> if (granted) next() } }
+}
+
+@Composable
+private fun rememberNotificationRequest(
+    @StringRes rationale: Int,
+    @StringRes dismissLabel: Int = R.string.not_now,
+): ((Boolean) -> Unit) -> Unit {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return { it(true) }
     val context = LocalContext.current
     return rememberPermissionRequest(
         permission = android.Manifest.permission.POST_NOTIFICATIONS,
         title = context.getString(R.string.notification_permission_title),
-        rationale = context.getString(R.string.notification_permission_rationale),
+        rationale = context.getString(rationale),
         settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+        dismissLabel = dismissLabel
     )
 }

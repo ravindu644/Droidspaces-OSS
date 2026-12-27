@@ -36,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import com.droidspaces.app.service.LongOperation
 import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.service.OperationPhase
+import com.droidspaces.app.ui.component.rememberOperationNotificationGate
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.RootChecker
 import com.droidspaces.app.util.RootStatus
@@ -202,6 +203,7 @@ fun DroidspacesNavigation(
 ) {
     val context = LocalContext.current
     val prefsManager = remember { PreferencesManager.getInstance(context) }
+    val operationGate = rememberOperationNotificationGate()
 
     // Tab requested by a launcher shortcut (Containers / Panel). Fed into
     // MainTabScreen, which scrolls the pager to it and clears the request.
@@ -560,7 +562,7 @@ fun DroidspacesNavigation(
                         config = config,
                         tarballName = tarballName!!,
                         onInstall = {
-                            LongOperationService.start(ctx, LongOperation.Install(config, tarballUri))
+                            operationGate { LongOperationService.start(ctx, LongOperation.Install(config, tarballUri)) }
                         },
                         onBack = {
                             navController.back()
@@ -616,7 +618,7 @@ fun DroidspacesNavigation(
                             navController.back()
                         },
                         onConvert = { toUnprivileged ->
-                            navigateWithBackend(Screen.ConvertContainer.createRoute(containerName, toUnprivileged))
+                            operationGate { navigateWithBackend(Screen.ConvertContainer.createRoute(containerName, toUnprivileged)) }
                         }
                     )
                 } ?: LaunchedEffect(Unit) {

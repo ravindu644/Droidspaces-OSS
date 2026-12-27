@@ -79,6 +79,7 @@ import com.droidspaces.app.ui.component.DsSnackbarHost
 import com.droidspaces.app.ui.component.EmptyState
 import com.droidspaces.app.ui.component.ErrorState
 import com.droidspaces.app.ui.component.ExportContainerDialog
+import com.droidspaces.app.ui.component.rememberOperationNotificationGate
 import com.droidspaces.app.ui.component.KernelUnsupportedState
 import com.droidspaces.app.ui.component.LogSheet
 import com.droidspaces.app.ui.component.NoLeavingLine
@@ -120,6 +121,7 @@ fun ContainersScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val operationGate = rememberOperationNotificationGate()
     val opsViewModel: ContainerOperationsViewModel = viewModel()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -170,10 +172,13 @@ fun ContainersScreen(
             onOpen = { onNavigateToContainerDetails(it.name) },
             onShowLog = { opsViewModel.showLog(it.name) },
             onEdit = { onNavigateToEditContainer(it.name) },
-            onChangeImage = { askImageSize = it },
+            // Asked here, before the size and before the save dialog makes its file: see the gate
+            onChangeImage = { operationGate { askImageSize = it } },
             onExport = {
-                // A stopped container without variables leaves nothing to ask or to say
-                if (it.isRunning || ValidationUtils.countEnvVars(it.envFileContent) > 0) askExport = it else export(it, false)
+                operationGate {
+                    // A stopped container without variables leaves nothing to ask or to say
+                    if (it.isRunning || ValidationUtils.countEnvVars(it.envFileContent) > 0) askExport = it else export(it, false)
+                }
             },
             onUninstall = { askUninstall = it }
         )
