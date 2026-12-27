@@ -82,7 +82,8 @@ object ResourceLimits {
 
     fun formatCores(context: Context, cores: Float): String {
         val n = if (cores % 1f == 0f) cores.toInt().toString() else String.format(Locale.getDefault(), "%.1f", cores)
-        return context.resources.getQuantityString(R.plurals.cpu_cores, if (cores == 1f) 1 else 2, n)
+        // shortcut: a fraction takes the form of 2, getQuantityString has no decimals. Ask ICU's PluralRules when a language reads wrong.
+        return context.resources.getQuantityString(R.plurals.cpu_cores, if (cores % 1f == 0f) cores.toInt() else 2, n)
     }
 
     /** The limits a container has set, as short display values. Null where unlimited. */
