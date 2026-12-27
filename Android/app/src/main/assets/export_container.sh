@@ -82,4 +82,5 @@ fi
 not_empty "$ARCHIVE" || fail "The archive came out empty and is removed."
 "$BB" sync
 rm -f "$NOTE"
-echo "[INFO] Export complete: $("$BB" du -h "$ARCHIVE" | "$BB" cut -f1)"
+# Its size, not du: through /storage/emulated a new file has no blocks yet, and du counts those
+echo "[INFO] Export complete: $("$BB" ls -lnhL "$ARCHIVE" | "$BB" awk '{ print $5 }')"
