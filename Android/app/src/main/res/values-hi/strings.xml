@@ -75,7 +75,7 @@
     <string name="duration_minutes">%1$d मिनट</string>
     <string name="duration_seconds">%1$d सेकंड</string>
     <!-- Droidspaces Status Card -->
-    <string name="root_unavailable">रूट एक्सेस उपलब्ध नहीं है।</string>
+    <string name="root_unavailable">रूट एक्सेस उपलब्ध नहीं है</string>
     <string name="unknown">अज्ञात</string>
     <string name="easter_egg_warning">बैकएंड ठीक है, इसे बार-बार टैप करने की ज़रूरत नहीं 🙂</string>
     <string name="easter_egg_reward">आपने ही मांगा था 🎵</string>
@@ -176,7 +176,7 @@
     <string name="stop">रोकें</string>
     <string name="restart">पुनः प्रारंभ करें</string>
     <string name="ipv6_off">IPv6 बंद</string>
-    <string name="hw_access_option">HW</string>
+    <string name="hw_access_option">HW एक्सेस</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">वोलाटाइल</string>
     <string name="cgroupv1_option">Cgroup v1</string>
@@ -203,7 +203,7 @@
     <string name="cpu_label">CPU</string>
     <string name="disk">डिस्क</string>
     <string name="login_user">लॉगिन उपयोगकर्ता</string>
-    <string name="services_running">%1$d चल रही हैं</string>
+    <string name="services_running">%1$d चल रही</string>
     <string name="anland_desktop">Anland डेस्कटॉप</string>
     <string name="anland_desktop_summary">इस स्क्रीन पर Linux ऐप्स</string>
     <string name="console">कंसोल</string>
@@ -413,7 +413,7 @@
     <string name="ctype_give_up">आप क्या छोड़ते हैं</string>
     <string name="ctype_turned_off">क्या बंद हो जाता है</string>
     <string name="ctype_priv_gain_options">हर विकल्प उपलब्ध है</string>
-    <string name="ctype_priv_gain_options_summary">हार्डवेयर एक्सेस, Android स्टोरेज, होस्ट नेटवर्क मोड, cgroup v1 बाध्य करना और प्रिविलेज्ड मोड।</string>
+    <string name="ctype_priv_gain_options_summary">हार्डवेयर एक्सेस, Android स्टोरेज, होस्ट नेटवर्क मोड, cgroup v1 बाध्य करें और प्रिविलेज्ड मोड।</string>
     <string name="ctype_priv_gain_files">साझा फ़ाइलें बदली जा सकती हैं</string>
     <string name="ctype_priv_gain_files_summary">इस डिवाइस से साझा की गई फ़ाइलें कंटेनर के अंदर से बदली जा सकती हैं।</string>
     <string name="ctype_priv_cost_root">अंदर का रूट इसी डिवाइस का रूट है</string>
@@ -457,7 +457,7 @@
     <string name="done">हो गया</string>
     <string name="installing_droidspaces">Droidspaces इंस्टॉल किया जा रहा है</string>
     <string name="installing_backend_message">बैकएंड सेट किया जा रहा है। इसमें थोड़ा समय लगेगा।</string>
-    <string name="backend_installed_success">Backend सफलतापूर्वक स्थापित हो गया</string>
+    <string name="backend_installed_success">Droidspaces बैकएंड सफलतापूर्वक इंस्टॉल हो गया</string>
     <string name="backend_installed_unsupported_kernel">Droidspaces बैकएंड सफलतापूर्वक इंस्टॉल हो गया, लेकिन इस कर्नेल में Droidspaces का सपोर्ट नहीं है।</string>
     <string name="module_installation_failed">मॉड्यूल इंस्टॉलेशन विफल</string>
     <string name="binary_installation_failed">बाइनरी इंस्टॉलेशन विफल</string>
@@ -506,7 +506,7 @@
     <string name="runit_services">Runit सेवाएँ</string>
     <string name="init_system">इनिट सिस्टम</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit उपलब्ध नहीं</string>
-    <string name="init_system_not_available_desc">इस कंटेनर में systemd, OpenWrt/procd, runit या OpenRC स्थापित नहीं है</string>
+    <string name="init_system_not_available_desc">इस कंटेनर में systemd, OpenWrt/procd, runit या OpenRC इंस्टॉल नहीं है</string>
     <string name="no_answer">कोई जवाब नहीं</string>
     <string name="no_answer_description">%1$s ने समय पर जवाब नहीं दिया। हो सकता है वह व्यस्त हो या अभी शुरू हो रहा हो।</string>
     <string name="fetching_services">सेवाएँ प्राप्त की जा रही हैं...</string>
@@ -543,7 +543,7 @@
     <string name="property_drop_ins">ड्रॉप-इन</string>
     <string name="property_main_pid">मुख्य PID</string>
     <string name="property_started_at">शुरू होने का समय</string>
-    <string name="property_restart_policy">रीस्टार्ट नीति</string>
+    <string name="property_restart_policy">पुनः प्रारंभ नीति</string>
     <string name="property_memory">मेमोरी</string>
     <string name="property_cpu">CPU समय</string>
     <string name="cpu_time_ms">%1$s ms</string>
@@ -605,15 +605,15 @@
     <string name="service_boot_off_done">%1$s अब बूट पर नहीं चलेगी</string>
     <string name="service_boot_off_failed">%1$s को बदला नहीं जा सका</string>
     <string name="error_unknown">त्रुटि: %1$s</string>
-    <string name="no_services_found">कोई सेवाएँ नहीं मिलीं</string>
+    <string name="no_services_found">कोई सेवा नहीं मिली</string>
     <string name="repo_not_found_in_repo">\"%1$s\" रिपॉजिटरी में नहीं मिला</string>
-    <string name="no_running_services">कोई चल रही सेवाएँ नहीं</string>
-    <string name="no_enabled_services">कोई सक्रिय सेवाएँ नहीं</string>
-    <string name="no_disabled_services">कोई निष्क्रिय सेवाएँ नहीं</string>
-    <string name="no_static_services">कोई स्टैटिक सेवाएँ नहीं</string>
+    <string name="no_running_services">कोई सेवा नहीं चल रही</string>
+    <string name="no_enabled_services">कोई सक्रिय सेवा नहीं</string>
+    <string name="no_disabled_services">कोई निष्क्रिय सेवा नहीं</string>
+    <string name="no_static_services">कोई स्टैटिक सेवा नहीं</string>
     <string name="no_running_not_enabled_services">सक्रिय किए बिना कोई सेवा नहीं चल रही</string>
-    <string name="no_unknown_services">अज्ञात स्थिति वाली कोई सेवाएँ नहीं</string>
-    <string name="no_masked_services">कोई मास्क की गई सेवाएँ नहीं</string>
+    <string name="no_unknown_services">अज्ञात स्थिति वाली कोई सेवा नहीं</string>
+    <string name="no_masked_services">मास्क की गई कोई सेवा नहीं</string>
     <string name="this_device">यह डिवाइस</string>
     <!-- System Info Card -->
     <string name="kernel">कर्नेल</string>
@@ -624,11 +624,11 @@
     <string name="loading">लोड हो रहा है...</string>
     <!-- Empty State -->
     <string name="backend_not_available">बैकएंड उपलब्ध नहीं है</string>
-    <string name="backend_not_available_description">Backend स्थापित नहीं है या दूषित है। कृपया इसे पहले स्थापित करें।</string>
+    <string name="backend_not_available_description">Droidspaces बैकएंड इंस्टॉल नहीं है या खराब है। कृपया पहले इसे इंस्टॉल करें।</string>
     <string name="root_access_not_available">रूट एक्सेस उपलब्ध नहीं है</string>
-    <string name="root_access_not_available_description">रूट एक्सेस उपलब्ध न होने के कारण यह पृष्ठ अक्षम है</string>
+    <string name="root_access_not_available_description">रूट एक्सेस उपलब्ध न होने के कारण यह पेज अक्षम है</string>
     <string name="kernel_unsupported">कर्नेल समर्थित नहीं है</string>
-    <string name="kernel_unsupported_description">यह पृष्ठ अक्षम है क्योंकि इस कर्नेल में Droidspaces के लिए ज़रूरी सुविधाएँ नहीं हैं</string>
+    <string name="kernel_unsupported_description">यह पेज अक्षम है क्योंकि इस कर्नेल में Droidspaces के लिए ज़रूरी सुविधाएँ नहीं हैं</string>
     <!-- Dialog Utils -->
     <string name="operation_failed_title">क्रिया विफल</string>
     <string name="no_output_available">कोई आउटपुट उपलब्ध नहीं</string>
@@ -644,7 +644,7 @@
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">स्टोरेज कॉन्फ़िगरेशन</string>
     <string name="about_sparse_images">Sparse इमेज के बारे में</string>
-    <string name="sparse_images_recommended">एन्क्रिप्टेड स्टोरेज, F2FS /data पार्टिशन या अन्य फ़ाइल सिस्टम के साथ कंटेनर उपयोग करते समय Sparse इमेज की सिफारिश की जाती है।</string>
+    <string name="sparse_images_recommended">एन्क्रिप्टेड स्टोरेज, F2FS /data पार्टिशन या ऐसे अन्य फ़ाइल सिस्टम पर कंटेनर उपयोग करते समय Sparse इमेज की सिफारिश की जाती है, जिन पर सीधे डायरेक्टरी माउंट करने में संगतता की समस्या हो सकती है।</string>
     <string name="sparse_images_description">Sparse इमेज एक समर्पित ext4 फ़ाइल सिस्टम इमेज बनाती है जिसे loop डिवाइस के रूप में माउंट किया जाता है, जिससे बेहतर आइसोलेशन और संगतता मिलती है।</string>
     <string name="use_sparse_image">Sparse इमेज उपयोग करें</string>
     <string name="use_sparse_image_description">Sparse इमेज फ़ाइल में कंटेनर बनाएँ</string>
@@ -670,7 +670,7 @@
     <string name="storage_location_unchecked">इस फ़ोल्डर की जांच नहीं हो सकी।</string>
     <string name="storage_location_needs_space">यहाँ कम से कम %1$d GB खाली जगह चाहिए।</string>
     <!-- Container Log Viewer -->
-    <string name="logs_title">लॉग्स: %1$s</string>
+    <string name="logs_title">लॉग: %1$s</string>
     <string name="clear_log">साफ़ करें</string>
     <string name="copy_logs">लॉग कॉपी करें</string>
     <!-- Validation Error Messages -->
@@ -722,11 +722,11 @@
     <string name="migrate_dialog_message">\"%1$s\" को Sparse इमेज में माइग्रेट करने से एक समर्पित ext4 फ़ाइल सिस्टम बनेगा। बीच में रुकने पर इस क्रिया से डेटा नष्ट हो सकता है। कृपया अपने डेटा का बैकअप लें।</string>
     <string name="resize_dialog_message">\"%1$s\" की Sparse इमेज का आकार बदला जाएगा। आकार बढ़ाना, घटाने से ज़्यादा सुरक्षित है। कृपया अपने डेटा का बैकअप लें।</string>
     <string name="feat_containers_title">असली Linux कंटेनर</string>
-    <string name="feat_containers_desc">LXC, Podman और Docker के समान kernel namespace तकनीक। कोई emulation नहीं, कोई chroot नहीं।</string>
+    <string name="feat_containers_desc">LXC, Podman और Docker के समान कर्नेल namespace तकनीक। कोई एमुलेशन नहीं, कोई chroot नहीं।</string>
     <string name="feat_overhead_title">शून्य ओवरहेड</string>
-    <string name="feat_overhead_desc">सीधे होस्ट Linux kernel से संपर्क करता है। कोई hypervisor नहीं, कोई virtual machine लेयर नहीं।</string>
+    <string name="feat_overhead_desc">सीधे होस्ट Linux कर्नेल से संपर्क करता है। कोई hypervisor नहीं, कोई वर्चुअल मशीन लेयर नहीं।</string>
     <string name="feat_unkillable_title">डिज़ाइन से अवध्य</string>
-    <string name="feat_unkillable_desc">नेटिव init.rc एकीकरण और दो स्तरीय userspace daemons को सपोर्ट करता है। पूरी तरह से अमर।</string>
+    <string name="feat_unkillable_desc">नेटिव init.rc एकीकरण और दो स्तरीय userspace डेमन को सपोर्ट करता है। पूरी तरह से अमर।</string>
     <string name="feat_real_init_title">असली इनिट सिस्टम</string>
     <string name="feat_real_init_desc">systemd, OpenRC, runit या SysVinit PID\u00A01 के रूप में चलता है। असली सेवा प्रबंधन, कोई नकली वातावरण नहीं।</string>
     <string name="feat_isolation_title">पूर्ण आइसोलेशन</string>
@@ -780,7 +780,7 @@
     <string name="repo_dl_complete">डाउनलोड पूर्ण, इंस्टॉल करने के लिए टैप करें</string>
     <string name="repo_storage_permission_title">स्टोरेज की अनुमति</string>
     <string name="repo_storage_permission_rationale">Rootfs टारबॉल आपके Downloads फ़ोल्डर में सहेजे जाते हैं, और इस Android संस्करण पर इसके लिए स्टोरेज एक्सेस चाहिए। इसके बिना डाउनलोड शुरू नहीं हो सकता।</string>
-    <string name="repo_notification_permission_rationale">Droidspaces डाउनलोड की प्रगति, रद्द करने का बटन, और एक सूचना दिखाता है जिस पर डाउनलोड पूरा होने के बाद टैप करके आप इंस्टॉल कर सकते हैं। डाउनलोड इसके बिना भी चलता है, बस आपको यह सब नहीं दिखेगा।</string>
+    <string name="repo_notification_permission_rationale">Droidspaces डाउनलोड की प्रगति, \"रद्द करें\" बटन, और एक सूचना दिखाता है जिस पर डाउनलोड पूरा होने के बाद टैप करके आप इंस्टॉल कर सकते हैं। डाउनलोड इसके बिना भी चलता है, बस आपको यह सब नहीं दिखेगा।</string>
     <string name="repo_dl_error_code">त्रुटि कोड %1$d</string>
     <string name="repo_status_downloading">डाउनलोड हो रहा है</string>
     <string name="repo_dl_failed">विफल, %1$s</string>

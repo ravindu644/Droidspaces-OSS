@@ -2,8 +2,8 @@
 <resources>
     <plurals name="commit_count">
         <item quantity="one">%d commit</item>
-        <item quantity="many">%d commits</item>
-        <item quantity="other">%d commits</item>
+        <item quantity="many">%d commit</item>
+        <item quantity="other">%d commit</item>
     </plurals>
     <plurals name="notification_sessions_running">
         <item quantity="one">%d sessione in esecuzione</item>
@@ -11,8 +11,8 @@
         <item quantity="other">%d sessioni in esecuzione</item>
     </plurals>
     <plurals name="journal_lines">
-        <item quantity="one">%d linea</item>
-        <item quantity="many">%d linee</item>
-        <item quantity="other">%d linee</item>
+        <item quantity="one">%d riga</item>
+        <item quantity="many">%d righe</item>
+        <item quantity="other">%d righe</item>
     </plurals>
 </resources>

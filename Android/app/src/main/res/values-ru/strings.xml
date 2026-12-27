@@ -27,11 +27,11 @@
     <string name="feat_autoboot_desc">Контейнеры запускаются при загрузке сами, даже если экран заблокирован, а данные зашифрованы.</string>
     <!-- Root Check Screen -->
     <string name="root_access_title">Root-доступ</string>
-    <string name="checking_root">Проверка Root-доступа…</string>
+    <string name="checking_root">Проверка root-доступа…</string>
     <string name="root_denied">Root-доступ отклонён</string>
     <string name="root_denied_message">Разрешите доступ для Droidspaces в менеджере root, затем перезапустите приложение.</string>
     <string name="restart_app">Перезапустить приложение</string>
-    <string name="check_root_access">Проверить Root-доступ</string>
+    <string name="check_root_access">Проверить root-доступ</string>
     <string name="root_access_body">Droidspaces нужен root-доступ, чтобы создавать контейнеры. Менеджер root попросит вас его разрешить.</string>
     <string name="skip">Пропустить</string>
     <string name="continue_button">Продолжить</string>
@@ -94,7 +94,7 @@
     <string name="duration_minutes">%1$d мин</string>
     <string name="duration_seconds">%1$d с</string>
     <!-- Droidspaces Status Card -->
-    <string name="root_unavailable">Root-доступ недоступен.</string>
+    <string name="root_unavailable">Root-доступ недоступен</string>
     <string name="unknown">Неизвестно</string>
     <string name="easter_egg_warning">С бэкендом всё в порядке, не нужно его спамить 🙂</string>
     <string name="easter_egg_reward">Вы сами напросились 🎵</string>
@@ -178,7 +178,7 @@
     <string name="container_uninstalled_success">Контейнер %1$s успешно удалён</string>
     <string name="operation_failed">Операция не удалась!</string>
     <string name="uninstall_container_title">Удалить контейнер?</string>
-    <string name="uninstall_container_message">Это навсегда удалит контейнер \"%1$s\" и все его данные. Это действие нельзя отменить.\n\nЕсли контейнер запущен, он будет остановлен первым.</string>
+    <string name="uninstall_container_message">Это навсегда удалит контейнер \"%1$s\" и все его данные. Это действие нельзя отменить.\n\nЕсли контейнер запущен, сначала он будет остановлен.</string>
     <string name="uninstall">Удалить</string>
     <string name="type_container_name_to_confirm">Для подтверждения введите точное имя контейнера:</string>
     <string name="cancel">Отмена</string>
@@ -189,8 +189,8 @@
     <string name="edit_configuration">Изменить конфигурацию</string>
     <string name="uninstall_container_menu">Удалить контейнер</string>
     <!-- Container Card -->
-    <string name="status_running">Запущен</string>
-    <string name="status_stopped">Остановлен</string>
+    <string name="status_running">Запущено</string>
+    <string name="status_stopped">Остановлено</string>
     <string name="start">Запустить</string>
     <string name="stop">Остановить</string>
     <string name="restart">Перезапустить</string>
@@ -244,7 +244,7 @@
     <string name="gpu_access_description">Отразить узлы GPU в изолированный /dev (без полного проброса оборудования)</string>
     <string name="gpu_access_comes_with_hardware">Входит в доступ к оборудованию</string>
     <string name="selinux_permissive">SELinux в разрешительном режиме</string>
-    <string name="selinux_permissive_description">Установить SELinux в разрешительный режим</string>
+    <string name="selinux_permissive_description">Перевести SELinux в разрешительный режим</string>
     <string name="allow_userns">Разрешить песочницы</string>
     <string name="allow_userns_description">Позволяет запускать внутри контейнера непривилегированные Docker, Podman, Flatpak, bwrap и песочницы браузеров. Это ослабляет изоляцию, поэтому включайте только для контейнеров, которым доверяете.</string>
     <string name="allow_userns_description_not_supported">Недоступно. Это ядро не поддерживает пространства имён пользователей (CONFIG_USER_NS).</string>
@@ -290,7 +290,7 @@
     <string name="limit_pids_on">Максимум одновременных процессов и потоков</string>
     <string name="limit_pids_off">Без ограничений</string>
     <string name="limit_pids_label">PID</string>
-    <string name="limit_pids_value">PID: %1$d</string>
+    <string name="limit_pids_value">%1$d PID</string>
     <string name="limit_pids_hint">Оставьте пустым, чтобы не ограничивать</string>
     <string name="limit_pids_error">Не меньше %1$d</string>
     <string name="limit_pin">Привязка к ядрам CPU</string>
@@ -704,7 +704,7 @@
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">Имя контейнера не может быть пустым</string>
     <string name="error_container_name_invalid">Имя контейнера может содержать только латинские буквы, цифры, дефисы (-), подчёркивания (_), точки (.) и пробелы</string>
-    <string name="error_hostname_invalid">Имя хоста может содержать только буквы, цифры и дефисы (-)</string>
+    <string name="error_hostname_invalid">Имя хоста может содержать только латинские буквы, цифры и дефисы (-)</string>
     <!-- Process List -->
     <!-- Requirements -->
     <string name="check_requirements">Проверить требования</string>
@@ -749,7 +749,7 @@
         <item quantity="many">В этом контейнере %1$d переменных окружения. В них часто хранятся пароли и API-токены, и прочитать их сможет любой, кто получит архив.</item>
         <item quantity="other">В этом контейнере %1$d переменной окружения. В них часто хранятся пароли и API-токены, и прочитать их сможет любой, кто получит архив.</item>
     </plurals>
-    <string name="export_env_include">Включить переменные окружения</string>
+    <string name="export_env_include">Добавить переменные окружения в архив</string>
     <string name="export_env_include_desc">Не включайте для архивов, которыми делитесь. Включайте для собственных резервных копий.</string>
     <string name="migrate_dialog_title">Перенос в sparse image</string>
     <string name="resize_dialog_title">Изменение размера sparse image</string>

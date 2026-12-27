@@ -16,7 +16,7 @@
     <string name="search">Sapulen</string>
     <string name="container_singular">Container</string>
     <string name="running">Agtartaray</string>
-    <string name="root_unavailable">Saan nga available ti root access.</string>
+    <string name="root_unavailable">Saan nga available ti root access</string>
     <string name="unknown">Saan nga ammo</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">I-install manen ti Backend</string>
@@ -35,7 +35,7 @@
     <string name="about_description">Nalag-an ken LXC-like a container runtime para iti Android ken Linux. Direkta nga ipataray dagiti kompleto a Linux distribution nga awan ti kissay ti performance</string>
     <string name="developers">(Dagiti) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">Maintainer</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Dagiti Contributor</string>
     <string name="ok">OK</string>
@@ -101,8 +101,8 @@
     <string name="systemd_services">Dagiti Serbisyo ti Systemd</string>
     <string name="openrc_services">Dagiti Serbisyo ti OpenRC</string>
     <string name="init_system">Init System</string>
-    <string name="init_system_not_available">Saan nga Available ti Systemd/OpenRC</string>
-    <string name="init_system_not_available_desc">Daytoy a container ket awan ti naka-install wenno agtartaray a systemd wenno OpenRC</string>
+    <string name="init_system_not_available">Saan nga Available ti Systemd/OpenWrt/OpenRC/runit</string>
+    <string name="init_system_not_available_desc">Daytoy a container ket awan ti naka-install wenno agtartaray a systemd, OpenWrt/procd, runit, wenno OpenRC</string>
     <string name="fetching_services">Kukuaen dagiti serbisyo...</string>
     <string name="search_services">Sapulen dagiti serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
@@ -118,7 +118,7 @@
     <string name="no_running_services">Awan ti agtartaray a serbisyo</string>
     <string name="no_enabled_services">Awan ti naka-enable a serbisyo</string>
     <string name="no_disabled_services">Awan ti naka-disable a serbisyo</string>
-    <string name="no_static_services">Awan ti abnormal a serbisyo</string>
+    <string name="no_static_services">Awan ti static a serbisyo</string>
     <string name="no_masked_services">Awan ti naka-mask a serbisyo</string>
     <string name="kernel">Kernel</string>
     <string name="android_version">Bersyon ti Android</string>
@@ -137,7 +137,7 @@
     <string name="storage_configuration">Configuration ti Storage</string>
     <string name="about_sparse_images">Maipanggep kadagiti Sparse Image</string>
     <string name="sparse_images_recommended">Mairekomenda dagiti sparse image no agus-usar kadagiti container iti encrypted storage, F2FS /data partitions, wenno dadduma pay a filesystem a baka addaan isyu iti compatibility iti direct directory mounting.</string>
-    <string name="sparse_images_description">Ang sparse image ket agpartuat ti dedikado nga ext4 filesystem image file a naka-mount kas loop device, a mangted ti nasaysayaat nga isolation ken compatibility.</string>
+    <string name="sparse_images_description">Ti sparse image ket agpartuat ti dedikado nga ext4 filesystem image file a naka-mount kas loop device, a mangted ti nasaysayaat nga isolation ken compatibility.</string>
     <string name="use_sparse_image">Agusar ti Sparse Image</string>
     <string name="use_sparse_image_description">Agpartuat ti container iti maysa a sparse image file</string>
     <string name="size_required">Masapul ti kadakkel</string>

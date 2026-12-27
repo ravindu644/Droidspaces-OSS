@@ -365,7 +365,7 @@
     <string name="error_port_must_be_number">Port musi być liczbą</string>
     <string name="error_port_width_mismatch">Zakresy portów hosta i kontenera mają różną długość</string>
     <string name="error_port_overlap">Pokrywa się z istniejącą regułą przekierowania portów</string>
-    <string name="port_forward_examples">Przykłady: 8080 (pojedynczy), 8000-8010 (zakres). Zostaw cel pusty, aby użyć tych samych portów.</string>
+    <string name="port_forward_examples">Przykłady: 8080 (pojedynczy), 8000-8010 (zakres). Zostaw port kontenera pusty, aby użyć tych samych portów.</string>
     <string name="saved">Zapisano</string>
     <string name="save_failed">Nie udało się zapisać</string>
     <string name="saving">Zapisywanie...</string>
@@ -455,9 +455,9 @@
     <string name="convert_to_unprivileged">Zmień na nieuprzywilejowany</string>
     <string name="convert_to_privileged">Zmień na uprzywilejowany</string>
     <string name="configuration_title">Konfiguracja</string>
-    <string name="next_storage">Dalej: pamięć</string>
+    <string name="next_storage">Dalej: pamięć masowa</string>
     <string name="next_summary">Dalej: podsumowanie</string>
-    <string name="storage_title">Pamięć</string>
+    <string name="storage_title">Pamięć masowa</string>
     <string name="installation_complete">Instalacja zakończona</string>
     <string name="installation_failed">Instalacja nie powiodła się</string>
     <string name="try_again">Spróbuj ponownie</string>
@@ -639,7 +639,7 @@
     <string name="login_command_copied">Skopiowano polecenie logowania użytkownika %1$s</string>
     <string name="copy_login_command">Kopiuj polecenie logowania użytkownika %1$s</string>
     <string name="comma">,</string>
-    <string name="storage_configuration">Konfiguracja pamięci</string>
+    <string name="storage_configuration">Konfiguracja pamięci masowej</string>
     <string name="about_sparse_images">O obrazach rzadkich</string>
     <string name="sparse_images_recommended">Obrazy rzadkie są zalecane, gdy kontenery znajdują się w zaszyfrowanej pamięci, na partycji /data z F2FS lub w innym systemie plików, który może sprawiać problemy przy bezpośrednim montowaniu katalogów.</string>
     <string name="sparse_images_description">Obraz rzadki to osobny plik z systemem plików ext4, montowany jako urządzenie loop, co zapewnia lepszą izolację i zgodność.</string>

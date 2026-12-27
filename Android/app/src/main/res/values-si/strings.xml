@@ -16,7 +16,7 @@
     <string name="search">සොයන්න</string>
     <string name="container_singular">කන්ටේනර්</string>
     <string name="running">ධාවනය වේ</string>
-    <string name="root_unavailable">Root ප්‍රවේශය ලබාගත නොහැක.</string>
+    <string name="root_unavailable">Root ප්‍රවේශය ලබාගත නොහැක</string>
     <string name="unknown">හඳුනාගත නොහැක</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">Backend එක නැවත ස්ථාපනය කරන්න</string>
@@ -36,7 +36,7 @@
     <string name="about_description">Android සහ Linux සඳහා සැහැල්ලු, LXC වැනි කන්ටේනර් runtime එකක්. සම්පූර්ණ Linux distributions කිසිදු කාර්යසාධන අඩුවීමකින් තොරව සෘජුවම ධාවනය කරන්න</string>
     <string name="developers">සංවර්ධකයින්</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">නඩත්තුකරු</string>
     <string name="telegram_channel">Telegram චැනලය</string>
     <string name="contributors">දායකත්වය ලබා දුන් අය</string>
     <string name="source_code">මූලාශ්‍ර කේතය</string>
@@ -65,7 +65,7 @@
     <string name="stop">නවත්වන්න</string>
     <string name="restart">ප්‍රතිපණගන්වන්න</string>
     <string name="ipv6_off">IPv6 නැත</string>
-    <string name="hw_access_option">දාඩාංග</string>
+    <string name="hw_access_option">දෘඩාංග</string>
     <string name="hostname">සත්කාරක නාමය</string>
     <string name="ip_address">IP ලිපිනය</string>
     <string name="unable_to_read_container_info">කන්ටේනරයේ විස්තර කියවිය නොහැක</string>
@@ -82,7 +82,7 @@
     <string name="selinux_permissive">SELinux Permissive</string>
     <string name="selinux_permissive_description">SELinux Permissive කරන්න</string>
     <string name="run_at_boot">පණගැන්වීමේදී ක්‍රියාත්මක කරන්න</string>
-    <string name="run_at_boot_description">ඇන්ඩ්‍රොයිඩ් පද්ධතිය පණගැන්වූ පසු ස්වයංක්‍රීයව කන්ටේනර ක්‍රියාත්මක කරන්න</string>
+    <string name="run_at_boot_description">ඇන්ඩ්‍රොයිඩ් පද්ධතිය පණගැන්වූ පසු ස්වයංක්‍රීයව කන්ටේනරය ක්‍රියාත්මක කරන්න</string>
     <string name="force_cgroupv1">Force Cgroup V1</string>
     <string name="force_cgroupv1_description">Cgroup V2 වෙනුවට, පැරණි Cgroup V1 ධුරාවලිය භාවිතා කරන්න</string>
     <string name="cat_networking">ජාලකරනය</string>
@@ -99,14 +99,14 @@
     <string name="port_forwarding">Port Forwarding</string>
     <string name="add_port_forward">Port Forward එකක් එක් කරන්න</string>
     <string name="error_invalid_range_format">වැරදි පරාස ආකෘතියකි (ආරම්භය-අවසානය)</string>
-    <string name="error_ports_must_be_numbers">පෝට් ඉල්ලක්කම් විය යුතුය</string>
+    <string name="error_ports_must_be_numbers">පෝට් ඉලක්කම් විය යුතුය</string>
     <string name="error_port_out_of_range">පෝට් අංක 1-65535 අතර විය යුතුය</string>
     <string name="error_start_must_be_less_than_end">ආරම්භක අංකය අවසාන අංකයට වඩා අඩු විය යුතුය</string>
     <string name="error_port_must_be_number">පෝට් ඉලක්කම් විය යුතුය</string>
     <string name="error_port_width_mismatch">මව් පද්ධතියේ සහ කන්ටේනරයේ පෝට් පරාසයන් අතර පළල නොගැලපේ</string>
     <string name="error_port_overlap">පවතින වෙනත් Port Forward රීතියක් සමඟ ඡේදනය වේ</string>
     <string name="port_forward_examples">උදාහරණ: 8080 (තනි), 8000-8010 (පරාසය). සමමිතික සිතියම්කරණය සඳහා ඉලක්කය හිස්ව තබන්න.</string>
-    <string name="saved">සුරකින ලදි</string>
+    <string name="saved">සුරකින ලදී</string>
     <string name="saving">සුරකිමින් පවතී...</string>
     <string name="save_changes">වෙනස්කම් සුරකින්න</string>
     <string name="static_ip_address">ස්ථාවර IP ලිපිනය</string>
@@ -115,8 +115,8 @@
     <string name="error_octet_range">පරාසය: 1-254</string>
     <string name="error_ip_collision">මෙම IP ලිපිනය දැනටමත් \"%1$s\" වෙත ලබා දී ඇත</string>
     <string name="failed_to_update_config">සැකසුම යාවත්කාලීන කිරීමට අපොහොසත් විය</string>
-    <string name="volatile_mode">නෂ්‍ය මාදිලිය</string>
-    <string name="volatile_mode_description">RAM එක මත පමණක් ධාවනය වේ (කන්ටේනරය නැවැත්වූ පසු සියළුම වෙනස්කම් මැකී යයි)</string>
+    <string name="volatile_mode">නශ්‍ය මාදිලිය</string>
+    <string name="volatile_mode_description">RAM එක මත පමණක් ධාවනය වේ (කන්ටේනරය නැවැත්වූ පසු සියලුම වෙනස්කම් මැකී යයි)</string>
     <string name="bind_mounts">Bind මවුන්ට්ස්</string>
     <string name="add">එකතු කරන්න</string>
     <string name="add_bind_mount">Bind Mount එකක් එකතු කරන්න</string>
@@ -133,20 +133,20 @@
     <string name="container_name_exists">මෙම නමින් යුත් කන්ටේනරයක් දැනටමත් පවතී</string>
     <string name="next_configuration">මීළඟ පියවර: සැකසුම්</string>
     <string name="configuration_title">සැකසුම</string>
-    <string name="next_storage">මීළඟ පියවර: ආචායනය</string>
+    <string name="next_storage">මීළඟ පියවර: ආචයනය</string>
     <string name="installation_complete">ස්ථාපනය සම්පූර්ණයි</string>
     <string name="installation_failed">ස්ථාපනය අසාර්ථක විය</string>
     <string name="installing_droidspaces">Droidspaces ස්ථාපනය වෙමින් පවතී</string>
     <string name="backend_installed_success">Droidspaces backend එක සාර්ථකව ස්ථාපනය කරන ලදී</string>
     <string name="module_installation_failed">මොඩියුල ස්ථාපනය අසාර්ථක විය</string>
     <string name="binary_installation_failed">Backend එක ස්ථාපනය අසාර්ථක විය</string>
-    <string name="no_containers_running">කිසිඳු කන්ටේනරයක් ධාවනය නොවේ</string>
+    <string name="no_containers_running">කිසිදු කන්ටේනරයක් ධාවනය නොවේ</string>
     <string name="start_container_first">මෙතන බලන්න මුලින්ම කන්ටේනරයක් ආරම්භ කරන්න</string>
     <string name="systemd_services">Systemd සේවා</string>
     <string name="openrc_services">OpenRC සේවා</string>
     <string name="init_system">Init පද්ධතිය</string>
-    <string name="init_system_not_available">Systemd/OpenRC නොමැත</string>
-    <string name="init_system_not_available_desc">මෙම කන්ටේනරයේ systemd හෝ OpenRC ස්ථාපනය වී නොමැත</string>
+    <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit නොමැත</string>
+    <string name="init_system_not_available_desc">මෙම කන්ටේනරයේ systemd, OpenWrt/procd, runit හෝ OpenRC ස්ථාපනය වී නොමැත</string>
     <string name="fetching_services">සේවා විස්තර ලබා ගනිමින්...</string>
     <string name="search_services">සේවා සොයන්න</string>
     <string name="enabled_legend">සක්‍රීය කළ</string>
@@ -159,18 +159,18 @@
     <string name="disable_service">අක්‍රීය කරන්න</string>
     <string name="error_unknown">දෝෂය: %1$s</string>
     <string name="no_services_found">සේවා කිසිවක් හමු නොවීය</string>
-    <string name="no_running_services">කිසිඳු ධාවනය වන සේවාවක් නොමැත</string>
-    <string name="no_enabled_services">කිසිඳු සක්‍රීය සේවාවක් නොමැත</string>
-    <string name="no_disabled_services">කිසිඳු අක්‍රීය සේවාවක් නොමැත</string>
-    <string name="no_static_services">කිසිඳු ස්ථිතික සේවාවක් නොමැත</string>
-    <string name="no_masked_services">කිසිඳු maskedසේවාවක් නොමැත</string>
+    <string name="no_running_services">කිසිදු ධාවනය වන සේවාවක් නොමැත</string>
+    <string name="no_enabled_services">කිසිදු සක්‍රීය සේවාවක් නොමැත</string>
+    <string name="no_disabled_services">කිසිදු අක්‍රීය සේවාවක් නොමැත</string>
+    <string name="no_static_services">කිසිදු ස්ථිතික සේවාවක් නොමැත</string>
+    <string name="no_masked_services">කිසිදු masked සේවාවක් නොමැත</string>
     <string name="kernel">කර්නලය</string>
     <string name="android_version">Android අනුවාදය</string>
     <string name="architecture">නිර්මාණ ශිල්පය</string>
     <string name="supported_abis">සහාය දක්වන ABI</string>
     <string name="loading">පූරණය වෙමින්...</string>
     <string name="backend_not_available">Backend එක නොමැත</string>
-    <string name="backend_not_available_description">Droidspaces backend එක ස්ථාපනය කර නොමැත හෝ විකෘති වී නැත. කරුණාකර, පළමුව එය ස්ථාපනය කරන්න.</string>
+    <string name="backend_not_available_description">Droidspaces backend එක ස්ථාපනය කර නොමැත හෝ විකෘති වී ඇත. කරුණාකර, පළමුව එය ස්ථාපනය කරන්න.</string>
     <string name="root_access_not_available">Root ප්‍රවේශය නොමැත</string>
     <string name="root_access_not_available_description">Root ප්‍රවේශය නොමැති බැවින් මෙම පිටුව අක්‍රිය කර ඇත</string>
     <string name="operation_failed_title">ක්‍රියාව අසාර්ථක විය</string>
@@ -180,7 +180,7 @@
     <string name="comma">,</string>
     <string name="storage_configuration">ආචයන සැකසුම</string>
     <string name="about_sparse_images">Sparse Images පිළිබඳව</string>
-    <string name="sparse_images_recommended">ඔයාගේ Storage එක encrypted නම් හෝ, ඒකේ ගොනු පද්ධතිය F2FS නම්, කන්ටේනර භාවිතා කිරීමේදී විවිඳ ගැටලු මතුවෙන්න පුළුවන්. එවැනි ගැටළු සියල්ලම මඟ හරවා ගන්න පුළුවන් sparse image එකක් ඇතුලේ ඔයාගේ කන්ටේනරය ස්ථාපනය කිරීමෙන්.</string>
+    <string name="sparse_images_recommended">ඔයාගේ Storage එක encrypted නම් හෝ, ඒකේ ගොනු පද්ධතිය F2FS නම්, කන්ටේනර භාවිතා කිරීමේදී විවිධ ගැටලු මතුවෙන්න පුළුවන්. එවැනි ගැටලු සියල්ලම මඟ හරවා ගන්න පුළුවන් sparse image එකක් ඇතුළේ ඔයාගේ කන්ටේනරය ස්ථාපනය කිරීමෙන්.</string>
     <string name="sparse_images_description">Sparse image එකක් කියන්නේ, තනි, ext4 ගොනු පද්ධතිය තියෙන, portable, .img extension එකෙන් ඉවර වෙන ගොනුවක්.</string>
     <string name="use_sparse_image">Sparse Image භාවිතා කරන්න</string>
     <string name="use_sparse_image_description">කන්ටේනරය Sparse image එකක් තුළ සාදන්න</string>
@@ -200,7 +200,7 @@
     <string name="requirements_for_droidspaces">Droidspaces සඳහා අවශ්‍යතා පරීක්ෂා කරන්න</string>
     <string name="requirements_check_completed_successfully">අවශ්‍යතා පරීක්ෂාව සාර්ථකව නිම කරන ලදී</string>
     <string name="requirements_check_completed_with_errors">අවශ්‍යතා පරීක්ෂාව දෝෂ සහිතව සම්පූර්ණ කර ඇත</string>
-    <string name="kernel_requirements_copied">කර්නල් අවශ්‍යතාclipboard එකට පිටපත් කරන ලදී</string>
+    <string name="kernel_requirements_copied">කර්නල් අවශ්‍යතා clipboard එකට පිටපත් කරන ලදී</string>
     <string name="logs_copied">ලොග් clipboard එකට පිටපත් කරන ලදී</string>
     <string name="terminal">ටර්මිනලය</string>
     <string name="open">විවෘත කරන්න</string>
@@ -210,11 +210,11 @@
     <string name="notification_permission_rationale">Droidspaces ටර්මිනලය පසුබිමේ ක්‍රියා කරවීම සඳහා මෙම උපාංගයෙන් notification අවසරය අත්‍යාවශ්‍ය වේ. නැතහොත්, ඇන්ඩ්‍රොයිඩ් මගින් ඔබ විවෘත කළ ටර්මිනල වසා දැමීමට ඉඩ ඇත.</string>
     <string name="migrate_dialog_title">Sparse image ක්‍රමයට මාරු වෙන්න</string>
     <string name="resize_dialog_title">Sparse image එකේ ප්‍රමාණය වෙනස් කරන්න</string>
-    <string name="migrate_dialog_message">මෙහිදී, ඔබගේ \"%1$s\" කන්ටේනරය, ඇන්ඩ්‍රොයිහි /data ෆෝල්ඩරයේ සෘජුවම ගබඩා කරනවා වෙනුවට, තනි img ගොනුවක් තුළ ගබඩා කෙරේ. ක්‍රියාවලිය සිදුවන අතරතුර බාධා කළහොත් විනාශකාරී විය හැක.</string>
+    <string name="migrate_dialog_message">මෙහිදී, ඔබගේ \"%1$s\" කන්ටේනරය, ඇන්ඩ්‍රොයිඩ්හි /data ෆෝල්ඩරයේ සෘජුවම ගබඩා කරනවා වෙනුවට, තනි img ගොනුවක් තුළ ගබඩා කෙරේ. ක්‍රියාවලිය සිදුවන අතරතුර බාධා කළහොත් විනාශකාරී විය හැක. මෙය සිදු කිරීමට පෙර, කරුණාකර ඔබගේ දත්ත backup කර ගන්න.</string>
     <string name="resize_dialog_message">මෙහිදී, \"%1$s\" කන්ටේනරයේ sparse image එකෙහි ප්‍රමාණය වෙනස් කෙරේ. ප්‍රමාණය වැඩි කිරීම හැකිලීමට වඩා ආරක්ෂිත වේ. මෙය සිදු කිරීමට පෙර, කරුණාකර ඔබගේ දත්ත backup කර ගන්න.</string>
     <string name="help_card_title">Droidspaces වලට අලුත් ද?</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
-    <string name="reboot_recommended">SELinux නීති ක්රියාත්මක කිරීම සහ boot වීමේදී daemon ආරම්භ කිරීම සඳහා ඔබගේ උපාංගය restart කිරීම නිර්දේශ කෙරේ.</string>
+    <string name="reboot_recommended">SELinux නීති ක්‍රියාත්මක කිරීම සහ boot වීමේදී daemon ආරම්භ කිරීම සඳහා ඔබගේ උපාංගය restart කිරීම නිර්දේශ කෙරේ.</string>
     <string name="app_name" translatable="false">Droidspaces</string>
     <string name="tarball_label">Tarball</string>
     <string name="installation_path_label">ස්ථාපනය කරන ස්ථානය</string>
@@ -229,7 +229,7 @@
     <string name="feat_overhead_desc">Talks to the host Linux kernel directly. No hypervisor, no virtual machine layer.</string>
     <string name="feat_hardware_title">සම්පූර්ණ දෘඩාංග/GPU access</string>
     <string name="feat_hardware_desc">සත්කාරක දෘඩාංග (GPU, සංවේදක, USB, බ්ලොක් උපාංග) සෘජුවම ඔබේ කන්ටේනර් (containers) වෙත නිරාවරණය කරන්න.</string>
-    <string name="feat_privileged_title">පූර්ණ වරප්‍රසාද සහිත කන්ටේනර</string>
+    <string name="feat_privileged_title">පූර්ණ වරප්‍රසාද සහිත කන්ටේනර්</string>
     <string name="feat_privileged_desc">උසස් පරිශීලකයින් සඳහා වන විශේෂිත මාදිලිය (privileged mode) මගින් ආරක්ෂක සීමා ලිහිල් කරන්න.</string>
     <string name="feat_autoboot_title">Auto-boot on power up</string>
 </resources>

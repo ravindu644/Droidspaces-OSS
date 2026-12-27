@@ -87,7 +87,7 @@
     <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
     <string name="duration_minutes">%1$d dk</string>
     <string name="duration_seconds">%1$d sn</string>
-    <string name="root_unavailable">Root erişimi mevcut değil.</string>
+    <string name="root_unavailable">Root erişimi mevcut değil</string>
     <string name="unknown">Bilinmeyen</string>
     <string name="easter_egg_warning">Backend gayet iyi, sürekli basmanıza gerek yok 🙂</string>
     <string name="easter_egg_reward">Bunu siz istediniz 🎵</string>
@@ -169,7 +169,7 @@
     <string name="container_uninstalled_success">Konteyner %1$s başarıyla kaldırıldı</string>
     <string name="operation_failed">İşlem başarısız oldu!</string>
     <string name="uninstall_container_title">Konteyner kaldırılsın mı?</string>
-    <string name="uninstall_container_message">Bu işlem, “%1$s” adlı konteyneri ve içindeki tüm verileri kalıcı olarak silecektir. Bu işlem geri alınamaz.\n\nKapsayıcı çalışır durumdaysa, önce durdurulacaktır.</string>
+    <string name="uninstall_container_message">Bu işlem, “%1$s” adlı konteyneri ve içindeki tüm verileri kalıcı olarak silecektir. Bu işlem geri alınamaz.\n\nKonteyner çalışır durumdaysa, önce durdurulacaktır.</string>
     <string name="uninstall">Kaldır</string>
     <string name="type_container_name_to_confirm">Onaylamak için konteyner adını aynen yazın:</string>
     <string name="cancel">İptal et</string>
@@ -187,7 +187,7 @@
     <string name="ipv6_off">IPv6 yok</string>
     <string name="hw_access_option">Donanım Erişimi</string>
     <string name="gpu_option">GPU</string>
-    <string name="volatile_option">Değişken</string>
+    <string name="volatile_option">Geçici</string>
     <string name="cgroupv1_option">Cgroup V1</string>
     <string name="privileged_option">Ayrıcalıklı</string>
     <string name="unprivileged_option">Ayrıcalıksız</string>
@@ -256,7 +256,7 @@
     <string name="boot_order_empty">Sistem açılışında çalışan konteyner yok</string>
     <string name="boot_order_empty_hint">Burada görmek için bir konteynerin yapılandırmasında “Sistem açılışında çalıştır” seçeneğini açın.</string>
     <string name="boot_order_handle">%1$s konteynerini taşımak için sürükleyin</string>
-    <string name="force_cgroupv1">\"Cgroup V1\" Özelliğini Zorla</string>
+    <string name="force_cgroupv1">Cgroup V1\'i Zorla</string>
     <string name="force_cgroupv1_description">Eski Cgroup V1 hiyerarşisinin kullanımını zorla</string>
     <string name="cat_networking">Ağ</string>
     <string name="cat_integration">Entegrasyon ve Donanım</string>
@@ -308,7 +308,7 @@
     <string name="network_mode">Ağ Modu</string>
     <string name="network_mode_host">Host</string>
     <string name="network_mode_nat">NAT (varsayılan)</string>
-    <string name="network_mode_none">Yok</string>
+    <string name="network_mode_none">Yok (izole)</string>
     <string name="network_mode_host_short">Host</string>
     <string name="network_mode_nat_short">NAT</string>
     <string name="network_mode_none_short">Yok</string>
@@ -351,10 +351,10 @@
     <string name="error_gateway_bridge_taken">Köprü zaten “%1$s” tarafından kullanılıyor. Farklı bir LAN adı kullanın.</string>
     <string name="error_gateway_iface_taken">Arayüz zaten başka bir segment (“%1$s”) tarafından kullanılıyor. Farklı bir arayüz kullanın.</string>
     <string name="upstream_interface_title">Upstream Arayüzü (İsteğe bağlı)</string>
-    <string name="upstream_interface_hint">İnternet erişimini belirli arayüze sabitler. Etkin bağlantıyı otomatik algılamak için boş bırakın.</string>
-    <string name="add_upstream_interface">Upstream Arayuzu Ekle</string>
+    <string name="upstream_interface_hint">İnternet erişimini belirli arayüzlere sabitler. Etkin bağlantıyı otomatik algılamak için boş bırakın.</string>
+    <string name="add_upstream_interface">Upstream Arayüzü Ekle</string>
     <string name="port_forwarding">Port Yönlendirme</string>
-    <string name="add_port_forward">Port Yonlendirme Ekle</string>
+    <string name="add_port_forward">Port Yönlendirme Ekle</string>
     <string name="error_invalid_range_format">Geçersiz aralık biçimi (BAŞLANGIÇ-BİTİŞ)</string>
     <string name="error_ports_must_be_numbers">Portlar sayı olmalıdır</string>
     <string name="error_port_out_of_range">Portlar 1 ile 65535 arasında olmalıdır</string>
@@ -362,7 +362,7 @@
     <string name="error_port_must_be_number">Port bir sayı olmalıdır</string>
     <string name="error_port_width_mismatch">Host/konteyner aralığı genişlik uyuşmazlığı</string>
     <string name="error_port_overlap">Mevcut bir port yönlendirme kuralıyla çakışıyor</string>
-    <string name="port_forward_examples">Örnekler: 8080 (tek), 8000-8010 (aralık). Simetrik eşleme için boş bırakın.</string>
+    <string name="port_forward_examples">Örnekler: 8080 (tek), 8000-8010 (aralık). Simetrik eşleme için hedefi boş bırakın.</string>
     <string name="saved">Kaydedildi</string>
     <string name="save_failed">Kaydedilemedi</string>
     <string name="saving">Kaydediliyor...</string>
@@ -371,13 +371,13 @@
     <string name="static_ip_description">Bu konteyner için 172.28.x.x alt ağı içinde statik bir IPv4 adresi ayarlayın. İlk açılışta otomatik atama için boş bırakın.</string>
     <string name="octet_label">Sekizli %1$d</string>
     <string name="error_octet_range">Aralık: 1-254</string>
-    <string name="error_ip_collision">Bu IP adresi halihazırda “%1$s”e atanmış durumda</string>
+    <string name="error_ip_collision">Bu IP adresi halihazırda “%1$s” konteynerine atanmış durumda</string>
     <string name="failed_to_update_config">Yapılandırma güncellenemedi</string>
-    <string name="volatile_mode">Değişken Mod</string>
+    <string name="volatile_mode">Geçici Mod</string>
     <string name="volatile_mode_description">Yalnızca RAM modu (durdurulduktan sonra değişiklikler silinir)</string>
     <string name="bind_mounts">Bağlama</string>
     <string name="add">Ekle</string>
-    <string name="add_bind_mount">Dizin Eşleme Ekle</string>
+    <string name="add_bind_mount">Bağlama Ekle</string>
     <string name="container_path_placeholder">ör. /mnt/sdcard</string>
     <string name="read_only">Salt Okunur</string>
     <string name="dns_servers_label">DNS Sunucuları</string>
@@ -404,7 +404,7 @@
     <string name="container_name_label">Konteyner Adı *</string>
     <string name="container_name_placeholder" translatable="false">benim-konteynerim</string>
     <string name="hostname_placeholder">Varsayılan için boş bırakın</string>
-    <string name="hostname_hint">Boş bırakılırsa, host adı olarak konteyner adı kullanılır</string>
+    <string name="hostname_hint">Boş bırakılırsa, hostname olarak konteyner adı kullanılır</string>
     <string name="container_name_exists">Bu isimde bir konteyner zaten mevcut</string>
     <string name="next_configuration">Sonraki: Yapılandırma</string>
     <string name="next_container_type">Sonraki: Konteyner Türü</string>
@@ -419,7 +419,7 @@
     <string name="ctype_give_up">Vazgeçtikleriniz</string>
     <string name="ctype_turned_off">Kapatılanlar</string>
     <string name="ctype_priv_gain_options">Tüm seçenekler kullanılabilir</string>
-    <string name="ctype_priv_gain_options_summary">Donanım Erişimi, Android Depolaması, Host ağ modu, Cgroup V1 zorlaması ve Ayrıcalıklı Mod.</string>
+    <string name="ctype_priv_gain_options_summary">Donanım Erişimi, Android Depolaması, Host ağ modu, Cgroup V1\'i Zorla ve Ayrıcalıklı Mod.</string>
     <string name="ctype_priv_gain_files">Paylaşılan dosyalar değiştirilebilir</string>
     <string name="ctype_priv_gain_files_summary">Bu cihazdan paylaşılan dosyalar içeriden değiştirilebilir.</string>
     <string name="ctype_priv_cost_root">İçerideki root, bu cihazın root\'udur</string>
@@ -444,7 +444,7 @@
     <string name="ctype_happens_shift_summary">Rootfs içindeki tüm dosyaların sahipliği kaydırılır. Bu genellikle birkaç saniye sürer.</string>
     <string name="ctype_happens_unshift">Dosyaları eski sahibine döner</string>
     <string name="ctype_happens_unshift_summary">Rootfs içindeki tüm dosyaların sahipliği geri kaydırılır. Bu genellikle birkaç saniye sürer.</string>
-    <string name="ctype_happens_back">Geri dönüştürülebilir</string>
+    <string name="ctype_happens_back">Eski türüne geri döndürülebilir</string>
     <string name="ctype_happens_back_summary">İstediğiniz zaman, bu sayfadan.</string>
     <string name="ctype_save_first">Önce değişikliklerinizi kaydedin veya yok sayın.</string>
     <string name="ctype_unfinished">Son dönüştürme tamamlanmadı</string>
@@ -511,7 +511,7 @@
     <string name="init_system_not_available_desc">Bu konteynerde systemd, OpenWrt/procd, runit veya OpenRC yüklü değil</string>
     <string name="no_answer">Yanıt yok</string>
     <string name="no_answer_description">%1$s zamanında yanıt vermedi. Meşgul olabilir veya hâlâ başlatılıyor olabilir.</string>
-    <string name="fetching_services">Hizmetler yükleniyor...</string>
+    <string name="fetching_services">Servisler yükleniyor...</string>
     <string name="fetching_distros">Dağıtımlar rootfs deposundan alınıyor...</string>
     <string name="search_services">Servisleri Ara</string>
     <string name="enabled_legend">Etkin</string>
@@ -519,7 +519,7 @@
     <string name="static_legend">Statik</string>
     <string name="running_not_enabled_legend">Çalışıyor, etkin değil</string>
     <string name="unknown_legend">Bilinmeyen</string>
-    <string name="masked_legend">Gizli</string>
+    <string name="masked_legend">Maskeli</string>
     <string name="all_legend">Hepsi</string>
     <string name="state_stopped_enabled">Durduruldu, etkin</string>
     <string name="state_stopped_disabled">Durduruldu, devre dışı</string>
@@ -527,13 +527,13 @@
     <string name="state_with_description">%1$s, %2$s</string>
     <string name="state_not_at_boot">Sistem açılışında çalışmaz</string>
     <string name="state_running_not_at_boot">Çalışıyor, sistem açılışında çalışmaz</string>
-    <string name="unmask">Açığa Çıkar</string>
+    <string name="unmask">Maskeyi Kaldır</string>
     <string name="template_needs_instance">Şablon, başlatmak için bir örnek gerekir</string>
     <string name="enable_service">Etkinleştir</string>
     <string name="disable_service">Devre Dışı Bırak</string>
     <string name="dont_run_at_boot">Sistem açılışında çalıştırma</string>
     <string name="reload">Yeniden Yükle</string>
-    <string name="mask">Gizle</string>
+    <string name="mask">Maskele</string>
     <string name="inspect_unit">Unit\'i İncele</string>
     <string name="edit_override">Override\'ı Düzenle</string>
     <string name="property_description">Açıklama</string>
@@ -594,12 +594,12 @@
     <string name="service_disable_running">%1$s devre dışı bırakılıyor...</string>
     <string name="service_disable_done">%1$s devre dışı bırakıldı</string>
     <string name="service_disable_failed">%1$s devre dışı bırakılamadı</string>
-    <string name="service_mask_running">%1$s gizleniyor...</string>
-    <string name="service_mask_done">%1$s gizlendi</string>
-    <string name="service_mask_failed">%1$s gizlenemedi</string>
-    <string name="service_unmask_running">%1$s açığa çıkarılıyor...</string>
-    <string name="service_unmask_done">%1$s açığa çıkarıldı</string>
-    <string name="service_unmask_failed">%1$s açığa çıkarılamadı</string>
+    <string name="service_mask_running">%1$s maskeleniyor...</string>
+    <string name="service_mask_done">%1$s maskelendi</string>
+    <string name="service_mask_failed">%1$s maskelenemedi</string>
+    <string name="service_unmask_running">%1$s maskesi kaldırılıyor...</string>
+    <string name="service_unmask_done">%1$s maskesi kaldırıldı</string>
+    <string name="service_unmask_failed">%1$s maskesi kaldırılamadı</string>
     <string name="service_boot_on_running">%1$s sistem açılışında çalışacak şekilde ayarlanıyor...</string>
     <string name="service_boot_on_done">%1$s artık sistem açılışında çalışacak</string>
     <string name="service_boot_on_failed">%1$s sistem açılışında çalışacak şekilde ayarlanamadı</string>
@@ -611,11 +611,11 @@
     <string name="repo_not_found_in_repo">“%1$s” depoda bulunamadı</string>
     <string name="no_running_services">Çalışan servis yok</string>
     <string name="no_enabled_services">Etkin servis yok</string>
-    <string name="no_disabled_services">Devre disi servis yok</string>
+    <string name="no_disabled_services">Devre dışı servis yok</string>
     <string name="no_static_services">Statik servis yok</string>
     <string name="no_running_not_enabled_services">Etkinleştirilmeden çalışan servis yok</string>
     <string name="no_unknown_services">Durumu bilinmeyen servis yok</string>
-    <string name="no_masked_services">Gizli servis yok</string>
+    <string name="no_masked_services">Maskeli servis yok</string>
     <string name="this_device">Bu Cihaz</string>
     <string name="kernel">Kernel</string>
     <string name="selinux">SELinux</string>
@@ -639,7 +639,7 @@
     <string name="storage_configuration">Depolama Yapılandırması</string>
     <string name="about_sparse_images">Sparse Image Hakkında</string>
     <string name="sparse_images_recommended">Şifrelenmiş depolama alanlarında, F2FS /data bölümlerinde veya doğrudan dizin bağlama ile uyumluluk sorunları yaşayabilecek diğer dosya sistemlerinde konteyner kullanırken, sparse image kullanılması önerilir.</string>
-    <string name="sparse_images_description">Bir sparse image, döngü aygıtı olarak bağlanan özel bir ext4 dosya sistemi görüntü dosyası oluşturur; bu da daha iyi bir yalıtım ve uyumluluk sağlar.</string>
+    <string name="sparse_images_description">Sparse image, loop aygıtı olarak bağlanan özel bir ext4 dosya sistemi imaj dosyası oluşturur; bu da daha iyi izolasyon ve uyumluluk sağlar.</string>
     <string name="use_sparse_image">Sparse Image Kullan</string>
     <string name="use_sparse_image_description">Sparse image içinde bir konteyner oluştur</string>
     <string name="size_required">Boyutun girilmesi zorunludur</string>
@@ -668,7 +668,7 @@
     <string name="copy_logs">Logları kopyala</string>
     <string name="error_container_name_empty">Konteyner adı boş bırakılamaz</string>
     <string name="error_container_name_invalid">Konteyner adı yalnızca harfler, rakamlar, tireler (-), alt çizgiler (_), noktalar (.) ve boşluklar içerebilir</string>
-    <string name="error_hostname_invalid">Host adı yalnızca harfler, rakamlar ve tire (-) içerebilir</string>
+    <string name="error_hostname_invalid">Hostname yalnızca harfler, rakamlar ve tire (-) içerebilir</string>
     <string name="check_requirements">Gereksinimleri Kontrol Edin</string>
     <string name="requirements_check_title">Gereksinim Kontrolü</string>
     <string name="requirements_check_running">Şimdi kontrol ediliyor</string>
@@ -707,9 +707,9 @@
     </plurals>
     <string name="export_env_include">Ortam Değişkenlerini Dahil Et</string>
     <string name="export_env_include_desc">Paylaşacağınız arşivlerde bunu kapalı bırakın. Kendi yedekleriniz için açın.</string>
-    <string name="migrate_dialog_title">Sparse imageye geçin</string>
-    <string name="resize_dialog_title">Sparse imageyi yeniden boyutlandırın</string>
-    <string name="migrate_dialog_message">“%1$s” dosyasını sparse imageye taşıma işlemi, özel bir ext4 dosya sistemi oluşturacaktır. Bu işlem, kesintiye uğradığı takdirde verileri kalıcı olarak silebilir. Lütfen verilerinizi yedekleyin.</string>
+    <string name="migrate_dialog_title">Sparse Image\'e Taşı</string>
+    <string name="resize_dialog_title">Sparse Image\'i Yeniden Boyutlandır</string>
+    <string name="migrate_dialog_message">“%1$s” konteynerini sparse image\'e taşıma işlemi, özel bir ext4 dosya sistemi oluşturacaktır. Bu işlem, kesintiye uğradığı takdirde verileri kalıcı olarak silebilir. Lütfen verilerinizi yedekleyin.</string>
     <string name="resize_dialog_message">“%1$s” için sparse image boyutu değiştiriliyor. Boyutu büyütmek, küçültmekten daha güvenlidir. Lütfen verilerinizi yedekleyin.</string>
     <string name="help_card_title">Droidspaces\'e yeni misiniz?</string>
     <string name="help_card_summary">İlk Linux konteynerinizi kurun</string>

@@ -16,7 +16,7 @@
     <string name="search">Pangitaa</string>
     <string name="container_singular">Container</string>
     <string name="running">Nagdagan</string>
-    <string name="root_unavailable">Dili magamit ang root access.</string>
+    <string name="root_unavailable">Dili magamit ang root access</string>
     <string name="unknown">Wala mahibal-an</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">I-install pag-usab ang Backend</string>
@@ -35,7 +35,7 @@
     <string name="about_description">Gaan ug LXC-like nga container runtime alang sa Android ug Linux. Ipadagan og direkta ang tibuok nga mga Linux distribution nga walay kunhod sa performance</string>
     <string name="developers">(Mga) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">Maintainer</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Mga Contributor</string>
     <string name="ok">OK</string>
@@ -101,8 +101,8 @@
     <string name="systemd_services">Mga Serbisyo sa Systemd</string>
     <string name="openrc_services">Mga Serbisyo sa OpenRC</string>
     <string name="init_system">Init System</string>
-    <string name="init_system_not_available">Dili Magamit ang Systemd/OpenRC</string>
-    <string name="init_system_not_available_desc">Kini nga container walay na-install o nagdagan nga systemd o OpenRC</string>
+    <string name="init_system_not_available">Dili Magamit ang Systemd/OpenWrt/OpenRC/runit</string>
+    <string name="init_system_not_available_desc">Kini nga container walay na-install o nagdagan nga systemd, OpenWrt/procd, runit, o OpenRC</string>
     <string name="fetching_services">Gikuha ang mga serbisyo...</string>
     <string name="search_services">Pangitaa ang mga serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
@@ -118,7 +118,7 @@
     <string name="no_running_services">Walay serbisyo nga nagdagan</string>
     <string name="no_enabled_services">Walay serbisyo nga naka-enable</string>
     <string name="no_disabled_services">Walay serbisyo nga naka-disable</string>
-    <string name="no_static_services">Walay serbisyo nga abnormal</string>
+    <string name="no_static_services">Walay serbisyo nga static</string>
     <string name="no_masked_services">Walay serbisyo nga naka-mask</string>
     <string name="kernel">Kernel</string>
     <string name="android_version">Bersyon sa Android</string>

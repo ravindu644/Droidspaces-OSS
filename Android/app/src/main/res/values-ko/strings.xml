@@ -14,14 +14,14 @@
     <string name="feat_overhead_title">오버헤드 제로</string>
     <string name="feat_overhead_desc">호스트 리눅스 커널과 직접 통신합니다. 하이퍼바이저도, 가상 머신 레이어도 없습니다.</string>
     <string name="feat_unkillable_title">종료 불가능한 설계</string>
-    <string name="feat_unkillable_desc">네이티브 init.rc 통합과 2계층 유저스페이스 데몬을 지원합니다. 완전히 종료되지 않습니다.</string>
+    <string name="feat_unkillable_desc">네이티브 init.rc 통합과 2계층 유저스페이스 데몬을 지원합니다. 절대 강제 종료되지 않습니다.</string>
     <string name="feat_real_init_title">진짜 init 시스템</string>
     <string name="feat_real_init_desc">systemd, OpenRC, runit 또는 SysVinit이 PID\u00A01로 실행됩니다. 흉내 낸 환경이 아닌 진짜 서비스 관리입니다.</string>
     <string name="feat_isolation_title">완전한 격리</string>
     <string name="feat_isolation_desc">컨테이너별 독립적인 PID 트리, 마운트 테이블, 호스트명, IPC, cgroup 계층 구조.</string>
     <string name="feat_hardware_title">전체 하드웨어/GPU 액세스</string>
     <string name="feat_hardware_desc">호스트 하드웨어(GPU, 센서, USB, 블록 디바이스)를 컨테이너에 직접 노출합니다.</string>
-    <string name="feat_privileged_title">완전 권한 컨테이너</string>
+    <string name="feat_privileged_title">완전한 특권 컨테이너</string>
     <string name="feat_privileged_desc">고급 사용자를 위해 특권 모드로 보안 장벽을 완화합니다.</string>
     <string name="feat_autoboot_title">전원 켜짐 시 자동 부팅</string>
     <string name="feat_autoboot_desc">화면이 잠겨 있고 데이터가 암호화된 상태에서도 부팅 시 컨테이너를 자동으로 시작합니다.</string>
@@ -94,7 +94,7 @@
     <string name="duration_minutes">%1$d분</string>
     <string name="duration_seconds">%1$d초</string>
     <!-- Backend Status Card -->
-    <string name="root_unavailable">루트 액세스를 사용할 수 없습니다.</string>
+    <string name="root_unavailable">루트 액세스를 사용할 수 없습니다</string>
     <string name="unknown">알 수 없음</string>
     <string name="easter_egg_warning">백엔드는 멀쩡하니 그만 눌러도 됩니다 🙂</string>
     <string name="easter_egg_reward">자초하신 일입니다 🎵</string>
@@ -175,10 +175,10 @@
     <string name="file_picker_error_unknown">.tar.xz 또는 .tar.gz 파일을 선택하세요. 파일 형식을 확인할 수 없습니다.</string>
     <string name="uninstalling_container">제거 중...</string>
     <string name="stopping_container">컨테이너 중지 중...</string>
-    <string name="container_uninstalled_success">컨테이너 %1$s가 성공적으로 제거되었습니다</string>
+    <string name="container_uninstalled_success">컨테이너 %1$s이(가) 성공적으로 제거되었습니다</string>
     <string name="operation_failed">작업 실패!</string>
     <string name="uninstall_container_title">컨테이너를 제거하시겠습니까?</string>
-    <string name="uninstall_container_message">이 작업은 컨테이너 \"%1$s\"와 모든 데이터를 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다.\n\n컨테이너가 실행 중인 경우 먼저 중지됩니다.</string>
+    <string name="uninstall_container_message">이 작업은 컨테이너 \"%1$s\"와(과) 모든 데이터를 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다.\n\n컨테이너가 실행 중인 경우 먼저 중지됩니다.</string>
     <string name="uninstall">제거</string>
     <string name="type_container_name_to_confirm">확인을 위해 컨테이너 이름을 정확히 입력하세요:</string>
     <string name="cancel">취소</string>
@@ -248,7 +248,7 @@
     <string name="selinux_permissive_description">SELinux를 허용 모드로 설정</string>
     <string name="allow_userns">샌드박싱 허용</string>
     <string name="allow_userns_description">비특권 Docker, Podman, Flatpak, bwrap 및 브라우저 샌드박스를 컨테이너 내부에서 실행할 수 있게 합니다. 격리가 약해지므로 신뢰하는 컨테이너에서만 활성화하세요.</string>
-    <string name="allow_userns_description_not_supported">지원되지 않음. 커널에서 CONFIG_USER_NS가 활성화되어 있지 않습니다</string>
+    <string name="allow_userns_description_not_supported">사용할 수 없습니다. 이 커널은 사용자 네임스페이스(CONFIG_USER_NS)를 지원하지 않습니다.</string>
     <string name="allow_userns_held">특권 모드 때문에 켜진 상태로 유지됩니다</string>
     <string name="run_at_boot">부팅 시 실행</string>
     <string name="run_at_boot_description">부팅 시 컨테이너 시작</string>
@@ -387,7 +387,7 @@
     <string name="octet_label">옥텟 %1$d</string>
     <string name="error_octet_range">범위: 1-254</string>
     <string name="error_ip_collision">이 IP는 이미 \"%1$s\"에 할당되어 있습니다</string>
-    <string name="failed_to_update_config">설정 업데이트 실패</string>
+    <string name="failed_to_update_config">구성 업데이트 실패</string>
     <string name="volatile_mode">휘발성 모드</string>
     <string name="volatile_mode_description">RAM 전용 모드(중지 시 변경 사항이 사라짐)</string>
     <string name="bind_mounts">바인드 마운트</string>
@@ -632,7 +632,7 @@
     <string name="service_boot_off_failed">%1$s 변경 실패</string>
     <string name="error_unknown">오류: %1$s</string>
     <string name="no_services_found">서비스를 찾을 수 없습니다</string>
-    <string name="repo_not_found_in_repo">저장소에서 %1$s를 찾을 수 없습니다</string>
+    <string name="repo_not_found_in_repo">저장소에서 \"%1$s\"을(를) 찾을 수 없습니다</string>
     <string name="no_running_services">실행 중인 서비스가 없습니다</string>
     <string name="no_enabled_services">활성화된 서비스가 없습니다</string>
     <string name="no_disabled_services">비활성화된 서비스가 없습니다</string>
@@ -750,7 +750,7 @@
     <string name="export_env_include_desc">다른 사람과 공유할 아카이브라면 꺼두세요. 개인 백업용이라면 켜세요.</string>
     <string name="migrate_dialog_title">스파스 이미지로 마이그레이션</string>
     <string name="resize_dialog_title">스파스 이미지 크기 조정</string>
-    <string name="migrate_dialog_message">\"%1$s\"를 스파스 이미지로 마이그레이션하면 전용 ext4 파일 시스템이 생성됩니다. 이 작업은 중단될 경우 파괴적입니다. 데이터를 백업하세요.</string>
+    <string name="migrate_dialog_message">\"%1$s\"을(를) 스파스 이미지로 마이그레이션하면 전용 ext4 파일 시스템이 생성됩니다. 이 작업은 중단될 경우 파괴적입니다. 데이터를 백업하세요.</string>
     <string name="resize_dialog_message">\"%1$s\"의 스파스 이미지 크기를 조정합니다. 크기를 늘리는 것이 줄이는 것보다 안전합니다. 데이터를 백업하세요.</string>
     <string name="help_card_title">Droidspaces가 처음이신가요?</string>
     <string name="help_card_summary">첫 리눅스 컨테이너를 설정해 보세요</string>

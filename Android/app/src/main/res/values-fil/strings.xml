@@ -16,7 +16,7 @@
     <string name="search">Maghanap</string>
     <string name="container_singular">Container</string>
     <string name="running">Gumagana</string>
-    <string name="root_unavailable">Hindi available ang root access.</string>
+    <string name="root_unavailable">Hindi available ang root access</string>
     <string name="unknown">Hindi alam</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">I-install muli ang Backend</string>
@@ -35,7 +35,7 @@
     <string name="about_description">Magaan at LXC-like na container runtime para sa Android at Linux. Direktang patakbuhin ang buong mga Linux distribution nang walang bawas sa performance</string>
     <string name="developers">(Mga) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">Maintainer</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Mga Contributor</string>
     <string name="ok">OK</string>
@@ -45,7 +45,7 @@
     <string name="file_picker_error">Pumili ng .tar.xz o .tar.gz file. Napili: %1$s</string>
     <string name="file_picker_error_unknown">Pumili ng .tar.xz o .tar.gz file. Hindi matukoy ang uri ng file.</string>
     <string name="uninstalling_container">Ina-uninstall...</string>
-    <string name="stopping_container">Pinitigil ang container...</string>
+    <string name="stopping_container">Inihihinto ang container...</string>
     <string name="container_uninstalled_success">Matagumpay na na-uninstall ang container %1$s</string>
     <string name="operation_failed">Nabigo ang operasyon!</string>
     <string name="uninstall_container_title">I-uninstall ang Container?</string>
@@ -101,8 +101,8 @@
     <string name="systemd_services">Mga Serbisyo ng Systemd</string>
     <string name="openrc_services">Mga Serbisyo ng OpenRC</string>
     <string name="init_system">Init System</string>
-    <string name="init_system_not_available">Hindi Available ang Systemd/OpenRC</string>
-    <string name="init_system_not_available_desc">Ang container na ito ay walang naka-install o gumaganang systemd o OpenRC</string>
+    <string name="init_system_not_available">Hindi Available ang Systemd/OpenWrt/OpenRC/runit</string>
+    <string name="init_system_not_available_desc">Ang container na ito ay walang naka-install o gumaganang systemd, OpenWrt/procd, runit, o OpenRC</string>
     <string name="fetching_services">Kinukuha ang mga serbisyo...</string>
     <string name="search_services">Maghanap ng mga serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
@@ -118,7 +118,7 @@
     <string name="no_running_services">Walang gumaganang serbisyo</string>
     <string name="no_enabled_services">Walang naka-enable na serbisyo</string>
     <string name="no_disabled_services">Walang naka-disable na serbisyo</string>
-    <string name="no_static_services">Walang abnormal na serbisyo</string>
+    <string name="no_static_services">Walang static na serbisyo</string>
     <string name="no_masked_services">Walang naka-mask na serbisyo</string>
     <string name="kernel">Kernel</string>
     <string name="android_version">Bersyon ng Android</string>

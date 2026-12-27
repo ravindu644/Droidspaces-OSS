@@ -16,7 +16,7 @@
     <string name="search">Busca</string>
     <string name="container_singular">Container</string>
     <string name="running">Ta anda</string>
-    <string name="root_unavailable">Hende disponible el acceso root.</string>
+    <string name="root_unavailable">Hende disponible el acceso root</string>
     <string name="unknown">Hende sabe</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">Instala otra vez el Backend</string>
@@ -35,7 +35,7 @@
     <string name="about_description">Liviano y LXC-like container runtime para na Android y Linux. Hace anda directo el maga completo Linux distribution sin perdida na performance</string>
     <string name="developers">(Maga) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">Maintainer</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Maga Contributor</string>
     <string name="ok">OK</string>
@@ -101,8 +101,8 @@
     <string name="systemd_services">Maga Servicio del Systemd</string>
     <string name="openrc_services">Maga Servicio del OpenRC</string>
     <string name="init_system">Init System</string>
-    <string name="init_system_not_available">Hende Disponible el Systemd/OpenRC</string>
-    <string name="init_system_not_available_desc">Este container no hay systemd o OpenRC instalao o no hay ta anda</string>
+    <string name="init_system_not_available">Hende Disponible el Systemd/OpenWrt/OpenRC/runit</string>
+    <string name="init_system_not_available_desc">Este container no hay systemd, OpenWrt/procd, runit, o OpenRC instalao o no hay ta anda</string>
     <string name="fetching_services">Ta saca el maga servicio...</string>
     <string name="search_services">Busca maga servicio</string>
     <string name="enabled_legend">Habilitao</string>
@@ -118,7 +118,7 @@
     <string name="no_running_services">No hay maga servicio ta anda</string>
     <string name="no_enabled_services">No hay maga servicio habilitao</string>
     <string name="no_disabled_services">No hay maga servicio deshabilitao</string>
-    <string name="no_static_services">No hay maga servicio abnormal</string>
+    <string name="no_static_services">No hay maga servicio static</string>
     <string name="no_masked_services">No hay maga servicio masked</string>
     <string name="kernel">Kernel</string>
     <string name="android_version">Version del Android</string>

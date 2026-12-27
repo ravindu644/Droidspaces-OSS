@@ -94,7 +94,7 @@
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_seconds">%1$d s</string>
     <!-- Droidspaces Status Card -->
-    <string name="root_unavailable">L\'accès root n\'est pas disponible.</string>
+    <string name="root_unavailable">L\'accès root n\'est pas disponible</string>
     <string name="unknown">Inconnu</string>
     <string name="easter_egg_warning">Le backend va bien, pas la peine de le spammer 🙂</string>
     <string name="easter_egg_reward">Vous l\'aurez voulu 🎵</string>
@@ -424,8 +424,8 @@
     <string name="hostname_placeholder">Laisser vide pour la valeur par défaut</string>
     <string name="hostname_hint">Si vide, le nom du conteneur sera utilisé comme nom d\'hôte</string>
     <string name="container_name_exists">Un conteneur avec ce nom existe déjà</string>
-    <string name="next_configuration">Suivant : Configuration</string>
-    <string name="next_container_type">Suivant : Type de conteneur</string>
+    <string name="next_configuration">Suivant : configuration</string>
+    <string name="next_container_type">Suivant : type de conteneur</string>
     <string name="ctype_title">Type de conteneur</string>
     <string name="ctype_intro">Choisissez à quelle part de cet appareil le root de « %1$s » peut accéder.</string>
     <string name="ctype_intro_later">Vous pourrez convertir le conteneur plus tard.</string>
@@ -471,8 +471,8 @@
     <string name="convert_to_privileged">Convertir en privilégié</string>
     <!-- Container Config Screen -->
     <string name="configuration_title">Configuration</string>
-    <string name="next_storage">Suivant : Stockage</string>
-    <string name="next_summary">Suivant : Résumé</string>
+    <string name="next_storage">Suivant : stockage</string>
+    <string name="next_summary">Suivant : résumé</string>
     <string name="storage_title">Stockage</string>
     <!-- Installation Screen -->
     <string name="installation_complete">Installation terminée</string>
@@ -531,7 +531,7 @@
     <string name="openwrt_services">Services OpenWrt</string>
     <string name="openrc_services">Services OpenRC</string>
     <string name="runit_services">Services runit</string>
-    <string name="init_system">Système d\'Init</string>
+    <string name="init_system">Système d\'init</string>
     <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit non disponible</string>
     <string name="init_system_not_available_desc">Ce conteneur n\'a ni systemd, ni OpenWrt/procd, ni runit, ni OpenRC installé</string>
     <string name="no_answer">Pas de réponse</string>
@@ -552,7 +552,7 @@
     <string name="state_with_description">%1$s, %2$s</string>
     <string name="state_not_at_boot">Ne démarre pas au boot</string>
     <string name="state_running_not_at_boot">En cours, ne démarre pas au boot</string>
-    <string name="unmask">Unmask</string>
+    <string name="unmask">Démasquer</string>
     <string name="template_needs_instance">Modèle, nécessite une instance pour démarrer</string>
     <string name="enable_service">Activer</string>
     <string name="disable_service">Désactiver</string>
@@ -647,7 +647,7 @@
     <string name="selinux">SELinux</string>
     <string name="android_version">Version Android</string>
     <string name="architecture">Architecture</string>
-    <string name="supported_abis">ABIs supportés</string>
+    <string name="supported_abis">ABI prises en charge</string>
     <string name="loading">Chargement...</string>
     <!-- Empty State -->
     <string name="backend_not_available">Backend non disponible</string>
@@ -671,7 +671,7 @@
     <!-- Sparse Image Config Screen -->
     <string name="storage_configuration">Configuration du stockage</string>
     <string name="about_sparse_images">À propos des images sparse</string>
-    <string name="sparse_images_recommended">Les images sparse sont recommandées lors de l\'utilisation de conteneurs sur un stockage chiffré, des partitions F2FS /data, ou d\'autres systèmes de fichiers pouvant poser des problèmes de compatibilité avec le montage de répertoire direct.</string>
+    <string name="sparse_images_recommended">Les images sparse sont recommandées lors de l\'utilisation de conteneurs sur un stockage chiffré, des partitions F2FS /data, ou d\'autres systèmes de fichiers pouvant poser des problèmes de compatibilité avec le montage direct de répertoires.</string>
     <string name="sparse_images_description">Une image sparse crée un fichier image de système de fichiers ext4 dédié qui est monté comme un périphérique loop, offrant une meilleure isolation et compatibilité.</string>
     <string name="use_sparse_image">Utiliser une image sparse</string>
     <string name="use_sparse_image_description">Créer le conteneur dans un fichier image sparse</string>

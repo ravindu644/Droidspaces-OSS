@@ -70,7 +70,7 @@
     <string name="duration_hours_minutes">%1$d 時間 %2$d 分</string>
     <string name="duration_minutes">%1$d 分</string>
     <string name="duration_seconds">%1$d 秒</string>
-    <string name="root_unavailable">ルートアクセス権限が利用できません。</string>
+    <string name="root_unavailable">ルートアクセス権限が利用できません</string>
     <string name="unknown">不明</string>
     <string name="easter_egg_warning">バックエンドは元気です。連打しなくても大丈夫ですよ 🙂</string>
     <string name="easter_egg_reward">お望みどおりに 🎵</string>
@@ -86,8 +86,8 @@
     <string name="guide">ガイド</string>
     <string name="appearance_section">外観</string>
     <string name="language">言語</string>
-    <string name="system_default">全体の既定</string>
-    <string name="follow_system_theme">全体のテーマに従う</string>
+    <string name="system_default">システムの既定</string>
+    <string name="follow_system_theme">システムのテーマに従う</string>
     <string name="dark_theme">暗いテーマ</string>
     <string name="terminal_dark_theme">ターミナルの暗いテーマ</string>
     <string name="terminal_dark_theme_description">ターミナルとコンソールだけに暗い配色を使う</string>
@@ -126,7 +126,7 @@
     <string name="system_path_warning">このオプションは、Magic Mountベースのマウント方式、またはカーネルベースの「nomount」マウント方式を使っている場合にのみ使用してください。</string>
     <string name="system_path_add_failed">DroidspacesをシステムのPATHに追加できませんでした</string>
     <string name="system_path_remove_failed">DroidspacesをシステムのPATHから削除できませんでした</string>
-    <string name="about_droidspaces">ドロイドスペースについて</string>
+    <string name="about_droidspaces">Droidspacesについて</string>
     <string name="bug_report_title">バグ報告</string>
     <string name="bug_report_collecting">収集しています</string>
     <string name="bug_report_saved_at">%1$s に保存</string>
@@ -142,8 +142,8 @@
     <string name="terminal_new_tab">新しいタブ</string>
     <string name="terminal_close_tab">「%1$s」を閉じる</string>
     <string name="notification_permission_title">通知権限</string>
-    <string name="minimum_size_4gb">最低容量は 4 GB です</string>
-    <string name="maximum_size_512gb">最高容量は 512 GB です</string>
+    <string name="minimum_size_4gb">最小容量は 4 GB です</string>
+    <string name="maximum_size_512gb">最大容量は 512 GB です</string>
     <string name="size_gb">容量 (GB)</string>
     <string name="enter_size_between_4_512_gb">4 〜 512 GB の容量を入力してください</string>
     <string name="resize_same_as_current">既に %1$d GB です。変更するには別の容量を入力してください。</string>
@@ -184,7 +184,7 @@
     <string name="tarball_label">Tar書庫</string>
     <string name="directory_label">ディレクトリ</string>
     <string name="installation_path_label">インストール先のパス</string>
-    <string name="no_options_enabled">有効なオプションはこれ以上ありません</string>
+    <string name="no_options_enabled">有効な追加オプションはありません</string>
     <string name="summary_turned_on">有効な機能</string>
     <string name="summary_limits">制限</string>
     <string name="summary_memory_swap">%1$s、スワップ許可</string>
@@ -206,7 +206,7 @@
     <string name="checking">確認中</string>
     <string name="edit_container_title">編集するコンテナ: %1$s</string>
     <string name="container_is_running">コンテナは実行中です</string>
-    <string name="changes_take_effect_after_restart">変更は再始動後に発効します</string>
+    <string name="changes_take_effect_after_restart">変更は再始動後に適用されます</string>
     <string name="disable_ipv6">IPv6を無効にする</string>
     <string name="android_storage">Androidの保存領域</string>
     <string name="android_storage_description">Androidの保存領域をマウントする</string>
@@ -302,9 +302,9 @@
     <string name="installation_complete">インストール完了</string>
     <string name="installation_failed">インストール失敗</string>
     <string name="try_again">再試行</string>
-    <string name="installing_droidspaces">ドロイドスペースのインストール中</string>
+    <string name="installing_droidspaces">Droidspacesのインストール中</string>
     <string name="installing_backend_message">バックエンドをセットアップしています。少々お待ちください。</string>
-    <string name="backend_installed_success">ドロイドスペースのバックエンドが正常にインストールされました</string>
+    <string name="backend_installed_success">Droidspacesのバックエンドが正常にインストールされました</string>
     <string name="backend_installed_unsupported_kernel">Droidspacesのバックエンドは正常にインストールされましたが、このカーネルはDroidspacesに対応していません。</string>
     <string name="module_installation_failed">モジュールのインストールに失敗しました</string>
     <string name="binary_installation_failed">実行可能ファイルのインストールが失敗しました</string>
@@ -336,7 +336,7 @@
     <string name="operation_config_unreadable">このコンテナの構成を読み取れませんでした。</string>
     <string name="filter_absolute_path_hint">絞り込み、または絶対パスを入力…</string>
     <string name="no_containers_running">実行中のコンテナはありません</string>
-    <string name="start_container_first">コンテナを先に始動すると、ここに表示されます</string>
+    <string name="start_container_first">コンテナを先に開始すると、ここに表示されます</string>
     <string name="systemd_services">Systemdサービス</string>
     <string name="openwrt_services">OpenWrtサービス</string>
     <string name="openrc_services">OpenRC サービス</string>
@@ -360,8 +360,8 @@
     <string name="state_with_description">%1$s、%2$s</string>
     <string name="state_not_at_boot">起動時に実行しない</string>
     <string name="state_running_not_at_boot">実行中、起動時には実行しない</string>
-    <string name="enable_service">有効</string>
-    <string name="disable_service">無効</string>
+    <string name="enable_service">有効化</string>
+    <string name="disable_service">無効化</string>
     <string name="dont_run_at_boot">起動時に実行しない</string>
     <string name="reload">再読み込み</string>
     <string name="mask">隠匿</string>
@@ -438,7 +438,7 @@
     <string name="service_boot_off_done">%1$s は起動時に実行されなくなりました</string>
     <string name="service_boot_off_failed">%1$s を変更できませんでした</string>
     <string name="comma">、</string>
-    <string name="storage_configuration">ストレージ構成</string>
+    <string name="storage_configuration">保存領域の構成</string>
     <string name="copy_logs">記録をコピー</string>
     <string name="error_container_name_empty">コンテナは無名ではいけません</string>
     <string name="error_unknown">エラー: %1$s</string>
@@ -453,8 +453,8 @@
     <string name="architecture">アーキテクチャ</string>
     <string name="loading">読み込み中…</string>
     <string name="root_access_not_available">ルートアクセス権限は利用できません</string>
-    <string name="dismiss">知らん</string>
-    <string name="error_start_must_be_less_than_end">始まる前から終わる道理はありません</string>
+    <string name="dismiss">閉じる</string>
+    <string name="error_start_must_be_less_than_end">開始は終了より小さい値にしてください</string>
     <string name="error_port_width_mismatch">ホストとコンテナの範囲幅が一致しません</string>
     <string name="not_configured">未構成</string>
     <string name="env_placeholder">KEY=VALUE を1行に1つずつ。# で始まる行は無視されます。</string>
@@ -465,7 +465,7 @@
     <string name="rootfs_config_review">構成を確認</string>
     <string name="rootfs_config_unreadable">推奨設定を読み込めませんでした。</string>
     <string name="rootfs_config_manual">このコンテナは手動で構成してください。%1$s</string>
-    <string name="cancel">取り消し</string>
+    <string name="cancel">キャンセル</string>
     <string name="remove">削除</string>
     <string name="generate_bug_report_description">デバッグの為にシステム情報や記録を収集する</string>
     <string name="uninstall">アンインストール</string>
@@ -473,19 +473,19 @@
     <string name="disable_ipv6_description">このコンテナでIPv6を無効にします。IPv6を無効にするとホストで実行中のVPNアプリが壊れるかもしれません。</string>
     <string name="disable_ipv6_description_isolated">このコンテナでIPv6を無効にします。</string>
     <string name="cat_networking">ネットワーク設定</string>
-    <string name="network_mode_nat">ネットワークアドレス変換 (既定)</string>
+    <string name="network_mode_nat">NAT (既定)</string>
     <string name="reboot_recommended">SELinuxのルールを適用し、起動時にデーモンを開始する為に再起動が推奨されます。</string>
     <string name="hw_access_disclaimer">Droidspaces v6.1.0 以降、udevdはUSB、ブロック、入力、TTY、ネットワークの各サブシステムに実際にアクセスできます。Androidが使用中のハードウェアを、コンテナが専有することがあります。\n\nコンテナの開始後にキーボード、SDカード、USB機器がAndroidで動かなくなっても、それはバグではありません。コンテナが取ったのです。完全なハードウェア利用を求めたのはあなたです。\n\nこのモードの使用中に起きたハードウェアの競合やカーネルパニックによる問題は報告しないでください。</string>
     <string name="size_required">容量は必須です</string>
     <string name="invalid_number">不正な数値</string>
     <string name="error_container_name_invalid">コンテナ名に含められるのは、英数字、ハイフン (-)、アンダースコア (_)、ドット (.)、そして空白だけです</string>
     <string name="error_hostname_invalid">ホスト名に含められるのは、英数字とハイフン(-)だけです</string>
-    <string name="check_requirements">要件を確認してください</string>
+    <string name="check_requirements">要件を確認</string>
     <string name="requirements_check_title">要件確認</string>
     <string name="requirements_check_running">確認しています</string>
     <string name="requirements_checked_at">%1$s に確認</string>
     <string name="requirements_check_failed_at">%1$s に確認失敗</string>
-    <string name="requirements_for_droidspaces">ドロイドスペースの要件</string>
+    <string name="requirements_for_droidspaces">Droidspacesの要件</string>
     <string name="requirements_met">すべて対応しています</string>
     <string name="requirements_check_completed_successfully">要件の確認は正常に完了しました</string>
     <string name="requirements_check_completed_with_errors">要件の確認は完了しましたが、エラーがあります</string>
@@ -494,7 +494,7 @@
     <string name="logs_end_copied">記録が長いため、末尾のみコピーしました</string>
     <string name="select_user_to_enter">コンテナにどのユーザとして入るか選択する:</string>
     <string name="developer_ravindu644_role">筆頭開発者</string>
-    <string name="uninstall_container_message">これより「%1$s」コンテナとそのデータの恒久的削除を実施します。この操作は取り消せませんぞ。\n\nもしコンテナが実行中だった場合には、先に停止されます。</string>
+    <string name="uninstall_container_message">「%1$s」コンテナとそのすべてのデータを完全に削除します。この操作は取り消せません。\n\nコンテナが実行中の場合は、先に停止されます。</string>
     <string name="selinux_permissive">SELinux 記録のみ</string>
     <string name="selinux_permissive_description">SELinuxを記録のみ(permissive)に設定する</string>
     <string name="allow_userns">サンドボックスを許可</string>
@@ -545,7 +545,7 @@
     <string name="ctype_give_up">失うもの</string>
     <string name="ctype_turned_off">無効になるもの</string>
     <string name="ctype_priv_gain_options">すべてのオプションを利用可能</string>
-    <string name="ctype_priv_gain_options_summary">ハードウェアの利用、Androidの保存領域、ホストネットワークモード、Cgroup V1の強制、特権モード。</string>
+    <string name="ctype_priv_gain_options_summary">ハードウェアの利用、Androidの保存領域、ホストネットワークモード、Cgroup V1を強制、特権モード。</string>
     <string name="ctype_priv_gain_files">共有ファイルを変更可能</string>
     <string name="ctype_priv_gain_files_summary">この端末から共有したファイルを、コンテナ内から変更できます。</string>
     <string name="ctype_priv_cost_root">コンテナ内のrootはこの端末のroot</string>
@@ -590,24 +590,24 @@
     <string name="clear_log">消去</string>
     <string name="migrate_dialog_title">スパース・イメージに移行</string>
     <string name="resize_dialog_title">スパース・イメージの容量を変更する</string>
-    <string name="migrate_dialog_message">「%1$s」をスパース・イメージに移行すると専用の ext4 ファイルシステムが作成されます。中断された場合、この操作は破壊的です。データをバックアップしてくださいね。</string>
-    <string name="resize_dialog_message">「%1$s」のスパース・イメージ容量を変更しています。増量は縮小より安全です。データはバックアップしましょうね。</string>
-    <string name="help_card_title">ドロイドスペースは初めてですか？</string>
+    <string name="migrate_dialog_message">「%1$s」をスパース・イメージに移行すると専用の ext4 ファイルシステムが作成されます。途中で中断されるとデータが失われるおそれがあります。データをバックアップしてください。</string>
+    <string name="resize_dialog_message">「%1$s」のスパース・イメージ容量を変更します。増量は縮小より安全です。データをバックアップしてください。</string>
+    <string name="help_card_title">Droidspacesは初めてですか？</string>
     <string name="help_card_summary">最初のLinuxコンテナをセットアップしましょう</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">特権モード</string>
     <string name="privileged_nomask_desc">隔離用のマスクを無効にし、/proc と /sys への書き込みを許可する。注意: 「ハードウェアの利用」も有効にしない限り、/sys は読み取り専用のままです。</string>
     <string name="volatile_mode">揮発モード</string>
     <string name="masked_legend">隠匿中</string>
-    <string name="unmask">見せる</string>
+    <string name="unmask">隠匿を解除</string>
     <string name="template_needs_instance">テンプレート、開始にはインスタンスが必要</string>
     <string name="no_services_found">サービスが見つかりませんでした</string>
     <string name="no_running_services">実行中のサービスはありません</string>
     <string name="no_masked_services">隠匿中のサービスはありません</string>
     <string name="this_device">この端末</string>
-    <string name="supported_abis">アプリケーションバイナリインタフェースの互換性</string>
+    <string name="supported_abis">対応ABI</string>
     <string name="backend_not_available">バックエンドが利用できません</string>
-    <string name="backend_not_available_description">ドロイドスペースのバックエンドがインストールされていないか、破損しています。先にインストールしてください。</string>
+    <string name="backend_not_available_description">Droidspacesのバックエンドがインストールされていないか、破損しています。先にインストールしてください。</string>
     <string name="root_access_not_available_description">ルートアクセス権限が無いため、このページは無効化されています</string>
     <string name="kernel_unsupported">対応していないカーネル</string>
     <string name="kernel_unsupported_description">Droidspacesに必要な機能がこのカーネルに無いため、このページは無効化されています</string>
@@ -615,7 +615,7 @@
     <string name="no_output_available">利用可能な出力はありません</string>
     <string name="login_command_copied">「%1$s」というユーザの為のログイン・コマンドがコピーされました</string>
     <string name="copy_login_command">「%1$s」のログイン・コマンドをコピー</string>
-    <string name="notification_permission_rationale">ドロイドスペースはターミナルのセッションをバックグラウンドで維持するため、永続通知の表示が必要です。これが無いと(特にサムスン電子製の機器では)Androidが予期せずターミナル・サービスを強制終了するかもしれません。</string>
+    <string name="notification_permission_rationale">Droidspacesはターミナルのセッションをバックグラウンドで維持するため、永続通知の表示が必要です。これが無いと(特にサムスン電子製の機器では)Androidが予期せずターミナル・サービスを強制終了するかもしれません。</string>
     <string name="allow">許可</string>
     <string name="not_now">後で</string>
     <string name="feat_containers_title">本物のLinuxコンテナ</string>
@@ -628,7 +628,7 @@
     <string name="feat_real_init_desc">systemd、OpenRC、runit、SysVinitがPID\u00A01として動作します。模擬環境ではなく、本物のサービス管理です。</string>
     <string name="feat_isolation_title">完璧な隔離環境</string>
     <string name="feat_isolation_desc">PIDツリー、マウントテーブル、ホスト名、IPC、cgroup階層をコンテナごとに分離します。</string>
-    <string name="gpu_option">画像処理装置</string>
+    <string name="gpu_option">GPU</string>
     <string name="volatile_option">揮発</string>
     <string name="done">完了</string>
     <string name="feat_hardware_title">ハードウェア/GPUを全て利用</string>
@@ -636,9 +636,9 @@
     <string name="feat_privileged_title">完全な特権コンテナ</string>
     <string name="feat_privileged_desc">上級者向けにセキュリティ措置を緩和します。</string>
     <string name="feat_autoboot_title">起動時に自動で開始</string>
-    <string name="feat_autoboot_desc">スクリーンがロック状態でデータが暗号化されている状態でも、自動でコンテナを始動します。</string>
+    <string name="feat_autoboot_desc">画面がロックされ、データが暗号化されている状態でも、起動時に自動でコンテナを開始します。</string>
     <string name="root_access_title">ルートアクセス権限</string>
-    <string name="cgroupv1_option">Cgroup バージョン1</string>
+    <string name="cgroupv1_option">Cgroup V1</string>
     <string name="privileged_option">特権あり</string>
     <string name="unprivileged_option">特権なし</string>
     <string name="anland_option">Anland</string>
@@ -716,13 +716,13 @@
     </plurals>
     <string name="export_env_include">環境変数を含める</string>
     <string name="export_env_include_desc">共有する書庫ではオフのままにしてください。自分用のバックアップではオンにしてください。</string>
-    <string name="privileged_nocaps_desc">Linuxの機能を一切制限しない。(完全なroot権限)</string>
+    <string name="privileged_nocaps_desc">Linuxケーパビリティを一切削除しない (完全なroot権限)。</string>
     <string name="privileged_noseccomp_desc">seccompのシステムコールフィルタを無効にする。入れ子のサンドボックス (Bubblewrap、Flatpak) に必須の非特権ユーザ名前空間など、高度なカーネル機能が使えるようになり、ツリー外のカーネルモジュールも読み込めるようになります。</string>
     <string name="privileged_shared_desc">ホストへの MS_SHARED マウント伝播を有効にする。</string>
     <string name="privileged_full_desc">すべての特権フラグを一度に有効にする。</string>
     <string name="privileged_warning_title">危険領域</string>
     <string name="privileged_disclaimer">これらのオプションを有効にすると、端末のセキュリティが損なわれます。データの消失、端末の文鎮化、奇妙なバグについて、私たちは一切責任を負いません。これらのモードの使用中に起きた問題は報告しないでください。</string>
-    <string name="privileged_confirm_instruction">確認のため、「I WON\'T REPORT ANY BUGS」と正確に入力してください:</string>
+    <string name="privileged_confirm_instruction">確認のため、「I WON\'T REPORT ANY BUGS」と大文字で正確に入力してください:</string>
     <string name="i_understand_caps">I WON\'T REPORT ANY BUGS</string>
     <string name="repo_title">Rootfs リポジトリ</string>
     <string name="repo_fab_label">リポジトリ</string>

@@ -16,7 +16,7 @@
     <string name="search">Anapen</string>
     <string name="container_singular">Container</string>
     <string name="running">Aandar</string>
-    <string name="root_unavailable">Ag-available so root access.</string>
+    <string name="root_unavailable">Ag-available so root access</string>
     <string name="unknown">Ag-amta</string>
     <string name="backend_section">Backend</string>
     <string name="reinstall_backend">I-reinstall so Backend</string>
@@ -35,7 +35,7 @@
     <string name="about_description">Lightweight tan LXC-like ya container runtime parad Android tan Linux. Direktan paandaren iray kompleton Linux distribution ya anggapoy bawas ed performance</string>
     <string name="developers">(Saray) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
-    <string name="developer_ravindu644_role">Backend, UI</string>
+    <string name="developer_ravindu644_role">Maintainer</string>
     <string name="telegram_channel">Telegram Channel</string>
     <string name="contributors">Saray Contributor</string>
     <string name="ok">OK</string>
@@ -60,7 +60,7 @@
     <string name="stop">Patundaen</string>
     <string name="restart">I-restart</string>
     <string name="hw_access_option">HW</string>
-    <string name="run_at_boot">Paanadaren ed Boot</string>
+    <string name="run_at_boot">Paandaren ed Boot</string>
     <string name="hostname">Hostname</string>
     <string name="ip_address">IP Address</string>
     <string name="unable_to_read_container_info">Ag nabasa so impormasyon na container</string>
@@ -68,8 +68,8 @@
     <string name="edit_container_title">I-edit so Container: %1$s</string>
     <string name="container_is_running">Aandar so container</string>
     <string name="changes_take_effect_after_restart">Na-apply iray anguman kayari na restart</string>
-    <string name="disable_ipv6">Iwasan so IPv6</string>
-    <string name="disable_ipv6_description">Iwasan so IPv6 ed sayan container. No naiwasan so IPv6, nayarin onlugo iray VPN app ed host.</string>
+    <string name="disable_ipv6">I-disable so IPv6</string>
+    <string name="disable_ipv6_description">I-disable so IPv6 ed sayan container. No naka-disable so IPv6, nayarin onlugo iray VPN app ed host.</string>
     <string name="android_storage">Android Storage</string>
     <string name="android_storage_description">I-mount so Android storage</string>
     <string name="hardware_access">Hardware Access</string>
@@ -101,8 +101,8 @@
     <string name="systemd_services">Saray Serbisyo na Systemd</string>
     <string name="openrc_services">Saray Serbisyo na OpenRC</string>
     <string name="init_system">Init System</string>
-    <string name="init_system_not_available">Ag Available so Systemd/OpenRC</string>
-    <string name="init_system_not_available_desc">Sayan container et anggapoy aka-install o aandar ya systemd o OpenRC</string>
+    <string name="init_system_not_available">Ag Available so Systemd/OpenWrt/OpenRC/runit</string>
+    <string name="init_system_not_available_desc">Sayan container et anggapoy aka-install o aandar ya systemd, OpenWrt/procd, runit, o OpenRC</string>
     <string name="fetching_services">Aalaen iray serbisyo...</string>
     <string name="search_services">Anapen iray serbisyo</string>
     <string name="enabled_legend">Naka-enable</string>
@@ -113,12 +113,12 @@
     <string name="unmask">I-unmask</string>
     <string name="enable_service">I-enable</string>
     <string name="disable_service">I-disable</string>
-    <string name="error_unknown">Eror: %1$s</string>
+    <string name="error_unknown">Error: %1$s</string>
     <string name="no_services_found">Anggapoy Aromog ya Serbisyo</string>
     <string name="no_running_services">Anggapoy aandar ya serbisyo</string>
     <string name="no_enabled_services">Anggapoy naka-enable ya serbisyo</string>
     <string name="no_disabled_services">Anggapoy naka-disable ya serbisyo</string>
-    <string name="no_static_services">Anggapoy abnormal ya serbisyo</string>
+    <string name="no_static_services">Anggapoy static ya serbisyo</string>
     <string name="no_masked_services">Anggapoy naka-mask ya serbisyo</string>
     <string name="kernel">Kernel</string>
     <string name="android_version">Bersyon na Android</string>

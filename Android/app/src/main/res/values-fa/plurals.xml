@@ -5,8 +5,8 @@
         <item quantity="other">%d کامیت</item>
     </plurals>
     <plurals name="notification_sessions_running">
-        <item quantity="one">%d زبانه درحال اجرا</item>
-        <item quantity="other">%d زبانه درحال اجرا</item>
+        <item quantity="one">%d نشست درحال اجرا</item>
+        <item quantity="other">%d نشست درحال اجرا</item>
     </plurals>
     <plurals name="journal_lines">
         <item quantity="one">%d خط</item>

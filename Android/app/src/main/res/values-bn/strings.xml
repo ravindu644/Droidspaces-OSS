@@ -15,9 +15,9 @@
     <string name="feat_privileged_desc">Advanced user-দের জন্য privileged mode এর মাধ্যমে নিরাপত্তা বাধা শিথিল করুন।</string>
     <string name="feat_autoboot_title">Power up এ নিজে থেকেই boot হবে</string>
     <string name="feat_autoboot_desc">Screen lock এবং data encrypted থাকলেও, Boot করার সময় নিজে থেকেই container- গুলো চালু হবে।</string>
-    <string name="checking_root">Root access check করা হচ্ছে..।</string>
+    <string name="checking_root">Root access check করা হচ্ছে...</string>
     <string name="root_denied">Root access পাওয়া যায় নি</string>
-    <string name="check_root_access">Check Root Access</string>
+    <string name="check_root_access">Root access check করুন</string>
     <string name="skip">বাদ দিন</string>
     <string name="continue_button">চালিয়ে যান</string>
     <string name="home_title">Home</string>
@@ -28,14 +28,14 @@
     <string name="close">বন্ধ করুন</string>
     <string name="refresh">Refresh</string>
     <string name="search">অনুসন্ধান করুন</string>
-    <string name="container_singular">মূল Tab Screen</string>
+    <string name="container_singular">Container</string>
     <string name="running">চলমান</string>
-    <string name="root_unavailable">Root access এর অস্তিত্ব নেই।</string>
+    <string name="root_unavailable">Root access এর অস্তিত্ব নেই</string>
     <string name="unknown">অজানা</string>
     <string name="requirements">প্রয়োজনীয়তা</string>
     <string name="kernel_requirements">Kernel এর প্রয়োজনীয়তা</string>
     <string name="appearance_section">চেহারা</string>
     <string name="language">ভাষা</string>
     <string name="follow_system_theme">System Theme অনুসরণ করুন</string>
-    <string name="terminal_dark_theme_description">শুধুমাত্র terminal page- এর জন্য গাঢ় রং ব্যবহার করুন</string>
+    <string name="terminal_dark_theme_description">শুধুমাত্র terminal এবং console এর জন্য গাঢ় রং ব্যবহার করুন</string>
 </resources>
