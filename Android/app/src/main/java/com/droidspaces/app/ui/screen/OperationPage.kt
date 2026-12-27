@@ -90,7 +90,7 @@ fun OperationPage(state: OperationState, logs: List<Pair<Int, String>>, onClose:
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 state.reason?.let {
                     // On a very small screen its first sentence, so that some of the log stays in view. Copy logs has all of it.
-                    val shown = if (isShortHeight()) it.substringBefore(". ").removeSuffix(".") + "." else it
+                    val shown = if (isShortHeight() && ". " in it) it.substringBefore(". ") + "." else it
                     // A long one, or a large font, scrolls in its box and leaves the log its third
                     Box(Modifier.heightIn(max = reasonHeight).clip(MaterialTheme.shapes.largeIncreased).verticalScroll(rememberScrollState())) {
                         WarningBlock(BlockMeaning.Danger, shown, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
