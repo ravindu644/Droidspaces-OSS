@@ -25,8 +25,11 @@ echo "Starting export..."
 
 # The config as it is now, edits made since this rootfs was imported included. tidy() removes it.
 HEADER="$DIR/.export-config"
-mkdir -m 700 "$HEADER" && "$BB" cp "$CONFIG" "$HEADER/container.config" &&
-    printf '%s\n' export "$ARCHIVE" > "$NOTE" ||
+# Once this ran, tidy() removes the archive of a run that does not finish
+ours() { printf '%s\n' export "$ARCHIVE" > "$NOTE"; }
+# The empty file a save dialog made is ours from the start. An older archive that was picked to be
+# replaced is not until we write to it: a run that fails before that must leave it alone.
+mkdir -m 700 "$HEADER" && "$BB" cp "$CONFIG" "$HEADER/container.config" && { not_empty "$ARCHIVE" || ours; } ||
     fail "The container's folder cannot be written to, so nothing was exported."
 MEMBERS="container.config"
 if [ "$3" = --with-env ]; then
@@ -75,6 +78,7 @@ for member in $MEMBERS; do
     size=$("$BB" stat -c %s "$HEADER/$member")
     blocks=$((blocks + 1 + (size + 511) / 512))
 done
+ours || fail "The container's folder cannot be written to, so nothing was exported."
 if ! try pack $blocks; then
     said 'no space left' && fail "The archive could not be finished: no space left on the phone. What was written is removed."
     fail "The archive could not be finished. What was written is removed."
