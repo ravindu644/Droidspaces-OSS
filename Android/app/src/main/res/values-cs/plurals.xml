@@ -12,4 +12,10 @@
         <item quantity="many">Je spuštěno %d relací</item>
         <item quantity="other">Je spuštěno %d relací</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d řádek</item>
+        <item quantity="few">%d řádky</item>
+        <item quantity="many">%d řádků</item>
+        <item quantity="other">%d řádků</item>
+    </plurals>
 </resources>

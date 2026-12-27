@@ -16,4 +16,12 @@
         <item quantity="many">اعتمادا %d</item>
         <item quantity="other">%d اعتماد</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="zero">لا أسطر</item>
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%d أسطر</item>
+        <item quantity="many">%d سطرًا</item>
+        <item quantity="other">%d سطر</item>
+    </plurals>
 </resources>

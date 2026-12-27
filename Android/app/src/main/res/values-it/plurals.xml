@@ -10,4 +10,9 @@
         <item quantity="many">%d sessioni in esecuzione</item>
         <item quantity="other">%d sessioni in esecuzione</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d linea</item>
+        <item quantity="many">%d linee</item>
+        <item quantity="other">%d linee</item>
+    </plurals>
 </resources>

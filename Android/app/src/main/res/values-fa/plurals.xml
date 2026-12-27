@@ -8,4 +8,8 @@
         <item quantity="one">%d زبانه درحال اجرا</item>
         <item quantity="other">%d زبانه درحال اجرا</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d خط</item>
+        <item quantity="other">%d خط</item>
+    </plurals>
 </resources>

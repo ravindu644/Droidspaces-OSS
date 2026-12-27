@@ -7,6 +7,8 @@
     <!-- Root Check Screen -->
     <string name="checking_root">Verifica accesso root in corso...</string>
     <string name="root_denied">Accesso Root Negato</string>
+    <string name="root_denied_message">Consenti Droidspaces nel tuo gestore root, poi riavvia l\'app.</string>
+    <string name="restart_app">Riavvia l\'app</string>
     <string name="check_root_access">Verifica Accesso Root</string>
     <string name="skip">Salta</string>
     <string name="continue_button">Continua</string>
@@ -19,9 +21,55 @@
     <string name="close">Chiudi</string>
     <string name="refresh">Aggiorna</string>
     <string name="search">Cerca</string>
+    <string name="clear_search">Cancella ricerca</string>
     <!-- Main Tab Screen -->
     <string name="container_singular">Contenitore</string>
     <string name="running">In esecuzione</string>
+    <string name="backend_ready">Il backend è pronto</string>
+    <string name="backend_version">Versione %1$s</string>
+    <string name="backend_version_daemon">Versione %1$s, modalità daemon</string>
+    <string name="backend_version_direct">Versione %1$s, modalità diretta</string>
+    <string name="backend_check">Verifica del backend</string>
+    <string name="backend_check_hint">Ci vorrà solo un attimo</string>
+    <string name="backend_updating_to">Aggiornamento a %1$s</string>
+    <string name="backend_updating_hint">I contenitori restano in esecuzione</string>
+    <string name="backend_updated">Backend aggiornato</string>
+    <string name="backend_updated_hint">Ora alla versione %1$s</string>
+    <string name="restart_recommended">Riavvio consigliato</string>
+    <string name="restart_recommended_hint">Riavvia il dispositivo per completare l\'aggiornamento</string>
+    <string name="update_failed">Aggiornamento fallito</string>
+    <string name="update_failed_hint">Tocca per riprovare</string>
+    <string name="backend_damaged">Il backend è danneggiato</string>
+    <string name="backend_damaged_hint">Mancano alcuni file. Tocca per riparare</string>
+    <string name="backend_missing">Backend non installato</string>
+    <string name="backend_missing_hint">Tocca per installarlo</string>
+    <string name="root_needed">Accesso root necessario</string>
+    <string name="root_needed_hint">Consenti Droidspaces nel tuo gestore root</string>
+    <string name="kernel_unsupported_hint">Tocca per vedere cosa manca</string>
+    <string name="app_update_available">Aggiornamento dell\'app disponibile</string>
+    <string name="app_update_available_hint">La versione %1$s è su GitHub</string>
+    <string name="running_for">In esecuzione da %1$s</string>
+    <string name="action_starting">Avvio in corso</string>
+    <string name="action_stopping">Arresto in corso</string>
+    <string name="action_restarting">Riavvio in corso</string>
+    <string name="action_start_failed">Avvio fallito</string>
+    <string name="action_stop_failed">Arresto fallito</string>
+    <string name="action_restart_failed">Riavvio fallito</string>
+    <string name="action_uninstall_failed">Disinstallazione fallita</string>
+    <string name="log_starting_now">Avvio in corso</string>
+    <string name="log_stopping_now">Arresto in corso</string>
+    <string name="log_restarting_now">Riavvio in corso</string>
+    <string name="log_started_at">Avviato alle %1$s</string>
+    <string name="log_stopped_at">Arrestato alle %1$s</string>
+    <string name="log_restarted_at">Riavviato alle %1$s</string>
+    <string name="log_start_failed_at">Avvio fallito alle %1$s</string>
+    <string name="log_stop_failed_at">Arresto fallito alle %1$s</string>
+    <string name="log_restart_failed_at">Riavvio fallito alle %1$s</string>
+    <string name="log_uninstall_failed_at">Disinstallazione fallita alle %1$s</string>
+    <string name="duration_days_hours">%1$d g %2$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_seconds">%1$d s</string>
     <!-- Backend Status Card -->
     <string name="root_unavailable">L\'accesso root non è disponibile.</string>
     <string name="unknown">Sconosciuto</string>
@@ -31,6 +79,9 @@
     <string name="reinstall_backend_description">Reinstalla i binari e il modulo di avvio</string>
     <string name="requirements">Requisiti</string>
     <string name="kernel_requirements">Requisiti del Kernel</string>
+    <string name="kernel_4_19_and_older">Kernel 4.19 e precedenti</string>
+    <string name="kernel_non_gki">Non-GKI</string>
+    <string name="kernel_5_4_and_newer">Kernel 5.4 e successivi</string>
     <string name="copy">Copia</string>
     <string name="appearance_section">Aspetto</string>
     <string name="language">Lingua</string>
@@ -38,7 +89,19 @@
     <string name="follow_system_theme">Segui il tema di sistema</string>
     <string name="dark_theme">Tema scuro</string>
     <string name="amoled_mode">Modalità AMOLED</string>
+    <string name="amoled_mode_summary">Sfondo nero puro</string>
+    <string name="system_colors">Colori di sistema</string>
+    <string name="system_colors_summary">Si abbinano al tuo sfondo</string>
+    <string name="system_font">Usa il font di sistema</string>
+    <string name="system_font_summary">Lo stesso font del tuo telefono</string>
     <string name="daemon_mode">Modalità Daemon</string>
+    <string name="daemon_mode_summary">Mantiene il backend in esecuzione. Ha effetto dopo un riavvio</string>
+    <string name="system_path">Aggiungi al path di sistema</string>
+    <string name="system_path_summary">Usa il comando droidspaces in qualsiasi shell root. Ha effetto dopo un riavvio</string>
+    <string name="system_path_warning_title">Attenzione: abilitare questa opzione causa un bootloop se il tuo sistema di mount usa i meta-moduli OverlayFS.</string>
+    <string name="system_path_warning">Usa questa opzione solo con un sistema di mount basato su Magic Mount o con il sistema di mount \"nomount\" basato sul kernel.</string>
+    <string name="system_path_add_failed">Impossibile aggiungere Droidspaces al path di sistema</string>
+    <string name="system_path_remove_failed">Impossibile rimuovere Droidspaces dal path di sistema</string>
     <string name="about_section">Informazioni</string>
     <string name="about_droidspaces">Informazioni su Droidspaces</string>
     <string name="about_description">Gestore di contenitori LXC-Style per Android</string>
@@ -51,6 +114,9 @@
     <string name="generate_bug_report">Genera una segnalazione di bug</string>
     <string name="generate_bug_report_description">Raccogli informazioni di sistema e log per il debug</string>
     <string name="bug_report_title">Segnalazione Bug</string>
+    <string name="bug_report_collecting">Raccolta in corso</string>
+    <string name="bug_report_saved_at">Salvata alle %1$s</string>
+    <string name="bug_report_failed_at">Salvataggio fallito alle %1$s</string>
     <string name="ok">OK</string>
     <!-- Containers Screen -->
     <string name="no_containers_installed">Nessun contenitore installato</string>
@@ -68,6 +134,9 @@
     <string name="cancel">Annulla</string>
     <string name="remove">Rimuovere</string>
     <string name="view_logs">Visualizza log</string>
+    <string name="view_logs_of">Visualizza i log di %1$s</string>
+    <string name="more_options_for">Altre opzioni per %1$s</string>
+    <string name="edit_configuration">Modifica configurazione</string>
     <string name="uninstall_container_menu">Disinstalla Contenitore</string>
     <!-- Container Card -->
     <string name="status_running">In esecuzione</string>
@@ -75,16 +144,32 @@
     <string name="start">Avvia</string>
     <string name="stop">Arresta</string>
     <string name="restart">Riavvia</string>
+    <string name="ipv6_off">IPv6 disabilitato</string>
     <string name="hw_access_option">HW</string>
     <string name="installation_setup_summary">Riepilogo installazione</string>
     <string name="tarball_label">Tarball</string>
     <string name="directory_label">Directory</string>
     <string name="installation_path_label">Percorso di installazione</string>
     <string name="no_options_enabled">Nessuna opzione aggiuntiva abilitata</string>
+    <string name="summary_turned_on">Opzioni abilitate</string>
+    <string name="summary_limits">Limiti</string>
+    <string name="summary_memory_swap">%1$s, swap consentito</string>
+    <string name="summary_paths_ports">Percorsi e porte</string>
     <!-- Container Details Screen -->
     <string name="hostname">Hostname</string>
     <string name="ip_address">Indirizzo IP</string>
     <string name="unable_to_read_container_info">Impossibile leggere le informazioni del contenitore</string>
+    <string name="usage">Utilizzo</string>
+    <string name="details">Dettagli</string>
+    <string name="cpu_label">CPU</string>
+    <string name="disk">Disco</string>
+    <string name="login_user">Utente di login</string>
+    <string name="services_running">%1$d in esecuzione</string>
+    <string name="anland_desktop">Desktop Anland</string>
+    <string name="anland_desktop_summary">App Linux su questo schermo</string>
+    <string name="console">Console</string>
+    <string name="console_summary">Messaggi di avvio e login</string>
+    <string name="detach">Scollega</string>
     <string name="checking">Verifica in corso</string>
     <!-- Edit Container Screen -->
     <string name="edit_container_title">Modifica Contenitore: %1$s</string>
@@ -98,6 +183,7 @@
     <string name="hardware_access_description">Accesso hardware completo</string>
     <string name="gpu_access">Accesso GPU</string>
     <string name="gpu_access_description">Specchia i nodi GPU in /dev isolato (senza passthrough hardware completo)</string>
+    <string name="gpu_access_comes_with_hardware">Incluso nell\'Accesso Hardware</string>
     <string name="selinux_permissive">SELinux Permissivo</string>
     <string name="selinux_permissive_description">Imposta SELinux in modalità permissiva</string>
     <string name="run_at_boot">Avvia all\'avvio</string>
@@ -127,6 +213,7 @@
     <string name="error_port_overlap">Sovrapposto a una regola di port forward esistente</string>
     <string name="port_forward_examples">Esempi: 8080 (singolo), 8000-8010 (intervallo). Lascia il target vuoto per la mappatura simmetrica.</string>
     <string name="saved">Salvato</string>
+    <string name="save_failed">Salvataggio fallito</string>
     <string name="saving">Salvataggio in corso...</string>
     <string name="save_changes">Salva modifiche</string>
     <string name="static_ip_address">Indirizzo IP statico</string>
@@ -143,7 +230,9 @@
     <string name="container_path_placeholder">es. /mnt/sdcard</string>
     <string name="dns_servers_label">Server DNS</string>
     <string name="dns_servers_placeholder">es. 1.1.1.1,8.8.8.8 (Opzionale)</string>
+    <string name="dns_servers_allowed">Indirizzi IPv4 o IPv6, separati da virgole</string>
     <string name="environment_variables">Variabili d\'ambiente</string>
+    <string name="environment_variables_none">Nessuna variabile</string>
     <string name="not_configured">Non configurato</string>
     <!-- Container Name Screen -->
     <string name="container_setup">Configurazione Contenitore</string>
@@ -153,44 +242,132 @@
     <string name="hostname_hint">Se vuoto, userà il nome del contenitore come hostname</string>
     <string name="container_name_exists">Esiste già un contenitore con questo nome</string>
     <string name="next_configuration">Avanti: Configurazione</string>
+    <string name="next_container_type">Avanti: tipo di contenitore</string>
+    <string name="ctype_title">Tipo di contenitore</string>
+    <string name="ctype_intro">Scegli quanta parte di questo dispositivo può raggiungere il root all\'interno di \"%1$s\".</string>
+    <string name="ctype_intro_later">Puoi convertire il contenitore in seguito.</string>
+    <string name="ctype_priv_description">Il root interno è il root di questo dispositivo, limitato da Droidspaces.</string>
+    <string name="ctype_unpriv_description">Il root interno è un utente normale su questo dispositivo.</string>
+    <string name="ctype_unpriv_needs_cgroup2">Non disponibile. Questo kernel è privo di cgroup v2.</string>
+    <string name="ctype_unpriv_needs_seccomp">Non disponibile. Questo kernel è privo dei filtri per le chiamate di sistema (CONFIG_SECCOMP_FILTER).</string>
+    <string name="ctype_gain">Cosa ottieni</string>
+    <string name="ctype_give_up">A cosa rinunci</string>
+    <string name="ctype_turned_off">Cosa viene disabilitato</string>
+    <string name="ctype_priv_gain_options">Tutte le opzioni sono disponibili</string>
+    <string name="ctype_priv_gain_options_summary">Accesso Hardware, Storage Android, modalità di rete Host, Forza Cgroup V1 e Modalità Privilegiata.</string>
+    <string name="ctype_priv_gain_files">I file condivisi sono modificabili</string>
+    <string name="ctype_priv_gain_files_summary">I file condivisi da questo dispositivo possono essere modificati dall\'interno.</string>
+    <string name="ctype_priv_cost_root">Il root interno è il root di questo dispositivo</string>
+    <string name="ctype_priv_cost_root_summary">Limitato solo da Droidspaces. Installa solo ciò di cui ti fidi.</string>
+    <string name="ctype_unpriv_gain_root">Il root interno è un utente normale</string>
+    <string name="ctype_unpriv_gain_root_summary">Non può agire come root di questo dispositivo.</string>
+    <string name="ctype_unpriv_cost_files">Le cartelle condivise sono limitate per impostazione predefinita</string>
+    <string name="ctype_unpriv_cost_files_summary">La maggior parte dei file al loro interno non può essere modificata dal contenitore finché non dai accesso a un suo utente, in Bind Mount o con le ACL sul dispositivo.</string>
+    <string name="ctype_host_network_mode">Modalità di rete Host</string>
+    <string name="ctype_off_hardware_access">L\'accesso GPU resta disponibile.</string>
+    <string name="ctype_off_android_storage">Lo storage condiviso di Android non viene montato all\'interno.</string>
+    <string name="ctype_off_host_network">Host diventa NAT. Le altre modalità continuano a funzionare.</string>
+    <string name="ctype_off_host_network_no_nat">Host viene disabilitata. Le altre modalità continuano a funzionare.</string>
+    <string name="ctype_off_cgroupv1">Il contenitore usa sempre cgroup v2.</string>
+    <string name="ctype_off_privileged_mode">Le protezioni predefinite restano sempre attive.</string>
+    <string name="ctype_priv_gain_options_again">Tutte le opzioni tornano disponibili</string>
+    <string name="ctype_priv_cost_root_summary_convert">Limitato solo da Droidspaces. Converti solo un contenitore di cui ti fidi.</string>
+    <string name="ctype_what_happens">Cosa succede</string>
+    <string name="ctype_happens_stopped">Il contenitore viene arrestato</string>
+    <string name="ctype_happens_stopped_summary">Resta arrestato finché non lo riavvii.</string>
+    <string name="ctype_happens_shift">I suoi file cambiano proprietario</string>
+    <string name="ctype_happens_shift_summary">Il proprietario di ogni file nel rootfs viene modificato. Di solito richiede pochi secondi.</string>
+    <string name="ctype_happens_unshift">I suoi file tornano al proprietario originale</string>
+    <string name="ctype_happens_unshift_summary">Il proprietario di ogni file nel rootfs viene ripristinato. Di solito richiede pochi secondi.</string>
+    <string name="ctype_happens_back">Può essere riconvertito</string>
+    <string name="ctype_happens_back_summary">Da questa stessa pagina, in qualsiasi momento.</string>
+    <string name="ctype_save_first">Prima salva o scarta le modifiche.</string>
+    <string name="ctype_unfinished">L\'ultima conversione non è stata completata</string>
+    <string name="ctype_unfinished_summary">%1$s non si avvierà finché la conversione non termina. Ripetila per completarla.</string>
+    <string name="convert_to_unprivileged">Converti in non privilegiato</string>
+    <string name="convert_to_privileged">Converti in privilegiato</string>
     <!-- Container Config Screen -->
     <string name="configuration_title">Configurazione</string>
     <string name="next_storage">Avanti: Storage</string>
     <!-- Installation Screen -->
     <string name="installation_complete">Installazione completata</string>
     <string name="installation_failed">Installazione fallita</string>
+    <string name="try_again">Riprova</string>
     <string name="installing_droidspaces">Installazione di Droidspaces</string>
     <string name="backend_installed_success">Backend Droidspaces installato con successo</string>
     <string name="module_installation_failed">Installazione del modulo fallita</string>
     <string name="binary_installation_failed">Installazione del binario fallita</string>
+    <string name="operation_installing">Installazione in corso</string>
+    <string name="operation_installed">Installato</string>
+    <string name="operation_install_failed">Installazione fallita</string>
+    <string name="operation_converting">Conversione in corso</string>
+    <string name="operation_converted">Convertito</string>
+    <string name="operation_convert_failed">Conversione fallita</string>
+    <string name="operation_exporting">Esportazione in corso</string>
+    <string name="operation_exported">Esportato</string>
+    <string name="operation_export_failed">Esportazione fallita</string>
+    <string name="operation_migrating">Migrazione in corso</string>
+    <string name="operation_migrated">Migrato</string>
+    <string name="operation_migrate_failed">Migrazione fallita</string>
+    <string name="operation_resizing">Ridimensionamento in corso</string>
+    <string name="operation_resized">Ridimensionato</string>
+    <string name="operation_resize_failed">Ridimensionamento fallito</string>
+    <string name="operation_container_stopped">%1$s, arrestato</string>
+    <string name="operation_keep_open">Tieni aperto Droidspaces fino al termine</string>
+    <string name="operation_notification_rationale">Droidspaces deve mostrare una notifica per questa operazione. Indica cosa è in esecuzione e la fa proseguire a schermo spento. Senza la notifica, alcuni telefoni, soprattutto Samsung, interrompono il lavoro a metà.</string>
+    <string name="operation_no_leaving">Non puoi uscire fino al termine.</string>
+    <string name="operation_stops_container">%1$s verrà arrestato e non potrai uscire fino al termine.</string>
+    <string name="operation_channel_name">Operazioni lunghe</string>
+    <string name="operation_cut_off">L\'operazione è stata interrotta prima del termine. Ciò che era rimasto incompleto è stato ripulito, quindi puoi avviarla di nuovo.</string>
+    <string name="operation_not_started">Impossibile avviare l\'operazione: %1$s</string>
+    <string name="operation_archive_unreadable">Impossibile leggere l\'archivio dall\'app che lo contiene. Salvalo su questo telefono e selezionalo da lì.</string>
+    <string name="operation_handover_failed">L\'archivio è stato creato, ma non è stato possibile scriverlo nella posizione scelta.</string>
+    <string name="operation_config_unreadable">Impossibile leggere la configurazione di questo contenitore.</string>
     <!-- Control Panel Screen -->
     <string name="no_containers_running">Nessun contenitore in esecuzione</string>
     <string name="start_container_first">Avvia prima un contenitore per visualizzarlo qui</string>
     <!-- Systemd Screen -->
     <string name="systemd_services">Servizi Systemd</string>
     <string name="openrc_services">Servizi OpenRC</string>
+    <string name="runit_services">Servizi runit</string>
     <string name="init_system">Sistema di Init</string>
-    <string name="init_system_not_available">Systemd/OpenWrt/OpenRC non disponibile</string>
-    <string name="init_system_not_available_desc">Questo container non ha systemd, OpenWrt/procd o OpenRC installati</string>
+    <string name="init_system_not_available">Systemd/OpenWrt/OpenRC/runit non disponibile</string>
+    <string name="init_system_not_available_desc">Questo container non ha systemd, OpenWrt/procd, runit o OpenRC installati</string>
+    <string name="no_answer">Nessuna risposta</string>
+    <string name="no_answer_description">%1$s non ha risposto in tempo. Potrebbe essere occupato o ancora in fase di avvio.</string>
     <string name="fetching_services">Recupero servizi...</string>
     <string name="search_services">Cerca servizi</string>
     <string name="enabled_legend">Abilitato</string>
     <string name="disabled_legend">Disabilitato</string>
     <string name="static_legend">Statico</string>
+    <string name="running_not_enabled_legend">In esecuzione, non abilitato</string>
     <string name="masked_legend">Mascherato</string>
     <string name="all_legend">Tutti</string>
+    <string name="state_stopped_enabled">Arrestato, abilitato</string>
+    <string name="state_stopped_disabled">Arrestato, disabilitato</string>
+    <string name="state_stopped_static">Arrestato, statico</string>
+    <string name="state_with_description">%1$s, %2$s</string>
+    <string name="state_not_at_boot">Non parte all\'avvio</string>
+    <string name="state_running_not_at_boot">In esecuzione, non parte all\'avvio</string>
     <string name="unmask">Smaschera</string>
+    <string name="template_needs_instance">Template, serve un\'istanza per avviarlo</string>
     <string name="enable_service">Abilita</string>
     <string name="disable_service">Disabilita</string>
+    <string name="dont_run_at_boot">Non avviare all\'avvio</string>
+    <string name="reload">Ricarica</string>
+    <string name="mask">Maschera</string>
     <string name="error_unknown">Errore: %1$s</string>
     <string name="no_services_found">Nessun servizio trovato</string>
     <string name="no_running_services">Nessun servizio in esecuzione</string>
     <string name="no_enabled_services">Nessun servizio abilitato</string>
     <string name="no_disabled_services">Nessun servizio disabilitato</string>
     <string name="no_static_services">Nessun servizio statico</string>
+    <string name="no_running_not_enabled_services">Nessun servizio è in esecuzione senza essere abilitato</string>
     <string name="no_masked_services">Nessun servizio mascherato</string>
+    <string name="this_device">Questo dispositivo</string>
     <!-- System Info Card -->
     <string name="kernel">Kernel</string>
+    <string name="selinux">SELinux</string>
     <string name="android_version">Versione Android</string>
     <string name="architecture">Architettura</string>
     <string name="supported_abis">ABI supportate</string>
@@ -206,6 +383,7 @@
     <string name="dismiss">Ignora</string>
     <!-- Container Users Card -->
     <string name="login_command_copied">Comando di login copiato per l\'utente %1$s</string>
+    <string name="copy_login_command">Copia il comando di login per %1$s</string>
     <!-- Process List Screen -->
 
     <!-- Common -->
@@ -225,6 +403,7 @@
     <string name="enter_size_between_4_512_gb">Inserisci una dimensione tra 4 e 512 GB</string>
     <!-- Container Log Viewer -->
     <string name="logs_title">Log: %1$s</string>
+    <string name="clear_log">Cancella</string>
     <string name="copy_logs">Copia log</string>
     <!-- Validation Error Messages -->
     <string name="error_container_name_empty">Il nome del contenitore non può essere vuoto</string>
@@ -234,15 +413,22 @@
     <!-- Requirements -->
     <string name="check_requirements">Verifica requisiti</string>
     <string name="requirements_check_title">Verifica Requisiti</string>
+    <string name="requirements_check_running">Verifica in corso</string>
+    <string name="requirements_checked_at">Verificati alle %1$s</string>
+    <string name="requirements_check_failed_at">Verifica fallita alle %1$s</string>
     <string name="requirements_for_droidspaces">Requisiti per Droidspaces</string>
+    <string name="requirements_met">Tutto è supportato</string>
     <string name="requirements_check_completed_successfully">Verifica dei requisiti completata con successo</string>
     <string name="requirements_check_completed_with_errors">Verifica dei requisiti completata con errori</string>
     <string name="kernel_requirements_copied">Requisiti del kernel copiati negli appunti</string>
     <string name="logs_copied">Log copiati negli appunti</string>
     <!-- Terminal -->
     <string name="terminal">Terminale</string>
+    <string name="terminal_summary">Una shell interattiva</string>
     <string name="open">Apri</string>
     <string name="open_terminal">Apri Terminale</string>
+    <string name="terminal_new_tab">Nuova scheda</string>
+    <string name="terminal_close_tab">Chiudi %1$s</string>
     <string name="select_user_to_enter">Seleziona l\'utente con cui accedere al contenitore:</string>
     <!-- Notification Permission -->
     <string name="notification_permission_title">Permesso Notifiche</string>
@@ -253,6 +439,7 @@
     <string name="migrate_dialog_message">La migrazione di \"%1$s\" verso una sparse image creerà un filesystem ext4 dedicato. Questa operazione è distruttiva se interrotta. Esegui un backup dei tuoi dati.</string>
     <string name="resize_dialog_message">Ridimensionamento della sparse image per \"%1$s\". Aumentare la dimensione è più sicuro che ridurla. Esegui un backup dei tuoi dati.</string>
     <string name="help_card_title">Nuovo su Droidspaces?</string>
+    <string name="help_card_summary">Configura il tuo primo contenitore Linux</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Modalità Privilegiata</string>
     <string name="privileged_nomask_desc">Disabilita le maschere jail per consentire l\'accesso in scrittura a /proc e /sys. Nota: /sys rimane in sola lettura a meno che sia abilitato anche l\'Accesso Hardware.</string>
@@ -273,6 +460,8 @@
     <string name="terminal_logs">Log Terminale</string>
     <string name="terminal_label">Terminale</string>
     <string name="default_size_gb_hint">8</string>
+    <string name="size_range_hint">Da 4 a 512</string>
+    <string name="size_now_hint">Ora %1$d GB. Inserisci da 4 a 512</string>
     <string name="please_wait_hint">Attendi mentre elaboriamo la tua richiesta...</string>
     <string name="feat_containers_title">Contenitori Linux reali</string>
     <string name="feat_containers_desc">Stessa tecnologia di namespace del kernel di LXC, Podman e Docker. Nessuna emulazione, nessun chroot.</string>
@@ -280,6 +469,8 @@
     <string name="feat_overhead_desc">Comunica direttamente con il kernel Linux host. Nessun hypervisor, nessun livello di macchina virtuale.</string>
     <string name="feat_unkillable_title">Indistruttibile per progettazione</string>
     <string name="feat_unkillable_desc">Supporta l\'integrazione nativa init.rc e daemon userspace a 2 livelli. Completamente indistruttibile.</string>
+    <string name="feat_real_init_title">Sistemi di init reali</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit o SysVinit viene eseguito come PID\u00A01. Gestione reale dei servizi, non un ambiente simulato.</string>
     <string name="feat_isolation_title">Isolamento completo</string>
     <string name="feat_isolation_desc">Albero PID privato, tabella di montaggio, nome host, IPC e gerarchia cgroup per contenitore.</string>
     <string name="feat_hardware_title">Accesso completo hardware/GPU</string>
@@ -291,9 +482,13 @@
     <string name="guide">Guida</string>
     <string name="gpu_option">GPU</string>
     <string name="volatile_option">Volatile</string>
+    <string name="cgroupv1_option">Cgroup V1</string>
     <string name="privileged_option">Privilegiato</string>
+    <string name="unprivileged_option">Non privilegiato</string>
     <string name="hw_access_disclaimer">A partire da Droidspaces v6.1.0, udevd ha accesso effettivo ai sottosistemi USB, a blocchi, di input, TTY e di rete. Il tuo contenitore può avere il controllo dell\'hardware attualmente in uso da Android.\n\nSe la tastiera, la scheda SD o il dispositivo USB smettono di funzionare su Android dopo l\'avvio di un contenitore, NON si tratta di un bug. Il contenitore ne ha preso il controllo. Hai richiesto l\'accesso completo all\'hardware.\n\nNON segnalare problemi causati da conflitti hardware o kernel panic durante l\'utilizzo di questa modalità.</string>
     <string name="custom_init">Init personalizzato</string>
+    <string name="custom_init_warning_title">Non modificare questa opzione se non sai esattamente cosa stai facendo.</string>
+    <string name="custom_init_warning_text">Impostare un binario init errato impedirà l\'avvio del contenitore.</string>
     <string name="repo_retry">Riprova</string>
     <string name="repo_notification_description">Download Droidspaces rootfs</string>
     <string name="repo_refresh">Aggiorna</string>
@@ -306,6 +501,7 @@
     <string name="repo_fab_label">Repository</string>
     <string name="custom_init_hint">Lascia vuoto per usare init predefinito (/sbin/init)</string>
     <string name="notification_channel_desc">Sessioni terminale contenitore attive</string>
+    <string name="export_as_tarball">Esporta come tarball</string>
     <string name="custom_init_placeholder">/sbin/init (predefinito)</string>
     <string name="repo_title">Repository Rootfs</string>
     <string name="notification_channel_name">Sessioni Terminale</string>
@@ -314,13 +510,18 @@
     <string name="network_mode_none_short">Nessuno</string>
     <string name="repo_download">Download</string>
     <string name="repo_status_downloading">Download</string>
-    <string name="repo_cancel">Cancella</string>
+    <string name="repo_cancel">Annulla</string>
     <string name="repo_error_no_assets">Nessun archivio tar rootfs trovato nell\'ultima versione</string>
     <string name="repo_dl_failed">Fallito, %1$s</string>
+    <string name="repo_more">Altro</string>
+    <string name="repo_less">Meno</string>
     <string name="custom_init_error_absolute">Il percorso deve essere assoluto (inizia con /)</string>
     <string name="custom_init_label">Binario Init personalizzato</string>
     <string name="repo_dl_error_unknown">Errore sconosciuto</string>
     <string name="notification_title">Terminale Droidspaces</string>
+    <string name="notification_end_sessions">Termina sessioni</string>
+    <string name="notification_keep_awake">Tieni sveglio</string>
+    <string name="notification_let_sleep">Lascia dormire</string>
     <string name="welcome_headline">Linux reale sul tuo telefono</string>
     <string name="welcome_body">Droidspaces esegue distribuzioni complete all\'interno di container, sfruttando il kernel del tuo dispositivo. Nessun emulatore, nessuna macchina virtuale.</string>
     <string name="next">Prossimo</string>
@@ -330,7 +531,8 @@
     <string name="easter_egg_warning">Il backend è a posto, non c\'è bisogno di spammare 🙂</string>
     <string name="easter_egg_reward">Te la sei cercata 🎵</string>
     <string name="terminal_dark_theme">Modalità Scura Terminale</string>
-    <string name="terminal_dark_theme_description">Utilizza colori scuri solo per la pagina del terminale</string>
+    <string name="terminal_dark_theme_description">Utilizza colori scuri solo per il terminale e la console</string>
+    <string name="terminal_settings_summary">Font, dimensione e modalità scura</string>
     <string name="terminal_font_size">Dimensione font</string>
     <string name="terminal_font_size_description">Dimensione iniziale del testo per le nuove sessioni di terminale. Pizzica per ingrandire regola ogni sessione separatamente.</string>
     <string name="terminal_font">Font</string>
@@ -338,7 +540,7 @@
     <string name="terminal_section_theme">Tema</string>
     <string name="terminal_section_misc">Varie</string>
     <string name="terminal_font_description">Si applica alle nuove sessioni di terminale. Importa qualsiasi file .ttf o .otf a spaziatura fissa (monospace).</string>
-    <string name="terminal_font_default">JetBrains Mono (Predefinito)</string>
+    <string name="terminal_font_default">JetBrains Mono Nerd Font (Predefinito)</string>
     <string name="terminal_font_import">Importa un font personalizzato</string>
     <string name="terminal_font_import_error">File font non valido: %1$s</string>
     <string name="terminal_confirm_close">Conferma prima di chiudere</string>
@@ -357,12 +559,21 @@
     <string name="allow_userns">Consenti Sandboxing</string>
     <string name="allow_userns_description">Consente l\'esecuzione di Docker, Podman, Flatpak, bwrap e sandbox del browser senza privilegi all\'interno del container. Ciò riduce l\'isolamento; pertanto, abilita questa funzione solo per i container di cui ti fidi.</string>
     <string name="allow_userns_description_not_supported">Non disponibile. Questo kernel non supporta i namespace utente (CONFIG_USER_NS).</string>
+    <string name="allow_userns_held">Mantenuto attivo dalla Modalità Privilegiata</string>
     <string name="auto_boot_priority">Priorità Avvio Automatico</string>
     <string name="auto_boot_priority_description">Ordine di avvio dei container impostati per l\'esecuzione all\'avvio</string>
+    <string name="boot_order_hint">I contenitori si avviano dall\'alto verso il basso. Trascina un gateway sopra i contenitori che lo usano.</string>
+    <string name="boot_order_empty">Nessun contenitore parte all\'avvio</string>
+    <string name="boot_order_empty_hint">Abilita \"Avvia all\'avvio\" nella configurazione di un contenitore per vederlo qui.</string>
+    <string name="boot_order_handle">Trascina per spostare %1$s</string>
     <string name="cat_resource_limits">Limiti Risorse</string>
     <string name="limit_memory">Limite memoria</string>
     <string name="limit_memory_on">Limitato al di sotto del totale del dispositivo di %1$s</string>
     <string name="limit_memory_off">Illimitato, condivide tutti i %1$s</string>
+    <string name="limit_swap">Consenti swap</string>
+    <string name="limit_swap_on">Può usare lo swap del dispositivo oltre il suo limite di memoria</string>
+    <string name="limit_swap_off">Si ferma al suo limite di memoria, lo swap del dispositivo resta libero</string>
+    <string name="limit_swap_requirement">CONFIG_MEMCG_SWAP con la contabilizzazione dello swap attiva</string>
     <string name="limit_cpu">Limite CPU</string>
     <string name="limit_cpu_on">Limitato al di sotto del totale del dispositivo di %1$s</string>
     <string name="limit_cpu_off">Illimitato, condivide tutti i %1$s</string>
@@ -373,17 +584,27 @@
     <string name="limit_pids_value">%1$d PIDs</string>
     <string name="limit_pids_hint">Lasciare vuoto per nessun limite</string>
     <string name="limit_pids_error">Almeno %1$d</string>
+    <string name="limit_pin">Vincola ai core</string>
+    <string name="limit_pin_off">Viene eseguito su qualsiasi core</string>
+    <string name="limit_pin_value">Core %1$s</string>
+    <string name="limit_pin_range">da %1$s a %2$s</string>
+    <string name="limit_pin_intro">Scegli su quali core viene eseguito il contenitore. Limite CPU stabilisce quanto tempo riceve, questa opzione stabilisce dove. Una frequenza più alta indica un core più potente. Se non ne scegli nessuno, viene eseguito su qualsiasi core.</string>
+    <string name="limit_pin_core">Core %1$d</string>
+    <string name="limit_pin_clock">Fino a %1$s GHz</string>
+    <string name="limit_pin_requirement">CONFIG_CPUSETS e assenza di cgroup_disable=cpuset nella riga di comando del kernel</string>
     <string name="limit_not_supported">Non supportato da questo kernel (richiede %1$s)</string>
     <string name="limit_memory_requirement">CONFIG_MEMCG e assenza di cgroup_disable=memory nella riga di comando del kernel</string>
     <string name="limit_cpu_requirement">CONFIG_CFS_BANDWIDTH e assenza di cgroup_disable=cpu nella riga di comando del kernel</string>
     <string name="limit_pids_requirement">CONFIG_CGROUP_PIDS e assenza di cgroup_disable=pids nella riga di comando del kernel</string>
     <string name="hardware_access_not_supported">Non disponibile. Questo kernel è privo di devtmpfs (CONFIG_DEVTMPFS).</string>
+    <string name="not_available_unprivileged">Non disponibile in un contenitore non privilegiato.</string>
     <string name="volatile_mode_not_supported">Non disponibile. Questo kernel è privo di OverlayFS (CONFIG_OVERLAY_FS).</string>
     <string name="force_cgroupv1_not_supported">Non disponibile. Questo kernel dispone solo di cgroup v1, quindi non c\'è nulla da forzare.</string>
-    <string name="disable_ipv6_forced">Un attimo. Questo kernel è privo di NAT IPv6 (CONFIG_IP6_NF_NAT), pertanto i container NAT supportano solo IPv4.</string>
+    <string name="disable_ipv6_forced">Mantenuto attivo. Questo kernel è privo di NAT IPv6 (CONFIG_IP6_NF_NAT), pertanto i container NAT supportano solo IPv4.</string>
     <string name="memory_kb">%1$s KB</string>
     <string name="memory_mb">%1$d MB</string>
     <string name="memory_gb">%1$s GB</string>
+    <string name="used_of_total">%1$s di %2$s</string>
     <plurals name="cpu_cores">
         <item quantity="one">%1$s core</item>
         <item quantity="many">%1$s cores</item>
@@ -411,9 +632,14 @@
     <string name="gateway_container">Contenitore Gateway</string>
     <string name="gateway_net">Nome LAN</string>
     <string name="gateway_net_hint">lan</string>
+    <string name="gateway_iface_label">Interfaccia nel gateway</string>
     <string name="gateway_iface_hint">eth1</string>
     <string name="gateway_bridge">Host Bridge</string>
     <string name="gateway_bridge_hint">ds-lan</string>
+    <string name="gateway_lan_intro">Come questo contenitore si collega al gateway. I valori predefiniti vanno bene per una sola LAN dietro un solo gateway.</string>
+    <string name="gateway_iface_help">Il nome di questa connessione all\'interno del gateway, che deve fornire il DHCP su di essa. Predefinito: eth1</string>
+    <string name="gateway_net_help">I contenitori con lo stesso gateway e lo stesso nome LAN si vedono tra loro. Predefinito: lan</string>
+    <string name="gateway_bridge_help">Lo switch sul telefono, fino a 15 caratteri. Lascia vuoto per dargli il nome della LAN.</string>
     <string name="error_gateway_required">Seleziona un container gateway</string>
     <string name="error_gateway_self">Un container non può essere il proprio gateway</string>
     <string name="error_gateway_not_installed">Questo container gateway non è installato</string>
@@ -426,11 +652,12 @@
     <string name="env_placeholder">KEY=VALUE, una per riga. Le righe che iniziano con # vengono ignorate.</string>
     <string name="rootfs_config_loading">Lettura impostazioni consigliate…</string>
     <string name="rootfs_config_loaded_title">Le impostazioni sono state compilate per te</string>
+    <string name="rootfs_config_applied">Questo archivio include le proprie impostazioni del contenitore e sono già state applicate tutte, compresi l\'accesso hardware e la modalità privilegiata. Un rootfs creato da altri può richiedere più accesso di quanto intendevi concedere. Leggi con attenzione le prossime pagine prima di installare.</string>
     <string name="rootfs_config_review">Revisiona configurazione</string>
     <string name="no_unknown_services">Nessun servizio con stato sconosciuto</string>
     <string name="fab_menu_expanded">Espanso</string>
     <string name="install_from_file">Installa da file</string>
-    <string name="storage_location_default">Internal (predefinito)</string>
+    <string name="storage_location_default">Interna (predefinita)</string>
     <string name="fab_menu_collapsed">Compresso</string>
     <string name="bind_mounts_intro">Cartelle sul telefono che appaiono all\'interno del contenitore.</string>
     <string name="debugging_section">Debugging</string>
@@ -440,11 +667,19 @@
     <string name="repo_storage_permission_rationale">Gli archivi tar della rootfs vengono salvati nella cartella Download, su questa versione di Android, ciò richiede l\'accesso alla memoria. Senza tale permesso, il download non può avviarsi.</string>
     <string name="treat_as_64bit">Utilizza il backend a 64-bit</string>
     <string name="repo_custom_url_invalid">L\'URL deve iniziare con https://</string>
+    <string name="repo_custom_url_duplicate">Questo URL è già nell\'elenco</string>
     <string name="bind_dest_taken">Un altro punto di montaggio utilizza già questo percorso</string>
     <string name="repo_storage_permission_title">Autorizzazione Archiviazione</string>
     <string name="storage_location_custom_description">Metti il rootfs su una scheda SD, un\'unità USB o un\'altra cartella</string>
     <string name="property_drop_ins">Drop-ins</string>
     <string name="read_only_description">Il container può leggere questi file, ma non modificarli</string>
+    <string name="bind_map_owner">Dai accesso a un utente del contenitore</string>
+    <string name="bind_map_owner_description">Consente a un utente all\'interno del contenitore di modificare i file come se fosse il proprietario di questa cartella sul telefono.</string>
+    <string name="bind_map_owner_not_supported">Richiede Linux 5.12 o successivo, su un filesystem che lo consenta</string>
+    <string name="bind_owner_inside">ID utente nel contenitore</string>
+    <string name="bind_owner_inside_hint">Chi ottiene l\'accesso. 0 è root, 1000 è di solito il primo utente normale.</string>
+    <string name="bind_user_can_edit">L\'utente %1$d può modificare</string>
+    <string name="bind_user_can_read">Sola lettura per l\'utente %1$d</string>
     <plurals name="upstream_count">
         <item quantity="one">%1$d upstream</item>
         <item quantity="many">%1$d upstreams</item>
@@ -452,14 +687,16 @@
     </plurals>
     <string name="path_in_container_hint">Una cartella all\'interno del container, come /mnt/music. Non la radice / stessa, e senza virgole , o due punti :</string>
     <string name="sparse_image_section">Immagine Sparse</string>
+    <string name="storage_location_unchecked">Impossibile controllare questa cartella.</string>
     <string name="bind_path_separator">I percorsi non possono contenere , o :</string>
-    <string name="journal_line_count_title">Conteggio Line</string>
+    <string name="journal_line_count_title">Conteggio linee</string>
     <string name="network_mode_macvlan_desc">Direttamente su una LAN cablata</string>
     <string name="export_action">Esporta</string>
     <string name="override_placeholder">[Service]\nEnvironment=FOO=bar</string>
     <string name="add_container">Aggiungi contenitore</string>
     <string name="repo_banner_title">I tarball del rootfs di \"Droidspaces developers\" sono open source e trasparenti.</string>
     <string name="repo_banner_tap">Puoi scaricare manualmente i file o esaminare le nostre modifiche toccando questa scheda.</string>
+    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="network_mode_gateway_desc">Tramite un altro container che funge da router</string>
     <string name="saving_override">Salvataggio dell\'override…</string>
     <string name="experimental_section">Sperimentale</string>
@@ -475,6 +712,11 @@
         <item quantity="one">%1$d mount</item>
         <item quantity="many">%1$d mounts</item>
         <item quantity="other">%1$d mounts</item>
+    </plurals>
+    <plurals name="environment_variable_count">
+        <item quantity="one">%1$d variabile</item>
+        <item quantity="many">%1$d variabili</item>
+        <item quantity="other">%1$d variabili</item>
     </plurals>
     <string name="no_interfaces_found">Al momento non sono state trovate interfacce.</string>
     <string name="property_description">Descrizione</string>
@@ -497,6 +739,36 @@
     <string name="same_as_host">Uguale all\'host</string>
     <string name="repo_dl_error_storage_permission">Accesso alla memoria negato</string>
     <string name="applying_override">Applicazione dell\'override…</string>
+    <string name="service_start_running">Avvio di %1$s...</string>
+    <string name="service_start_done">%1$s avviato</string>
+    <string name="service_start_failed">Impossibile avviare %1$s</string>
+    <string name="service_stop_running">Arresto di %1$s...</string>
+    <string name="service_stop_done">%1$s arrestato</string>
+    <string name="service_stop_failed">Impossibile arrestare %1$s</string>
+    <string name="service_restart_running">Riavvio di %1$s...</string>
+    <string name="service_restart_done">%1$s riavviato</string>
+    <string name="service_restart_failed">Impossibile riavviare %1$s</string>
+    <string name="service_reload_running">Ricaricamento di %1$s...</string>
+    <string name="service_reload_done">%1$s ricaricato</string>
+    <string name="service_reload_failed">Impossibile ricaricare %1$s</string>
+    <string name="service_enable_running">Abilitazione di %1$s...</string>
+    <string name="service_enable_done">%1$s abilitato</string>
+    <string name="service_enable_failed">Impossibile abilitare %1$s</string>
+    <string name="service_disable_running">Disabilitazione di %1$s...</string>
+    <string name="service_disable_done">%1$s disabilitato</string>
+    <string name="service_disable_failed">Impossibile disabilitare %1$s</string>
+    <string name="service_mask_running">Mascheramento di %1$s...</string>
+    <string name="service_mask_done">%1$s mascherato</string>
+    <string name="service_mask_failed">Impossibile mascherare %1$s</string>
+    <string name="service_unmask_running">Smascheramento di %1$s...</string>
+    <string name="service_unmask_done">%1$s smascherato</string>
+    <string name="service_unmask_failed">Impossibile smascherare %1$s</string>
+    <string name="service_boot_on_running">Impostazione di %1$s per partire all\'avvio...</string>
+    <string name="service_boot_on_done">%1$s ora parte all\'avvio</string>
+    <string name="service_boot_on_failed">Impossibile impostare %1$s per partire all\'avvio</string>
+    <string name="service_boot_off_running">Impostazione di %1$s per non partire all\'avvio...</string>
+    <string name="service_boot_off_done">%1$s non parte più all\'avvio</string>
+    <string name="service_boot_off_failed">Impossibile modificare %1$s</string>
     <string name="discard_edits_body">Le modifiche apportate a questa pagina non sono ancora state applicate.</string>
     <string name="add_interfaces_lead">Toccali nell\'ordine in cui devono essere provati.</string>
     <string name="network_summary_gateway">Tramite %1$s</string>
@@ -510,6 +782,10 @@
     <string name="edit_override_title">Modifica sovrascrittura · %1$s</string>
     <string name="add_interfaces_manual_hint">I caratteri jolly funzionano. Il nome digitato va inserito per ultimo, ma è possibile riordinare il tutto dopo l\'aggiunta.</string>
     <string name="property_memory">Memoria</string>
+    <string name="property_cpu">Tempo CPU</string>
+    <string name="cpu_time_ms">%1$s ms</string>
+    <string name="cpu_time_s">%1$s s</string>
+    <string name="reading_unit">Lettura dell\'unità...</string>
     <string name="discard">Scarta</string>
     <string name="save_override">Salva sovrascrittura</string>
     <string name="failed_to_save_override">Impossibile salvare la sovrascrittura</string>
@@ -526,9 +802,11 @@
     <string name="mount_from">da %1$s</string>
     <string name="keep_editing">Continua a modificare</string>
     <string name="repo_custom_add">Iscriviti</string>
+    <string name="repo_feed_failed">Caricamento fallito</string>
     <string name="repo_custom_name_empty">Il nome non può essere vuoto</string>
     <string name="config_general">Generale</string>
     <string name="failed_to_remove_override">Impossibile rimuovere la sovrascrittura</string>
+    <string name="failed_to_load_override">Impossibile leggere l\'override, il contenitore non ha risposto</string>
     <string name="repo_dl_complete">Download completato, tocca per installare</string>
     <string name="reorder">Trascina per riordinare</string>
     <string name="port_forwarding_intro">Porte del telefono che comunicano con questo container.</string>
@@ -536,6 +814,7 @@
     <string name="repo_manager_subtitle">Iscriviti ai feed personalizzati rootfs.json.</string>
     <string name="property_sub_state">Sub-stato</string>
     <string name="folder_on_phone">Cartella sul telefono</string>
+    <string name="bind_source_pick">Seleziona percorso host</string>
     <string name="network_summary_macvlan">Su %1$s</string>
     <string name="property_enablement">Abilitazione</string>
     <string name="fetching_distros">Recupero delle distribuzioni dal repo rootfs...</string>
@@ -549,12 +828,13 @@
     <string name="storage_location_checking">Controllo questa posizione...</string>
     <string name="installing_backend_message">Configurazione del backend in corso. Ci vorrà un attimo.</string>
     <plurals name="port_rule_count">
-        <item quantity="one">Regola porta %1$d</item>
-        <item quantity="many">Regole porta %1$d</item>
-        <item quantity="other">Regole porta %1$d</item>
+        <item quantity="one">%1$d regola porta</item>
+        <item quantity="many">%1$d regole porta</item>
+        <item quantity="other">%1$d regole porta</item>
     </plurals>
     <string name="optional">Opzionale</string>
     <string name="port_forward_same_port">%1$s, stessa porta all\'interno</string>
+    <string name="protocol">Protocollo</string>
     <string name="property_restart_policy">Politica di Riavvio</string>
     <string name="path_in_container">Percorso nel container</string>
     <string name="allow">Permetti</string>
@@ -565,15 +845,20 @@
     <string name="upstream_max">Fino a %1$d interfacce. Deselezionane una per aggiungerne un\'altra.</string>
     <string name="dependencies_section">Dipendenze</string>
     <string name="override_saved">Override salvato. Riavviare l\'unità per applicare la modifica.</string>
-    <string name="property_load_state">Carica Stato</string>
+    <string name="property_load_state">Stato di caricamento</string>
     <string name="journal_line_count_custom">Personalizzato…</string>
     <string name="delete_item">Elimina %1$s</string>
     <string name="journal_line_count_label">Linee</string>
     <string name="override_removed">Override rimosso.</string>
+    <string name="remove_override_title">Rimuovere questo override?</string>
+    <string name="remove_override_body">%1$s torna alle proprie impostazioni. Il testo dell\'override andrà perso.</string>
+    <string name="discard_override_body">Le modifiche apportate a questo override non sono ancora state salvate.</string>
     <string name="repo_add_custom">Aggiungi Repository Personalizzato</string>
     <string name="not_now">Non adesso</string>
     <string name="inspect_unit">Ispeziona unità</string>
     <string name="gateway_lan">Gateway LAN</string>
+    <string name="gateway_lan_row">LAN</string>
+    <string name="gateway_lan_value">Interfaccia %1$s, nome %2$s</string>
     <string name="kernel_unsupported">Kernel non supportato</string>
     <string name="export_env_include">Includi variabili ambiente</string>
     <string name="openwrt_services">Servizi OpenWrt</string>
@@ -582,8 +867,16 @@
     <string name="unit_detail_load_error_message">L\'unità potrebbe non esistere più, oppure il contenitore potrebbe essere irraggiungibile.</string>
     <string name="network_mode_nat_desc">Rete privata dietro il telefono</string>
     <string name="anland_option">Anland</string>
+    <string name="zygone_option">Zygone</string>
     <string name="enable_anland">Anland Display</string>
     <string name="enable_anland_description">Mostra un desktop Wayland nell\'app Anland</string>
     <string name="anland_not_installed">Non disponibile. Richiede l\'installazione dell\'app Anland 5.x. Anland 6.x non è supportata.</string>
     <string name="anland_needs_gpu">Richiede Accesso GPU o Accesso Hardware.</string>
+    <string name="anland_needs_android_11">Non disponibile. Anland richiede Android 11 o successivo.</string>
+    <string name="enable_zygone">Zygone Display</string>
+    <string name="enable_zygone_description">Mostra un desktop Wayland sullo schermo del telefono</string>
+    <string name="zygone_not_installed">Non disponibile. Richiede il modulo Zygone.</string>
+    <string name="zygone_needs_android_10">Non disponibile. Zygone richiede Android 10 o successivo.</string>
+    <string name="zygone_daemon_down">Non disponibile. Il daemon di Zygone non è in esecuzione.</string>
+    <string name="zygone_install_guide">Come installare Zygone</string>
 </resources>
