@@ -401,7 +401,7 @@
     <string name="terminal_section_theme">主题</string>
     <string name="terminal_section_misc">其他</string>
     <string name="terminal_font_description">将应用于新的终端会话。导入任意等宽 .ttf 或 .otf 字体文件。</string>
-    <string name="terminal_font_default">JetBrains Mono（默认）</string>
+    <string name="terminal_font_default">JetBrains Mono Nerd Font（默认）</string>
     <string name="terminal_font_import">导入自定义字体</string>
     <string name="terminal_font_import_error">无效的字体文件：%1$s</string>
     <string name="terminal_confirm_close">确认关闭提示</string>
@@ -610,4 +610,14 @@
     <string name="bind_map_owner_not_supported">需要 Linux 5.12 或更高版本内核，且所在文件系统支持该功能</string>
     <string name="bind_owner_inside">容器用户 ID</string>
     <string name="bind_owner_inside_hint">访问权限给谁？0 是 root，1000 通常是第一个普通用户。</string>
+    <string name="bind_owner_badge">所有者</string>
+    <string name="zygone_option">Zygone</string>
+    <string name="anland_needs_android_11">不可用。Anland 需要 Android 11 或更高的版本。</string>
+    <string name="enable_zygone">Zygone 显示</string>
+    <string name="enable_zygone_description">在手机屏幕上显示 Wayland 桌面</string>
+    <string name="zygone_not_installed">不可用。需要 Zygone 模块。</string>
+    <string name="zygone_needs_android_10">不可用。Zygone 需要 Android 10 或更高版本。</string>
+    <string name="zygone_daemon_down">不可用。Zygone 守护进程未运行。</string>
+    <string name="zygone_install_guide">如何安装 Zygone</string>
+    <string name="template_needs_instance">模板，需要先创建一个实例才能启动</string>
 </resources>
