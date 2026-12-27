@@ -91,8 +91,13 @@ import com.droidspaces.app.util.DroidspacesBackendStatus
 import com.droidspaces.app.util.HostCapabilities
 import com.droidspaces.app.util.SystemInfoManager
 import com.droidspaces.app.util.openUrl
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+// The state card fades to its new face with the slow effects spring, which is at rest well before this
+private const val STATE_CARD_SETTLES_MS = 600L
 
 private const val EASTER_EGG_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
@@ -178,6 +183,13 @@ fun MainTabScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
         lifecycle.withResumed {}
+        // Not while the state card turns, nor while it changes its face afterwards: building a tab takes
+        // the frames that motion needs, and on the first start after an update, when nothing is compiled
+        // yet, it takes a second of them
+        if (appStateViewModel.backendUpdate == BackendUpdate.Running) {
+            snapshotFlow { appStateViewModel.backendUpdate }.first { it != BackendUpdate.Running }
+            delay(STATE_CARD_SETTLES_MS)
+        }
         while (composedAhead < tabs.lastIndex) {
             composedAhead++
             withFrameNanos {}

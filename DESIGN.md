@@ -736,7 +736,9 @@ springs. The one timing the scheme lacks is the log button's blink, `AnimationUt
 - **Tabs** stay in their `HorizontalPager`, so a finger can still swipe between them and the tab
   follows it. A tap fades out, calls `scrollToPage`, and fades in. Keep all three composed
   (`beyondViewportPageCount = 2`), or the tap builds a whole tab in the middle of its fade. Only not in
-  the first frame of a slide back to Home: the two out of sight wait until the page stands. A tab
+  the first frame of a slide back to Home: the two out of sight wait until the page stands, and
+  while the state card says Updating they wait until it has changed its face, because building them
+  takes the frames its spinner needs. A tab
   starts at the top each time: its list goes there once it is out of sight. Coming back from a page
   over the tabs keeps the place.
 - **Screens** get their motion once, on the `NavHost`, with `slideIntoContainer` and
