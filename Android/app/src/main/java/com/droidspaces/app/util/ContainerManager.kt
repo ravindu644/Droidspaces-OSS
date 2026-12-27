@@ -69,7 +69,10 @@ data class ContainerInfo(
     val pid: Int? = null,
     val useSparseImage: Boolean = false,
     val sparseImageSizeGB: Int? = null,
+    /** What .env holds. Null is "not read, or not there", and a save leaves the file alone. Blank deletes it. */
     val envFileContent: String? = null,
+    /** env_file as the config has it, so a save that does not know the variables keeps pointing at them. */
+    val envFile: String = "",
     val upstreamInterfaces: List<String> = emptyList(),
     val portForwards: List<PortForward> = emptyList(),
     val forceCgroupv1: Boolean = false,
@@ -153,8 +156,10 @@ data class ContainerInfo(
         if (sparseImageSizeGB != null) {
             appendLine("sparse_image_size_gb=$sparseImageSizeGB")
         }
-        if (envFileContent != null) {
+        if (!envFileContent.isNullOrBlank()) {
             appendLine("env_file=${Constants.CONTAINERS_BASE_PATH}/${ContainerManager.sanitizeContainerName(name)}/.env")
+        } else if (envFileContent == null && envFile.isNotEmpty()) {
+            appendLine("env_file=$envFile")
         }
         if (privileged.isNotEmpty()) {
             appendLine("privileged=$privileged")
@@ -386,6 +391,7 @@ object ContainerManager {
                 useSparseImage = useSparseImage,
                 sparseImageSizeGB = sparseImageSizeGB,
                 envFileContent = if (loadEnvironment) loadEnvFileContent(containerName) else null,
+                envFile = configMap["env_file"] ?: "",
                 upstreamInterfaces = upstreamInterfaces,
                 portForwards = portForwards,
                 forceCgroupv1 = configMap["force_cgroupv1"] == "1",
@@ -535,11 +541,11 @@ object ContainerManager {
             }
             val configContent = configToWrite.toConfigContent()
 
-            // Handle .env file
+            // Handle .env file. Null is a list from the cache or a read that failed, not an emptied page.
             val envFilePath = "${getContainerDirectory(containerName)}/.env"
-            if (newConfig.envFileContent.isNullOrBlank()) {
+            if (newConfig.envFileContent?.isBlank() == true) {
                 Root.change("rm -f ${ContainerCommandBuilder.quote(envFilePath)}", container = containerName)
-            } else {
+            } else if (newConfig.envFileContent != null) {
                 val tempEnvFile = File("${context.cacheDir}/.env_${sanitizedName}")
                 tempEnvFile.writeText(newConfig.envFileContent + "\n")
                 val envResult = installFileDurably(tempEnvFile.absolutePath, envFilePath, container = containerName)

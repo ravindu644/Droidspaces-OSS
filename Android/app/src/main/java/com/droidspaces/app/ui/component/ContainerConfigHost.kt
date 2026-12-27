@@ -151,7 +151,7 @@ fun ContainerConfigHost(
                     selfName = selfName
                 )
                 ConfigPage.Env -> EnvironmentVariablesPage(
-                    initial = state.envFileContent,
+                    initial = state.envFileContent.orEmpty(),
                     onSave = { onStateChange(state.copy(envFileContent = it)); close() },
                     onClose = close
                 )
