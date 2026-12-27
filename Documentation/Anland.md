@@ -55,20 +55,23 @@ Build the backend yourself if you want to choose a distribution or desktop envir
 For a ready-to-import rootfs, use [Droidspaces-rootfs-Desktop-builder](https://github.com/Goldzxcbug/Droidspaces-rootfs-Desktop-builder).
 
 > [!IMPORTANT]
-> The builder currently supports KDE Plasma, GNOME and niri desktops.
+> The builder currently supports KDE Plasma, KDE Plasma Mobile, GNOME, Niri, Hyprland, Mango and Denial.
 
 1. Fork the project.
-2. Open its GitHub **Actions** page and find the `编译并发布Droidspaces Rootfs` workflow.
+2. Open its GitHub **Actions** page and find the `Build and Release Droidspaces RootFS` workflow.
 3. Run the workflow manually and select `anland-wayland` for the display backend.
 4. Wait for the build to finish.
 5. Open the project's **Releases** page, download the generated rootfs package and import it into Droidspaces.
-6. If the KDE desktop is not configured to start automatically, enter the container as a regular user and run the command for your desktop:
+6. If the desktop is not configured to start automatically, enter the container as a regular user and run the command for your desktop:
 
    ```bash
    startplasma-wayland       # KDE Plasma
    startplasmamobile         # KDE Plasma Mobile
    gnome-session --session=gnome
    niri-anland
+   hyprland-anland
+   mango-anland
+   denial-anland
    ```
 
 ## Step 2: Install the Anland app

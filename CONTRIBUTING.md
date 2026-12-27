@@ -377,8 +377,8 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `rememberAnimatedEntries(items, loading, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go, or a row that is only sometimes in its group |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | Any slider. Never restyle a raw `Slider` at the call site |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | A setting that is on or off |
-| `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
-| `RunningContainerCard(name, live, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | A running container on the Panel |
+| `ContainerCard(container, checking, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
+| `RunningContainerCard(name, live, waiting, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | A running container on the Panel |
 | `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`, `AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | The backend's state on Home, and the app update under it |
 | `SystemInfoCard(refreshTrigger)`, `LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | The device's facts on Home, and the login command row on a container's page |
 | `EmptyState(icon, title, description, onRetry)`, `ErrorState`, `RootUnavailableState`, `KernelUnsupportedState` | `ui/component/EmptyState.kt` | Any empty list, backend unavailable state, missing root state, or kernel the backend cannot run on |
@@ -478,7 +478,7 @@ boundary.
 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
-| `DeviceArch.suffix()` / `.displayName()` | `util/DeviceArch.kt` | Any ABI mapping. Matches both the binary suffix and the rootfs repo architecture field |
+| `DeviceArch.suffix(context)` / `.displayName(context)` | `util/DeviceArch.kt` | Any ABI mapping. Matches both the binary suffix and the rootfs repo architecture field |
 | `SystemInfoManager` | `util/SystemInfoManager.kt` | Kernel version, architecture, Android version, SELinux status, backend version and mode. The ones that need a shell are cached |
 | `HostCapabilities` | `util/HostCapabilities.kt` | What the running kernel can do, from one `droidspaces check`: which options to offer, and `coerce(config)` for a config that asks for more |
 | `RootChecker` / `RootStatus` | `util/RootChecker.kt` | Root availability |
@@ -633,7 +633,7 @@ whole tree. It is almost entirely fixed-size, with three heap-owned lists.
 | --- | --- |
 | `ds_config_load` / `ds_config_load_by_name` | Loading a config. Prefer the by-name form over building the path yourself |
 | `ds_config_save` / `ds_config_save_by_name` | Saving |
-| `ds_config_add_bind(cfg, src, dest, ro)` | The only way to add a bind mount. Grows, de-dups, validates |
+| `ds_config_add_bind(cfg, src, dest, ro, map_owner, owner_uid)` | The only way to add a bind mount. Grows, de-dups, validates |
 | `ds_config_free` | Teardown. It calls the three per-list free functions |
 | `sort_bind_mounts(cfg)` | Before applying binds, so parents mount before children |
 | `parse_privileged(value, cfg)` | Parsing `--privileged` into the `DS_PRIV_*` bitmask |
@@ -649,7 +649,7 @@ its value.
 | Symbol | Use it when |
 | --- | --- |
 | `domount`, `bind_mount` | Mounting. Use these instead of raw `mount(2)` |
-| `ds_apply_jail_mask(hw_access, privileged_mask)` | Masking `/proc` and `/sys` entries |
+| `ds_apply_jail_mask(hw_access, privileged_mask, sandboxing)` | Masking `/proc` and `/sys` entries |
 | `setup_dev`, `create_devices`, `setup_devpts` | Device node setup |
 | `setup_custom_binds(cfg, rootfs)` | Applying `cfg->binds` |
 | `setup_volatile_overlay`, `cleanup_volatile_overlay`, `check_volatile_mode` | Volatile mode |
@@ -665,7 +665,7 @@ its value.
 | `ds_feature_needs(offsetof(struct ds_config, field))` | The generic feature scanner. A new global daemon adds a two-line wrapper here, not a new scanner |
 | `ds_seccomp_apply_minimal`, `ds_seccomp_keyring_shim` | The seccomp filters |
 | `ds_ksu_neutralize_root_escape` | KernelSU hardening. Must run **before** `ds_seccomp_apply_minimal`, whose magic-reboot block would otherwise deny the reboot it needs |
-| `ds_seccomp_harden(cfg)` | Hardening a process that enters a container. Runs the three above in that order; drop capabilities after it |
+| `ds_seccomp_harden(cfg)` | Hardening a process that enters a container. Runs `ds_ksu_neutralize_root_escape` and then the two filters; drop capabilities after it |
 | `ds_apply_capability_hardening` | Capability dropping |
 
 ### C backend: networking

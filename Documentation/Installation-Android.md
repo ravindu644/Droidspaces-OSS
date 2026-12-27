@@ -42,7 +42,7 @@ Open the **Containers** tab and tap **+**. You get two choices.
 
 ### From the repository
 
-**Repository** opens a list of distributions built for Droidspaces, filtered to your device's architecture. Ubuntu, Debian, Fedora, Arch, Alpine, OpenWrt and others are there, and the XFCE and bspwm images come with a desktop that is set up for [Zygone](#optional-a-desktop-on-the-phones-screen).
+**Repository** opens a list of distributions built for Droidspaces, filtered to your device's architecture. Ubuntu, Debian, Kali, Arch, Alpine, OpenWrt and others are there, and the XFCE and bspwm images come with a desktop that is set up for [Zygone](#optional-a-desktop-on-the-phones-screen).
 
 1. Pick a distribution and tap **Download**. The file goes to your Downloads folder, and a notification tells you when it is done.
 2. Tap **Install** on the same card.

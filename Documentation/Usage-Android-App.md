@@ -18,7 +18,7 @@ The app has three tabs along the bottom, **Home**, **Containers** and **Panel**,
 
 The state of the backend and the device at a glance. Pull down to refresh.
 
-- **Status card**: **Backend is ready**, with the backend's version and whether it runs in **daemon mode** or **direct mode**. After an app update, the app installs the new backend by itself the first time you open it, and the card says so. The daemon switches to it without a reboot, and running containers keep running. **Restart recommended** means a reboot finishes the update. **Backend not installed**, **Backend is damaged** and **Update failed**: tap the card to install the backend.
+- **Status card**: **Backend is ready**, with the backend's version and whether it runs in **daemon mode** or **direct mode**. After an app update, the app installs the new backend by itself the first time you open it, and the card says so. The daemon switches to it without a reboot, and running containers keep running. **Restart recommended** means a reboot finishes the update. **Backend not installed**, **Backend is damaged** and **Update failed**: tap the card to install the backend. **Root access needed**: tap it to check root access. **Kernel not supported**: tap it to open the **Requirements** page.
 - **Containers** and **Running**: how many containers are installed and how many run. Tap one to open that tab.
 - **This device**: the kernel, SELinux, Android version, architecture and supported ABIs.
 - **New to Droidspaces?**: opens the installation guide.
@@ -31,7 +31,7 @@ The state of the backend and the device at a glance. Pull down to refresh.
   <img src="resources/gallery/15-start-logs.png" width="30%">
 </p>
 
-Every installed container, with the buttons to run it. A card shows the distribution's icon, the name, **Running** or **Stopped**, the network mode, the image size and the resource limits.
+Every installed container, with the buttons to run it. A card shows the distribution's icon, the name, **Running** or **Stopped**, the network mode, the image size, the resource limits and the options that are turned on.
 
 - **Start**, **Stop** and **Restart**: run the operation. The card says **Starting**, **Stopping** or **Restarting** meanwhile. **Restart** shows only while the container runs.
 - **View logs**, the page icon on the card: opens the output of the last operation. It blinks while an operation runs, and then the output is live. After a failure it stays lit until you open it.
@@ -41,7 +41,7 @@ Every installed container, with the buttons to run it. A card shows the distribu
 
 The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 
-- **Edit configuration**: the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. **Zygone display** and **Anland display**, under **Integration & hardware**, are the two ways to [a desktop on the phone's screen](Graphics-and-Audio.md). One row is only here: **Container type**, under **Security & boot**, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
+- **Edit configuration**: the hostname and the same form as at install time. Every setting on it is explained in [container settings](Features.md). Changes apply at the next start. **Zygone display** and **Anland display**, under **Integration & hardware**, are the two ways to [a desktop on the phone's screen](Graphics-and-Audio.md). One row is only here: **Container type**, under **Security & boot**, which converts the container between [privileged and unprivileged](Features.md#unprivileged-container).
 - **Migrate to sparse image**: converts a directory container to an ext4 image file.
 - **Resize sparse image**: changes the ceiling of an image container. It replaces Migrate on image containers.
 - **Export as tarball**: packs the rootfs and its settings into a `.tar.gz` you can install on another phone. A container with environment variables gets a dialog first: leave **Include environment variables** off for archives you share, since they often hold secrets.
@@ -103,8 +103,8 @@ Name and hostname, then the container type ([privileged or unprivileged](Feature
 Live stats for the containers that are running: uptime, IP address, CPU and memory. With a memory or CPU limit set, usage is shown against the limit.
 
 - **The container's name**: opens its details.
-- **Terminal**: opens a shell in the container, or brings back the sessions that are already open. It says how many there are.
 - **Anland desktop**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app. If the app is not installed, a message says so. A container with **Zygone display** on has no button here: its desktop takes the phone's screen by itself, and [Zygone's app](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app) brings it back.
+- **Terminal**: opens a shell in the container, or brings back the sessions that are already open. It says how many there are.
 
 ### Container details
 
@@ -203,7 +203,7 @@ A shell in the container, in tabs.
 
 **Experimental**: **Use the 64-bit backend** appears only when the OS is 32-bit on a 64-bit kernel, and switches to the 64-bit backend and 64-bit rootfs images.
 
-**About**: **About Droidspaces** shows the version, the developer, links to the source and the Telegram channel, and the contributors.
+**About**: the **About Droidspaces** row shows the version. Tap it for the developer, links to the source and the Telegram channel, and the contributors.
 
 ## Where the data is
 

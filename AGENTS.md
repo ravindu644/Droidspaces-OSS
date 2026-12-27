@@ -28,6 +28,7 @@ make debug-hardened    # ASan, UBSan, LSan
 make all-build         # every arch
 make bump NEW=x.y.z    # set DS_VERSION in droidspaces.h
 make format            # clang-format over src/
+make test              # black-box tests: drives the installed binary through a running daemon
 ```
 
 Bare `make` only prints help. It does not build anything.
@@ -40,9 +41,9 @@ Android app, from `Android/`:
 ```
 
 Use the script, not gradle directly. Every build, backend or APK, runs on an amd64 Debian 13
-with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs `make all-tarball`, `scripts/mkdeb.sh`, then gradle, and does not check
-formatting, so `make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes
-a release.
+with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs
+`make all-tarball`, `scripts/mkdeb.sh`, gradle, then `make test`, and does not check formatting, so
+`make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes a release.
 
 Adding a new `.c` file means adding it to `SRCS` in the Makefile. There is no wildcard.
 

@@ -34,7 +34,7 @@ A change takes effect the next time the container starts. In the app, the contai
 
 ### Static IP address
 
-`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. The container's address in the `172.28.0.0/16` range. Leave it empty and the first start picks a free address from the container's name and saves it here, so it stays the same on every start. Set it when you want a specific address.
+`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. The container's address in the `172.28.0.0/16` range, with each of the last two numbers between 1 and 254. Leave it empty and the first start picks a free address from the container's name and saves it here, so it stays the same on every start. Set it when you want a specific address.
 
 ### Upstream interface
 
@@ -43,6 +43,7 @@ A change takes effect the next time the container starts. In the app, the contai
 - `tun0`: the container can only reach the internet through a VPN app running on the phone. When the VPN is down, the container is offline.
 - `rmnet*`: the container stays on mobile data while the phone uses Wi-Fi. Turn on "Mobile data always active" in Developer Options for this.
 - `wlan0,rmnet*`: Wi-Fi when available, mobile data otherwise.
+- `eth0`: on a PC with both connected, the container stays on Ethernet while the PC itself uses Wi-Fi.
 
 ### Port forwarding
 

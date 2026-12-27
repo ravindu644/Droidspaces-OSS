@@ -154,7 +154,7 @@ droidspaces --name=NAME pid    # the PID of the container's init as the host see
 droidspaces scan
 ```
 
-Finds running containers whose host-side config or PID file was lost and registers them again, from what each container's monitor process holds: the config it booted with and its init PID. Nothing is read from inside a container. It also removes stale PID files, unmounts image rootfs mounts under `/mnt/Droidspaces` that no container uses any more, and warns about a container init with no monitor, with the `kill -KILL` command to stop it. Commands run a scan on their own when they cannot find a container by name.
+Finds running containers whose host-side config or PID file was lost and registers them again, from what each container's monitor process holds: the config it booted with and its init PID. Nothing is read from inside a container. It also removes stale PID files, unmounts image rootfs mounts under `/mnt/Droidspaces` that no container uses any more, and warns about a container init with no monitor, with the `kill -KILL` command to stop it. A command given no name runs a scan on its own when it finds no container running.
 
 ## check
 
@@ -272,7 +272,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 
 ## The config file
 
-A plain `key=value` file, one key per line, with the keys from the tables above. Droidspaces reads one: the file named by `--config`; otherwise, when `--rootfs` or `--rootfs-img` is given, `container.config` in the directory that holds the rootfs; otherwise `<workspace>/Containers/<name>/container.config`. `start` saves to the file it used and always to the workspace copy.
+A plain `key=value` file, one key per line, with the keys from the tables above and a `uuid` that the first start adds. Droidspaces reads one: the file named by `--config`; otherwise, when `--rootfs` or `--rootfs-img` is given, `container.config` in the directory that holds the rootfs; otherwise `<workspace>/Containers/<name>/container.config`. `start` saves to the file it used and always to the workspace copy.
 
 ```ini
 name=web
@@ -318,7 +318,7 @@ Keys that do not apply are left out, and the limits are read from the container'
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
 ```
 
-One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed. On Android there are two more, which are not kernel probes: `zygone` is `1` with the Zygone module installed, and `zygone_daemon` is `1` while its daemon serves the screen.
+One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `idmapped_binds`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed. On Android there are two more, which are not kernel probes: `zygone` is `1` with the Zygone module installed, and `zygone_daemon` is `1` while its daemon serves the screen.
 
 ## Examples
 
@@ -373,7 +373,7 @@ sudo droidspaces --json show
 | Code | Meaning |
 |------|---------|
 | `0` | Success. `check --json` always exits `0`: read `requirements_met` instead. |
-| `1` | A bad flag value such as `--net=foo`, no root, a required feature missing in `check`, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
+| `1` | A bad flag value such as `--net=foo`, no root, a required feature missing in `check`, a `start` with no rootfs to boot, no name given when no container or more than one is running, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
 | `2` | A mistyped command line: an unknown, ambiguous or incomplete option, or a missing or unknown command. The error names the closest real spelling when there is one. |
 | `255` | `start`, `stop` or `restart` failed, or `info`, `enter`, `console` or `run` found the container not running. |
 

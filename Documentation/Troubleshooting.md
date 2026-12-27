@@ -185,7 +185,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Cause.** Those tools print Nerd Font glyphs from the Unicode private use area. A font draws them only if it contains them. Builds after 7.6.0 default to a font that does. An older build, or a custom font you imported that is not a Nerd Font, does not.
 
-**Fix.** Update the app, or open **Font family** in the terminal appearance settings and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
+**Fix.** Update the app, or open **Settings**, **Terminal**, **Font family** and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
 
 ## The desktop no longer comes up after an update
 

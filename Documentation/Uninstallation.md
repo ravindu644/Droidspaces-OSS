@@ -36,6 +36,7 @@ sudo droidspaces stop --all               # every running container
 sudo systemctl disable --now droidspaces droidspaces-containers  # the units you installed
 sudo rm -f /etc/systemd/system/droidspaces.service /etc/systemd/system/droidspaces-containers.service
 sudo systemctl daemon-reload
+sudo groupdel droidspaces                 # if you created it for the daemon
 sudo rm -rf /var/lib/Droidspaces
 sudo apt remove droidspaces               # if installed from the .deb
 sudo rm -f /usr/local/bin/droidspaces     # if installed from the tarball

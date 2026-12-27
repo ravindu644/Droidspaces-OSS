@@ -1452,9 +1452,9 @@ inside a button. The icon names in this file are Material's; one the library lac
 `DsIcons` as a vector, never as a new dependency.
 
 One meaning, one icon, on every screen. `DsIcons.Logo` is a container or the daemon,
-`R.drawable.ic_disk` a disk image, `Terminal` a terminal, `DesktopWindows` Anland, `Cable` the
-console, `Tag` root access. The logo also stands for Android storage and for a distro nobody could
-name.
+`DsIcons.Zygone` Zygone, `R.drawable.ic_disk` a disk image, `Terminal` a terminal,
+`DesktopWindows` Anland, `Cable` the console, `Tag` root access. The logo also stands for Android
+storage and for a distro nobody could name.
 
 ## Do's and Don'ts
 

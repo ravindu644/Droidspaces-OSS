@@ -25,7 +25,7 @@ Droidspaces runs full Linux distributions as containers on a rooted Android phon
 
 **Android**
 
-- A rooted device. **KernelSU is recommended**. Magisk and APatch work too.
+- A rooted device with Android 8.0 or newer. **KernelSU is recommended**. Magisk and APatch work too.
 - A kernel built with the options Droidspaces needs. Most stock kernels lack them. See the [kernel configuration guide](Documentation/Kernel-Configuration.md), or pick a phone from the [community-supported devices](Documentation/community-supported-devices.md) list, which links to ready-made kernels.
 - Kernel 3.10 or newer. For distributions with a current systemd, see [which kernel version to aim for](Documentation/Kernel-Configuration.md#which-kernel-version-to-aim-for).
 - Optional, for a desktop on the phone's screen: [Zygone](https://github.com/ravindu644/zygone), which needs Android 10 or newer.
