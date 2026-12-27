@@ -64,7 +64,7 @@ fun RunningContainerCard(
         ) {
             FactLine(
                 stringResource(R.string.ip_address),
-                live?.ipAddress ?: stringResource(if (live?.isSettling != false) R.string.checking else R.string.unknown),
+                live?.ipAddress ?: stringResource(if (live == null || live.isSettling) R.string.checking else R.string.unknown),
                 mono = live?.ipAddress != null
             )
         }

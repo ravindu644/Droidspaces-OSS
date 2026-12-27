@@ -1,6 +1,7 @@
 package com.droidspaces.app.util
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -54,7 +55,12 @@ object ContainerOSInfoManager {
         val id: String?,
         val hostname: String?,
         val ipAddress: String?,
-        val uptime: String? = null,
+        /** In seconds, when it was read. */
+        private val uptimeThen: Long? = null,
+        /** On the clock of [SystemClock.elapsedRealtime], in seconds, so that an older reading still tells the right uptime. */
+        private val readAt: Long = 0,
+        /** Read in the container's first minute, when the address can still be on its way. */
+        val isSettling: Boolean = false,
         val cpuUsage: Double? = null,
         val ramUsedKb: Long? = null,
         val ramPercent: Double? = null,
@@ -64,8 +70,7 @@ object ContainerOSInfoManager {
         /** The init's. Another one is another run. */
         val pid: Int? = null
     ) {
-        /** The address can still be on its way: nothing was read yet, or the container is in its first minute. */
-        val isSettling: Boolean get() = uptime?.contains('m') != true
+        private val uptime: Long? get() = uptimeThen?.let { it + SystemClock.elapsedRealtime() / 1000 - readAt }
 
         /** "412 MB of 1 GB" under a limit, "412 MB" of the host without one. */
         fun ramLabel(context: Context): String? =
@@ -74,18 +79,16 @@ object ContainerOSInfoManager {
         fun cpuLabel(): String? = cpuUsage?.let { NumberFormat.getPercentInstance().format(it / 100) }
 
         /**
-         * "Running for 5 h 22 min", from the backend's "5h 22m 14s": the two largest units, and
-         * seconds only in the first minute. Just "Running" while the uptime is not known.
+         * "Running for 5 h 22 min": the two largest units, and seconds only in the first minute.
+         * Just "Running" while the uptime is not known.
          */
         fun runningFor(context: Context): String {
-            val parts = Regex("(\\d+)([dhms])").findAll(uptime.orEmpty())
-                .associate { it.groupValues[2] to it.groupValues[1].toInt() }
+            val seconds = uptime ?: return context.getString(R.string.running)
             val duration = when {
-                "d" in parts -> context.getString(R.string.duration_days_hours, parts["d"], parts["h"] ?: 0)
-                "h" in parts -> context.getString(R.string.duration_hours_minutes, parts["h"], parts["m"] ?: 0)
-                "m" in parts -> context.getString(R.string.duration_minutes, parts["m"])
-                "s" in parts -> context.getString(R.string.duration_seconds, parts["s"])
-                else -> return context.getString(R.string.running)
+                seconds >= 86400 -> context.getString(R.string.duration_days_hours, seconds / 86400, seconds % 86400 / 3600)
+                seconds >= 3600 -> context.getString(R.string.duration_hours_minutes, seconds / 3600, seconds % 3600 / 60)
+                seconds >= 60 -> context.getString(R.string.duration_minutes, seconds / 60)
+                else -> context.getString(R.string.duration_seconds, seconds)
             }
             return context.getString(R.string.running_for, duration)
         }
@@ -144,6 +147,7 @@ object ContainerOSInfoManager {
     suspend fun fetchAll(appContext: Context): Map<String, OSInfo>? = withContext(Dispatchers.IO) {
         context = appContext.applicationContext
         val began = System.nanoTime()
+        val readAt = SystemClock.elapsedRealtime() / 1000
         try {
             val result = Root.read(ContainerCommandBuilder.buildShowCommand())
             if (!result.isSuccess) return@withContext null
@@ -152,7 +156,7 @@ object ContainerOSInfoManager {
             val running = root.getJSONArray("running")
             val out = (0 until running.length())
                 .map { running.getJSONObject(it) }
-                .associate { it.getString("name") to toOSInfo(it, ramTotalKb) }
+                .associate { it.getString("name") to toOSInfo(it, ramTotalKb, readAt) }
             val prefs = PreferencesManager.getInstance(appContext)
             out.forEach { (name, info) ->
                 val lasting = OSInfo(info.prettyName, null, null, null, null, info.hostname, null)
@@ -212,7 +216,7 @@ object ContainerOSInfoManager {
         endRuns(live.keys.toList().mapNotNull { name -> ContainerManager.checkContainerStatus(name)?.let { name to it.second } }.toMap())
     }
 
-    private fun toOSInfo(obj: JSONObject, ramTotalKb: Long): OSInfo {
+    private fun toOSInfo(obj: JSONObject, ramTotalKb: Long, readAt: Long): OSInfo {
         val ramUsedKb = obj.optLong("ram_used_kb")
         // Limits in force, 0 when unlimited or when the backend predates them.
         // Usage is then shown against the container's own allowance instead of
@@ -221,6 +225,8 @@ object ContainerOSInfoManager {
         val cpuLimitPermill = obj.optLong("cpu_limit_permill")
         val ramBaseKb = if (ramLimitKb > 0) ramLimitKb else ramTotalKb
         val cpuPermill = obj.optLong("cpu_permill")
+        // Negative when the backend could not tell
+        val uptime = obj.optLong("uptime_sec", -1)
         return OSInfo(
             prettyName = obj.optString("os").ifEmpty { null },
             name = null,
@@ -230,7 +236,9 @@ object ContainerOSInfoManager {
             hostname = obj.optString("hostname").ifEmpty { null },
             ipAddress = obj.optString("ip").ifEmpty { null },
             anlandSocket = obj.optString("anland_sock").ifEmpty { null },
-            uptime = obj.optString("uptime").ifEmpty { null },
+            uptimeThen = uptime.takeIf { it >= 0 },
+            readAt = readAt,
+            isSettling = uptime in 0..59,
             cpuUsage = (if (cpuLimitPermill > 0) cpuPermill * 100.0 / cpuLimitPermill else cpuPermill / 10.0).coerceIn(0.0, 100.0),
             ramUsedKb = if (ramTotalKb > 0) ramUsedKb else null,
             ramPercent = if (ramTotalKb > 0) (ramUsedKb.toDouble() / ramBaseKb * 100.0).coerceIn(0.0, 100.0) else null,
