@@ -154,8 +154,8 @@
     <string name="daemon_mode_summary">Keeps the backend running. Applies after a reboot</string>
     <string name="system_path">Add to system path</string>
     <string name="system_path_summary">Use the droidspaces command in any root shell. Applies after a reboot</string>
-    <string name="system_path_warning_title">Warning: enabling this causes bootloop if your mount system is OverlayFS meta modules.</string>
-    <string name="system_path_warning">Only use this option when using Magic Mount-based mount system or kernel based “nomount” mount system.</string>
+    <string name="system_path_warning_title">Warning: enabling this causes a bootloop if your mount system uses an OverlayFS meta module.</string>
+    <string name="system_path_warning">Only use this option with a Magic Mount-based mount system or the kernel-based “nomount” mount system.</string>
     <string name="system_path_add_failed">Couldn\'t add Droidspaces to the system path</string>
     <string name="system_path_remove_failed">Couldn\'t remove Droidspaces from the system path</string>
     <string name="about_section">About</string>
@@ -296,7 +296,7 @@
     <string name="limit_memory_off">Unlimited, shares all %1$s</string>
     <string name="limit_swap">Allow swap</string>
     <string name="limit_swap_on">May use the device\'s swap past its memory limit</string>
-    <string name="limit_swap_off">Stops at its memory limit, the device\'s swap stays free</string>
+    <string name="limit_swap_off">Never goes past its memory limit, the device\'s swap stays free</string>
     <string name="limit_swap_requirement">CONFIG_MEMCG_SWAP with swap accounting on</string>
     <string name="limit_cpu">Limit CPU</string>
     <string name="limit_cpu_on">Capped below the device total of %1$s</string>
@@ -394,7 +394,7 @@
     <string name="error_port_must_be_number">Port must be a number</string>
     <string name="error_port_width_mismatch">Host/Container range width mismatch</string>
     <string name="error_port_overlap">Overlaps with an existing port forward rule</string>
-    <string name="port_forward_examples">Examples: 8080 (single), 8000-8010 (range). Leave target empty for symmetric mapping.</string>
+    <string name="port_forward_examples">Examples: 8080 (single), 8000-8010 (range). Leave the container port empty for symmetric mapping.</string>
     <string name="saved">Saved</string>
     <string name="save_failed">Save failed</string>
     <string name="saving">Saving...</string>
@@ -542,7 +542,7 @@
 
     <!-- Protocols -->
 
-    <string name="terminal_logs">Terminal Logs</string>
+    <string name="terminal_logs">Terminal logs</string>
     <string name="terminal_label">Terminal</string>
     <string name="default_size_gb_hint">8</string>
     <string name="size_range_hint">4 to 512</string>
@@ -680,7 +680,7 @@
 
     <!-- Empty State -->
     <string name="backend_not_available">Backend not available</string>
-    <string name="backend_not_available_description">Droidspaces backend is not installed or corrupted. Please install it first.</string>
+    <string name="backend_not_available_description">Droidspaces backend is missing or corrupted. Please install it first.</string>
     <string name="root_access_not_available">Root access not available</string>
     <string name="root_access_not_available_description">This page is disabled as root access is unavailable</string>
     <string name="kernel_unsupported">Kernel not supported</string>
@@ -705,7 +705,7 @@
     <string name="storage_configuration">Storage configuration</string>
     <string name="about_sparse_images">About sparse images</string>
     <string name="sparse_images_recommended">Sparse images are recommended when using containers on encrypted storage, F2FS /data partitions, or other filesystems that may have compatibility issues with direct directory mounting.</string>
-    <string name="sparse_images_description">A sparse image creates a dedicated ext4 filesystem image file that is mounted as a loop device, providing better isolation and compatibility.</string>
+    <string name="sparse_images_description">A sparse image is a dedicated ext4 filesystem image file that is mounted as a loop device, providing better isolation and compatibility.</string>
     <string name="use_sparse_image">Use sparse image</string>
     <string name="use_sparse_image_description">Create container in a sparse image file</string>
     <string name="size_required">Size is required</string>
@@ -779,7 +779,7 @@
     <string name="notification_end_sessions">End sessions</string>
     <string name="notification_keep_awake">Keep awake</string>
     <string name="notification_let_sleep">Let sleep</string>
-    <string name="notification_channel_name">Terminal Sessions</string>
+    <string name="notification_channel_name">Terminal sessions</string>
     <string name="notification_channel_desc">Active container terminal sessions</string>
     <string name="export_as_tarball">Export as tarball</string>
 
@@ -794,8 +794,8 @@
     <string name="export_env_include_desc">Leave this off for archives you share. Turn it on for your own backups.</string>
     <string name="migrate_dialog_title">Migrate to sparse image</string>
     <string name="resize_dialog_title">Resize sparse image</string>
-    <string name="migrate_dialog_message">Migrating \"%1$s\" to a sparse image will create a dedicated ext4 filesystem. This operation is destructive if interrupted. Please backup your data.</string>
-    <string name="resize_dialog_message">Resizing the sparse image for \"%1$s\". Increasing size is safer than shrinking. Please backup your data.</string>
+    <string name="migrate_dialog_message">Migrating \"%1$s\" to a sparse image will create a dedicated ext4 filesystem. This operation is destructive if interrupted. Please back up your data.</string>
+    <string name="resize_dialog_message">This resizes the sparse image for \"%1$s\". Increasing size is safer than shrinking. Please back up your data.</string>
     <string name="help_card_title">New to Droidspaces?</string>
     <string name="help_card_summary">Set up your first Linux container</string>
     <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
@@ -806,7 +806,7 @@
     <string name="privileged_shared_desc">Enable MS_SHARED mount propagation to the host.</string>
     <string name="privileged_full_desc">Enable all privileged flags at once.</string>
     <string name="privileged_warning_title">Dangerous territory</string>
-    <string name="privileged_disclaimer">By enabling these options, you are compromising your device security. We are not responsible for any data loss, bricked devices, or weird bugs. Do not report issues occurred while using these modes.</string>
+    <string name="privileged_disclaimer">By enabling these options, you are compromising your device security. We are not responsible for any data loss, bricked devices, or weird bugs. Do not report issues that occur while using these modes.</string>
     <string name="privileged_confirm_instruction">Type \"I WON\'T REPORT ANY BUGS\" exactly in capitals to confirm:</string>
     <string name="i_understand_caps">I WON\'T REPORT ANY BUGS</string>
     <string name="reboot_recommended">Reboot recommended to apply SELinux rules and start the daemon on boot.</string>
