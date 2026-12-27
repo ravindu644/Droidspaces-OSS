@@ -83,7 +83,7 @@ import com.droidspaces.app.R
 import com.droidspaces.app.service.AssetDownloadState
 import com.droidspaces.app.service.RootfsDownloadService
 import com.droidspaces.app.ui.theme.MonoSmall
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.viewmodel.RepoUiState
 import com.droidspaces.app.ui.viewmodel.RootfsRepoViewModel
 import com.droidspaces.app.util.IconUtils
@@ -163,7 +163,15 @@ fun RootfsRepoSheet(
         footer = null,
         fillFraction = 1f
     ) {
-        RepoBody(vm, download, onInstall)
+        LoadingContent(
+            vm.uiState.let { it !is RepoUiState.Error && it.assets.isEmpty() },
+            Modifier.weight(1f),
+            stringResource(R.string.fetching_distros),
+            // Without a footer the sheet leaves the navigation bar to its content
+            Modifier.navigationBarsPadding()
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { RepoBody(vm, download, onInstall) }
+        }
     }
 
     if (showRepoManager) {
@@ -179,28 +187,27 @@ fun RootfsRepoSheet(
     }
 }
 
+/** The list stays while it is read again. */
+private val RepoUiState.assets: List<RootfsAsset>
+    get() = when (this) {
+        is RepoUiState.Success -> assets
+        is RepoUiState.Loading -> previousAssets
+        else -> emptyList()
+    }
+
 @Composable
 private fun ColumnScope.RepoBody(vm: RootfsRepoViewModel, onDownload: (RootfsAsset) -> Unit, onInstall: (Uri) -> Unit) {
     val state = vm.uiState
-    // The list stays while it is read again
-    val assets = when (state) {
-        is RepoUiState.Success -> state.assets
-        is RepoUiState.Loading -> state.previousAssets
-        else -> emptyList()
-    }
+    val assets = state.assets
     if (assets.isEmpty()) {
-        // Without a footer the sheet leaves the navigation bar to its content
-        Box(Modifier.weight(1f).navigationBarsPadding()) {
-            if (state is RepoUiState.Error) {
-                EmptyState(
-                    icon = Icons.Outlined.CloudOff,
-                    title = stringResource(R.string.repo_failed_to_load),
-                    description = state.message,
-                    onRetry = { vm.load() }
-                )
-            } else {
-                FullScreenLoading(message = stringResource(R.string.fetching_distros))
-            }
+        if (state is RepoUiState.Error) {
+            EmptyState(
+                icon = Icons.Outlined.CloudOff,
+                title = stringResource(R.string.repo_failed_to_load),
+                description = state.message,
+                modifier = Modifier.weight(1f).navigationBarsPadding(),
+                onRetry = { vm.load() }
+            )
         }
         return
     }

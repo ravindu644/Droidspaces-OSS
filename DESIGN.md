@@ -727,6 +727,7 @@ springs. The one timing the scheme lacks is the log button's blink, `AnimationUt
 | Welcome pages | The page follows the swipe, and the shape behind the icon stays in place and morphs from page to page |
 | Usage bars | Ease to each new reading. The numbers beside them just change |
 | A value arrives | It fades in where it was waited for. An address that needs a second line opens the row to it instead of jumping there |
+| A page has its first answer | The loading indicator fades over into the page, cards and all. The cards do not fly in |
 | A row that is only sometimes there, like Anland desktop | It opens and closes like a card of a list |
 | The add button | The plus turns into a cross and its items fade in from just below |
 
@@ -760,7 +761,7 @@ Four signs, each with one job, so a person learns them once:
   keeps Google's own timing, and stands still with animations off.
 - **Refresh never empties a list.** The list stays, stays usable, and the loading indicator stands
   in the refresh button's place.
-  `FullScreenLoading` is for the first load only.
+  `LoadingContent` is for the first load only.
 - **One reading, one indicator.** A page keeps its shape from the first frame: every label stands,
   and the values that are not there yet leave their places free. The indicator stands once for all of
   them, in the line under the container's name, and all of them fade in together. A place has its own

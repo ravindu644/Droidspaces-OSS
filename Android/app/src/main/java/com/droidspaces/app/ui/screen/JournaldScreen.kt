@@ -29,7 +29,7 @@ import com.droidspaces.app.ui.component.DsTopBar
 import com.droidspaces.app.ui.component.ErrorState
 import com.droidspaces.app.ui.component.TerminalConsole
 import com.droidspaces.app.ui.component.screenGutter
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.viewmodel.JournaldState
 import com.droidspaces.app.ui.viewmodel.JournaldViewModel
 
@@ -75,15 +75,17 @@ fun JournaldScreen(
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (state) {
-                is JournaldState.Loading -> FullScreenLoading(message = stringResource(R.string.fetching_logs))
-                is JournaldState.Error -> ErrorState(
-                    title = stringResource(R.string.journal_load_error_title),
-                    description = stringResource(R.string.journal_load_error_message),
-                    onRetry = { viewModel.loadLogs(containerName, unitName) }
-                )
-                // A fresh log per answer, so each opens at its last line
-                is JournaldState.Ready -> key(state.logs) { JournaldContent(state.logs) }
+            LoadingContent(state is JournaldState.Loading, message = stringResource(R.string.fetching_logs)) {
+                when (state) {
+                    is JournaldState.Loading -> {}
+                    is JournaldState.Error -> ErrorState(
+                        title = stringResource(R.string.journal_load_error_title),
+                        description = stringResource(R.string.journal_load_error_message),
+                        onRetry = { viewModel.loadLogs(containerName, unitName) }
+                    )
+                    // A fresh log per answer, so each opens at its last line
+                    is JournaldState.Ready -> key(state.logs) { JournaldContent(state.logs) }
+                }
             }
         }
     }

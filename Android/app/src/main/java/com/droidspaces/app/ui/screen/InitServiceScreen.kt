@@ -50,7 +50,7 @@ import com.droidspaces.app.ui.component.iconButtonInset
 import com.droidspaces.app.ui.component.screenGutter
 import com.droidspaces.app.ui.theme.MonoMedium
 import com.droidspaces.app.ui.util.ErrorLogsDialog
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.ProgressDialog
 import com.droidspaces.app.ui.util.rememberClearFocus
 import com.droidspaces.app.ui.util.showError
@@ -175,18 +175,20 @@ fun InitServiceScreen(
         snackbarHost = { DsSnackbarHost(snackbarHostState) }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (screenState) {
-                is InitScreenState.Loading -> FullScreenLoading(message = stringResource(R.string.fetching_services))
-                is InitScreenState.NotAvailable -> ErrorState(
-                    title = stringResource(R.string.init_system_not_available),
-                    description = stringResource(R.string.init_system_not_available_desc)
-                )
-                is InitScreenState.NoAnswer -> ErrorState(
-                    title = stringResource(R.string.no_answer),
-                    description = stringResource(R.string.no_answer_description, containerName),
-                    onRetry = { scope.launch { reload() } }
-                )
-                is InitScreenState.Ready -> ServiceList(screenState.rows, filters, viewModel, unitPages, ::execute)
+            LoadingContent(screenState is InitScreenState.Loading, message = stringResource(R.string.fetching_services)) {
+                when (screenState) {
+                    is InitScreenState.Loading -> {}
+                    is InitScreenState.NotAvailable -> ErrorState(
+                        title = stringResource(R.string.init_system_not_available),
+                        description = stringResource(R.string.init_system_not_available_desc)
+                    )
+                    is InitScreenState.NoAnswer -> ErrorState(
+                        title = stringResource(R.string.no_answer),
+                        description = stringResource(R.string.no_answer_description, containerName),
+                        onRetry = { scope.launch { reload() } }
+                    )
+                    is InitScreenState.Ready -> ServiceList(screenState.rows, filters, viewModel, unitPages, ::execute)
+                }
             }
         }
     }

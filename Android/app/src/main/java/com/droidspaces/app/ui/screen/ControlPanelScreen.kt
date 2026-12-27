@@ -35,7 +35,7 @@ import com.droidspaces.app.ui.component.KernelUnsupportedState
 import com.droidspaces.app.ui.component.RootUnavailableState
 import com.droidspaces.app.ui.component.RunningContainerCard
 import com.droidspaces.app.ui.util.AnimatedListEntry
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
@@ -69,7 +69,7 @@ fun ControlPanelScreen(
     val systemStatsViewModel: SystemStatsViewModel = viewModel()
 
     val runningContainers = containerViewModel.containerList.filter { it.isRunning }
-    val entries = rememberAnimatedEntries(runningContainers) { it.name }
+    val entries = rememberAnimatedEntries(runningContainers, containerViewModel.isFirstLoad) { it.name }
 
     // Starts over whenever another set of containers runs, and stops while nobody looks
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -91,29 +91,31 @@ fun ControlPanelScreen(
     Box(Modifier.fillMaxSize()) {
         // The bar floats over the page, so what is centred is centred in what is left
         val page = Modifier.padding(bottom = bottomBarInset)
-        when {
-            !isRootAvailable -> RootUnavailableState(page)
-            !isBackendAvailable -> ErrorState(modifier = page)
-            !isKernelSupported -> KernelUnsupportedState(page)
-            // The saved list a new start shows does not know what runs
-            entries.isEmpty() && containerViewModel.isFirstLoad -> FullScreenLoading(modifier = page)
-            entries.isEmpty() -> EmptyState(
-                icon = Icons.Outlined.Dashboard,
-                title = stringResource(R.string.no_containers_running),
-                description = stringResource(R.string.start_container_first),
-                modifier = page
-            )
-            else -> LazyColumn(
-                Modifier.fillMaxSize(),
-                state = listState,
-                contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + 4.dp)
-            ) {
-                items(entries, key = { it.key }) { entry ->
-                    val name = entry.item.name
-                    // A reading comes every two seconds, and only the card it is about draws again
-                    val live by remember(name) { derivedStateOf { ContainerOSInfoManager.live[name] } }
-                    AnimatedListEntry(entry) {
-                        RunningContainerCard(name, live, live == null && !ContainerOSInfoManager.noAnswer, onNavigateToContainerDetails, onNavigateToTerminal, openAnland)
+        val usable = isRootAvailable && isBackendAvailable && isKernelSupported
+        // The saved list a new start shows does not know what runs
+        LoadingContent(usable && entries.isEmpty() && containerViewModel.isFirstLoad, indicatorModifier = page) {
+            when {
+                !isRootAvailable -> RootUnavailableState(page)
+                !isBackendAvailable -> ErrorState(modifier = page)
+                !isKernelSupported -> KernelUnsupportedState(page)
+                entries.isEmpty() -> EmptyState(
+                    icon = Icons.Outlined.Dashboard,
+                    title = stringResource(R.string.no_containers_running),
+                    description = stringResource(R.string.start_container_first),
+                    modifier = page
+                )
+                else -> LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + 4.dp)
+                ) {
+                    items(entries, key = { it.key }) { entry ->
+                        val name = entry.item.name
+                        // A reading comes every two seconds, and only the card it is about draws again
+                        val live by remember(name) { derivedStateOf { ContainerOSInfoManager.live[name] } }
+                        AnimatedListEntry(entry) {
+                            RunningContainerCard(name, live, live == null && !ContainerOSInfoManager.noAnswer, onNavigateToContainerDetails, onNavigateToTerminal, openAnland)
+                        }
                     }
                 }
             }

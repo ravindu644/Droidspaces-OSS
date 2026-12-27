@@ -18,7 +18,7 @@ import com.droidspaces.app.ui.component.DsSnackbarHost
 import com.droidspaces.app.ui.component.DsTopBar
 import com.droidspaces.app.ui.component.screenGutter
 import com.droidspaces.app.ui.theme.MonoMedium
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.ProgressDialog
 import com.droidspaces.app.ui.util.showError
 import com.droidspaces.app.ui.util.showSuccess
@@ -122,9 +122,7 @@ fun OverrideEditorScreen(
     ) { padding ->
         // The keyboard takes its room from the field, so the line being typed stays in view
         Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize()) {
-            if (isLoading) {
-                FullScreenLoading()
-            } else {
+            LoadingContent(isLoading) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },

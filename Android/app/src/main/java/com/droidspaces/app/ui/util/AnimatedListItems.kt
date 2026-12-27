@@ -28,26 +28,27 @@ class AnimatedEntry<T>(val key: Any, item: T, visible: Boolean) {
  * placement spec also animates every card pushed by a neighbour's size change, so the
  * cards below an opening drawer chase its edge and overlap it.
  *
- * Cards present on the first composition start shown, so nothing animates on launch.
+ * Cards present on the first composition start shown, so nothing animates on launch. While the page
+ * is still [loading] that moment is yet to come.
  */
 @Composable
-fun <T> rememberAnimatedEntries(items: List<T>, key: (T) -> Any): List<AnimatedEntry<T>> {
+fun <T> rememberAnimatedEntries(items: List<T>, loading: Boolean = false, key: (T) -> Any): List<AnimatedEntry<T>> {
     val holder = remember { EntryHolder<T>() }
-    return holder.update(items, key)
+    return holder.update(items, loading, key)
 }
 
 private class EntryHolder<T> {
     private var entries: List<AnimatedEntry<T>> = emptyList()
     private var first = true
 
-    fun update(items: List<T>, key: (T) -> Any): List<AnimatedEntry<T>> {
+    fun update(items: List<T>, loading: Boolean, key: (T) -> Any): List<AnimatedEntry<T>> {
         val old = entries.associateBy { it.key }
         val merged = items.mapTo(mutableListOf()) { item ->
             val k = key(item)
             old[k]?.also { it.item = item; it.state.targetState = true }
                 ?: AnimatedEntry(k, item, visible = first)
         }
-        first = false
+        first = first && loading
         val live = merged.mapTo(HashSet()) { it.key }
 
         // A removed card stays right after whatever preceded it, until its exit ends.

@@ -1,5 +1,6 @@
 package com.droidspaces.app.ui.util
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,23 @@ fun LoadingIndicator(
         modifier = modifier.size(size.size),
         color = color ?: MaterialTheme.colorScheme.primary
     )
+}
+
+/**
+ * A page that waits for its first answer: [FullScreenLoading], which fades over into [content]. The
+ * content also draws while it fades out for a second try, so it draws nothing for "loading" itself.
+ */
+@Composable
+fun LoadingContent(
+    loading: Boolean,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    indicatorModifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Crossfade(loading, modifier, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "loading") {
+        if (it) FullScreenLoading(message, indicatorModifier) else content()
+    }
 }
 
 /**

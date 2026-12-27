@@ -38,6 +38,7 @@ import com.droidspaces.app.service.LongOperation
 import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.service.OperationPhase
 import com.droidspaces.app.ui.component.rememberOperationNotificationGate
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.RootChecker
 import com.droidspaces.app.util.RootStatus
@@ -71,7 +72,6 @@ import com.droidspaces.app.ui.viewmodel.ContainerInstallationViewModel
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
 import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.FilePickerUtils
-import com.droidspaces.app.ui.util.FullScreenLoading
 import com.droidspaces.app.R
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -489,15 +489,15 @@ fun DroidspacesNavigation(
 
             // ContainerNameScreen only reads its initial values once, so hold it until
             // the archive has been checked for settings to prefill.
-            if (viewModel.readingRecommendation) {
-                FullScreenLoading(context.getString(R.string.rootfs_config_loading))
-            } else if (viewModel.recommendationLoaded) {
-                RecommendedConfigScreen(
-                    onNext = { navController.navigate(Screen.ContainerNameAfterNote.route) },
-                    onClose = { navController.back() }
-                )
-            } else {
-                namePage(viewModel, true)
+            LoadingContent(viewModel.readingRecommendation, message = context.getString(R.string.rootfs_config_loading)) {
+                if (viewModel.recommendationLoaded) {
+                    RecommendedConfigScreen(
+                        onNext = { navController.navigate(Screen.ContainerNameAfterNote.route) },
+                        onClose = { navController.back() }
+                    )
+                } else {
+                    namePage(viewModel, true)
+                }
             }
         }
 
@@ -569,12 +569,10 @@ fun DroidspacesNavigation(
                 }
 
                 // Show loading while extracting filename
-                if (tarballName == null) {
-                    FullScreenLoading()
-                } else {
+                LoadingContent(tarballName == null) {
                     InstallationSummaryScreen(
                         config = config,
-                        tarballName = tarballName!!,
+                        tarballName = tarballName.orEmpty(),
                         onInstall = {
                             operationGate { LongOperationService.start(ctx, LongOperation.Install(config, tarballUri)) }
                         },
@@ -621,9 +619,7 @@ fun DroidspacesNavigation(
                 isLoading = false
             }
 
-            if (isLoading) {
-                FullScreenLoading()
-            } else {
+            LoadingContent(isLoading) {
                 containerInfo?.let { container ->
                     EditContainerScreen(
                         container = container,

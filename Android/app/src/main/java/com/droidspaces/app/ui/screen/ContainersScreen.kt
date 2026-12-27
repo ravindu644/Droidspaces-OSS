@@ -88,7 +88,7 @@ import com.droidspaces.app.ui.component.RootfsRepoSheet
 import com.droidspaces.app.ui.component.rememberContainerFactIcons
 import com.droidspaces.app.ui.theme.DsIcons
 import com.droidspaces.app.ui.util.AnimatedListEntry
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.ProgressDialog
 import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
@@ -185,34 +185,35 @@ fun ContainersScreen(
     }
 
     // Removed cards stay here until they finish leaving, so the empty state waits for them.
-    val entries = rememberAnimatedEntries(containerViewModel.containerList) { it.name }
+    val entries = rememberAnimatedEntries(containerViewModel.containerList, containerViewModel.isFirstLoad) { it.name }
 
     Box(Modifier.fillMaxSize()) {
         // The bar floats over the page, so what is centred is centred in what is left
         val page = Modifier.padding(bottom = bottomBarInset)
         val usable = isRootAvailable && isBackendAvailable && isKernelSupported
-        when {
-            !isRootAvailable -> RootUnavailableState(page)
-            !isBackendAvailable -> ErrorState(modifier = page)
-            !isKernelSupported -> KernelUnsupportedState(page)
-            entries.isEmpty() && containerViewModel.isFirstLoad -> FullScreenLoading(modifier = page)
-            entries.isEmpty() -> EmptyState(
-                icon = DsIcons.Logo,
-                title = stringResource(R.string.no_containers_installed),
-                description = stringResource(R.string.install_container_description),
-                modifier = page
-            )
-            else -> LazyColumn(
-                Modifier.fillMaxSize(),
-                state = listState,
-                // The last card can be scrolled clear of the add button
-                contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + AddButtonSpace)
-            ) {
-                items(entries, key = { it.key }) { entry ->
-                    val container = entry.item
-                    // Only the card an action is about draws again when it begins and ends
-                    val last by remember(container.name) { derivedStateOf { opsViewModel.actions[container.name] } }
-                    AnimatedListEntry(entry) { ContainerCard(container, containerViewModel.isFirstLoad, last, cardActions, factIcons) }
+        LoadingContent(usable && entries.isEmpty() && containerViewModel.isFirstLoad, indicatorModifier = page) {
+            when {
+                !isRootAvailable -> RootUnavailableState(page)
+                !isBackendAvailable -> ErrorState(modifier = page)
+                !isKernelSupported -> KernelUnsupportedState(page)
+                entries.isEmpty() -> EmptyState(
+                    icon = DsIcons.Logo,
+                    title = stringResource(R.string.no_containers_installed),
+                    description = stringResource(R.string.install_container_description),
+                    modifier = page
+                )
+                else -> LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = listState,
+                    // The last card can be scrolled clear of the add button
+                    contentPadding = PaddingValues(top = 8.dp, bottom = bottomBarInset + AddButtonSpace)
+                ) {
+                    items(entries, key = { it.key }) { entry ->
+                        val container = entry.item
+                        // Only the card an action is about draws again when it begins and ends
+                        val last by remember(container.name) { derivedStateOf { opsViewModel.actions[container.name] } }
+                        AnimatedListEntry(entry) { ContainerCard(container, containerViewModel.isFirstLoad, last, cardActions, factIcons) }
+                    }
                 }
             }
         }

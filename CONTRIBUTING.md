@@ -373,7 +373,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `screenGutter()`, `rowInset()`, `iconButtonInset()`, `isCompactWidth()`, `isShortHeight()` | `ui/component/SettingsGroup.kt` | Margins and layout switches for narrow and short windows. See DESIGN.md "Small screens" |
 | `Modifier.scrollbar(state, beside)` + `DialogListHeight` | `ui/component/Scrollbar.kt` | A list that scrolls inside a dialog, a sheet or a menu |
 | `rememberCodeScrollState()` | `ui/component/Scrollbar.kt` | Code that scrolls sideways. It opens at the start of its lines, also in Arabic and Persian |
-| `rememberAnimatedEntries(items, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go, or a row that is only sometimes in its group |
+| `rememberAnimatedEntries(items, loading, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go, or a row that is only sometimes in its group |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | Any slider. Never restyle a raw `Slider` at the call site |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | A setting that is on or off |
 | `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
@@ -389,7 +389,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `DistroIcon(icon, state, ring)` + `DistroIconState` | `ui/component/DistroIcon.kt` | A container's icon, which is also its status. Never a status dot or a pill, and always with the word beside it |
 | `UsageMeter(label, value, fraction, stacked, live)` | `ui/component/UsageMeter.kt` | How much of something is in use: CPU, RAM, disk |
 | `LoadingIndicator(size, modifier, color)` + `LoadingSize` | `ui/util/LoadingIndicator.kt` | Inline spinners. Pick a `LoadingSize`, never a raw `.size(n.dp)` |
-| `FullScreenLoading(message)` | `ui/util/LoadingIndicator.kt` | Whole screen loading state |
+| `LoadingContent(loading, message) { }` | `ui/util/LoadingIndicator.kt` | A page that waits for its first answer. The loading indicator fades over into the content. `FullScreenLoading` is the indicator alone |
 | `LoadingIndicator`, `MaterialShapes` | `androidx.compose.material3` | The Expressive indicator and shapes come from the library; `ui/util/LoadingIndicator.kt` only wraps the sizes, and `MorphShape` in `ui/component/` is a shape part way between two of them |
 | `TerminalConsole(logs, modifier)` | `ui/component/TerminalConsole.kt` | A log on a page or in a sheet. It scrolls by itself, so `modifier` has to bound its height |
 

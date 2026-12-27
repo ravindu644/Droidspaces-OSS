@@ -32,7 +32,7 @@ import com.droidspaces.app.ui.component.screenGutter
 import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.ui.theme.MonoMedium
 import com.droidspaces.app.ui.theme.MonoSmall
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.util.ContainerSystemdManager
 import com.droidspaces.app.util.ResourceLimits
 import kotlinx.coroutines.launch
@@ -115,14 +115,16 @@ fun UnitDetailScreen(
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (val s = state) {
-                is UnitDetailState.Loading -> FullScreenLoading(message = stringResource(R.string.reading_unit))
-                is UnitDetailState.Error -> ErrorState(
-                    title = stringResource(R.string.unit_detail_load_error_title),
-                    description = stringResource(R.string.unit_detail_load_error_message),
-                    onRetry = { scope.launch { load() } }
-                )
-                is UnitDetailState.Ready -> UnitDetailContent(s.inspection)
+            LoadingContent(state is UnitDetailState.Loading, message = stringResource(R.string.reading_unit)) {
+                when (val s = state) {
+                    is UnitDetailState.Loading -> {}
+                    is UnitDetailState.Error -> ErrorState(
+                        title = stringResource(R.string.unit_detail_load_error_title),
+                        description = stringResource(R.string.unit_detail_load_error_message),
+                        onRetry = { scope.launch { load() } }
+                    )
+                    is UnitDetailState.Ready -> UnitDetailContent(s.inspection)
+                }
             }
         }
     }
