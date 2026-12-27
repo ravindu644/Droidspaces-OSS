@@ -1,4 +1,4 @@
-"""Whether a job on a container waits for another one, with a made-up job that only sleeps."""
+"""What a job on a container does about another one that runs, with a made-up job that only sleeps."""
 
 import re
 import subprocess
@@ -34,6 +34,7 @@ class JobCheck(unittest.TestCase):
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.addCleanup(job.communicate, "\n")
         self.assertEqual(job.stdout.readline(), "up\n")
+        return job.pid
 
     def goes_on(self, name):
         out = subprocess.run(["sh", self.scripts / "next.sh", name], capture_output=True, text=True).stdout
@@ -61,6 +62,18 @@ class JobCheck(unittest.TestCase):
                 self.running(script.name, *["x"] * (int(place[1]) - 1), name)
                 self.assertFalse(self.goes_on(name))
         self.assertGreaterEqual(found, 6)
+
+    def test_tidying_leaves_the_scratch_file_of_a_running_job(self):
+        (self.scripts / "tidy_container.sh").write_text((ASSETS / "tidy_container.sh").read_text())
+        gone = subprocess.Popen(["true"])
+        gone.wait()
+        kept, left = [
+            {self.scripts / f"export_container.sh.{pid}.out{end}" for end in ("", ".new")}
+            for pid in (self.running("export_container.sh", "web"), gone.pid)]
+        for file in kept | left:
+            file.write_text("rootfs_path=/x\n")
+        subprocess.run(["sh", self.scripts / "tidy_container.sh", "db"], check=True, capture_output=True)
+        self.assertEqual(set(self.scripts.glob("*.out*")), kept)
 
 
 if __name__ == "__main__":
