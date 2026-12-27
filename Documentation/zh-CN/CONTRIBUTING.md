@@ -16,6 +16,14 @@ Droidspaces 运行在两种截然不同的平台上：Android（硬件范围从�
 它，代价是删掉 1,550 行代码，以及修复一整类主机 root 命令注入漏洞。下面的
 [复用清单](#复用清单)存在的意义，就是让你永远不必猜测某个东西是否已经存在。
 
+## 非目标
+
+**让 Droidspaces 躲过 root 检测或完整性检测，不在本项目范围内。** 这包括 Momo、Native Test、
+Duck Detector 和 Play Integrity 等，以及它们查找的每一种痕迹：`mountinfo` 中的挂载、抽象
+套接字、`/dev/pts` 节点、网络接口、进程名。Droidspaces 是容器运行时，LXC 和 Docker 同样不会
+隐藏自己。提出这类要求的 issue 和 pull request 会被直接关闭，不作讨论。如果你需要它，请放在
+你自己的 fork 里维护。
+
 ## 平台范围
 
 Droidspaces 核心必须同时在 Android 和 Linux 上正确工作。这两个环境不可互换，必须作为独立
@@ -106,15 +114,20 @@ make format            # 用仓库的 .clang-format 对 src/ 执行 clang-format
 make clean
 ```
 
-不带目标的 `make` 只会打印帮助，不会构建任何东西。`make native` 需要 musl 工具链；如果
-缺失，按错误提示运行 `scripts/install-musl.sh <架构>`。
+不带目标的 `make` 只会打印帮助，不会构建任何东西。所有构建都在 amd64 的 Debian 13 上运行，
+实体机或容器都可以：`sudo scripts/debian-musl-cross.sh` 会用 Debian 自己的软件包为每个架构装好
+musl 交叉编译器，CI 和 F-Droid 也是这样获取的。其他发行版没有为手机架构打包 musl，所以在那些
+系统上，请在 Debian 13 容器里构建。
+[`debian-container`](https://github.com/ravindu644/Droidspaces-OSS/releases?q=debian-container)
+这个 release 就是一个这样的容器，每周根据 `container/Debian-13-build.Dockerfile` 重新构建：它是一个
+Droidspaces rootfs，带有工具链、JDK、Android SDK 和预热好的 gradle 缓存，用其中的 `debian`
+用户就能构建后端和 App。`container/build.sh` 可以在本地生成同样的 tarball。
 
 构建是增量的：改一个头文件只会重新编译包含它的目标文件，未改动的架构则什么都不做，所以
 `make native` 之后再 `make aarch64` 只会完整构建一次，之后不再重复。目标文件放在
-`output/.obj/<架构>` 下。编译器或 `CFLAGS` 的变化不会被跟踪，改了这些请先 `make clean`。
+`output/.obj/<arch>` 下。编译器或 `CFLAGS` 的变化不会被跟踪，改了这些请先 `make clean`。
 
-常用选项：`V=1` 显示完整编译命令行，`NO_STRIP=1` 保留符号，`MUSL_CROSS=dir` 指定存放
-`<triplet>-gcc` 的目录。
+常用选项：`V=1` 显示完整编译命令行，`NO_STRIP=1` 保留符号。
 
 构建启用了 `-Wall -Wextra -Wpedantic -Werror`，以及格式化、变量遮蔽和截断相关的警告。一个
 警告就是一次构建失败，而不是一条评审意见。
@@ -134,18 +147,34 @@ make clean
 ```
 
 请使用脚本，而不要直接调用 gradle。APK 构建会为四个手机架构运行 `make`，并把
-`output/droidspaces-<架构>` 作为生成的资源打包，所以它需要 musl 工具链，也永远不会读取你
-手动复制的二进制。
+`output/droidspaces-<arch>` 和 `output/busybox-<arch>` 作为生成的资源打包，所以它和后端构建
+一样在 Debian 13 上运行，也永远不会读取你手动复制的二进制。它还需要 JDK 和 Android SDK：CI 用的是
+Debian 的 `openjdk-21-jdk-headless` 和 `sdkmanager`。BusyBox 通过 `make busybox-<arch>` 从
+`external/busybox` 子模块构建，所以克隆之后请运行一次 `git submodule update --init`。
 
 ### CI
 
 `.github/workflows/ci.yml` 会在每次 push 和 pull request 时执行 `make all-tarball`、
-`scripts/mkdeb.sh` 以及 gradle release 构建。它**不会**检查代码格式，所以运行 `make format`
-是你的责任。
+`scripts/mkdeb.sh` 以及 gradle release 构建，然后针对 x86_64 构建运行 `make test`。构建在
+Debian 13 容器中进行，使用 `scripts/debian-musl-cross.sh`、Debian 的 JDK 21 和 `sdkmanager`，
+这正是 F-Droid 重新构建发布版本时所用的环境，所以请保持不变：换成其他来源的工具链，F-Droid 的
+APK 就会和我们的不一致。它**不会**检查代码格式，所以运行 `make format` 是你的责任。
 
 发布就是打一个标签：`make bump NEW=x.y.z`，提交，然后推送标签 `vx.y.z`。CI 会拒绝与
 `DS_VERSION` 不一致的标签，并发布 APK、tarball、Debian 包和 `SHA256SUMS` 文件，附带自上一个
 标签以来每个提交的更新日志。
+
+发布公告用的 Telegram 海报由
+`python3 scripts/release-post/release_post.py --theme <palette> --style <style>` 渲染到
+`output/release-post/`，可选用 App 的任意一个 `ThemePalette`，以及三种样式（`cookies`、`rack`、
+`shapes`），两个参数都可以传 `all`。它从代码树中读取版本号、标志、字体和调色板，所以两次发布
+之间无需修改。海报里的手机是 `screen.html`，也就是用 HTML 重画的 **主页** 标签页：App 里的这个
+标签页改了，那里也要跟着改。
+
+`python3 scripts/readme-hero/readme_hero.py` 会重新绘制 README 的中英文头图，以及网站的链接预览图
+（`output/readme-hero/og-image.png`，在网站上的位置是 `assets/images/og-image.png`）。它从
+`README.md` 读取二进制大小，所以这个数字变了就要重新运行；图中的终端截图过时了，则带上 `--shot`
+运行。
 
 ## 代码风格
 
@@ -184,8 +213,8 @@ install_policy_rules(cfg);
 ### C 语言约定
 
 - 使用 C89 块注释（`/* ... */`）。`src/` 中没有 `//` 注释。
-- 默认 `static`。只有当函数的原型被加进头文件时，才去掉 `static`：`src/include/` 下
-  该目录的公开头文件 `<folder>/<folder>.h`，放在定义它的那个文件的 `/* file.c */` 标签下；
+- 默认 `static`。只有当函数的原型被加进头文件时，才去掉 `static`：该目录的公开头文件
+  `src/include/<folder>/<folder>.h`，放在定义它的那个文件的 `/* file.c */` 标签下；
   如果只有同一目录的文件调用，就放进与源文件同目录的 `internal.h`（`src/<folder>/internal.h`）。
 - 新的常量或类型放进拥有它的那个目录的头文件（`net/net.h`；`struct ds_config` 及其内嵌的
   类型放在 `config/config.h`），即使其他目录也会用到。
@@ -246,7 +275,7 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `ContainerInfo.toConfigState()` / `.withConfig(state)` | `util/ContainerConfigState.kt` | 用容器数据预填表单，或把编辑结果写回去 |
 | `InitServiceScreen(containerName, titleRes, isAvailable, fetchRows, filters, ...)` | `ui/screen/InitServiceScreen.kt` | 支持一个新的 init 系统。提供这几个 lambda 即可，不要另写界面。`unitPages` 用于 systemd 针对单个单元的页面 |
 | `InitServiceRow`、`ServiceAction`、`InitServiceFilterChip`、`StateWord`、`UnitPages` | `ui/screen/InitServiceScreen.kt` | 把某个 manager 的服务列表映射进共享界面。每个动作自带文案，筛选计数与筛选用的是同一个判断函数，因此不会出现偏差 |
-| `NetworkModePage(...)` | `ui/component/NetworkModePage.kt` | 网络模式列表以及每种模式的设置（NAT、网关、macvlan）。某个模式的设置加在这里 |
+| `NetworkModePage(...)` | `ui/component/NetworkModePage.kt` | 网络模式列表以及每种模式的设置（NAT、网关、macvlan）。某个模式的设置加在这里。同一文件中的 `netModeLabel(mode)` 给出模式的名称 |
 | `UpstreamPickerSheet`、`HostInterfaceSheet`、`GatewayLanSheet`、`AddPortForwardSheet` | `ui/component/NetworkSheets.kt` | 向网络页面的各个列表中添加条目，以及设置网关的 LAN |
 | `EnvironmentVariablesPage`、`PrivilegedModePage`、`BindMountsPage`、`CorePinPage` | `ui/component/` | 持有草稿的配置子页面 |
 | `ConfigPageScaffold(title, onBack, bottomBar, scrollable, ...) { }` | `ui/component/ContainerConfigHost.kt` | 向导的一步，或没有草稿的配置子页面：顶栏、内容与底栏 |
@@ -288,12 +317,12 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `SaveActionBottomBar(isSaved, isSaving, canSave, onSave, ...)` | `ui/component/SaveActionBottomBar.kt` | 带"保存 / 保存中 / 已保存 / 保存失败"状态的保存底栏 |
 | `DsTonalButton(label, onClick, modifier, icon, enabled, neutral)` | `ui/component/DsButton.kt` | 页面上任何次要按钮：添加、重试。`neutral` 用于可用但不推荐的操作，例如取消。`ButtonLabel(label, icon)` 是所有按钮的内部布局 |
 | `ConnectedButtons(options, selected, label, onSelect)` | `ui/component/ConnectedButtons.kt` | 从几个短词中选一个 |
-| `DsRefreshButton(contentDescription, onRefresh, ...)` | `ui/component/DsRefreshButton.kt` | 任何刷新图标按钮。`onRefresh` 运行期间它会旋转 |
-| `DsMenu(expanded, onDismiss, items, destructive, more)` + `DsMenuItem` | `ui/component/DsMenu.kt` | 任何菜单，包括三点菜单和用来选值的菜单。绝不要直接用 `DropdownMenu` |
+| `DsRefreshButton(contentDescription, onRefresh, ...)` | `ui/component/DsRefreshButton.kt` | 任何刷新图标按钮。`onRefresh` 运行期间，加载指示器会占据它的位置 |
+| `DsMenu(expanded, onDismiss, items, destructive, more, ...)` + `DsMenuItem` | `ui/component/DsMenu.kt` | 任何菜单，包括三点菜单和用来选值的菜单。空间放得下的操作它会全部显示；选值的菜单最多显示六个半条目，其余靠滚动。绝不要直接用 `DropdownMenu` |
 | `PullToRefreshWrapper(onRefresh) { ... }` | `ui/component/PullToRefreshWrapper.kt` | 任何下拉刷新的列表或标签页内容 |
 | `showSuccess/showError(snackbarHostState, message)` | `ui/util/SnackbarUtils.kt` | 所有 Snackbar，显示在 `DsSnackbarHost(hostState)` 里。不要直接调用 `showSnackbar` |
-| `Context.openUrl(url)`、`Context.copyText(label, text)` | `util/ContextUtils.kt` | 打开链接（没有浏览器时不会崩溃），以及复制到剪贴板并提示 |
-| `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | 申请 Android 权限，被拒绝后说明理由。终端会话用 `rememberSessionNotificationRequest()` |
+| `Context.openUrl(url)`、`Context.copyText(label, text)` | `util/ContextUtils.kt` | 打开链接（没有浏览器时不会崩溃），以及把文字放进剪贴板 |
+| `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | 申请 Android 权限，被拒绝后说明理由。终端会话用 `rememberSessionNotificationRequest()`。长时操作之前用 `rememberOperationNotificationGate()`，放在流程的第一步，没有这项权限就不会继续 |
 | `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | `ui/screen/ContainersScreen.kt` | 有不止一个悬浮操作的界面。照搬那段代码，绝不要堆叠多个 FAB。见 DESIGN.md "Add button" |
 | `SetupPage`、`SetupFrame`、`SetupHero`、`SetupBody`、`SetupActionBar` | `ui/component/SetupHero.kt` | 首次设置流程的页面，或外观与之相同的页面 |
 
@@ -303,11 +332,12 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | --- | --- | --- |
 | `SettingsGroup { }` + `GroupHeader(text)`、`GroupIntro(text)` | `ui/component/SettingsGroup.kt` | 页面上任何一组行，以及它的标题和两者之间的说明文字 |
 | `RowGroup { }` / `CappedRowGroup { }` | `ui/component/SettingsGroup.kt` | 对话框或底部弹窗里的分组。带上限的那个在 `ui/component/ListEntryCards.kt` 中，用于会变长、且下方还有输入框的列表 |
-| `Modifier.groupRow()` / `Modifier.groupRow(index, count)` | `ui/component/SettingsGroup.kt` | 自己构建的行的底面。第二种形式用于 `LazyColumn` 中的分组 |
+| `Modifier.groupRow()` / `Modifier.groupRow(index, count)`、`GroupGap` | `ui/component/SettingsGroup.kt` | 自己构建的行的底面，以及两行之间的间隙。第二种形式用于 `LazyColumn` 中的分组 |
 | `GroupRow(title, modifier, leading, supporting, error, trailing, ...)` | `ui/component/SettingsGroup.kt` | 所有行内部的布局。只有下面的行都不适用时才直接调用。`RowIcon(icon)` 是它的前置图标 |
 | `NavRow(title, onClick, icon, value, summary, error, external, ...)` | `ui/component/SettingsGroup.kt` | 分组中打开某个页面、并显示当前值的行。`external` 用于会离开应用的行 |
 | `RadioRow(title, description, selected, onClick, fontFamily, delete, ...)` | `ui/component/SettingsGroup.kt` | 单选列表的一个选项，页面和对话框中都用它 |
 | `ContainerTypeChoice(unprivileged, onPick, blocker, only)`、`ContainerTypeFacts(unprivileged, converting, current)` | `ui/component/ContainerTypeFacts.kt` | 容器类型单选组，以及每种类型的利弊说明。安装向导和转换页面都由它们组成 |
+| `LiveText(value, live, style, ...)` | `ui/component/SettingsGroup.kt` | 需要先读取才能显示的值：读到之前它的位置留空，或放加载指示器，读到后淡入。`old` 会把上次打开时留下的值调暗，直到重新读取。`GroupRow`、`NavRow`、`FactLine` 和 `UsageMeter` 也接受这两个参数，`FactRow` 接受 `live`，所以请优先用它们 |
 | `FactRow(icon, title, summary, mono)` | `ui/component/SettingsGroup.kt` | 分组中只陈述信息的行 |
 | `GroupBlock { }` + `FactLine(label, value, mono)` | `ui/component/SettingsGroup.kt` | 同一事物的多条信息，放在一个没有间隙的块里 |
 | `IconFact(icon, value, label)` | `ui/component/SettingsGroup.kt` | 图标旁边只放数值，多个一起放在 `FlowRow` 里，用于放不下标签的地方。`label` 给 TalkBack 用 |
@@ -318,13 +348,14 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `WarningBlock(meaning, text, title, ...)` + `BlockMeaning` | `ui/component/WarningBlock.kt` | 所有带颜色的提示框：信息、成功、注意、危险。值填错时应在输入框上报错，而不是用它 |
 | `screenGutter()`、`rowInset()`、`iconButtonInset()`、`isCompactWidth()`、`isShortHeight()` | `ui/component/SettingsGroup.kt` | 窄窗口和矮窗口下的边距与布局切换。见 DESIGN.md "Small screens" |
 | `Modifier.scrollbar(state, beside)` + `DialogListHeight` | `ui/component/Scrollbar.kt` | 在对话框、底部弹窗或菜单内滚动的列表 |
-| `rememberAnimatedEntries(items, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | 卡片会增减的 `LazyColumn` |
+| `rememberCodeScrollState()` | `ui/component/Scrollbar.kt` | 横向滚动的代码。打开时停在行首，在阿拉伯语和波斯语下也是如此 |
+| `rememberAnimatedEntries(items, loading, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | 卡片会增减的 `LazyColumn`，或只在某些时候才出现在分组里的行 |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | 任何滑块。绝不要在调用处给裸的 `Slider` 重新定样式 |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | 只有开和关的设置 |
-| `ContainerCard(container, last, actions)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | Containers 标签页上的一个容器。新增操作加进 `ContainerCardActions`，不要新增参数 |
-| `RunningContainerCard(name, live, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | Panel 上的一个运行中容器 |
-| `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`、`AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | Home 上的后端状态，以及它上方的应用更新 |
-| `SystemInfoCard(refreshTrigger)`、`LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | Home 上的设备信息，以及容器页面上的登录命令行 |
+| `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | **容器** 标签页上的一个容器。新增操作加进 `ContainerCardActions`，不要新增参数。`icons` 由 `rememberContainerFactIcons()` 创建，整个列表只创建一次 |
+| `RunningContainerCard(name, live, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | **面板** 上的一个运行中容器 |
+| `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`、`AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | **主页** 上的后端状态，以及它下方的应用更新 |
+| `SystemInfoCard(refreshTrigger)`、`LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | **主页** 上的设备信息，以及容器页面上的登录命令行 |
 | `EmptyState(icon, title, description, onRetry)`、`ErrorState`、`RootUnavailableState`、`KernelUnsupportedState` | `ui/component/EmptyState.kt` | 任何空列表、后端不可用、无 root，或后端无法运行的内核 |
 
 ### Android：状态与指示器
@@ -332,9 +363,9 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
 | `DistroIcon(icon, state, ring)` + `DistroIconState` | `ui/component/DistroIcon.kt` | 容器的图标，同时也是它的状态。绝不要用状态圆点或胶囊标签，旁边始终写出状态文字 |
-| `UsageMeter(label, value, fraction, stacked)` | `ui/component/UsageMeter.kt` | 某样东西用了多少：CPU、内存、磁盘 |
+| `UsageMeter(label, value, fraction, stacked, live)` | `ui/component/UsageMeter.kt` | 某样东西用了多少：CPU、内存、磁盘 |
 | `LoadingIndicator(size, modifier, color)` + `LoadingSize` | `ui/util/LoadingIndicator.kt` | 行内加载圈。选一个 `LoadingSize`，不要写裸的 `.size(n.dp)` |
-| `FullScreenLoading(message)` | `ui/util/LoadingIndicator.kt` | 全屏加载状态 |
+| `LoadingContent(loading, message) { }` | `ui/util/LoadingIndicator.kt` | 等待首次结果的页面。加载指示器会淡出并过渡到内容。`FullScreenLoading` 只有指示器本身 |
 | `LoadingIndicator`、`MaterialShapes` | `androidx.compose.material3` | Expressive 指示器和形状来自库本身；`ui/util/LoadingIndicator.kt` 只封装了尺寸，`ui/component/` 中的 `MorphShape` 是介于两个形状之间的形状 |
 | `TerminalConsole(logs, modifier)` | `ui/component/TerminalConsole.kt` | 页面或底部弹窗里的日志。它自己滚动，因此 `modifier` 必须限定高度 |
 
@@ -342,7 +373,7 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
-| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette, systemFont)` | `ui/theme/Theme.kt` | 唯一的主题根，在 `MainActivity` 中应用 |
+| `DroidspacesTheme(darkTheme, dynamicColor, amoledMode, themePalette, systemFont)` | `ui/theme/Theme.kt` | 主题，在 `MainActivity` 中应用，系统栏也只由它设置。深色页面会在里面再嵌套一层主题，`TerminalTheme` 就是这样做的，系统栏的图标会随之变化 |
 | `rememberThemeState()` + `ThemeState` | `ui/theme/ThemeStateHolder.kt` | 读取实时主题偏好 |
 | `ThemePalette` | `ui/theme/Color.kt` | 新增强调色方案。只在这里加 |
 | `MaterialTheme.colorScheme.*` | | 所有颜色。`ui/theme/Color.kt` 保存 `AMOLED_BLACK`、各调色板、警告色对以及 `ColorScheme.isDark` |
@@ -371,9 +402,9 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `ContainerCommandBuilder.buildStart/Stop/Restart/Show/CheckCommand(...)` | 同上 | 调用后端二进制。不要手工拼这些命令 |
 | `ContainerCommandBuilder.getConfigPath(container)` | 同上 | 容器配置文件的规范路径 |
 | `Root.read(cmd, timeoutMs)` | `util/RootExec.kt` | 不改变任何东西、但可能要等待的 root 命令：进入容器、询问守护进程，或触碰用户选择的路径。使用独立的 `su` 进程，超时即被终止，从不排队 |
-| `Root.change(cmd, timeoutMs, onLine)` | 同上 | 会改变东西的 root 命令。使用独立的 `su` 进程，按顺序一次执行一个，超时即被终止。带名字的超时值在该文件顶部 |
+| `Root.change(cmd, timeoutMs, container, onLine)` | 同上 | 会改变东西的 root 命令。使用独立的 `su` 进程，超时即被终止。对同一个 `container` 的改动按顺序一次执行一个，对主机的改动不指定容器，同样按顺序逐个执行。带名字的超时值在该文件顶部 |
 | `ContainerOperationExecutor.executeCommand(command, operation, logger, ...)` | `util/ContainerOperationExecutor.kt` | 输出需要逐行流入界面日志的后端命令 |
-| `ContainerScripts.run(context, script, args, output, log)` + `ScriptOutput` | `util/ContainerScripts.kt` | 对容器做的一整件工作。它在一个 shell 脚本里完成，失败时以一句明白的原因结束；`assets/operation.sh` 写明了这类脚本的承诺，并存放它们共用的部分：停止、写配置、稀疏镜像、清理 |
+| `ContainerScripts.run(context, container, script, args, output, log)` + `ScriptOutput` | `util/ContainerScripts.kt` | 对容器做的一整件工作。它在一个 shell 脚本里完成，失败时以一句明白的原因结束；`assets/operation.sh` 写明了这类脚本的承诺，并存放它们共用的部分：停止、写配置、稀疏镜像、清理 |
 | `ViewModelLogger(onLog)` | `util/ContainerLogger.kt` | `ContainerOperationExecutor` 接受的日志接收端 |
 | `ContainerViewModel.scan(showIndicator)` | `ui/viewmodel/ContainerViewModel.kt` | 与磁盘上的容器对账，然后重新读取列表 |
 | `Constants.getDroidspacesCommand()` | `util/Constants.kt` | 解析 PATH 中的二进制还是完整路径 |
@@ -388,9 +419,11 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
 | `ContainerInitManager.isSafeServiceName(name)` | `util/ContainerInitManager.kt` | 任何来自容器内部的服务名或单元名，在进入 shell 之前。失败即拒绝 |
-| `ValidationUtils.validateContainerName` / `isSafeContainerName` / `normalizeContainerName` | `util/ValidationUtils.kt` | 容器名。先归一化再校验，两者都失败即拒绝 |
+| `ContainerUsersManager.SAFE_USER` | `util/ContainerUsersManager.kt` | 任何来自容器内部的用户名，在进入 shell 之前。该对象给出的列表已经用它过滤过 |
+| `ValidationUtils.validateContainerName` / `isSafeContainerName` / `normalizeContainerName` | `util/ValidationUtils.kt` | 容器名。先归一化再校验。两个校验函数都是失败即拒绝 |
 | `ValidationUtils.validateHostname` / `sanitizeHostname` | 同上 | 主机名 |
 | `ValidationUtils.validateConfigValues(config)` | 同上 | 写配置之前。拒绝单行值中的控制字符 |
+| `ValidationUtils.validateConfig(selfName, state, installed, context)` + `ConfigErrors` | 同上 | 配置表单能否保存，不能的话原因是什么。每个"下一步"和"保存"都会询问它，所以新规则加在这里 |
 | `ValidationUtils.validateGatewayConfig(...)` + `GatewayErrors` | 同上 | 跨容器的网关冲突规则 |
 | `ValidationUtils.effGatewayNet/Iface/Bridge` | 同上 | 推导网关默认值。它们与 C 运行时保持一致，不要自己重新推导 |
 | `ValidationUtils.ifaceNameInput(input, wildcards)` | 同上 | 在用户输入时过滤网卡名。与 `ds_parse_iface_csv()` 和 IFNAMSIZ 保持一致 |
@@ -420,9 +453,10 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `SystemInfoManager` | `util/SystemInfoManager.kt` | 内核版本、架构、Android 版本、SELinux 状态、后端版本与模式。需要 shell 的几项带缓存 |
 | `HostCapabilities` | `util/HostCapabilities.kt` | 当前内核能做什么，来自一次 `droidspaces check`：该提供哪些选项，以及用 `coerce(config)` 修正要求过高的配置 |
 | `RootChecker` / `RootStatus` | `util/RootChecker.kt` | root 可用性 |
-| `StorageChecker.probe(path, unprivileged)` | `util/StorageChecker.kt` | 一个文件夹能存放什么（目录，还是只能放镜像），以及它的剩余空间 |
+| `StorageChecker.probe(context, path, unprivileged)` | `util/StorageChecker.kt` | 一个文件夹能存放什么（目录，还是只能放镜像），以及它的剩余空间。规则及其文案在 `assets/operation.sh` 的 `check_storage` 里，安装脚本也询问它 |
 | `ResourceLimits` | `util/ResourceLimits.kt` | 设备内存和核心总数，以及内存、核心和 PID 的显示字符串。格式化限制值请通过它，绝不要手写 |
 | `DroidspacesChecker` / `DroidspacesBackendStatus` | `util/DroidspacesChecker.kt` | 后端安装状态与更新可用性 |
+| `AnlandUtils.launchWindow(context, containerName, socketPath)` | `util/AnlandUtils.kt` | 打开容器的 Anland 桌面。Anland 应用未安装或拒绝打开时返回 false，这时要告诉用户 |
 | `LocaleHelper` | `util/LocaleHelper.kt` | 语言列表与切换 |
 | `SELinuxChecker` | `util/SELinuxChecker.kt` | `SystemInfoManager.refreshSELinuxStatus()` 背后的原始读取。请调用后者，它会保留结果 |
 
@@ -452,7 +486,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `ContainerViewModel` | `ui/viewmodel/ContainerViewModel.kt` | 容器列表、计数、刷新与扫描 |
 | `ContainerOperationsViewModel` | `ui/viewmodel/ContainerOperationsViewModel.kt` | 启动、停止、重启与卸载，每个容器同时只执行一个，以及每个容器上一次操作的日志。长时操作归 `LongOperationService` |
 | `ContainerInstallationViewModel` | `ui/viewmodel/ContainerInstallationViewModel.kt` | 安装向导状态，在返回栈条目间共享 |
-| `SystemStatsViewModel` | `ui/viewmodel/SystemStatsViewModel.kt` | 运行中容器的实时资源占用，仅在 Panel 显示时轮询 |
+| `SystemStatsViewModel` | `ui/viewmodel/SystemStatsViewModel.kt` | 运行中容器的实时资源占用，仅在 **面板** 显示时轮询 |
 | `RootfsRepoViewModel` | `ui/viewmodel/RootfsRepoViewModel.kt` | 仓库列表与每个资源的下载状态 |
 | `InitServiceViewModel` | `ui/viewmodel/InitServiceViewModel.kt` | init 系统服务列表、筛选与搜索，systemd、OpenRC、procd 与 runit 共用 |
 | `JournaldViewModel` | `ui/viewmodel/JournaldViewModel.kt` | 单个 systemd 单元的日志 |
@@ -467,18 +501,19 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `TerminalPane(session, fontSizePx, onFontSizeChanged, onClosed, ...)` + `TerminalTheme { }` | `ui/terminal/TerminalPane.kt` | 一个会话及其扩展按键。终端的标签页和控制台页面都由它组成 |
 | `TerminalBackEnd`、`TerminalScreenState`、`NoOpTerminalSessionClient` | `ui/terminal/` | 终端视图相关的胶水代码 |
 | `AnsiColorParser.parseAnsi/stripAnsi` | `util/AnsiColorParser.kt` | 渲染或清理 ANSI 输出 |
+| `FontInfo` | `util/FontInfo.kt` | 用户导入的终端字体：存放它们的文件夹、安全的文件名、字体自身的名称及其 `FontFamily` |
 
 ### Android：rootfs 下载与安装
 
 | 符号 | 路径 | 何时使用 |
 | --- | --- | --- |
 | `RootfsDownloadService.start/cancel(...)` + `states` | `service/RootfsDownloadService.kt` | 下载 rootfs，应用在后台时也会继续。界面通过 `RootfsRepoViewModel` 调用它 |
-| `LongOperationService.start(context, LongOperation)` | `service/LongOperationService.kt` | 安装、转换、导出、迁移与扩容。一次只运行一个，显示在无法离开的页面（`OperationPage`）上，应用被 Android 终止后也能重新接上。新的长时工作就是一个新的 `LongOperation` 加一个脚本 |
+| `LongOperationService.start(context, LongOperation)` | `service/LongOperationService.kt` | 安装、转换、导出、迁移与调整容量。一次只运行一个，显示在无法离开的页面（`OperationPage`）上，应用被 Android 终止后也能重新接上。新的长时工作就是一个新的 `LongOperation` 加一个脚本 |
 | `ContainerManager.uninstall(context, container)` | `util/ContainerManager.kt` | 删除容器以及应用为它保存的一切 |
 | `BinaryInstaller` | `util/BinaryInstaller.kt` | 安装后端二进制并通知守护进程 |
 | `ModuleInstaller` | `util/ModuleInstaller.kt` | 安装 Magisk 模块 |
 | `SymlinkInstaller` | `util/SymlinkInstaller.kt` | 启用与关闭二进制软链接 |
-| `FilePickerUtils`、`IconUtils` | `util/` | 文件名解析、发行版图标查找。`FilePickerUtils.realPath(context, uri)` 把选中的文档转换成 root 可以原地读写的路径，对基于管道的提供方返回 null |
+| `FilePickerUtils`、`IconUtils` | `util/` | 文件名解析、发行版图标查找。`FilePickerUtils.openInPlace(context, uri, mode)` 打开选中的文档并返回一个 `OpenDocument`，在你调用 `close()` 之前，root 可以原地读写它的 `path`。提供方基于管道，或 root 在该路径看到的是另一个文件时，返回 null |
 
 ### C 后端：日志
 
@@ -533,7 +568,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 
 | 符号 | 何时使用 |
 | --- | --- |
-| `run_command_quiet`、`run_command_log` | 执行外部程序。这是唯一被认可的方式。本仓库没有 `system()` |
+| `run_command_quiet`、`run_command_log`、`run_command_output` | 执行外部程序。这是唯一被认可的方式。本仓库没有 `system()` |
 | `ds_spawn_daemon(child_fn, user_data, log_file, tag, label)` | fork 一个长期存活的辅助进程。等待 ready 管道确认其已启动，并挂上日志中继 |
 | `ds_daemon_child_preamble()` | 在这类子进程里第一个调用，此时还是 root |
 | `ds_oom_protect()` | 尽力而为的 OOM 分数保护 |
@@ -544,6 +579,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `collect_pids`、`read_and_validate_pid` | 快照 `/proc`，以及读取 pid 文件并检查存活 |
 | `ds_container_lock(name, wait)` / `ds_container_unlock(fd)` | 每个容器的生命周期锁，基于 `flock`。**任何**修改容器磁盘状态（pidfile、挂载、cgroup）的操作都必须持有它，监视器也不例外。命令传入 `wait=0` 并在忙时报错；监视器传入 `wait=1`。持锁后根据实际状态决定要做什么 |
 | `ds_container_lock_orphan(name)` | 同一把锁，但仅在该名称没有存活的监视器时才会获得。用于清理残留。返回 -1 时不要动这个容器 |
+| `ds_host_lock(what)` / `ds_host_unlock(fd)` | 主机上只有一份、由各容器共用的东西：NAT 地址和规则、loop 设备、固件路径列表、SELinux 的模式。多个容器会同时启动和停止，所以从读取这些状态到改完为止都要持有它。绝不要嵌套两把，也绝不要持有它时等待某个容器。等待者十秒后放弃，不持锁继续执行，因此一个卡住的容器不会拖住其他容器 |
 | `ds_container_claim_supervision(name)` | 由监视器调用一次。`ds_container_lock_orphan` 检查的正是它 |
 | `DS_SIG_STOP`、`ds_init_type_t`、`detect_container_init()` | 优雅停止。每种 init 都有自己的停止和重启信号，在 procd 下 `SIGTERM` 表示重启 |
 
@@ -623,7 +659,7 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | `fix_networking_host`、`fix_networking_rootfs`、`setup_veth_host_side`、`setup_veth_child_side_named`、`setup_gateway_veth_side` | 网络建立 |
 | `ds_net_start_route_monitor`、`ds_net_mark_local_forward_active` | 在 netd 清掉规则后重新写回的对账器 |
 | `ds_net_cleanup`、`ds_net_gateway_teardown`、`ds_net_rewire_gateway_clients` | 拆除与网关客户端重连 |
-| `ds_net_validate_static_ip`、`ds_net_check_ip_collision`、`ds_net_resolve_static_ip` | 静态 NAT IP 处理。调用 resolve 之后必须保存配置才能持久化结果 |
+| `ds_net_validate_static_ip`、`ds_net_check_ip_collision`、`ds_net_resolve_static_ip` | 静态 NAT IP 处理。调用 `resolve` 之后必须保存配置才能持久化结果 |
 | `ds_dhcp_server_start`、`ds_dhcp_server_stop` | 单租约 DHCP 服务。拆除 veth 之前先停它，否则接收会阻塞。传入 IPv6 前缀时还会发送路由通告 |
 | `ds_ra_build`、`ds_ra_is_solicit` | DHCP 线程使用的路由通告帧及路由请求判断。有意不携带链路层地址选项 |
 | `ds_get_dns_servers`、`ds_net_prepare_host_veth` | DNS，以及准备新建的宿主机侧 veth（关闭 TX 校验和卸载，设置 RPS） |
@@ -634,9 +670,10 @@ libsu 的全局配置在 `DroidspacesApplication.kt` 中，那是唯一应该设
 | --- | --- |
 | `ds_peer_authorized(fd, group_name)` | 全仓库唯一的授权入口。允许 root 或指定组的成员，但前提是对端与我们处于同一 PID 命名空间。每一条失败路径都拒绝。调用方是 `src/daemon/server.c` 和 `src/container/command.c`，后者检查 monitor 命令套接字的客户端（客户端则在那里用 `server_is_monitor` 验证服务端） |
 | `ds_cmd_get_config(name, cfg, pid)`、`ds_cmd_get_pid(name)`、`ds_cmd_for_each(visit, arg)` | 运行中容器启动时使用的配置及其 init pid，取自它的 monitor 命令套接字 `@droidspaces/<name>/command`。这是两者唯一的来源：主机从不读取客体自己的那份副本 |
+| `ds_cmd_console(name)` + `console_monitor_loop(sock, cfg, attached)` | 连接到运行中容器控制台的终端。monitor 读取控制台，写入日志，并复制给每个客户端（`src/monitor/console.c`）；除此之外没有任何东西读取 master 端 |
 | `ds_peer_in_pidns(peer_pid)` | 必须失败即拒绝。pid 为 0 表示对端无法映射进我们的命名空间，readlink 失败表示我们无法证明其归属，两种情况都拒绝。这里一旦失败即放行，调用方就能复用已死的 pid 逃逸到主机 root |
 | `ds_bind_mount_socket(src, dst, uid, label)` | 向容器可控目录写入时防软链接竞态的标准做法 |
-| `set_selinux_context`、`ds_selinux_enter_domain` | SELinux 与权限处理 |
+| `set_selinux_context`、`ds_selinux_enter_domain` | SELinux 处理 |
 
 任何安全检查上写着"无法确定，那就放行"的注释都是 Bug。在信任边界上无法证明，就意味着拒绝。
 

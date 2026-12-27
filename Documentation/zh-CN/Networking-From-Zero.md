@@ -1,7 +1,7 @@
 <!--
 title: 从零开始的网络基础
-section: Guides
-order: 7
+section: Reference
+order: 3
 desc: 从头讲起 Droidspaces 网关模式背后的每个网络概念：IP 地址、LAN、WAN、DHCP、DNS、NAT、网桥、veth 对、网络命名空间与 OpenWrt。
 keywords: droidspaces, networking, gateway, openwrt, nat, dhcp, dns, lan, wan, veth, bridge, namespace, linux, android
 -->
@@ -89,7 +89,7 @@ ISP 会给你的路由器分配一个公网 IP 地址用于 WAN 侧。家庭内�
 - 它要去哪里（目的 IP）
 - 实际数据的一小部分
 
-网络在目的地将所有数据包重新组装起来。
+目的地会将这些数据包重新组装起来。
 
 
 ## 第三部分：DHCP（你是如何获取 IP 地址的）
@@ -244,7 +244,7 @@ droidspaces --name=box --rootfs=/data/box --net=nat --upstream=tun0 start
 
 **2. 手机在 Wi-Fi 上，但容器走移动数据**
 
-Android 可以在连接 Wi-Fi 时保持蜂窝网络开启。在开发者选项中启用“始终开启移动数据”，连接 Wi-Fi，然后打开移动数据。此时两个网络都处于活动状态。把容器固定到移动数据接口：
+Android 可以在连接 Wi-Fi 时保持蜂窝网络开启。在开发者选项中启用“**始终开启移动数据**”，连接 Wi-Fi，然后打开移动数据。此时两个网络都处于活动状态。把容器固定到移动数据接口：
 
 ```bash
 droidspaces --name=box --rootfs=/data/box --net=nat --upstream=rmnet* start
@@ -765,3 +765,7 @@ OpenWrt 的 `tc`（流量控制）和 `sqm-scripts` 可以按容器进行带宽�
 | **委托 LAN** | Droidspaces 在网关模式中创建的网桥网络，策略由网关容器而非 Droidspaces 掌管 |
 | **网段** | 由 `--gateway-net` 标识的一个隔离 LAN，每个网段获得自己的网桥和在网关容器内的独立接口 |
 | **延迟挂接** | 网关的 LAN 侧 veth 仅在第一个客户端容器启动时创建，而非网关容器启动时创建 |
+
+---
+
+上一页：[故障排查](./Troubleshooting.md) | 下一页：[卸载](./Uninstallation.md)
