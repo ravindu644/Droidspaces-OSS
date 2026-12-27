@@ -775,6 +775,9 @@ Four signs, each with one job, so a person learns them once:
   and count of services. After a start or a restart their places wait, at the same height, until this
   run has been read, never with what the last one had. The same after a minute or more away from the
   app, when nobody can tell which run it was.
+- **The best wait is none.** Once the list of containers is in, one reading goes ahead while Home is
+  up, so the Panel mostly opens with its values there. One, not a poll: a tab nobody looks at reads
+  nothing.
 - **Whether a container runs is asked at every start of the app.** Until the answer is in, its card
   waits with its buttons faded, and the Panel shows the loading indicator, not "No containers
   running".

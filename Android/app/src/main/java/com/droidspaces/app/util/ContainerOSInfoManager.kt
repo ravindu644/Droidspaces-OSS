@@ -103,13 +103,17 @@ object ContainerOSInfoManager {
         }
     }
 
+    /** One [fetchAll] for [running] containers. The few whose distribution it cannot name are asked themselves. */
+    suspend fun readAhead(running: List<String>, appContext: Context) {
+        val read = fetchAll(appContext) ?: return
+        running.filter { read[it]?.prettyName == null }.forEach { prefetchDistroIcon(it, appContext) }
+    }
+
     /**
-     * Lightweight fetch: reads only /etc/os-release to get PRETTY_NAME, then caches it.
-     * Called on container start so the icon is ready before the UI loads.
-     * Skips fetch if prettyName is already cached (forever cache).
-     * On every start we re-fetch to catch distro upgrades.
+     * Reads /etc/os-release from inside the container, for one where it is a link that `show` cannot
+     * follow from outside, as on NixOS.
      */
-    suspend fun prefetchDistroIcon(containerName: String, appContext: Context) = withContext(Dispatchers.IO) {
+    private suspend fun prefetchDistroIcon(containerName: String, appContext: Context) = withContext(Dispatchers.IO) {
         context = appContext.applicationContext
         try {
             val result = Root.read(
@@ -167,15 +171,20 @@ object ContainerOSInfoManager {
                 .map { running.getJSONObject(it) }
                 .associate { it.getString("name") to toOSInfo(it, ramTotalKb, readAt) }
             val prefs = PreferencesManager.getInstance(appContext)
+            var newDistro = false
             out.forEach { (name, info) ->
-                val lasting = OSInfo(info.prettyName, null, null, null, null, info.hostname, null)
-                if (cache.put(name, lasting) == lasting) return@forEach
-                // Only persist if we got valid OS info; don't overwrite with a failed fetch
-                if (info.prettyName != null) prefs.saveContainerOSInfo(name, lasting)
+                val last = getCachedOSInfo(name, appContext)
+                // A name that could not be read takes nothing away from the one that is known
+                val lasting = OSInfo(info.prettyName ?: last?.prettyName, last?.name, null, null, null, info.hostname, null)
+                if (lasting == last) return@forEach
+                cache[name] = lasting
+                prefs.saveContainerOSInfo(name, lasting)
+                if (lasting.prettyName != last?.prettyName) newDistro = true
             }
             withContext(Dispatchers.Main) {
                 keep(out, began)
                 noAnswer = false
+                if (newDistro) iconCacheVersion.intValue++
             }
             out
         } catch (e: CancellationException) {

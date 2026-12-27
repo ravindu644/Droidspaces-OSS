@@ -43,6 +43,8 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
     // Current refresh job for cancellation
     private var refreshJob: Job? = null
 
+    private var readingAhead: Job? = null
+
     // Reads are numbered as they begin. Actions on several containers end side by side and each
     // reads the list, so the one that comes in last need not be the newest
     private var lastLoad = 0
@@ -110,11 +112,10 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
         prefsManager.saveCachedContainers(result)
         prefsManager.cachedRunningCount = result.count { it.isRunning }
 
-        // Prefetch distro icons for running containers (updates persistent cache)
-        result.filter { it.isRunning }.forEach { container ->
-            viewModelScope.launch(Dispatchers.IO) {
-                ContainerOSInfoManager.prefetchDistroIcon(container.name, getApplication())
-            }
+        // One reading ahead, so that the Panel opens with it. From then on the Panel reads for itself
+        val running = result.filter { it.isRunning }
+        if (readingAhead?.isActive != true && running.any { it.name !in ContainerOSInfoManager.live }) {
+            readingAhead = viewModelScope.launch { ContainerOSInfoManager.readAhead(running.map { it.name }, getApplication()) }
         }
     }
 
