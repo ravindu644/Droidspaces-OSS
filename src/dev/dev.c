@@ -68,10 +68,55 @@ int ds_stage_dev_node(const char *staging, const char *dev_dir, const char *rel,
   return 0;
 }
 
+static int setup_vendor_dsp(const char *rootfs) {
+  const char *src = "/vendor/dsp";
+  struct stat st;
+  if (lstat(src, &st) < 0 || !S_ISDIR(st.st_mode))
+    return 0;
+
+  /* Pin the parent directory so a guest symlink at /vendor cannot redirect
+   * either the bind or the read-only remount. */
+  const int flags = O_PATH | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+  int root_fd = open(rootfs, flags);
+  int vendor_fd = -1;
+  if (root_fd >= 0 &&
+      (mkdirat(root_fd, "vendor", 0755) == 0 || errno == EEXIST))
+    vendor_fd = openat(root_fd, "vendor", flags);
+  if (root_fd >= 0)
+    close(root_fd);
+  if (vendor_fd < 0) {
+    ds_warn("[GPU] Failed to prepare /vendor: %s", strerror(errno));
+    return 0;
+  }
+
+  int ret = 0;
+  char target[64];
+  snprintf(target, sizeof(target), "/proc/self/fd/%d/dsp", vendor_fd);
+  if (bind_mount(src, target) < 0) {
+    ds_warn("[GPU] Failed to bind %s: %s", src, strerror(errno));
+  } else if (mount(NULL, target, NULL,
+                   MS_BIND | MS_REMOUNT | MS_RDONLY | MS_NOSUID | MS_NODEV,
+                   NULL) < 0) {
+    ds_warn("[GPU] Failed to remount %s read-only: %s", src, strerror(errno));
+    if (umount2(target, MNT_DETACH) < 0) {
+      ds_error("[GPU] Failed to detach writable %s: %s", src, strerror(errno));
+      ret = -1;
+    }
+  } else {
+    ds_log("[GPU] Mounted %s read-only", src);
+  }
+  close(vendor_fd);
+  return ret;
+}
+
 /* /dev setup */
 
 int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts,
               int unprivileged) {
+  if ((hw_access || gpu_mode) && !unprivileged && is_android() &&
+      setup_vendor_dsp(rootfs) < 0)
+    return -1;
+
   char dev_path[PATH_MAX];
   snprintf(dev_path, sizeof(dev_path), "%s/dev", rootfs);
 

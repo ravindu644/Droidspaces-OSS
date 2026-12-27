@@ -87,6 +87,18 @@ static const char *android_ipc_devices[] = {
     NULL, /* sentinel */
 };
 
+/* Qualcomm Hexagon FastRPC nodes (CDSP/ADSP) used by VAAPI video processing
+ * and DSP compute alongside kgsl. Kept out of unprivileged containers because
+ * the prefix includes secure DSP channels. */
+static const struct {
+  const char *dir;
+  const char *prefix;
+} qualcomm_dsp_dirs[] = {
+    {"/dev", "fastrpc"},
+    {"/dev", "adsprpc"},
+    {NULL, NULL}, /* sentinel */
+};
+
 /*
  * mirror_gpu_node()
  *
@@ -315,4 +327,8 @@ void mirror_gpu_nodes(const char *dev_path, const char *staging,
 
   for (int i = 0; !unprivileged && android_ipc_devices[i] != NULL; i++)
     mirror_gpu_node(android_ipc_devices[i], dev_path, staging);
+
+  for (int i = 0; !unprivileged && qualcomm_dsp_dirs[i].dir != NULL; i++)
+    do_mirror_gpu_dir(qualcomm_dsp_dirs[i].dir, qualcomm_dsp_dirs[i].prefix,
+                      dev_path, staging, unprivileged);
 }
