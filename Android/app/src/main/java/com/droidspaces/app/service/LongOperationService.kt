@@ -11,6 +11,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.runtime.mutableStateListOf
@@ -268,7 +270,15 @@ class LongOperationService : Service() {
         suspend fun run(): String? = when (operation) {
             is LongOperation.Install -> install(operation)
             is LongOperation.Convert -> convert(operation)
-            is LongOperation.Export -> export(operation)
+            is LongOperation.Export -> {
+                // Also when the script never began and this throws: the save dialog's file is there by then
+                var failed = true
+                try {
+                    export(operation).also { failed = it != null }
+                } finally {
+                    if (failed) dropIfEmpty(operation.output)
+                }
+            }
             is LongOperation.Migrate -> script("sparsemgr.sh", "migrate", operation.containerName, "${operation.sizeGB}")
             is LongOperation.Resize -> script("sparsemgr.sh", "resize", operation.containerName, "${operation.sizeGB}")
         }
@@ -365,6 +375,19 @@ class LongOperationService : Service() {
             } finally {
                 runCatching { app.contentResolver.releasePersistableUriPermission(operation.output, access) }
             }
+        }
+
+        /**
+         * Removes the file the save dialog made when the export never wrote to it: it would look
+         * like a backup. One that was picked to be written over still holds the old archive, and
+         * stays. A failure later on has removed its own half archive already.
+         */
+        private fun dropIfEmpty(document: Uri) {
+            runCatching {
+                val size = app.contentResolver.query(document, arrayOf(OpenableColumns.SIZE), null, null, null)
+                    ?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null }
+                if (size == 0L) DocumentsContract.deleteDocument(app.contentResolver, document)
+            }.onFailure { Log.w(TAG, "The empty archive stays at $document", it) }
         }
 
         private fun handedOver() = logs.add(Log.INFO to "Handed over. The app you picked may still be uploading it.")
