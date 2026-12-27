@@ -56,6 +56,11 @@ The [Linux installation guide](Documentation/Installation-Linux.md) shows how to
     <td width="33%" align="center"><img src="Documentation/resources/gallery/02-containers.png" width="100%"><br>Containers</td>
     <td width="33%" align="center"><img src="Documentation/resources/gallery/09-panel.png" width="100%"><br>Panel</td>
   </tr>
+  <tr>
+    <td width="33%" align="center"><img src="Documentation/resources/gallery/27-edit-configuration.png" width="100%"><br>Edit configuration</td>
+    <td width="33%" align="center"><img src="Documentation/resources/gallery/25-console.png" width="100%"><br>Console</td>
+    <td width="33%" align="center"><img src="Documentation/resources/gallery/11-systemd-services.png" width="100%"><br>Systemd services</td>
+  </tr>
 </table>
 
 > [!WARNING]
