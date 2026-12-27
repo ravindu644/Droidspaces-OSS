@@ -19,7 +19,7 @@
     <string name="unable_to_read_container_info">கொள்கலன் தகவலைப் படிக்க முடியவில்லை</string>
     <string name="use_sparse_image">அரிதான படத்தைப் பயன்படுத்தவும்</string>
     <string name="repo_custom_url_invalid">முகவரி கண்டிப்பாக https:// உடன் தொடங்க வேண்டும்</string>
-    <string name="i_understand_caps">நான் எந்த பிழைகளையும் புகாரளிக்க மாட்டேன்</string>
+    <string name="i_understand_caps">எந்த பிழைகளையும் நான் புகாரளிக்க மாட்டேன்</string>
     <string name="force_cgroupv1">Force Cgroup V1</string>
     <string name="init_system">Init அமைப்பு</string>
     <string name="error_container_name_invalid">கொள்கலனில் எழுத்துக்கள், எண்கள், ஐபன்கள் (-), அடிக்கோடுகள் (_), புள்ளிகள் (.) மற்றும் இடைவெளிகள் மட்டுமே இருக்க வேண்டும்</string>
