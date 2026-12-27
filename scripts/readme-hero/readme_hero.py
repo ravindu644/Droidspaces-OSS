@@ -8,11 +8,11 @@ Render the README hero, in English and Chinese, and the website's link preview f
 Writes Documentation/resources/readme/hero.png and hero-zh.png (1920x1080), and
 output/readme-hero/og-image.png (1200x630), which goes to droidspaces.github.io as
 assets/images/og-image.png. Needs Chromium or Chrome on PATH (or CHROME_BIN) and a network
-connection for Google Fonts.
+connection for the Chinese font; the Latin one is the app's own.
 
 The binary size comes from README.md, the logo from the launcher icon. The phone shows
 terminal.webp: a 1080 px wide capture of the app's terminal with the status and navigation bars
-cropped off, as the website's screenshots are.
+cropped off, as the website's screenshots are. About the first 1750 px of its height are visible.
 """
 
 import argparse
@@ -63,6 +63,7 @@ def page(lang, shot, shift):
     kb = binary_kb()
     logo = "".join(f'<path d="{d}"/>' for d in re.findall(r'android:pathData="([^"]+)"', rp.read(rp.LOGO_XML)))
     values = {
+        "fonts": rp.FONTS,
         "lang": "zh-CN" if lang == "zh" else lang,
         "shift": shift,
         "headline_size": words["headline_size"],
