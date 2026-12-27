@@ -543,6 +543,15 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     int ret = console_monitor_loop(cfg->console_fwd[0], cfg, 0);
     close(cfg->console_fwd[0]);
     cfg->console_fwd[0] = -1;
+    /* The monitor lets go of a console that takes nothing for a second, this
+     * one included, and it closes the others only once the container is gone.
+     * Without a word a stalled terminal would read as a container that died */
+    pid_t pid = 0;
+    if (is_container_running(cfg, &pid) && pid > 0)
+      ds_warn("This terminal stopped taking the console's output and was "
+              "detached. '%s' is still running: '%s --name=\"%s\" console' "
+              "attaches again.",
+              cfg->container_name, cfg->prog_name, cfg->container_name);
     free_config_env_vars(cfg);
     return ret;
   } else {
