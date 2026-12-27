@@ -32,7 +32,7 @@
     <string name="amoled_mode">AMOLED Mode</string>
     <string name="about_section">Maipanggep</string>
     <string name="about_droidspaces">Maipanggep iti Droidspaces</string>
-    <string name="about_description">LXC-Style container manager para iti Android</string>
+    <string name="about_description">Nalag-an ken LXC-like a container runtime para iti Android ken Linux. Direkta nga ipataray dagiti kompleto a Linux distribution nga awan ti kissay ti performance</string>
     <string name="developers">(Dagiti) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Backend, UI</string>

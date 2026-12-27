@@ -32,7 +32,7 @@
     <string name="amoled_mode">AMOLED Mode</string>
     <string name="about_section">Nipaakar</string>
     <string name="about_droidspaces">Nipaakar ed Droidspaces</string>
-    <string name="about_description">LXC-Style ya container manager parad Android</string>
+    <string name="about_description">Lightweight tan LXC-like ya container runtime parad Android tan Linux. Direktan paandaren iray kompleton Linux distribution ya anggapoy bawas ed performance</string>
     <string name="developers">(Saray) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Backend, UI</string>

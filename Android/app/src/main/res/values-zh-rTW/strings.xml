@@ -8,7 +8,7 @@
     <string name="restart_app">重新啟動應用程式</string>
     <string name="tarball_label">Tarball</string>
     <string name="close">關閉</string>
-    <string name="about_description">適用於Android的LXC風格容器管理器</string>
+    <string name="about_description">適用於 Android 和 Linux 的輕量級容器執行環境，類似 LXC。原生執行完整的 Linux 發行版，沒有任何效能損失</string>
     <string name="developer_ravindu644_role">維護者</string>
     <string name="save_changes">儲存變更</string>
     <string name="view_logs">查看日誌</string>

@@ -145,7 +145,7 @@
     <string name="system_path_remove_failed">Không xóa được Droidspaces khỏi PATH hệ thống</string>
     <string name="about_section">Giới thiệu</string>
     <string name="about_droidspaces">Giới thiệu về Droidspaces</string>
-    <string name="about_description">Trình quản lý container kiểu LXC cho Android</string>
+    <string name="about_description">Runtime container gọn nhẹ kiểu LXC cho Android và Linux. Chạy trực tiếp các bản phân phối Linux đầy đủ mà không hao tổn hiệu năng</string>
     <string name="developers">Nhà phát triển</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Người duy trì</string>

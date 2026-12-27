@@ -31,7 +31,7 @@
     <string name="follow_system_theme">អនុវត្តតាមប្រធានបទប្រព័ន្ធ</string>
     <string name="dark_theme">ពណ៌ងងឹត</string>
     <string name="amoled_mode">ទម្រង់ AMOLED</string>
-    <string name="about_description">កម្មវិធីគ្រប់គ្រង Container បែប LXC សម្រាប់ Android</string>
+    <string name="about_description">កម្មវិធីដំណើរការកុងតឺន័រ (Container Runtime) បែប LXC ដ៏ស្រាល សម្រាប់ Android និង Linux។ ដំណើរការ Linux Distribution ពេញលេញដោយផ្ទាល់ ដោយគ្មានការធ្លាក់ចុះប្រសិទ្ធភាពឡើយ</string>
     <string name="developer_ravindu644_role">អ្នកថែទាំ</string>
     <string name="daemon_mode">ទម្រង់ Daemon</string>
     <string name="bug_report_title">របាយការណ៍កំហុស</string>

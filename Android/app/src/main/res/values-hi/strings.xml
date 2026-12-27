@@ -134,7 +134,7 @@
     <string name="system_path_remove_failed">Droidspaces को सिस्टम पाथ से हटाया नहीं जा सका</string>
     <string name="about_section">परिचय</string>
     <string name="about_droidspaces">Droidspaces के बारे में</string>
-    <string name="about_description">Android के लिए LXC-शैली का कंटेनर मैनेजर</string>
+    <string name="about_description">Android और Linux के लिए LXC जैसा हल्का कंटेनर रनटाइम। पूरे Linux डिस्ट्रीब्यूशन नेटिव रूप से चलाएँ, परफ़ॉर्मेंस में बिना किसी कमी के</string>
     <string name="developers">डेवलपर</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">मेंटेनर</string>

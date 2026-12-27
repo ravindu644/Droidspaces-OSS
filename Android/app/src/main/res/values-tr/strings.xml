@@ -145,7 +145,7 @@
     <string name="system_path_remove_failed">Droidspaces sistem PATH\'inden kaldırılamadı</string>
     <string name="about_section">Hakkında</string>
     <string name="about_droidspaces">Droidspaces Hakkında</string>
-    <string name="about_description">Android için LXC benzeri konteyner yöneticisi</string>
+    <string name="about_description">Android ve Linux için hafif, LXC benzeri bir konteyner çalışma ortamı. Eksiksiz Linux dağıtımlarını sıfır performans kaybıyla doğrudan çalıştırın</string>
     <string name="developers">Geliştirici(ler)</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Proje sorumlusu</string>

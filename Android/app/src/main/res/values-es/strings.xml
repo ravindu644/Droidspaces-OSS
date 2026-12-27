@@ -118,7 +118,7 @@
     <string name="system_default">Predeterminado del sistema</string>
     <string name="about_section">Acerca de</string>
     <string name="about_droidspaces">Acerca de Droidspaces</string>
-    <string name="about_description">Gestor de contenedores Linux (estilo LXC) para Android</string>
+    <string name="about_description">Un runtime de contenedores ligero, similar a LXC, para Android y Linux. Ejecuta distribuciones Linux completas de forma nativa sin ninguna pérdida de rendimiento</string>
     <string name="developers">Desarrolladores</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Mantenedor</string>

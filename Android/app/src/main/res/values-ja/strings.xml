@@ -502,7 +502,7 @@
     <string name="allow_userns_description_not_supported">利用できません。このカーネルはユーザ名前空間 (CONFIG_USER_NS) に対応していません。</string>
     <string name="allow_userns_held">特権モードにより有効に固定されています</string>
     <string name="force_cgroupv1_description">旧来のCgroup V1階層構造の利用を強制する</string>
-    <string name="about_description">Androidの為のLXC風コンテナマネージャ</string>
+    <string name="about_description">AndroidとLinuxのための軽量なLXC風コンテナランタイム。完全なLinuxディストリビューションを、性能を一切損なわずネイティブに動かせます</string>
     <string name="file_picker_error">「%1$s」が選択されました。.tar.xz か .tar.gz 形式のファイルを選択してください。</string>
     <string name="file_picker_error_unknown">ファイル形式を検出できませんでした。.tar.xz か .tar.gz 形式のファイルを選択してください。</string>
     <string name="gpu_access_description">GPUのノードを隔離された/dev にミラーリングする (完全なるハードウェア透過はしない)</string>

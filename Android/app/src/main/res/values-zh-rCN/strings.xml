@@ -121,7 +121,7 @@
     <string name="system_path_warning">仅在使用基于 Magic Mount 的挂载系统或基于内核的“nomount”挂载系统时，才使用此选项。</string>
     <string name="system_path_add_failed">无法将 Droidspaces 加入系统路径</string>
     <string name="system_path_remove_failed">无法将 Droidspaces 从系统路径中移除</string>
-    <string name="about_description">适用于 Android 的 LXC 风格容器管理器</string>
+    <string name="about_description">适用于 Android 和 Linux 的轻量级容器运行时，类似 LXC。原生运行完整的 Linux 发行版，没有任何性能损失</string>
     <string name="developers">开发者</string>
     <string name="contributors">贡献者</string>
     <string name="source_code">源代码</string>

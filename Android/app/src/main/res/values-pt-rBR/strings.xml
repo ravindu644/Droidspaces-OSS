@@ -95,7 +95,7 @@
     <string name="system_font_summary">Usa a mesma fonte do seu celular</string>
     <string name="about_section">Sobre</string>
     <string name="about_droidspaces">Sobre o Droidspaces</string>
-    <string name="about_description">Gerenciador de containers estilo LXC para Android</string>
+    <string name="about_description">Um runtime de containers leve, no estilo LXC, para Android e Linux. Execute distribuições Linux completas nativamente, sem nenhuma perda de desempenho</string>
     <string name="developers">Desenvolvedor(es)</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Mantenedor</string>

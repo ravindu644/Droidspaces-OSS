@@ -97,7 +97,7 @@
     <string name="system_path_remove_failed">Gagal menghapus Droidspaces dari path sistem</string>
     <string name="about_section">Tentang</string>
     <string name="about_droidspaces">Tentang Droidspaces</string>
-    <string name="about_description">LXC-Style kontainer manajer untuk android</string>
+    <string name="about_description">Runtime kontainer ringan bergaya LXC untuk Android dan Linux. Jalankan distribusi Linux lengkap secara native tanpa penurunan performa sedikit pun</string>
     <string name="developers">Pengembang</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Pengelola</string>

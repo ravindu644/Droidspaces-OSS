@@ -153,7 +153,7 @@
     <string name="system_path_remove_failed">Impossible de retirer Droidspaces du PATH du système</string>
     <string name="about_section">À propos</string>
     <string name="about_droidspaces">À propos de Droidspaces</string>
-    <string name="about_description">Gestionnaire de conteneurs de style LXC pour Android</string>
+    <string name="about_description">Un environnement d\'exécution de conteneurs léger, de type LXC, pour Android et Linux. Exécutez nativement des distributions Linux complètes, sans aucune perte de performances</string>
     <string name="developers">Développeur(s)</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Mainteneur</string>

@@ -117,7 +117,7 @@
     <string name="accent_color">Cor de destaque</string>
     <string name="about_section">Sobre</string>
     <string name="about_droidspaces">Sobre o Droidspaces</string>
-    <string name="about_description">Gestor de contentores estilo LXC para Android</string>
+    <string name="about_description">Um runtime de contentores leve, ao estilo do LXC, para Android e Linux. Execute distribuições Linux completas nativamente, sem qualquer perda de desempenho</string>
     <string name="developers">Programador(es)</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Responsável pelo projeto</string>

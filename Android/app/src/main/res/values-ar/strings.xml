@@ -145,7 +145,7 @@
     <string name="system_path_remove_failed">تعذّرت إزالة Droidspaces من مسار النظام</string>
     <string name="about_section">حول</string>
     <string name="about_droidspaces">حول Droidspaces</string>
-    <string name="about_description">مدير حاويات بنمط LXC لأندرويد</string>
+    <string name="about_description">بيئة تشغيل حاويات خفيفة شبيهة بـ LXC لأندرويد ولينكس. شغّل توزيعات لينكس كاملة بشكل أصلي ودون أي خسارة في الأداء</string>
     <string name="developers">المطوّرون</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">المشرف</string>

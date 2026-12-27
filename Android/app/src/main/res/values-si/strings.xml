@@ -33,7 +33,7 @@
     <string name="daemon_mode">Daemon Mode</string>
     <string name="about_section">පිළිබඳව</string>
     <string name="about_droidspaces">Droidspaces පිළිබඳව</string>
-    <string name="about_description">ඇන්ඩ්‍රොයිඩ් වලින් Linux containers කළමනාකරණය කරමු !</string>
+    <string name="about_description">Android සහ Linux සඳහා සැහැල්ලු, LXC වැනි කන්ටේනර් runtime එකක්. සම්පූර්ණ Linux distributions කිසිදු කාර්යසාධන අඩුවීමකින් තොරව සෘජුවම ධාවනය කරන්න</string>
     <string name="developers">සංවර්ධකයින්</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Backend, UI</string>

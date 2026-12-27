@@ -7,7 +7,7 @@
     <string name="no_unknown_services">தெரியாத நிலையில் சேவைகள் இல்லை</string>
     <string name="tarball_label">தார்பால்</string>
     <string name="close">மூடு</string>
-    <string name="about_description">ஆண்ட்ராய்டு க்கான LXC-பாணி கொள்கலன் மேலாளர்</string>
+    <string name="about_description">ஆண்ட்ராய்டு மற்றும் Linux க்கான இலகுரக, LXC போன்ற கொள்கலன் இயக்கச்சூழல். முழு Linux விநியோகங்களை செயல்திறன் இழப்பு ஏதுமின்றி நேரடியாக இயக்கவும்</string>
     <string name="developer_ravindu644_role">பராமரிப்பாளர்</string>
     <string name="save_changes">மாற்றங்களைச் சேமிக்கவும்</string>
     <string name="migrate_dialog_message">\"%1$s\" ஐ ஒரு சிறிய படத்திற்கு மாற்றுவது ஒரு பிரத்யேக ext4 கோப்பு முறைமையை உருவாக்கும். இந்த செயல்பாடு குறுக்கிடப்பட்டால் அழிவுகரமானது. உங்கள் தரவை காப்புப் பிரதி எடுக்கவும்.</string>

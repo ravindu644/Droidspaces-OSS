@@ -612,7 +612,7 @@
     <string name="get_started">Începe</string>
     <string name="next">Înainte</string>
     <string name="page_counter">%1$d din %2$d</string>
-    <string name="about_description">Manager de containere în stil LXC pentru Android</string>
+    <string name="about_description">Runtime de containere ușor, în stil LXC, pentru Android și Linux. Rulează distribuții Linux complete în mod nativ, cu zero pierderi de performanță</string>
     <string name="installation_path_label">Calea de instalare</string>
     <string name="directory_label">Directoriu</string>
     <string name="cat_networking">Rețea</string>

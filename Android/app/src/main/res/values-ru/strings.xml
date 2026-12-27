@@ -153,7 +153,7 @@
     <string name="system_path_remove_failed">Не удалось удалить Droidspaces из системного PATH</string>
     <string name="about_section">О приложении</string>
     <string name="about_droidspaces">О Droidspaces</string>
-    <string name="about_description">Менеджер контейнеров в стиле LXC для Android</string>
+    <string name="about_description">Легковесная среда выполнения контейнеров в стиле LXC для Android и Linux. Запускайте полноценные дистрибутивы Linux нативно, без потерь производительности</string>
     <string name="developers">Разработчики</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Сопровождающий</string>

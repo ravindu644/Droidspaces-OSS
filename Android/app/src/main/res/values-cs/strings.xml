@@ -115,7 +115,7 @@
     <string name="system_path_remove_failed">Droidspaces se nepodařilo odebrat ze systémové cesty</string>
     <string name="about_section">O aplikaci</string>
     <string name="about_droidspaces">O aplikaci Droidspaces</string>
-    <string name="about_description">Správce kontejnerů ve stylu LXC pro Android</string>
+    <string name="about_description">Odlehčené běhové prostředí kontejnerů ve stylu LXC pro Android a Linux. Spouštějte kompletní linuxové distribuce nativně s nulovou ztrátou výkonu</string>
     <string name="developers">Vývojáři</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Správce projektu</string>

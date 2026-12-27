@@ -160,7 +160,7 @@
     <string name="system_path_remove_failed">Couldn\'t remove Droidspaces from the system path</string>
     <string name="about_section">About</string>
     <string name="about_droidspaces">About Droidspaces</string>
-    <string name="about_description">LXC-style container manager for Android</string>
+    <string name="about_description">A lightweight, LXC-like container runtime for Android and Linux. Run full Linux distributions natively with zero performance penalty</string>
     <string name="developers">Developer(s)</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Maintainer</string>

@@ -145,7 +145,7 @@
     <string name="system_path_remove_failed">Nie udało się usunąć Droidspaces ze ścieżki systemowej</string>
     <string name="about_section">Informacje</string>
     <string name="about_droidspaces">O Droidspaces</string>
-    <string name="about_description">Menedżer kontenerów w stylu LXC dla Androida</string>
+    <string name="about_description">Lekkie środowisko uruchomieniowe kontenerów w stylu LXC dla Androida i Linuksa. Uruchamiaj pełne dystrybucje Linuksa natywnie, bez żadnej utraty wydajności</string>
     <string name="developers">Twórcy</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">Opiekun projektu</string>

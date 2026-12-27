@@ -126,7 +126,7 @@
     <string name="accent_color">Akzentfarbe</string>
     <string name="about_section">Über</string>
     <string name="about_droidspaces">Über Droidspaces</string>
-    <string name="about_description">LXC-ähnlicher Container-Manager für Android</string>
+    <string name="about_description">Eine schlanke, LXC-ähnliche Container-Laufzeitumgebung für Android und Linux. Vollständige Linux-Distributionen nativ ausführen, ganz ohne Leistungseinbußen</string>
     <string name="developers">Entwickler</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Betreuer</string>

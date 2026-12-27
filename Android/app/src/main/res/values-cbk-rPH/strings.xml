@@ -32,7 +32,7 @@
     <string name="amoled_mode">AMOLED Mode</string>
     <string name="about_section">Acerca de</string>
     <string name="about_droidspaces">Acerca de Droidspaces</string>
-    <string name="about_description">LXC-Style container manager para na Android</string>
+    <string name="about_description">Liviano y LXC-like container runtime para na Android y Linux. Hace anda directo el maga completo Linux distribution sin perdida na performance</string>
     <string name="developers">(Maga) Developer</string>
     <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Backend, UI</string>

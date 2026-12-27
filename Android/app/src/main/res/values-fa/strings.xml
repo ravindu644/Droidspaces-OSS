@@ -143,7 +143,7 @@
     <string name="system_path_warning">فقط زمانی از این گزینه استفاده کنید که سیستم مونت شما مبتنی بر Magic Mount یا سیستم مونت «nomount» مبتنی بر کرنل باشد.</string>
     <string name="system_path_add_failed">افزودن Droidspaces به مسیر سیستم ناموفق بود</string>
     <string name="system_path_remove_failed">حذف Droidspaces از مسیر سیستم ناموفق بود</string>
-    <string name="about_description">مدیریت‌کننده کانتینر به سبک LXC برای اندروید</string>
+    <string name="about_description">محیط اجرای سبک کانتینر، مشابه LXC، برای اندروید و Linux. توزیع‌های کامل Linux را به‌صورت بومی و بدون هیچ افت عملکردی اجرا کنید</string>
     <string name="developer_ravindu644">ravindu644</string>
     <string name="developer_ravindu644_role">مسئول نگهداری</string>
     <string name="view_logs">مشاهده لاگ‌ها</string>
