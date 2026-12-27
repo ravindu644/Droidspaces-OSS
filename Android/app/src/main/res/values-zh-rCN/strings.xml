@@ -63,6 +63,7 @@
     <string name="duration_seconds">%1$d 秒</string>
     <string name="kernel_requirements_copied">内核所需配置已复制到剪贴板</string>
     <string name="logs_copied">日志已复制到剪贴板</string>
+    <string name="logs_end_copied">日志较长，仅复制了末尾部分</string>
     <string name="terminal">终端</string>
     <string name="terminal_summary">交互式 shell</string>
     <string name="open">打开</string>

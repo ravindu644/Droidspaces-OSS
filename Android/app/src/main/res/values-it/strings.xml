@@ -422,6 +422,7 @@
     <string name="requirements_check_completed_with_errors">Verifica dei requisiti completata con errori</string>
     <string name="kernel_requirements_copied">Requisiti del kernel copiati negli appunti</string>
     <string name="logs_copied">Log copiati negli appunti</string>
+    <string name="logs_end_copied">Log lungo, è stata copiata solo la fine</string>
     <!-- Terminal -->
     <string name="terminal">Terminale</string>
     <string name="terminal_summary">Una shell interattiva</string>

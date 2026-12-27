@@ -680,6 +680,7 @@
     <string name="requirements_check_completed_with_errors">Gereksinim kontrolü hatalar ile tamamlandı</string>
     <string name="kernel_requirements_copied">Kernel gereksinimleri panoya kopyalandı</string>
     <string name="logs_copied">Loglar panoya kopyalandı</string>
+    <string name="logs_end_copied">Log uzun, yalnızca sonu kopyalandı</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Etkileşimli bir shell</string>
     <string name="open">Aç</string>

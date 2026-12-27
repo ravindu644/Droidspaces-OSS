@@ -664,6 +664,7 @@
     <string name="size_now_hint">Jetzt %1$d GB. 4 bis 512 eingeben</string>
     <string name="please_wait_hint">Bitte warten, während wir Ihre Anfrage bearbeiten...</string>
     <string name="logs_copied">Logs in die Zwischenablage kopiert</string>
+    <string name="logs_end_copied">Langes Log, nur das Ende wurde kopiert</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Eine interaktive Shell</string>
     <string name="open">Öffnen</string>

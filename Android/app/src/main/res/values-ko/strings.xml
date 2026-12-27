@@ -718,6 +718,7 @@
     <string name="requirements_check_completed_with_errors">요구 사항 확인이 오류와 함께 완료되었습니다</string>
     <string name="kernel_requirements_copied">커널 요구 사항이 클립보드에 복사되었습니다</string>
     <string name="logs_copied">로그가 클립보드에 복사되었습니다</string>
+    <string name="logs_end_copied">로그가 길어서 끝부분만 복사했습니다</string>
     <!-- Terminal -->
     <string name="terminal">터미널</string>
     <string name="terminal_summary">대화형 셸</string>

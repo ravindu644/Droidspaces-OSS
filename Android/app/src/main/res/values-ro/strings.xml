@@ -573,6 +573,7 @@
     <string name="requirements_check_completed_with_errors">Verificatul necesităților a finalizat cu erori</string>
     <string name="kernel_requirements_copied">Necesitățile pentru kernel au fost copiate în clipboard</string>
     <string name="logs_copied">Jurnalele au fost copiate în clipboard</string>
+    <string name="logs_end_copied">Jurnalul este lung, a fost copiat doar sfârșitul</string>
     <string name="terminal">Linie de comandă</string>
     <string name="terminal_summary">Un shell interactiv</string>
     <string name="open">Deschide</string>

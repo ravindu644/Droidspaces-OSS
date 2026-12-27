@@ -3,7 +3,6 @@ package com.droidspaces.app.ui.screen
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droidspaces.app.R
+import com.droidspaces.app.ui.component.DialogDismissButton
 import com.droidspaces.app.ui.component.DialogFooterRow
 import com.droidspaces.app.ui.component.DsDialog
 import com.droidspaces.app.ui.component.DsMenu
@@ -32,6 +32,7 @@ import com.droidspaces.app.ui.component.screenGutter
 import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.viewmodel.JournaldState
 import com.droidspaces.app.ui.viewmodel.JournaldViewModel
+import com.droidspaces.app.util.copyLog
 
 private val LINE_COUNT_OPTIONS = listOf(50, 100, 500, 1000)
 
@@ -84,7 +85,7 @@ fun JournaldScreen(
                         onRetry = { viewModel.loadLogs(containerName, unitName) }
                     )
                     // A fresh log per answer, so each opens at its last line
-                    is JournaldState.Ready -> key(state.logs) { JournaldContent(state.logs) }
+                    is JournaldState.Ready -> key(state.logs) { JournaldContent(unitName, state.logs, viewModel.reloading) }
                 }
             }
         }
@@ -92,7 +93,8 @@ fun JournaldScreen(
 }
 
 @Composable
-private fun JournaldContent(logs: List<String>) {
+private fun JournaldContent(unitName: String, logs: List<String>, reloading: Boolean) {
+    val context = LocalContext.current
     val lines = remember(logs) {
         logs.map { line ->
             when {
@@ -102,8 +104,11 @@ private fun JournaldContent(logs: List<String>) {
             } to line
         }
     }
-    SelectionContainer(Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp, bottom = 16.dp)) {
-        TerminalConsole(lines, Modifier.fillMaxSize())
+    Column(Modifier.padding(start = screenGutter(), end = screenGutter(), top = 8.dp)) {
+        // Not in a SelectionContainer: Compose crashes when a selection's handle is dragged after the
+        // LazyColumn has dropped the line at its other end, and its Copy misses the lines dropped
+        TerminalConsole(lines, Modifier.fillMaxWidth().weight(1f))
+        DialogDismissButton(stringResource(R.string.copy_logs), { context.copyLog(unitName, logs) }, enabled = !reloading)
     }
 }
 

@@ -1230,8 +1230,9 @@ filter.
 
 **Inspect unit:** properties, then the status, then the dependencies, which can run to pages.
 Values are for people: "5.3 MB", "84 ms". **Logs:** a text button in the bar says "100 lines", and
-its menu ticks the current choice. **Edit override:** deleting it, and leaving with unsaved text,
-both ask first.
+its menu ticks the current choice. **Copy logs**, a text button under the log, takes them all. The
+text cannot be selected, because Compose crashes on a selection in a `LazyColumn`. **Edit
+override:** deleting it, and leaving with unsaved text, both ask first.
 
 ### Bars
 

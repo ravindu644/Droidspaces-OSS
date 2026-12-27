@@ -148,7 +148,7 @@ Systemd's menu also has:
 
 - **Mask**: stops the service from being started at all. A masked one has only **Unmask** and **Inspect unit**.
 - **Inspect unit**: the unit's properties, `systemctl status` output and dependencies.
-- **View logs**: the unit's journal. Pick how many lines.
+- **View logs**: the unit's journal. Pick how many lines. **Copy logs** puts them on the clipboard, or only the end of a very long log.
 - **Edit override**: writes a drop-in for the unit, so you can change a service's settings from the phone without a text editor in the container. Restart the unit to apply it.
 
 ## Terminal

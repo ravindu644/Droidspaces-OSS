@@ -679,6 +679,7 @@
     <string name="requirements_check_completed_with_errors">Đã kiểm tra yêu cầu nhưng có lỗi</string>
     <string name="kernel_requirements_copied">Đã sao chép yêu cầu về nhân vào bảng nhớ tạm</string>
     <string name="logs_copied">Đã sao chép log vào bảng nhớ tạm</string>
+    <string name="logs_end_copied">Log dài, chỉ phần cuối được sao chép</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Shell tương tác</string>
     <string name="open">Mở</string>

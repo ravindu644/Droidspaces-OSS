@@ -402,6 +402,7 @@
     <string name="requirements_check_completed_with_errors">運行需求檢查已完成，存在錯誤</string>
     <string name="kernel_requirements_copied">核心所需配置已複製到剪貼簿</string>
     <string name="logs_copied">日誌已複製到剪貼簿</string>
+    <string name="logs_end_copied">日誌較長，僅複製了末尾部分</string>
     <string name="terminal">終端機</string>
     <string name="terminal_summary">互動式 Shell</string>
     <string name="open">開啟</string>

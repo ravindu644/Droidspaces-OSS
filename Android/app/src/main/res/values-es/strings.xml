@@ -626,6 +626,7 @@
     <string name="requirements_check_completed_with_errors">Comprobación de requisitos con errores</string>
     <string name="kernel_requirements_copied">Requisitos del kernel copiados al portapapeles</string>
     <string name="logs_copied">Logs copiados al portapapeles</string>
+    <string name="logs_end_copied">Log largo, solo se copió el final</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Una shell interactiva</string>
     <string name="open">Abrir</string>

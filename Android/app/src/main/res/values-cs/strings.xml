@@ -475,6 +475,7 @@
     <string name="requirements_check_completed_with_errors">Kontrola požadavků byla dokončena s chybami</string>
     <string name="kernel_requirements_copied">Požadavky na jádro byly zkopírovány do schránky</string>
     <string name="logs_copied">Protokoly byly zkopírovány do schránky</string>
+    <string name="logs_end_copied">Protokol je dlouhý, zkopíroval se jen jeho konec</string>
     <string name="terminal">Terminál</string>
     <string name="terminal_summary">Interaktivní shell</string>
     <string name="open">Otevřít</string>

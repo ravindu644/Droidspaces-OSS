@@ -690,6 +690,7 @@
     <string name="requirements_check_completed_with_errors">आवश्यकता जांच त्रुटियों के साथ पूर्ण हुई</string>
     <string name="kernel_requirements_copied">कर्नेल आवश्यकताएँ क्लिपबोर्ड में कॉपी की गईं</string>
     <string name="logs_copied">लॉग क्लिपबोर्ड में कॉपी किए गए</string>
+    <string name="logs_end_copied">लॉग लंबा है, केवल उसका अंतिम हिस्सा कॉपी किया गया</string>
     <string name="terminal">टर्मिनल</string>
     <string name="terminal_summary">एक इंटरैक्टिव शेल</string>
     <string name="open">खोलें</string>

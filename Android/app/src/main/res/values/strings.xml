@@ -757,6 +757,7 @@
     <string name="kernel_requirements_copied">Kernel requirements copied to clipboard</string>
 
     <string name="logs_copied">Logs copied to clipboard</string>
+    <string name="logs_end_copied">Long log, only its end was copied</string>
 
     <!-- Terminal -->
     <string name="terminal">Terminal</string>

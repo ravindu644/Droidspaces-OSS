@@ -395,6 +395,7 @@
     <string name="requirements_check_completed_with_errors">Pemeriksaan persyaratan telah selesai, terdapat kesalahan</string>
     <string name="kernel_requirements_copied">Persyaratan kernel telah disalin ke papan klip</string>
     <string name="logs_copied">Log telah disalin ke papan klip</string>
+    <string name="logs_end_copied">Log panjang, hanya bagian akhirnya yang disalin</string>
     <string name="open">Buka</string>
     <string name="open_terminal">Buka Terminal</string>
     <string name="terminal_new_tab">Tab baru</string>

@@ -1,6 +1,5 @@
 package com.droidspaces.app.ui.component
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -10,8 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.droidspaces.app.R
-import com.droidspaces.app.util.AnsiColorParser
-import com.droidspaces.app.util.copyText
+import com.droidspaces.app.util.copyLog
 
 /**
  * The log of work that may go on without the reader: a container's last action, the bug report,
@@ -31,10 +29,7 @@ fun LogSheet(
     // Derived, or every new line would draw the whole sheet again and not only the log in it
     val isEmpty by remember(logs) { derivedStateOf { logs.isEmpty() } }
     val hasLog = !isEmpty && !locked
-    fun copy() {
-        context.copyText(context.getString(R.string.terminal_logs), logs.joinToString("\n") { AnsiColorParser.stripAnsi(it.second) })
-        Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
-    }
+    fun copy() = context.copyLog(context.getString(R.string.terminal_logs), logs.map { it.second })
     DsBottomSheet(
         onDismiss = onDismiss,
         title = title,

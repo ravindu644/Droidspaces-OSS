@@ -718,6 +718,7 @@
     <string name="requirements_check_completed_with_errors">Проверка требований завершена с ошибками</string>
     <string name="kernel_requirements_copied">Требования к ядру скопированы в буфер обмена</string>
     <string name="logs_copied">Логи скопированы в буфер обмена</string>
+    <string name="logs_end_copied">Лог длинный, скопирован только его конец</string>
     <!-- Terminal -->
     <string name="terminal">Терминал</string>
     <string name="terminal_summary">Интерактивная оболочка</string>

@@ -1,6 +1,5 @@
 package com.droidspaces.app.ui.screen
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -56,9 +55,8 @@ import com.droidspaces.app.ui.component.WarningBlock
 import com.droidspaces.app.ui.component.isCompactWidth
 import com.droidspaces.app.ui.component.isShortHeight
 import com.droidspaces.app.ui.component.screenGutter
-import com.droidspaces.app.util.AnsiColorParser
 import com.droidspaces.app.util.IconUtils
-import com.droidspaces.app.util.copyText
+import com.droidspaces.app.util.copyLog
 
 /**
  * The page of an install, an export, a migration, a resize or a conversion. It has no way out until
@@ -181,9 +179,7 @@ private fun FailedActions(state: OperationState, logs: List<Pair<Int, String>>, 
         confirmLabel = stringResource(R.string.copy_logs),
         onDismiss = onClose,
         onConfirm = {
-            val lines = logs.map { AnsiColorParser.stripAnsi(it.second) } + listOfNotNull(state.reason)
-            context.copyText(context.getString(state.kind.failed), lines.joinToString("\n"))
-            Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
+            context.copyLog(context.getString(state.kind.failed), logs.map { it.second } + listOfNotNull(state.reason))
         }
     )
 }

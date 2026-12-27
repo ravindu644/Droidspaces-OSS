@@ -718,6 +718,7 @@
     <string name="requirements_check_completed_with_errors">Vérification des exigences terminée avec des erreurs</string>
     <string name="kernel_requirements_copied">Exigences du noyau copiées dans le presse-papier</string>
     <string name="logs_copied">Logs copiés dans le presse-papier</string>
+    <string name="logs_end_copied">Log trop long, seule la fin a été copiée</string>
     <!-- Terminal -->
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Un shell interactif</string>

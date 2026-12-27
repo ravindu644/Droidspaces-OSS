@@ -683,6 +683,7 @@
     <string name="requirements_check_completed_with_errors">Sprawdzanie wymagań zakończone z błędami</string>
     <string name="kernel_requirements_copied">Skopiowano wymagania jądra do schowka</string>
     <string name="logs_copied">Skopiowano logi do schowka</string>
+    <string name="logs_end_copied">Log jest długi, skopiowano tylko jego koniec</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Interaktywna powłoka</string>
     <string name="open">Otwórz</string>

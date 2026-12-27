@@ -589,6 +589,7 @@
     <string name="requirements_check_completed_with_errors">اكتمل فحص المتطلبات مع أخطاء</string>
     <string name="kernel_requirements_copied">تم نسخ متطلبات النواة إلى الحافظة</string>
     <string name="logs_copied">تم نسخ السجلات إلى الحافظة</string>
+    <string name="logs_end_copied">السجل طويل، تم نسخ نهايته فقط</string>
     <string name="terminal">الطرفية</string>
     <string name="terminal_summary">صدفة تفاعلية</string>
     <string name="open">فتح</string>

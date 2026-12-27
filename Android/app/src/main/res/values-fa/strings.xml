@@ -680,6 +680,7 @@
     <string name="requirements_check_completed_with_errors">بررسی الزامات با خطا به پایان رسید</string>
     <string name="kernel_requirements_copied">الزامات کرنل در کلیپ‌بورد کپی شد</string>
     <string name="logs_copied">لاگ‌ها در کلیپ‌بورد کپی شدند</string>
+    <string name="logs_end_copied">لاگ طولانی است، فقط انتهای آن کپی شد</string>
     <string name="terminal">ترمینال</string>
     <string name="terminal_summary">یک شل تعاملی</string>
     <string name="open">باز کردن</string>

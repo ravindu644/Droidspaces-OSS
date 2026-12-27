@@ -646,6 +646,7 @@
     <string name="requirements_check_completed_with_errors">Verificação de requisitos concluída com erros</string>
     <string name="kernel_requirements_copied">Requisitos do kernel copiados para a área de transferência</string>
     <string name="logs_copied">Logs copiados para a área de transferência</string>
+    <string name="logs_end_copied">Log longo, só o final foi copiado</string>
     <string name="terminal">Terminal</string>
     <string name="terminal_summary">Uma shell interativa</string>
     <string name="open">Abrir</string>
