@@ -182,8 +182,9 @@ tag that does not match `DS_VERSION`, and publishes the APK, tarball, Debian pac
 
 To announce it, `python3 scripts/release-post/release_post.py --theme <palette> --style <style>`
 renders the Telegram poster into `output/release-post/`, in any of the app's `ThemePalette`s and
-three styles (`cookies`, `rack`, `shapes`, or `all` of either). It reads the version, the logo
-and the palettes from the tree, so it needs no edits between releases.
+three styles (`cookies`, `rack`, `shapes`, or `all` of either). It reads the version, the logo,
+the fonts and the palettes from the tree, so it needs no edits between releases. Its phone is
+`screen.html`, the Home tab redrawn in HTML: when that tab changes in the app, change it there too.
 
 `python3 scripts/readme-hero/readme_hero.py` redraws the README hero in English and Chinese
 and the website's link preview (`output/readme-hero/og-image.png`, which goes to the site as

@@ -7,8 +7,8 @@ Render the release announcement poster for Telegram, in one of the app's own the
     python3 scripts/release-post/release_post.py --list-themes
 
 Writes output/release-post/v<version>-<style>-<theme>.png, 3240x3240 (1:1 at 3x). Send it to
-Telegram as a file to keep it sharp. Needs Chromium or Chrome on PATH (or CHROME_BIN) and a
-network connection for Google Fonts.
+Telegram as a file to keep it sharp. Needs Chromium or Chrome on PATH (or CHROME_BIN), but no
+network: the fonts are the app's own files.
 
 Styles:
   cookies   the name, the version in a tilted pill, the app inside two nested cookie shapes
@@ -18,8 +18,8 @@ Styles:
 
 Everything on the poster comes from the tree: the version, name and repository from
 src/include/droidspaces.h, the date from the release tag, the logo from the launcher icon, the
-themes from ThemePalette in Color.kt. The phone shows the Home tab rebuilt in screen.html. Its counts, kernel and Android version are examples, set
-by the flags below.
+themes from ThemePalette in Color.kt, the type from the app's res/font. The phone shows the Home tab
+rebuilt in screen.html. Its counts, kernel and Android version are examples, set by the flags below.
 """
 
 import argparse
@@ -33,12 +33,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 HEADER = os.path.join(ROOT, "src/include/droidspaces.h")
 APP = os.path.join(ROOT, "Android/app/src/main")
 COLOR_KT = os.path.join(APP, "java/com/droidspaces/app/ui/theme/Color.kt")
+FONT_DIR = os.path.join(APP, "res/font")
 LOGO_XML = os.path.join(APP, "res/drawable/ic_launcher_foreground.xml")
 SITE = "droidspaces.org"
 STYLES = ("cookies", "rack", "shapes")
@@ -59,9 +61,18 @@ GITHUB_MARK = (
 
 # The scheme roles the templates use. The dark ones keep their names (--primary); the light
 # ones, which only the shapes style uses, get a light- prefix (--light-primary).
-ROLES = ("background", "onSurface", "onSurfaceVariant", "primary", "onPrimary", "secondary",
-         "surfaceContainer", "surfaceContainerHighest", "outlineVariant")
+ROLES = ("background", "onSurface", "onSurfaceVariant", "primary", "onPrimary", "primaryContainer",
+         "onPrimaryContainer", "secondaryContainer", "onSecondaryContainer", "surfaceContainer",
+         "surfaceContainerHighest")
 LIGHT_ROLES = ("primary", "primaryContainer", "onPrimaryContainer", "tertiary")
+
+# The app's own font files, by family and weight as in Type.kt
+FONTS = "\n".join(
+    f"@font-face{{font-family:'{family}';font-weight:{weight};src:url('file://{urllib.request.pathname2url(os.path.join(FONT_DIR, name))}')}}"
+    for family, weight, name in (("Google Sans Flex", 400, "google_sans_flex_regular.ttf"),
+                                 ("Google Sans Flex", 500, "google_sans_flex_medium.ttf"),
+                                 ("Google Sans Flex", 600, "google_sans_flex_semibold.ttf"),
+                                 ("JetBrains Mono", 400, "jetbrains_mono_regular.ttf")))
 
 # The shapes each style draws, as cookie() arguments: lobes, radius, depth, centre x, y, turn
 SHAPES = {
@@ -181,7 +192,7 @@ def chromium():
 
 
 def render(page, png, width, height, scale):
-    """Headless Chromium screenshot. The virtual time budget lets the web fonts arrive first."""
+    """Headless Chromium screenshot. The virtual time budget lets the fonts load first."""
     subprocess.run([chromium(), "--headless=new", "--hide-scrollbars", f"--window-size={width},{height}",
                     f"--force-device-scale-factor={scale}", "--virtual-time-budget=6000",
                     f"--screenshot={png}", "file://" + page],
@@ -199,7 +210,7 @@ def main():
     ap.add_argument("--date", help='default: the tag\'s date, else today, as "6 December 2026"')
     ap.add_argument("--containers", type=int, default=6, help="screen: containers count (default 6)")
     ap.add_argument("--running", type=int, default=4, help="screen: running count (default 4)")
-    ap.add_argument("--android", default="16 (36)", help='screen: Android version (default "16 (36)")')
+    ap.add_argument("--android", default="16 (API 36)", help='screen: Android version (default "16 (API 36)")')
     ap.add_argument("--kernel", help="screen: kernel release (default: a made-up GKI one)")
     ap.add_argument("--arch", default="aarch64", help="screen: architecture (default aarch64)")
     ap.add_argument("--abis", default="arm64-v8a, armeabi-v7a, armeabi", help="screen: supported ABIs")
@@ -226,7 +237,7 @@ def main():
              f'{html.escape(repo)}</span><span><svg class="ds" viewBox="{LOGO_VIEWBOX}">{logo}</svg>{SITE}</span></div>')
     date = a.date or release_date(version)
     common = {
-        "version": html.escape(version),
+        "version": html.escape(version), "fonts": FONTS,
         "date": html.escape(date), "logo": logo, "logo_viewbox": LOGO_VIEWBOX, "links": links,
         "github_mark": GITHUB_MARK, "repo": html.escape(repo), "site": SITE,
         "poster_css": read(os.path.join(HERE, "poster.css")),
@@ -245,8 +256,9 @@ def main():
                 page = os.path.join(tmp, "screen.html")
                 with open(page, "w", encoding="utf-8") as f:
                     f.write(fill("screen.html", values))
-                # the phone draws at 367 dpi: 1080x2340 pixels are 471x1020 dp at 2.29375
-                render(page, os.path.join(tmp, "screen.png"), 471, 1020, 2.29375)
+                # the phone draws at 360 dpi: 1080x2340 pixels are 480x1040 dp at 2.25. Rendered at
+                # twice that, as the posters show it a little larger than 1080 pixels wide
+                render(page, os.path.join(tmp, "screen.png"), 480, 1040, 4.5)
             for style in styles:
                 v = dict(values, **{k: cookie(*args) for k, args in SHAPES.get(style, {}).items()})
                 page = os.path.join(tmp, f"poster-{style}.html")
