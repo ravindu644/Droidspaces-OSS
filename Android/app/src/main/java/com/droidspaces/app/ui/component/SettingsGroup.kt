@@ -45,11 +45,13 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.droidspaces.app.R
 import com.droidspaces.app.ui.theme.MonoMedium
 import com.droidspaces.app.ui.theme.MonoSmall
 import com.droidspaces.app.ui.util.LoadingIndicator
@@ -144,7 +147,8 @@ fun RowIcon(icon: ImageVector) = RowIcon(rememberVectorPainter(icon))
 /**
  * A value that has to be read first. Until it is [live] the place it will take stays free, with the
  * loading indicator in it where [sign] says so, and [value] is only what TalkBack reads. Then it
- * fades in, and again whenever [key] changes.
+ * fades in, and again whenever [key] changes. An [old] value is dimmed like something disabled until
+ * it has been read again.
  */
 @Composable
 fun LiveText(
@@ -155,15 +159,21 @@ fun LiveText(
     color: Color = Color.Unspecified,
     sign: Boolean = true,
     key: Any? = null,
+    old: Boolean = false,
 ) {
+    val strength = if (old) 0.38f else 1f
     // What a page opens with just stands there
     val opening = remember { booleanArrayOf(true) }
-    val alpha = remember(live, sign, key) { Animatable(if (opening[0]) 1f else 0f).also { opening[0] = false } }
+    val alpha = remember(live, sign, key) { Animatable(if (opening[0]) strength else 0f).also { opening[0] = false } }
     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    LaunchedEffect(alpha) { alpha.animateTo(1f, spec) }
-    val faded = modifier.graphicsLayer { this.alpha = alpha.value }
+    // Dimmed at once, in the frame that finds it old: until it is read again it may be about an
+    // earlier run, and must not stand at full strength for the length of a fade
+    LaunchedEffect(alpha, strength) { if (old) alpha.snapTo(strength) else alpha.animateTo(strength, spec) }
+    val faded = modifier.graphicsLayer { this.alpha = if (old) strength else alpha.value }
     if (live) {
-        Text(value, faded, style = style, color = color)
+        // What the dimming says to the eye
+        val checking = stringResource(R.string.checking)
+        Text(value, if (old) faded.semantics { stateDescription = checking } else faded, style = style, color = color)
     } else {
         Box(faded.clearAndSetSemantics { contentDescription = value }) {
             // As high as the line that comes, so the 24dp indicator lies over it and moves nothing
@@ -181,7 +191,8 @@ fun Modifier.easeHeight(): Modifier = fillMaxWidth().animateContentSize(Material
  * The inside of every row: a 40dp leading slot, a title over one supporting line, and what stands
  * at the end. [modifier] carries [groupRow] and the click. [error] takes the supporting line's
  * place. [endPadding] is [iconButtonInset] for a row that ends in an icon button. [live] is for a
- * supporting line that has to be read first, see [LiveText]. Null for one that is just there.
+ * supporting line that has to be read first, and [old] for one from an earlier visit, see
+ * [LiveText]. Null for one that is just there.
  */
 @Composable
 fun GroupRow(
@@ -195,6 +206,7 @@ fun GroupRow(
     supportingStyle: TextStyle = MaterialTheme.typography.bodyMedium,
     supportingModifier: Modifier = Modifier,
     live: Boolean? = null,
+    old: Boolean = false,
     endPadding: Dp = rowInset(),
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -212,7 +224,7 @@ fun GroupRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = titleStyle, maxLines = 3, overflow = TextOverflow.Ellipsis)
             if (line != null && live != null) {
-                LiveText(line, live, supportingStyle, supportingModifier.easeHeight(), MaterialTheme.colorScheme.onSurfaceVariant)
+                LiveText(line, live, supportingStyle, supportingModifier.easeHeight(), MaterialTheme.colorScheme.onSurfaceVariant, old = old)
             } else if (line != null) {
                 Text(
                     line,
@@ -230,7 +242,8 @@ fun GroupRow(
  * A row that leads somewhere. Under the title stands the setting's current [value], or a [summary]
  * of what it does, or the [error] that keeps the page behind it from being saved. The chevron means
  * something opens in the app; [external] shows that it leaves the app. [tinted] is false for an
- * action under a container's own icon, which then stays the only coloured one. [live] is that of [GroupRow].
+ * action under a container's own icon, which then stays the only coloured one. [live] and [old] are
+ * those of [GroupRow].
  */
 @Composable
 fun NavRow(
@@ -246,6 +259,7 @@ fun NavRow(
     error: String? = null,
     external: Boolean = false,
     live: Boolean? = null,
+    old: Boolean = false,
 ) {
     GroupRow(
         title = title,
@@ -260,7 +274,8 @@ fun NavRow(
         supportingStyle = if (mono && value != null) MonoSmall else MaterialTheme.typography.bodyMedium,
         error = error,
         enabled = enabled,
-        live = live
+        live = live,
+        old = old
     ) {
         Icon(
             if (external) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -352,12 +367,12 @@ fun GroupField(top: Dp = 16.dp, content: @Composable () -> Unit) {
 
 /**
  * One fact in a [GroupBlock]: the label at the start, the value at the end, or under the label when
- * they do not fit. [live] and [sign] are those of [LiveText]. A new [mono] value fades in, because
+ * they do not fit. [live], [sign] and [old] are those of [LiveText]. A new [mono] value fades in, because
  * it can stand on another line than the last one. A number that is measured all the time just changes.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FactLine(label: String, value: String, mono: Boolean = false, live: Boolean = true, sign: Boolean = false) {
+fun FactLine(label: String, value: String, mono: Boolean = false, live: Boolean = true, sign: Boolean = false, old: Boolean = false) {
     FlowRow(
         modifier = Modifier.easeHeight().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -369,7 +384,7 @@ fun FactLine(label: String, value: String, mono: Boolean = false, live: Boolean 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 16.dp)
         )
-        LiveText(value, live, if (mono) MonoMedium else MaterialTheme.typography.labelLarge, sign = sign, key = value.takeIf { mono })
+        LiveText(value, live, if (mono) MonoMedium else MaterialTheme.typography.labelLarge, sign = sign, key = value.takeIf { mono }, old = old)
     }
 }
 

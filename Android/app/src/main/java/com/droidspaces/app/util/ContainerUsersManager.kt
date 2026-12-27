@@ -1,7 +1,7 @@
 package com.droidspaces.app.util
 
 import android.content.Context
-import java.util.concurrent.ConcurrentHashMap
+import androidx.compose.runtime.mutableStateMapOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -14,8 +14,11 @@ import org.json.JSONObject
  * is of one run of the container.
  */
 object ContainerUsersManager {
-    /** [initSystem] is "systemd", "procd", "openrc", "runit" or "none". [runningServices] is null until they are counted. */
-    data class Probe(val initSystem: String, val users: List<String>, val runningServices: Int? = null)
+    /** [initSystem] is "systemd", "procd", "openrc", "runit" or "none". */
+    data class Probe(val initSystem: String, val users: List<String>)
+
+    /** How many services run. [isOld] is that of a reading, see [ContainerOSInfoManager.OSInfo]. */
+    data class Services(val running: Int, val isOld: Boolean = false)
 
     /**
      * The user names that may go into a root command. Names come out of a container, whose root can
@@ -24,11 +27,14 @@ object ContainerUsersManager {
      */
     val SAFE_USER = Regex("^[A-Za-z0-9_.@+][A-Za-z0-9_.@+-]*$")
 
-    private val servicesOf = ConcurrentHashMap<String, Int>()
+    /** The last count of each container, for as long as that run of it lasts. */
+    val services = mutableStateMapOf<String, Services>()
 
     fun forgetServices(containerName: String) {
-        servicesOf.remove(containerName)
+        services.remove(containerName)
     }
+
+    fun ageServices() = services.putAll(services.mapValues { it.value.copy(isOld = true) })
 
     /** The last [Probe] saved, so that a page starts from it and not from "Checking". */
     fun saved(containerName: String, context: Context): Probe? = try {
@@ -37,8 +43,7 @@ object ContainerUsersManager {
             val users = obj.getJSONArray("users")
             Probe(
                 obj.getString("init"),
-                (0 until users.length()).map(users::getString).filter(SAFE_USER::matches),
-                servicesOf[containerName]
+                (0 until users.length()).map(users::getString).filter(SAFE_USER::matches)
             )
         }
     } catch (e: JSONException) {
@@ -49,7 +54,6 @@ object ContainerUsersManager {
         val obj = JSONObject()
             .put("init", probe.initSystem)
             .put("users", JSONArray(probe.users))
-        probe.runningServices?.let { servicesOf[containerName] = it }
         PreferencesManager.getInstance(context).setContainerProbe(containerName, obj.toString())
     }
 

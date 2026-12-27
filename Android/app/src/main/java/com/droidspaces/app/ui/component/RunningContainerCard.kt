@@ -33,7 +33,7 @@ import com.droidspaces.app.util.IconUtils
 
 /**
  * A running container on the Panel: its address, what it uses, and the ways into it. [live] is its
- * latest reading, and null with [waiting] until the first one is in.
+ * latest reading, and null with [waiting] until the first one of this run is in.
  */
 @Composable
 fun RunningContainerCard(
@@ -46,6 +46,7 @@ fun RunningContainerCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val old = live?.isOld == true
     // Only what a new run does not change, for the icon
     val known = remember(name) { ContainerOSInfoManager.getCachedOSInfo(name, context) }
     val sessions by remember(name) {
@@ -59,7 +60,8 @@ fun RunningContainerCard(
             leading = { DistroIcon(IconUtils.getDistroIcon(live?.prettyName ?: known?.prettyName ?: known?.name ?: name), DistroIconState.Running) },
             // One reading fills the whole card, so its loading indicator stands here and nowhere else
             supporting = live?.runningFor(context) ?: stringResource(if (waiting) R.string.checking else R.string.running),
-            live = !waiting
+            live = !waiting,
+            old = old
         ) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -73,7 +75,8 @@ fun RunningContainerCard(
                 mono = live?.ipAddress != null,
                 live = !waiting && (live?.ipAddress != null || live?.isSettling != true),
                 // All but the address has been read
-                sign = !waiting
+                sign = !waiting,
+                old = old
             )
         }
         Usage(live, waiting)
@@ -102,6 +105,7 @@ fun RunningContainerCard(
 @Composable
 private fun Usage(live: ContainerOSInfoManager.OSInfo?, waiting: Boolean) {
     val context = LocalContext.current
+    val old = live?.isOld == true
     val unread = stringResource(if (waiting) R.string.checking else R.string.unknown)
     val cpuText = live?.cpuLabel() ?: unread
     val memoryText = live?.ramLabel(context) ?: unread
@@ -110,13 +114,13 @@ private fun Usage(live: ContainerOSInfoManager.OSInfo?, waiting: Boolean) {
 
     GroupBlock {
         if (isCompactWidth()) {
-            UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, live = !waiting)
-            UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, live = !waiting)
+            UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, live = !waiting, old = old)
+            UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, live = !waiting, old = old)
         } else {
             // From the bottom, so the bars stay on one line when a value takes two
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-                UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, Modifier.weight(1f), stacked = true, live = !waiting)
-                UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, Modifier.weight(1f), stacked = true, live = !waiting)
+                UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, Modifier.weight(1f), stacked = true, live = !waiting, old = old)
+                UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, Modifier.weight(1f), stacked = true, live = !waiting, old = old)
             }
         }
     }

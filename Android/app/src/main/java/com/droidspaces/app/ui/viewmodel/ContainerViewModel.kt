@@ -114,7 +114,7 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
 
         // One reading ahead, so that the Panel opens with it. From then on the Panel reads for itself
         val running = result.filter { it.isRunning }
-        if (readingAhead?.isActive != true && running.any { it.name !in ContainerOSInfoManager.live }) {
+        if (readingAhead?.isActive != true && running.any { ContainerOSInfoManager.live[it.name]?.isOld != false }) {
             readingAhead = viewModelScope.launch { ContainerOSInfoManager.readAhead(running.map { it.name }, getApplication()) }
         }
     }
@@ -141,7 +141,7 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
 
     /** Somebody comes to the app, or back to it: containers may have stopped or restarted meanwhile. */
     fun startVisit() {
-        ContainerOSInfoManager.forgetReadings()
+        ContainerOSInfoManager.startVisit()
         fetchContainerList()
     }
 

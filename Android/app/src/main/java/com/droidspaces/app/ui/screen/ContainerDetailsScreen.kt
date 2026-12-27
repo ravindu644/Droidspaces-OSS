@@ -69,8 +69,9 @@ import kotlinx.coroutines.launch
 
 /**
  * One running container: the ways into it, what it uses and what it is. Every value starts from
- * the last one of this run and changes when a new answer differs. What nobody has read since the
- * container started waits, see LiveText, and "Unknown" is for what the backend could not say.
+ * the last one of this run, dimmed when that is from an earlier visit, and changes when a new
+ * answer differs. What nobody has read since the container started waits, see LiveText, and
+ * "Unknown" is for what the backend could not say.
  */
 @Composable
 fun ContainerDetailsScreen(
@@ -95,17 +96,36 @@ fun ContainerDetailsScreen(
     var inside by remember { mutableStateOf(ContainerUsersManager.saved(container.name, context)) }
     var insideAsked by remember { mutableStateOf(false) }
 
-    LaunchedEffect(container.name) {
-        ContainerUsersManager.probe(container.name)?.let { answer ->
-            // The last count stands until the new one is in
-            inside = answer.copy(runningServices = inside?.runningServices)
-            val running = initSystemOf(answer.initSystem)?.countRunning(context, container.name)
-            inside = inside?.copy(runningServices = running)?.also { ContainerUsersManager.save(container.name, it, context) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val initPid by remember(container) { derivedStateOf { ContainerOSInfoManager.live[container.name]?.pid ?: container.pid } }
+    // Per run, and again for somebody who comes back to the page
+    LaunchedEffect(container.name, initPid) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Not where nothing could be told: the row that waits would come and go again
+            if (inside != null) insideAsked = false
+            while (true) {
+                val answer = ContainerUsersManager.probe(container.name)
+                if (answer != null) {
+                    inside = answer
+                    ContainerUsersManager.save(container.name, answer, context)
+                    // The last count stands until the new one is in
+                    val running = initSystemOf(answer.initSystem)?.countRunning(context, container.name)
+                    if (running == null) ContainerUsersManager.forgetServices(container.name)
+                    else ContainerUsersManager.services[container.name] = ContainerUsersManager.Services(running)
+                } else if (ContainerUsersManager.services[container.name]?.isOld == true) {
+                    // Nothing is on its way to replace it
+                    ContainerUsersManager.forgetServices(container.name)
+                }
+                // In its first minute a container is still starting them, and systemd answers with none
+                // at all before it is up. Not read yet can be that minute too
+                val settling = ContainerOSInfoManager.live[container.name]?.isSettling ?: !ContainerOSInfoManager.noAnswer
+                if (!settling) break
+                delay(5000)
+            }
+            insideAsked = true
         }
-        insideAsked = true
     }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
     // Polls only while the app is in front
     LaunchedEffect(container.name) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -142,6 +162,7 @@ fun ContainerDetailsScreen(
         val distro = live?.prettyName ?: known?.prettyName ?: known?.name
         val unreadable = asked && live == null
         val read = live != null
+        val old = live?.isOld == true
         val missing = stringResource(if (read) R.string.unknown else R.string.checking)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).padding(top = 8.dp)
@@ -153,7 +174,8 @@ fun ContainerDetailsScreen(
                     leading = { DistroIcon(IconUtils.getDistroIcon(distro), DistroIconState.Running) },
                     // One reading fills most of the page, so its loading indicator stands here and nowhere else
                     supporting = live?.runningFor(context) ?: stringResource(if (asked) R.string.running else R.string.checking),
-                    live = read || asked
+                    live = read || asked,
+                    old = old
                 )
                 rememberAnimatedEntries(listOfNotNull(live?.anlandSocket)) { it }.forEach { entry ->
                     AnimatedListEntry(entry) {
@@ -195,10 +217,10 @@ fun ContainerDetailsScreen(
                 SettingsGroup {
                     GroupBlock {
                         if (!unreadable) {
-                            UsageMeter(stringResource(R.string.cpu_label), live?.cpuLabel() ?: missing, percent(live?.cpuUsage), live = read)
+                            UsageMeter(stringResource(R.string.cpu_label), live?.cpuLabel() ?: missing, percent(live?.cpuUsage), live = read, old = old)
                             UsageMeter(
                                 stringResource(R.string.property_memory), live?.ramLabel(context) ?: missing,
-                                percent(live?.ramPercent), Modifier.padding(top = 8.dp), live = read
+                                percent(live?.ramPercent), Modifier.padding(top = 8.dp), live = read, old = old
                             )
                         }
                         if (container.useSparseImage) {
@@ -225,14 +247,15 @@ fun ContainerDetailsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null, live = read)
+                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null, live = read, old = old)
                         FactLine(
                             stringResource(R.string.ip_address),
                             live?.ipAddress ?: if (live?.isSettling == true) stringResource(R.string.checking) else missing,
                             mono = live?.ipAddress != null,
                             live = live != null && (live.ipAddress != null || !live.isSettling),
                             // All but the address has been read
-                            sign = read
+                            sign = read,
+                            old = old
                         )
                     }
                 }
@@ -255,12 +278,14 @@ fun ContainerDetailsScreen(
                 )
                 val initSystem = known?.let { initSystemOf(it.initSystem) }
                 if (initSystem != null) {
+                    val services = ContainerUsersManager.services[container.name]
                     NavRow(
                         title = stringResource(initSystem.services),
                         icon = Icons.Outlined.Settings,
-                        summary = known.runningServices?.let { stringResource(R.string.services_running, it) }
+                        summary = services?.let { stringResource(R.string.services_running, it.running) }
                             ?: stringResource(if (insideAsked) R.string.unknown else R.string.checking),
-                        live = known.runningServices != null || insideAsked,
+                        live = services != null || insideAsked,
+                        old = services?.isOld == true,
                         onClick = { onNavigateToServices(initSystem) }
                     )
                 } else if (known == null && !insideAsked) {

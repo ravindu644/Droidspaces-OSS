@@ -43,8 +43,8 @@ object ContainerOSInfoManager {
     // The init pid the backend last gave for each container, and when. Main thread only
     private val told = HashMap<String, Pair<Int?, Long>>()
 
-    // When the last visit's readings were dropped. Main thread only
-    private var forgotten = System.nanoTime()
+    // When this visit began. Main thread only
+    private var visitBegan = System.nanoTime()
 
     // Increments every time the icon cache is updated, Composables observe this to re-read icons
     val iconCacheVersion = mutableIntStateOf(0)
@@ -77,7 +77,9 @@ object ContainerOSInfoManager {
         val ramLimitKb: Long? = null,
         val anlandSocket: String? = null,
         /** The init's. Another one is another run. */
-        val pid: Int? = null
+        val pid: Int? = null,
+        /** Read on an earlier visit to the app, and not again since. Shown dimmed. */
+        val isOld: Boolean = false
     ) {
         private val uptime: Long? get() = uptimeThen?.let { it + SystemClock.elapsedRealtime() / 1000 - readAt }
 
@@ -191,7 +193,7 @@ object ContainerOSInfoManager {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching container status", e)
-            withContext(Dispatchers.Main) { noAnswer = true }
+            withContext(Dispatchers.Main) { gaveNoAnswer(began) }
             null
         }
     }
@@ -202,43 +204,65 @@ object ContainerOSInfoManager {
      * that Android froze with the app comes in hours later, and is of the last visit.
      */
     internal fun keep(readings: Map<String, OSInfo>, began: Long) {
-        if (began < forgotten) return
-        live.putAll(readings.filter { (name, info) ->
-            val (pid, at) = told[name] ?: return@filter true
-            at < began || pid == info.pid
-        })
+        if (began < visitBegan) return
+        readings.forEach { (name, info) ->
+            val answer = told[name]
+            if (answer != null && answer.second >= began && answer.first != info.pid) return@forEach
+            heard(name, info.pid, began)
+            live[name] = info
+        }
+    }
+
+    /**
+     * Notes the init pid of a container, and ends its count of services with the run it was of. Goes
+     * by the last pid heard and not by [live]: a reading can be gone while its run goes on, and
+     * nobody counts again for the same run.
+     */
+    private fun heard(name: String, pid: Int?, at: Long) {
+        val last = told.put(name, pid to at)?.first
+        if (last != null && last != pid) ContainerUsersManager.forgetServices(name)
+    }
+
+    /**
+     * A `show` that [began] then failed. What this visit has read stays. What an earlier one read
+     * goes: nothing is on its way to replace it, and the pages can then say so.
+     */
+    internal fun gaveNoAnswer(began: Long) {
+        if (began < visitBegan) return
+        noAnswer = true
+        live.filterValues { it.isOld }.keys.forEach(live::remove)
     }
 
     /** Drops the reading of every container that has another init pid now, or none. [pids] is by name. */
     fun endRuns(pids: Map<String, Int?>) {
         val now = System.nanoTime()
         pids.forEach { (name, pid) ->
-            told[name] = pid to now
-            if (live[name]?.pid != pid) {
-                live.remove(name)
-                ContainerUsersManager.forgetServices(name)
-            }
+            heard(name, pid, now)
+            if (live[name]?.pid != pid) live.remove(name)
         }
     }
 
     /**
-     * Drops every reading. For somebody who comes back to the app: the process can outlive a visit
-     * by hours, and what it read then says nothing about now.
+     * For somebody who comes back to the app: the process can outlive a visit by hours, and what it
+     * read then may not be true now. It stays, marked as old, until [endRuns] hears that its run is
+     * over, a new reading takes its place, or none can be had.
      */
-    fun forgetReadings() {
-        live.keys.toList().forEach(ContainerUsersManager::forgetServices)
-        live.clear()
+    fun startVisit() {
+        live.putAll(live.mapValues { it.value.copy(isOld = true) })
+        ContainerUsersManager.ageServices()
         noAnswer = false
-        forgotten = System.nanoTime()
+        visitBegan = System.nanoTime()
     }
 
     /**
      * Asks which runs are over, for a page that comes back with old readings on it: a container may
      * have been restarted from outside, or by itself. Much faster than a reading, which measures
-     * the CPU for a while.
+     * the CPU for a while. Each answer counts as it comes, so that what is over goes at once.
      */
     suspend fun endRunsThatAreOver() {
-        endRuns(live.keys.toList().mapNotNull { name -> ContainerManager.checkContainerStatus(name)?.let { name to it.second } }.toMap())
+        live.keys.toList().forEach { name ->
+            ContainerManager.checkContainerStatus(name)?.let { (_, pid) -> endRuns(mapOf(name to pid)) }
+        }
     }
 
     private fun toOSInfo(obj: JSONObject, ramTotalKb: Long, readAt: Long): OSInfo {

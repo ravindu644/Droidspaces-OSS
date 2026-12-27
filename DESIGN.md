@@ -505,6 +505,7 @@ Dark needs no change. Never branch on `isDark` to pick a surface.
 | Section labels | `primary` |
 | Anything on a coloured container | that container's `on` role |
 | Disabled | `onSurface` at `0.38f`, on a fill of `onSurface` at `0.12f` where there is one |
+| Read on an earlier visit, and not yet again | the value's own role at the same `0.38f`, its usage bar too |
 
 No other alpha on text. `onSurfaceVariant` is already the quiet one.
 
@@ -727,6 +728,7 @@ springs. The one timing the scheme lacks is the log button's blink, `AnimationUt
 | Welcome pages | The page follows the swipe, and the shape behind the icon stays in place and morphs from page to page |
 | Usage bars | Ease to each new reading. The numbers beside them just change |
 | A value arrives | It fades in where it was waited for. An address that needs a second line opens the row to it instead of jumping there |
+| A value from an earlier visit is read again | It comes back from `0.38f` to full strength where it stands. Nothing around it moves |
 | A page has its first answer | The loading indicator fades over into the page, cards and all. The cards do not fly in |
 | A row that is only sometimes there, like Anland desktop | It opens and closes like a card of a list |
 | The add button | The plus turns into a cross and its items fade in from just below |
@@ -773,8 +775,12 @@ Four signs, each with one job, so a person learns them once:
   last known value stands there at once, and changes only when the new answer differs.
 - **What belongs to one run of a container ends with it:** its hostname, address, uptime, CPU, memory
   and count of services. After a start or a restart their places wait, at the same height, until this
-  run has been read, never with what the last one had. The same after a minute or more away from the
-  app, when nobody can tell which run it was.
+  run has been read, never with what the last one had.
+- **After a minute or more away from the app** nobody can tell yet which run a value was of. It stays
+  where it stands, dimmed at once like something disabled, and nothing closes or moves. The app asks for the
+  init's pid at once, which is much faster than a reading. Another pid, or none, ends the value there,
+  and its place waits. The same pid leaves it dimmed until the new reading is in. If that fails, the
+  page says so instead of leaving it dimmed. TalkBack says "Checking" after a dimmed value.
 - **The best wait is none.** Once the list of containers is in, one reading goes ahead while Home is
   up, so the Panel mostly opens with its values there. One, not a poll: a tab nobody looks at reads
   nothing.
@@ -1163,7 +1169,7 @@ then opens a menu over it, read fresh from the container, with the picked user f
 The row never grows.
 
 The services row counts what is running ("7 running") and goes away if there is no known init
-system.
+system. It counts again every few seconds in a container's first minute, while they are still starting.
 
 ### Console
 
@@ -1459,7 +1465,7 @@ name.
 - Don't put a filled button beside a text one, or split a footer into two halves.
 - Don't let anybody leave a long operation, and don't empty a list to refresh it.
 - Don't hardcode a hex colour, an sp size, a weight or a radius. The theme has it.
-- Don't put an alpha on text, except disabled.
+- Don't put an alpha on text, except disabled or from an earlier visit.
 - Don't animate for show, and don't let anything bounce.
 - Do start text at 16 or 72, and nowhere else.
 - Do put a dialog's actions in the `footer` slot.
