@@ -113,7 +113,7 @@ fun ControlPanelScreen(
                     // A reading comes every two seconds, and only the card it is about draws again
                     val live by remember(name) { derivedStateOf { ContainerOSInfoManager.live[name] } }
                     AnimatedListEntry(entry) {
-                        RunningContainerCard(name, live, onNavigateToContainerDetails, onNavigateToTerminal, openAnland)
+                        RunningContainerCard(name, live, live == null && !ContainerOSInfoManager.noAnswer, onNavigateToContainerDetails, onNavigateToTerminal, openAnland)
                     }
                 }
             }

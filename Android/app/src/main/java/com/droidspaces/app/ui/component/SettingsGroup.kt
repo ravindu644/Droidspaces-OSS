@@ -1,5 +1,7 @@
 package com.droidspaces.app.ui.component
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
@@ -30,15 +33,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -50,6 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.ui.theme.MonoMedium
 import com.droidspaces.app.ui.theme.MonoSmall
+import com.droidspaces.app.ui.util.LoadingIndicator
+import com.droidspaces.app.ui.util.LoadingSize
 
 /** The gap between two rows of a group, through which the screen shows. It is the app's only divider. */
 val GroupGap = 2.dp
@@ -131,9 +142,46 @@ fun RowIcon(icon: Painter) {
 fun RowIcon(icon: ImageVector) = RowIcon(rememberVectorPainter(icon))
 
 /**
+ * A value that has to be read first. Until it is [live] the place it will take stays free, with the
+ * loading indicator in it where [sign] says so, and [value] is only what TalkBack reads. Then it
+ * fades in, and again whenever [key] changes.
+ */
+@Composable
+fun LiveText(
+    value: String,
+    live: Boolean,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    sign: Boolean = true,
+    key: Any? = null,
+) {
+    // What a page opens with just stands there
+    val opening = remember { booleanArrayOf(true) }
+    val alpha = remember(live, sign, key) { Animatable(if (opening[0]) 1f else 0f).also { opening[0] = false } }
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    LaunchedEffect(alpha) { alpha.animateTo(1f, spec) }
+    val faded = modifier.graphicsLayer { this.alpha = alpha.value }
+    if (live) {
+        Text(value, faded, style = style, color = color)
+    } else {
+        Box(faded.clearAndSetSemantics { contentDescription = value }) {
+            // As high as the line that comes, so the 24dp indicator lies over it and moves nothing
+            Text("", Modifier.width(LoadingSize.Small.size), style = style)
+            if (sign) LoadingIndicator(LoadingSize.Small, Modifier.matchParentSize().wrapContentSize(Alignment.CenterStart, unbounded = true))
+        }
+    }
+}
+
+/** Eases to a new height, for a value that can take another line. The width is always the full one. */
+@Composable
+fun Modifier.easeHeight(): Modifier = fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+
+/**
  * The inside of every row: a 40dp leading slot, a title over one supporting line, and what stands
  * at the end. [modifier] carries [groupRow] and the click. [error] takes the supporting line's
- * place. [endPadding] is [iconButtonInset] for a row that ends in an icon button.
+ * place. [endPadding] is [iconButtonInset] for a row that ends in an icon button. [live] is for a
+ * supporting line that has to be read first, see [LiveText]. Null for one that is just there.
  */
 @Composable
 fun GroupRow(
@@ -146,6 +194,7 @@ fun GroupRow(
     titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
     supportingStyle: TextStyle = MaterialTheme.typography.bodyMedium,
     supportingModifier: Modifier = Modifier,
+    live: Boolean? = null,
     endPadding: Dp = rowInset(),
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -162,7 +211,9 @@ fun GroupRow(
         if (leading != null) Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { leading() }
         Column(Modifier.weight(1f)) {
             Text(title, style = titleStyle, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            if (line != null) {
+            if (line != null && live != null) {
+                LiveText(line, live, supportingStyle, supportingModifier.easeHeight(), MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (line != null) {
                 Text(
                     line,
                     style = if (error != null) MaterialTheme.typography.bodyMedium else supportingStyle,
@@ -179,7 +230,7 @@ fun GroupRow(
  * A row that leads somewhere. Under the title stands the setting's current [value], or a [summary]
  * of what it does, or the [error] that keeps the page behind it from being saved. The chevron means
  * something opens in the app; [external] shows that it leaves the app. [tinted] is false for an
- * action under a container's own icon, which then stays the only coloured one.
+ * action under a container's own icon, which then stays the only coloured one. [live] is that of [GroupRow].
  */
 @Composable
 fun NavRow(
@@ -194,6 +245,7 @@ fun NavRow(
     enabled: Boolean = true,
     error: String? = null,
     external: Boolean = false,
+    live: Boolean? = null,
 ) {
     GroupRow(
         title = title,
@@ -207,7 +259,8 @@ fun NavRow(
         supporting = value ?: summary,
         supportingStyle = if (mono && value != null) MonoSmall else MaterialTheme.typography.bodyMedium,
         error = error,
-        enabled = enabled
+        enabled = enabled,
+        live = live
     ) {
         Icon(
             if (external) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -217,15 +270,19 @@ fun NavRow(
     }
 }
 
-/** A row that only states something, so it has nothing at its end and no ripple. [mono] is for what a machine wrote. */
+/**
+ * A row that only states something, so it has nothing at its end and no ripple. [mono] is for what a
+ * machine wrote, [live] is that of [GroupRow].
+ */
 @Composable
-fun FactRow(icon: ImageVector, title: String, summary: String, mono: Boolean = false) {
+fun FactRow(icon: ImageVector, title: String, summary: String, mono: Boolean = false, live: Boolean? = null) {
     GroupRow(
         title = title,
         modifier = Modifier.groupRow().semantics(mergeDescendants = true) {},
         leading = { RowIcon(icon) },
         supporting = summary,
-        supportingStyle = if (mono) MonoSmall else MaterialTheme.typography.bodyMedium
+        supportingStyle = if (mono) MonoSmall else MaterialTheme.typography.bodyMedium,
+        live = live
     )
 }
 
@@ -293,12 +350,16 @@ fun GroupField(top: Dp = 16.dp, content: @Composable () -> Unit) {
     Column(Modifier.groupRow().fillMaxWidth().padding(start = rowInset(), end = rowInset(), top = top, bottom = 16.dp)) { content() }
 }
 
-/** One fact in a [GroupBlock]: the label at the start, the value at the end, or under the label when they do not fit. */
+/**
+ * One fact in a [GroupBlock]: the label at the start, the value at the end, or under the label when
+ * they do not fit. [live] and [sign] are those of [LiveText]. A new [mono] value fades in, because
+ * it can stand on another line than the last one. A number that is measured all the time just changes.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FactLine(label: String, value: String, mono: Boolean = false) {
+fun FactLine(label: String, value: String, mono: Boolean = false, live: Boolean = true, sign: Boolean = false) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        modifier = Modifier.easeHeight().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
@@ -308,7 +369,7 @@ fun FactLine(label: String, value: String, mono: Boolean = false) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 16.dp)
         )
-        Text(value, style = if (mono) MonoMedium else MaterialTheme.typography.labelLarge)
+        LiveText(value, live, if (mono) MonoMedium else MaterialTheme.typography.labelLarge, sign = sign, key = value.takeIf { mono })
     }
 }
 

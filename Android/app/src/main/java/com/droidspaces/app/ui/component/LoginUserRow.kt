@@ -73,6 +73,7 @@ fun LoginUserRow(
             leading = { RowIcon(Icons.Outlined.Person) },
             supporting = if (users == null) stringResource(R.string.checking) else selected,
             supportingStyle = if (users == null) MaterialTheme.typography.bodyMedium else MonoSmall,
+            live = users != null,
             endPadding = iconButtonInset()
         ) {
             val tint = MaterialTheme.colorScheme.onSurfaceVariant

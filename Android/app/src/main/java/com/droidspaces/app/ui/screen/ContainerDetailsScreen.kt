@@ -48,6 +48,8 @@ import com.droidspaces.app.ui.component.NavRow
 import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.UsageMeter
 import com.droidspaces.app.ui.component.groupRow
+import com.droidspaces.app.ui.util.AnimatedListEntry
+import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
 import com.droidspaces.app.ui.util.showSuccess
 import com.droidspaces.app.util.AnlandUtils
@@ -67,8 +69,8 @@ import kotlinx.coroutines.launch
 
 /**
  * One running container: the ways into it, what it uses and what it is. Every value starts from
- * the last one of this run and changes when a new answer differs. "Checking" is for what nobody
- * has read since the container started, "Unknown" for what the backend was asked and could not say.
+ * the last one of this run and changes when a new answer differs. What nobody has read since the
+ * container started waits, see LiveText, and "Unknown" is for what the backend could not say.
  */
 @Composable
 fun ContainerDetailsScreen(
@@ -137,31 +139,36 @@ fun ContainerDetailsScreen(
         snackbarHost = { DsSnackbarHost(snackbarHostState) }
     ) { padding ->
         val live = ContainerOSInfoManager.live[container.name]
-        val info = live ?: known
+        val distro = live?.prettyName ?: known?.prettyName ?: known?.name
         val unreadable = asked && live == null
-        val missing = stringResource(if (asked) R.string.unknown else R.string.checking)
+        val read = live != null
+        val missing = stringResource(if (read) R.string.unknown else R.string.checking)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).padding(top = 8.dp)
         ) {
             SettingsGroup {
                 GroupRow(
-                    title = info?.prettyName ?: info?.name ?: "Linux",
+                    title = distro ?: "Linux",
                     modifier = Modifier.groupRow().semantics(mergeDescendants = true) {},
-                    leading = { DistroIcon(IconUtils.getDistroIcon(info?.prettyName ?: info?.name), DistroIconState.Running) },
-                    supporting = info?.runningFor(context) ?: stringResource(R.string.running)
+                    leading = { DistroIcon(IconUtils.getDistroIcon(distro), DistroIconState.Running) },
+                    // One reading fills most of the page, so its loading indicator stands here and nowhere else
+                    supporting = live?.runningFor(context) ?: stringResource(if (asked) R.string.running else R.string.checking),
+                    live = read || asked
                 )
-                info?.anlandSocket?.let { socketPath ->
-                    NavRow(
-                        title = stringResource(R.string.anland_desktop),
-                        icon = Icons.Outlined.DesktopWindows,
-                        tinted = false,
-                        summary = stringResource(R.string.anland_desktop_summary),
-                        external = true,
-                        onClick = {
-                            if (!AnlandUtils.launchWindow(context, container.name, socketPath))
-                                scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
-                        }
-                    )
+                rememberAnimatedEntries(listOfNotNull(live?.anlandSocket)) { it }.forEach { entry ->
+                    AnimatedListEntry(entry) {
+                        NavRow(
+                            title = stringResource(R.string.anland_desktop),
+                            icon = Icons.Outlined.DesktopWindows,
+                            tinted = false,
+                            summary = stringResource(R.string.anland_desktop_summary),
+                            external = true,
+                            onClick = {
+                                if (!AnlandUtils.launchWindow(context, container.name, entry.item))
+                                    scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
+                            }
+                        )
+                    }
                 }
                 NavRow(
                     title = stringResource(R.string.console),
@@ -188,10 +195,10 @@ fun ContainerDetailsScreen(
                 SettingsGroup {
                     GroupBlock {
                         if (!unreadable) {
-                            UsageMeter(stringResource(R.string.cpu_label), info?.cpuLabel() ?: missing, percent(info?.cpuUsage))
+                            UsageMeter(stringResource(R.string.cpu_label), live?.cpuLabel() ?: missing, percent(live?.cpuUsage), live = read)
                             UsageMeter(
-                                stringResource(R.string.property_memory), info?.ramLabel(context) ?: missing,
-                                percent(info?.ramPercent), Modifier.padding(top = 8.dp)
+                                stringResource(R.string.property_memory), live?.ramLabel(context) ?: missing,
+                                percent(live?.ramPercent), Modifier.padding(top = 8.dp), live = read
                             )
                         }
                         if (container.useSparseImage) {
@@ -200,7 +207,8 @@ fun ContainerDetailsScreen(
                                 diskUsage?.let { ResourceLimits.usageLabel(context, it.usedBytes / 1024, it.totalBytes / 1024) }
                                     ?: stringResource(if (diskAsked) R.string.unknown else R.string.checking),
                                 diskUsage?.let { it.usedBytes.toFloat() / it.totalBytes } ?: 0f,
-                                if (unreadable) Modifier else Modifier.padding(top = 8.dp)
+                                if (unreadable) Modifier else Modifier.padding(top = 8.dp),
+                                live = diskUsage != null || diskAsked
                             )
                         }
                     }
@@ -217,11 +225,14 @@ fun ContainerDetailsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null)
+                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null, live = read)
                         FactLine(
                             stringResource(R.string.ip_address),
-                            info?.ipAddress ?: if (live?.isSettling == true) stringResource(R.string.checking) else missing,
-                            mono = info?.ipAddress != null
+                            live?.ipAddress ?: if (live?.isSettling == true) stringResource(R.string.checking) else missing,
+                            mono = live?.ipAddress != null,
+                            live = live != null && (live.ipAddress != null || !live.isSettling),
+                            // All but the address has been read
+                            sign = read
                         )
                     }
                 }
@@ -249,10 +260,11 @@ fun ContainerDetailsScreen(
                         icon = Icons.Outlined.Settings,
                         summary = known.runningServices?.let { stringResource(R.string.services_running, it) }
                             ?: stringResource(if (insideAsked) R.string.unknown else R.string.checking),
+                        live = known.runningServices != null || insideAsked,
                         onClick = { onNavigateToServices(initSystem) }
                     )
                 } else if (known == null && !insideAsked) {
-                    FactRow(Icons.Outlined.Settings, stringResource(R.string.init_system), stringResource(R.string.checking))
+                    FactRow(Icons.Outlined.Settings, stringResource(R.string.init_system), stringResource(R.string.checking), live = false)
                 }
             }
         }

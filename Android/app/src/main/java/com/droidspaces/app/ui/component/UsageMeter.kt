@@ -17,18 +17,19 @@ import androidx.compose.ui.unit.dp
 /**
  * How much of something is in use: a label and a value over a bar. [stacked] puts the value under
  * its label, for two meters side by side. The bar eases to each new reading, the number just changes.
+ * [live] is that of [LiveText]: until then the bar is empty and the value's place free.
  */
 @Composable
-fun UsageMeter(label: String, value: String, fraction: Float, modifier: Modifier = Modifier, stacked: Boolean = false) {
+fun UsageMeter(label: String, value: String, fraction: Float, modifier: Modifier = Modifier, stacked: Boolean = false, live: Boolean = true) {
     val shown by animateFloatAsState(
         fraction.coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultSpatialSpec(), label = "usage"
     )
     Column(modifier.semantics(mergeDescendants = true) {}) {
         if (stacked) {
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleMedium)
+            LiveText(value, live, MaterialTheme.typography.titleMedium, Modifier.easeHeight(), sign = false)
         } else {
-            FactLine(label, value)
+            FactLine(label, value, live = live)
         }
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(

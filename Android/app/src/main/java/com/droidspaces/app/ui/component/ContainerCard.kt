@@ -158,6 +158,7 @@ private fun Info(
             },
             supporting = stringResource(word),
             supportingModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            live = !checking || busy || failed,
             // An icon button has 12dp of its own around the glyph, which stands on the row's inset
             endPadding = iconButtonInset()
         ) {

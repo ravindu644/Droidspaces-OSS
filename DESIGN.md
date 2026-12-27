@@ -726,6 +726,8 @@ springs. The one timing the scheme lacks is the log button's blink, `AnimationUt
 | A long operation ends | The bar fades and keeps its place, the word changes, Done fades in at the bottom. Nothing else moves |
 | Welcome pages | The page follows the swipe, and the shape behind the icon stays in place and morphs from page to page |
 | Usage bars | Ease to each new reading. The numbers beside them just change |
+| A value arrives | It fades in where it was waited for. An address that needs a second line opens the row to it instead of jumping there |
+| A row that is only sometimes there, like Anland desktop | It opens and closes like a card of a list |
 | The add button | The plus turns into a cross and its items fade in from just below |
 
 - **Tabs** stay in their `HorizontalPager`, so a finger can still swipe between them and the tab
@@ -759,15 +761,22 @@ Four signs, each with one job, so a person learns them once:
 - **Refresh never empties a list.** The list stays, stays usable, and the loading indicator stands
   in the refresh button's place.
   `FullScreenLoading` is for the first load only.
-- **"Checking" is for the very first time** after an install, when nothing is known. After that the
+- **One reading, one indicator.** A page keeps its shape from the first frame: every label stands,
+  and the values that are not there yet leave their places free. The indicator stands once for all of
+  them, in the line under the container's name, and all of them fade in together. A place has its own
+  only when it waits for something else: the address in a container's first minute, the services.
+  There is no grey skeleton and no shimmer: Material has none for phones.
+- **The word "Checking" is only for TalkBack,** which reads it in place of the indicator, and in the
+  state card on Home.
+- **Waiting is for the very first time** after an install, when nothing is known. After that the
   last known value stands there at once, and changes only when the new answer differs.
 - **What belongs to one run of a container ends with it:** its hostname, address, uptime, CPU, memory
-  and count of services. After a start or a restart they say "Checking" in the same place and height
-  until this run has been read, never what the last one had. The same after a minute or more away from
-  the app, when nobody can tell which run it was.
+  and count of services. After a start or a restart their places wait, at the same height, until this
+  run has been read, never with what the last one had. The same after a minute or more away from the
+  app, when nobody can tell which run it was.
 - **Whether a container runs is asked at every start of the app.** Until the answer is in, its card
-  says "Checking" with its buttons faded, and the Panel shows the loading indicator, not "No
-  containers running".
+  waits with its buttons faded, and the Panel shows the loading indicator, not "No containers
+  running".
 
 ### Smooth before pretty
 
@@ -1130,8 +1139,8 @@ A group per running container, each part a row:
    go.
 5. Terminal, last, as in Container info. With sessions open, the supporting text counts them.
 
-An address nobody could read says "Unknown". In the first minute of a container it says "Checking",
-because a router may still be handing it out.
+An address nobody could read says "Unknown". In the first minute of a container the loading indicator
+stands there, because a router may still be handing it out.
 
 ### Container info
 

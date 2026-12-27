@@ -361,6 +361,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `NavRow(title, onClick, icon, value, summary, error, external, ...)` | `ui/component/SettingsGroup.kt` | A row in a group that opens a page, showing the current value. `external` is for one that leaves the app |
 | `RadioRow(title, description, selected, onClick, fontFamily, delete, ...)` | `ui/component/SettingsGroup.kt` | One option of a radio list, on a page or in a dialog |
 | `ContainerTypeChoice(unprivileged, onPick, blocker, only)`, `ContainerTypeFacts(unprivileged, converting, current)` | `ui/component/ContainerTypeFacts.kt` | The container type radio group and what a type gives and costs. The installer and the convert page are both made of these |
+| `LiveText(value, live, style, ...)` | `ui/component/SettingsGroup.kt` | A value that has to be read first: its place stays free, or holds the loading indicator, and then it fades in. `GroupRow`, `NavRow`, `FactRow`, `FactLine` and `UsageMeter` take the same `live`, so use those first |
 | `FactRow(icon, title, summary, mono)` | `ui/component/SettingsGroup.kt` | A row in a group that only states something |
 | `GroupBlock { }` + `FactLine(label, value, mono)` | `ui/component/SettingsGroup.kt` | Several facts about one thing, in one block without gaps |
 | `IconFact(icon, value, label)` | `ui/component/SettingsGroup.kt` | A bare value beside its icon, in a `FlowRow` of them, where there is no room for labels. `label` is for TalkBack |
@@ -372,7 +373,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `screenGutter()`, `rowInset()`, `iconButtonInset()`, `isCompactWidth()`, `isShortHeight()` | `ui/component/SettingsGroup.kt` | Margins and layout switches for narrow and short windows. See DESIGN.md "Small screens" |
 | `Modifier.scrollbar(state, beside)` + `DialogListHeight` | `ui/component/Scrollbar.kt` | A list that scrolls inside a dialog, a sheet or a menu |
 | `rememberCodeScrollState()` | `ui/component/Scrollbar.kt` | Code that scrolls sideways. It opens at the start of its lines, also in Arabic and Persian |
-| `rememberAnimatedEntries(items, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go |
+| `rememberAnimatedEntries(items, key)` + `AnimatedListEntry(entry) { }` | `ui/util/AnimatedListItems.kt` | A `LazyColumn` whose cards come and go, or a row that is only sometimes in its group |
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | Any slider. Never restyle a raw `Slider` at the call site |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | A setting that is on or off |
 | `ContainerCard(container, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
@@ -386,7 +387,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | Symbol | Path | Use it when |
 | --- | --- | --- |
 | `DistroIcon(icon, state, ring)` + `DistroIconState` | `ui/component/DistroIcon.kt` | A container's icon, which is also its status. Never a status dot or a pill, and always with the word beside it |
-| `UsageMeter(label, value, fraction, stacked)` | `ui/component/UsageMeter.kt` | How much of something is in use: CPU, RAM, disk |
+| `UsageMeter(label, value, fraction, stacked, live)` | `ui/component/UsageMeter.kt` | How much of something is in use: CPU, RAM, disk |
 | `LoadingIndicator(size, modifier, color)` + `LoadingSize` | `ui/util/LoadingIndicator.kt` | Inline spinners. Pick a `LoadingSize`, never a raw `.size(n.dp)` |
 | `FullScreenLoading(message)` | `ui/util/LoadingIndicator.kt` | Whole screen loading state |
 | `LoadingIndicator`, `MaterialShapes` | `androidx.compose.material3` | The Expressive indicator and shapes come from the library; `ui/util/LoadingIndicator.kt` only wraps the sizes, and `MorphShape` in `ui/component/` is a shape part way between two of them |

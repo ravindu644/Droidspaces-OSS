@@ -4,10 +4,15 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.droidspaces.app.R
+import java.io.IOException
 import java.text.NumberFormat
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -30,6 +35,10 @@ object ContainerOSInfoManager {
      * address, uptime and usage.
      */
     val live = mutableStateMapOf<String, OSInfo>()
+
+    /** The last `show` gave no answer. What has no reading says so then, and does not go on waiting. */
+    var noAnswer by mutableStateOf(false)
+        private set
 
     // The init pid the backend last gave for each container, and when. Main thread only
     private val told = HashMap<String, Pair<Int?, Long>>()
@@ -150,7 +159,7 @@ object ContainerOSInfoManager {
         val readAt = SystemClock.elapsedRealtime() / 1000
         try {
             val result = Root.read(ContainerCommandBuilder.buildShowCommand())
-            if (!result.isSuccess) return@withContext null
+            if (!result.isSuccess) throw IOException("`show` failed")
             val root = JSONObject(result.out.joinToString(""))
             val ramTotalKb = root.optLong("ram_total_kb")
             val running = root.getJSONArray("running")
@@ -164,10 +173,16 @@ object ContainerOSInfoManager {
                 // Only persist if we got valid OS info; don't overwrite with a failed fetch
                 if (info.prettyName != null) prefs.saveContainerOSInfo(name, lasting)
             }
-            withContext(Dispatchers.Main) { keep(out, began) }
+            withContext(Dispatchers.Main) {
+                keep(out, began)
+                noAnswer = false
+            }
             out
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching container status", e)
+            withContext(Dispatchers.Main) { noAnswer = true }
             null
         }
     }
@@ -204,6 +219,7 @@ object ContainerOSInfoManager {
     fun forgetReadings() {
         live.keys.toList().forEach(ContainerUsersManager::forgetServices)
         live.clear()
+        noAnswer = false
         forgotten = System.nanoTime()
     }
 
