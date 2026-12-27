@@ -66,6 +66,9 @@ trap 'fail "It was interrupted, and $NAME does not start like this. Open Contain
 if [ "$TO" = down ]; then
     echo "Updating container configuration first, so that a half converted rootfs can never start..."
     if ! set_config unprivileged 0; then
+        # The rootfs an earlier run left half converted still is, so its note has to stay
+        [ -z "$unfinished" ] ||
+            fail "The container's configuration could not be saved, and $NAME does not start like this. Open Container type and convert once more to finish it."
         rm -f "$MARKER"
         fail "The container's configuration could not be saved. Nothing was changed."
     fi

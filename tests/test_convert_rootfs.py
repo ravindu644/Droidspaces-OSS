@@ -10,7 +10,7 @@ from dstest import REPO
 ASSETS = REPO / "Android/app/src/main/assets"
 
 # mount and idshift answer from the files next to it. With "full" there, nothing can be written any
-# more once the mount was tried.
+# more once the mount was tried, and with "config.full" the configuration cannot be written at all.
 BUSYBOX = """#!/bin/sh
 here=$(dirname "$0")
 case "$1" in
@@ -18,7 +18,10 @@ case "$1" in
     mount) [ ! -e "$here/full" ] || touch "$here/full.now"; exit "$(cat "$here/mount.exit")" ;;
     idshift) echo "$*" >> "$here/shifts"; [ "$2" = -r ] || exit "$(cat "$here/up.exit")" ;;
     sync) ;;
-    cp) [ ! -e "$here/full.now" ] || exit 1; exec "$@" ;;
+    cp)
+        [ ! -e "$here/full.now" ] || exit 1
+        case "$3" in */container.config.new) [ ! -e "$here/config.full" ] || exit 1 ;; esac
+        exec "$@" ;;
     *) exec "$@" ;;
 esac
 """
@@ -86,6 +89,20 @@ class ConvertRootfs(unittest.TestCase):
         reason, after = self.convert("down", 1, mount=1)
         self.assertIn("convert once more", reason)
         self.assertEqual((after, self.marker.read_text()), ("0", "down\n"))
+
+    def test_a_config_that_cannot_be_saved_changes_nothing(self):
+        (self.bin / "config.full").touch()
+        reason, after = self.convert("down", 1)
+        self.assertIn("Nothing was changed", reason)
+        self.assertEqual((after, self.marker.exists()), ("1", False))
+
+    def test_a_config_that_cannot_be_saved_keeps_the_record_of_an_earlier_run(self):
+        self.marker.write_text("down\n")
+        (self.bin / "config.full").touch()
+        reason, after = self.convert("down", 0)
+        self.assertIn("convert once more", reason)
+        self.assertEqual((after, self.marker.read_text()), ("0", "down\n"))
+        self.assertFalse((self.bin / "shifts").exists())
 
     def test_a_note_that_cannot_be_written_is_not_left_empty(self):
         (self.bin / "full.now").touch()
