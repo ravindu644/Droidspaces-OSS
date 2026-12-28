@@ -51,6 +51,7 @@ droidspaces [options] run [--] <cmd> [args]
 
 - **工作目录**存放每个容器的配置、PID 文件和日志：在 Linux 上是 `/var/lib/Droidspaces`，在 Android 上是 `/data/local/Droidspaces`。
 - **参数会在 `start` 时保存。** 每次启动都会把容器的配置连同你给出的参数写入 `<workspace>/Containers/<name>/container.config`，因此之后的命令只需要容器名。见[配置文件](#配置文件)。
+- **列表会累加。** `--bind`、`--port` 和 `--upstream` 会把新条目加到已保存的条目之后，与已保存条目重叠的 `--port` 会被跳过并给出警告。要去掉条目，先给该参数一个空值来清空这个列表：`--upstream= --upstream=wlan0` 只留下 `wlan0`，单独的 `--port=` 则删除所有转发。配置文件遵循同样的规则：`=` 后面什么都没有的键会清空该列表。
 - **守护进程。** `droidspaces daemon` 正在运行时，除 `check`、`help`、`version` 和 `mode` 外，每个命令都会交给它执行。守护进程接受 root 和 `droidspaces` 组的成员，因此这些用户无需 `sudo`。没有守护进程时，二进制自己完成工作，并且需要 root。`mode` 会告诉你当前是哪种情况。
 - **运行中的容器由它自己应答。** 命令从运行中容器的监控进程读取它的配置，也就是它启动时使用的配置，因此对 `container.config` 的修改要到下次启动或重启时才生效。
 

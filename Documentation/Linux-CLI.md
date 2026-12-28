@@ -51,6 +51,7 @@ Options and the command can come in any order, short and long forms are intercha
 
 - **The workspace** holds every container's config, PID file and logs: `/var/lib/Droidspaces` on Linux, `/data/local/Droidspaces` on Android.
 - **Flags are saved on `start`.** Each start writes the container's config, with the flags you gave, to `<workspace>/Containers/<name>/container.config`, so later commands need only the name. See [The config file](#the-config-file).
+- **Lists add up.** `--bind`, `--port` and `--upstream` add their entries to the ones already saved, and a `--port` that overlaps a saved one is skipped with a warning. To take entries out, give the flag an empty value first, which clears that list: `--upstream= --upstream=wlan0` leaves `wlan0` alone, and `--port=` by itself removes every forward. The config file follows the same rule: a key with nothing after the `=` clears the list.
 - **The daemon.** When `droidspaces daemon` is running, every command except `check`, `help`, `version` and `mode` is handed to it. The daemon accepts root and members of the `droidspaces` group, so those users need no `sudo`. With no daemon, the binary does the work itself and needs root. `mode` tells you which case you are in.
 - **A running container answers for itself.** Commands read a running container's config from its monitor process, the config it booted with, so edits to `container.config` apply on the next start or restart.
 

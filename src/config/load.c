@@ -42,6 +42,10 @@ static long long parse_ll_positive(const char *val) {
 }
 
 static void parse_bind_mounts(const char *value, struct ds_config *cfg) {
+  /* An empty value clears the list, see ds_parse_iface_csv() */
+  if (!value[0])
+    free_config_binds(cfg);
+
   char copy[4096], err[256];
   safe_strncpy(copy, value, sizeof(copy));
   char *saveptr;
@@ -282,7 +286,11 @@ int ds_config_load_file(FILE *f, struct ds_config *cfg) {
                 "ignored",
                 DS_MAX_UPSTREAM_IFACES);
     } else if (strcmp(key, "port_forwards") == 0) {
-      /* HOST[:CONTAINER][/proto] list, each side PORT or START-END */
+      /* HOST[:CONTAINER][/proto] list, each side PORT or START-END. An empty
+       * value clears the list, see ds_parse_iface_csv(). */
+      if (!val[0])
+        cfg->port_forward_count = 0;
+
       char copy[1024], err[128];
       safe_strncpy(copy, val, sizeof(copy));
       char *pf_saveptr;

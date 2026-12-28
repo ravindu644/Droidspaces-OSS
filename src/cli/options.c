@@ -435,6 +435,10 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       cfg->volatile_mode = 1;
       break;
     case 'B': {
+      /* An empty value clears the list, see ds_parse_iface_csv() */
+      if (!optarg[0])
+        free_config_binds(cfg);
+
       /* Tokenize a copy: strtok_r on optarg writes NULs into argv, which
        * would corrupt the second pass restart runs over the same argv. */
       char *dup = strdup(optarg);
@@ -470,7 +474,11 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
       break;
 
     case 258: {
-      /* --port HOST[:CONTAINER][/proto], comma-separated, ranges allowed */
+      /* --port HOST[:CONTAINER][/proto], comma-separated, ranges allowed.
+       * An empty value clears the list, see ds_parse_iface_csv(). */
+      if (!optarg[0])
+        cfg->port_forward_count = 0;
+
       char tmp[1024], err[128], *saveptr;
       safe_strncpy(tmp, optarg, sizeof(tmp));
       for (char *tok = strtok_r(tmp, ",", &saveptr); tok;

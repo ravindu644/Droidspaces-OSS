@@ -635,6 +635,38 @@ class Binds(DsTest):
         c.run("touch", "/mnt/s/x")
         self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
 
+    def test_list_flags_add_up_and_an_empty_one_clears(self):
+        c = self.container("list-clear", start=False)
+        for d in "ab":
+            (c.work / d).mkdir()
+        lists = lambda: tuple(c.saved_config().get(k) for k in ("upstream_interfaces", "port_forwards", "bind_mounts"))
+        c.start("--upstream=eth0", "--port=18191:80", "-B", f"{c.work}/a:/mnt/a")
+        c.stop(expect=0)
+        c.start("--upstream=wlan0", "--port=18192:81", "-B", f"{c.work}/b:/mnt/b", reset=False)
+        self.assertEqual(lists(), ("eth0,wlan0", "18191:80/tcp,18192:81/tcp", f"{c.work}/a:/mnt/a,{c.work}/b:/mnt/b"))
+        c.stop(expect=0)
+        c.start("--upstream=", "--upstream=wlan0", "--port=", "--port=18193:80", "-B", "", "-B", f"{c.work}/b:/mnt/b",
+                reset=False)
+        self.assertEqual(lists(), ("wlan0", "18193:80/tcp", f"{c.work}/b:/mnt/b"))
+        self.assertEqual(c.info()["bind_mount_count"], 1)
+        c.stop(expect=0)
+        c.start("--upstream=", "--port=", "-B", "", reset=False)
+        self.assertEqual(lists(), (None, None, None))
+
+    def test_an_empty_list_key_in_the_config_clears(self):
+        c = self.container("list-key", start=False)
+        (c.work / "a").mkdir()
+        conf = c.work / "lists.config"
+        conf.write_text(f"name={c.name}\nrootfs_path={c.rootfs}\n"
+                        f"upstream_interfaces=eth0\nupstream_interfaces=\nupstream_interfaces=wlan0\n"
+                        f"port_forwards=18194:80\nport_forwards=\n"
+                        f"bind_mounts={c.work}/a:/mnt/a\nbind_mounts=\n")
+        c.start(f"--conf={conf}", rootfs=False, reset=False)
+        saved = c.saved_config()
+        self.assertEqual(saved["upstream_interfaces"], "wlan0")
+        self.assertNotIn("port_forwards", saved)
+        self.assertNotIn("bind_mounts", saved)
+
     def test_unknown_option_in_the_config_refuses_the_start(self):
         # As on the command line. Started without the folder, the container would write into an empty one,
         # and the next save would drop the line.

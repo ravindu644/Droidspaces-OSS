@@ -145,6 +145,11 @@ void print_usage(void) {
       "      --reset               Reset config to defaults (keeps "
       "name/rootfs\n"
       "                            and --unprivileged)\n"
+      "                            --bind, --port and --upstream add to what "
+      "is\n"
+      "                            saved: an empty value, as in --port=, "
+      "clears\n"
+      "                            that list\n"
       "      --json                JSON output (show, info, check)\n"
       "      --help                Show this help message\n"
       "      --version             Show version information\n\n");
