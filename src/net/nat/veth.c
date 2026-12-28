@@ -47,7 +47,7 @@ int g_host_dns_managed = 0; /* resolv.conf holds our default list */
  *   4. Prepare the host veth: TX checksum off, RPS on
  *   5. Attach host veth to bridge, bring up
  *   6. Move peer veth into container's network namespace
- *   7. Android policy routing */
+ *   7. Policy routing: Android, or a pinned uplink anywhere */
 
 int setup_veth_host_side(struct ds_config *cfg, pid_t child_pid) {
   char veth_host[IFNAMSIZ], veth_peer[IFNAMSIZ];
@@ -243,17 +243,39 @@ int setup_veth_host_side(struct ds_config *cfg, pid_t child_pid) {
 
   /* Cache the user-pinned upstream list (if any) into the globals that the
    * routing setup and the route monitor read.  Empty list = auto-detect.  This
-   * runs before ds_net_setup_android_routing() and
+   * runs before ds_net_setup_routing() and
    * ds_net_start_route_monitor(), which both consult g_upstream_*.  The count
    * is already capped at DS_MAX_UPSTREAM_IFACES by the parsers. */
   g_upstream_count = cfg->upstream_iface_count;
   for (int _i = 0; _i < g_upstream_count; _i++)
     safe_strncpy(g_upstream_ifaces[_i], cfg->upstream_ifaces[_i], IFNAMSIZ);
 
-  /* 7. Android policy routing - uplink is auto-detected, or pinned via
-   * --upstream. */
-  if (is_android())
-    ds_net_setup_android_routing(ctx);
+  /* 7. Policy routing. Android cannot reach an uplink without it, a Linux
+   * host only needs it for --upstream. Before that, whatever pin this address
+   * still has goes: a killed monitor leaves its own behind, and the address
+   * may have belonged to another container. */
+  ds_net_unpin(ctx, g_host_container_ip);
+  if (is_android() || g_upstream_count > 0)
+    ds_net_setup_routing(ctx);
+
+  /* A pin that cannot be held, in either family, leaves the container
+   * without a network instead of on the wrong one. */
+  if (g_upstream_count > 0) {
+    int lost = ds_net_pin(ctx, AF_INET) < 0              ? 4
+               : (nat6 && ds_net_pin(ctx, AF_INET6) < 0) ? 6
+                                                         : 0;
+    if (lost) {
+      ds_error("[NET] Cannot hold the container's IPv%d to its --upstream "
+               "interfaces - it starts without a network (%s)",
+               lost,
+               lost == 4 ? "does the kernel have CONFIG_IP_MULTIPLE_TABLES?"
+                         : "--disable-ipv6 starts it on IPv4 alone");
+      ds_net_unpin(ctx, g_host_container_ip);
+      ds_nl_del_link(ctx, veth_host);
+      ds_nl_close(ctx);
+      return -1;
+    }
+  }
 
   ds_nl_close(ctx);
 

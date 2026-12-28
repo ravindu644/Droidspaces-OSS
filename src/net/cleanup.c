@@ -113,6 +113,9 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
     ds_nl_del_link(ctx, veth_host);
   }
 
+  /* A pin is this container's alone, so it goes with its veth */
+  ds_net_unpin(ctx, cfg->static_nat_ip);
+
   /* Check how many ds-v* veths remain AFTER deleting ours.
    * Shared resources (DHCP server, MASQUERADE, FORWARD, Android
    * policy rules) must only be torn down when we are the last container.

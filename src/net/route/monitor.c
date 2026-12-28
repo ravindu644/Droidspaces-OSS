@@ -52,7 +52,8 @@ static volatile sig_atomic_t g_local_forward_active = 0;
  *
  * A 1.5s heartbeat covers devices with broken netlink notifications and
  * re-asserts ip_forward, which Android periodically resets. On Linux the
- * monitor runs too, for the forwarding and the netfilter reconcile only. */
+ * monitor runs too, for the forwarding, the netfilter reconcile and the
+ * uplink of a pinned container. */
 
 static void *route_monitor_loop(void *arg) {
   (void)arg;

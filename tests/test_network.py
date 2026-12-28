@@ -145,6 +145,16 @@ class Nat(DsTest):
             c.dhcp()
             self.assertEqual(c.sh("wget -q -O /dev/null --timeout=5 http://1.1.1.1/ && echo ok"), "ok")
 
+    def test_upstream_pin_never_uses_another_interface(self):
+        if not has_internet():
+            self.skipTest("host has no internet")
+        c = self.container("upstream-gone", "--upstream=nosuch0", "--port=18082:80")
+        c.dhcp()
+        self.assertEqual(c.sh("wget -q -O /dev/null --timeout=5 http://1.1.1.1/ 2>/dev/null && echo leak || echo offline"),
+                         "offline")
+        c.sh(SERVE)
+        self.assertEqual(http_get("http://127.0.0.1:18082/"), "SERVED", "a port forward needs no uplink")
+
     def test_internet_through_nat(self):
         if not has_internet():
             self.skipTest("host has no internet")

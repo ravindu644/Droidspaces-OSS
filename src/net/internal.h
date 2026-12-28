@@ -60,7 +60,9 @@ void install_netfilter_rules(void);
 void sync_ipv6_portforwards(int force);
 int setup_nat6_host(ds_nl_ctx_t *ctx, struct ds_config *cfg,
                     struct in6_addr *prefix);
-void ds_net_setup_android_routing(ds_nl_ctx_t *ctx);
+void ds_net_setup_routing(ds_nl_ctx_t *ctx);
+int ds_net_pin(ds_nl_ctx_t *ctx, int family);
+void ds_net_unpin(ds_nl_ctx_t *ctx, const char *container_ip);
 void do_uplink_reprobe(void);
 int gateway_segment_lock(const char *bridge);
 pid_t gateway_pid_of(const char *name);

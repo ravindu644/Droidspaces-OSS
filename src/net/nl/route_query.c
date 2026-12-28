@@ -110,6 +110,10 @@ int ds_nl_get_iface_table(ds_nl_ctx_t *ctx, int family, const char *ifname,
           r_oif = (int)nl_rta_u32(rta);
       }
 
+      /* A pinned container's copy of the route we are looking for */
+      if ((r_table & ~0xffff) == DS_PIN_TABLE_BASE)
+        continue;
+
       if ((unsigned int)r_oif == target_idx) {
         found_table = r_table;
         best_len = r->rtm_dst_len;
