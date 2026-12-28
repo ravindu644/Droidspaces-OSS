@@ -97,7 +97,6 @@ private fun TerminalTabs(containerName: String, onNavigateBack: () -> Unit) {
     val binder = rememberSessionBinder()
 
     val requestNotifications = rememberSessionNotificationRequest()
-    var notificationsAsked by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     var availableUsers by remember { mutableStateOf(listOf("root")) }
@@ -185,6 +184,11 @@ private fun TerminalTabs(containerName: String, onNavigateBack: () -> Unit) {
         }
     }
 
+    // Before a session starts, not after: see rememberSessionNotificationRequest
+    fun askThenPick() = requestNotifications { granted ->
+        if (granted) pickUserOrOpenRoot() else if (tabs.isEmpty()) onNavigateBack()
+    }
+
     LaunchedEffect(binder, hostnameReady) {
         binder ?: return@LaunchedEffect
         if (!hostnameReady) return@LaunchedEffect
@@ -196,12 +200,8 @@ private fun TerminalTabs(containerName: String, onNavigateBack: () -> Unit) {
                 tabs.add(TerminalTab(id = id, user = info.user, label = "${info.user}@$hostname"))
             }
             if (activeTabId !in existing) activeTabId = existing.keys.last()
-        } else if (notificationsAsked) {
-            pickUserOrOpenRoot()
         } else {
-            // Before the first session starts, not after: see rememberSessionNotificationRequest
-            notificationsAsked = true
-            requestNotifications { pickUserOrOpenRoot() }
+            askThenPick()
         }
     }
 
@@ -287,7 +287,7 @@ private fun TerminalTabs(containerName: String, onNavigateBack: () -> Unit) {
                     low = true,
                     titleStyle = MaterialTheme.typography.titleMedium,
                     actions = {
-                        IconButton(onClick = { pickUserOrOpenRoot() }) {
+                        IconButton(onClick = { askThenPick() }) {
                             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.terminal_new_tab))
                         }
                     }

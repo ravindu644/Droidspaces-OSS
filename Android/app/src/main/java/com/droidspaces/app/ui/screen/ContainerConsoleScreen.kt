@@ -51,8 +51,10 @@ fun ContainerConsoleScreen(containerName: String, onNavigateBack: () -> Unit) = 
     var pinchedSize by rememberSaveable { mutableStateOf<Int?>(null) }
 
     val requestNotifications = rememberSessionNotificationRequest()
-    var answered by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!answered) requestNotifications { answered = true } }
+    var allowed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!allowed) requestNotifications { granted -> if (granted) allowed = true else onNavigateBack() }
+    }
 
     DisposableEffect(binder) {
         // A light or dark switch builds the page anew, and what the console printed stays on it
@@ -83,7 +85,7 @@ fun ContainerConsoleScreen(containerName: String, onNavigateBack: () -> Unit) = 
             // Boot messages are laid out for 80 columns, and wrapped ones are hard to read
             val density = LocalDensity.current
             val fittingSize = remember(maxWidth, density) { density.terminalFontSizeFor(columns = 80, maxWidth, context) }
-            if (binder == null || !answered) {
+            if (binder == null || !allowed) {
                 FullScreenLoading(size = LoadingSize.Small)
             } else {
                 TerminalPane(

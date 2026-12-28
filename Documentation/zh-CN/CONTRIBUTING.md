@@ -322,7 +322,7 @@ Android 路径相对于 `Android/app/src/main/java/com/droidspaces/app/`，C 路
 | `PullToRefreshWrapper(onRefresh) { ... }` | `ui/component/PullToRefreshWrapper.kt` | 任何下拉刷新的列表或标签页内容 |
 | `showSuccess/showError(snackbarHostState, message)` | `ui/util/SnackbarUtils.kt` | 所有 Snackbar，显示在 `DsSnackbarHost(hostState)` 里。不要直接调用 `showSnackbar` |
 | `Context.openUrl(url)`、`Context.copyText(label, text)`、`Context.copyLog(label, lines)` | `util/ContextUtils.kt` | 打开链接（没有浏览器时不会崩溃），以及把文字或整份日志放进剪贴板 |
-| `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | 申请 Android 权限，被拒绝后说明理由。终端会话用 `rememberSessionNotificationRequest()`。长时操作之前用 `rememberOperationNotificationGate()`，放在流程的第一步，没有这项权限就不会继续 |
+| `rememberPermissionRequest(permission, title, rationale, settingsIntent)` | `ui/component/PermissionRequest.kt` | 申请 Android 权限，被拒绝后说明理由。终端或控制台会话之前用 `rememberSessionNotificationRequest()`，没有这项权限就不会打开。长时操作之前用 `rememberOperationNotificationGate()`，放在流程的第一步，没有这项权限就不会继续 |
 | `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | `ui/screen/ContainersScreen.kt` | 有不止一个悬浮操作的界面。照搬那段代码，绝不要堆叠多个 FAB。见 DESIGN.md "Add button" |
 | `SetupPage`、`SetupFrame`、`SetupHero`、`SetupBody`、`SetupActionBar` | `ui/component/SetupHero.kt` | 首次设置流程的页面，或外观与之相同的页面 |
 

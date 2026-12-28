@@ -161,7 +161,7 @@ Systemd's menu also has:
 A shell in the container, in tabs.
 
 - **Tabs**: labelled `user@hostname`. Opening the terminal, or **+** at the top for another session, asks which user to enter as, unless root is the only one.
-- **Notification**: sessions run in a foreground service, so they survive leaving the screen, switching apps and the screen turning off. **End sessions** closes them all. **Keep awake** keeps the CPU running while the screen is off, and **Let sleep** turns that off again.
+- **Notification**: sessions run in a foreground service, so they survive leaving the screen, switching apps and the screen turning off. **End sessions** closes them all. **Keep awake** keeps the CPU running while the screen is off, and **Let sleep** turns that off again. On Android 13 and newer, the terminal and the [console](#console) need the notification permission and do not open without it.
 - **Pinch**: zooms the text of that session.
 - **Tap**: opens the keyboard. With **Open keyboard on tap** turned off, a tap only moves the cursor and a keyboard button opens and closes the keyboard.
 

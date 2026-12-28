@@ -42,7 +42,9 @@ fun rememberPermissionRequest(
     var asking by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asking = false
-        if (granted) onResult(true) else showRationale = true
+        // A page built anew under the prompt asks again and hears "no" at once, before the real answer
+        showRationale = !granted
+        if (granted) onResult(true)
     }
 
     if (showRationale) {
@@ -97,7 +99,8 @@ fun rememberPermissionRequest(
  * Asks for the notification a terminal's or a console's session needs, before that session starts.
  * Samsung's SecFgsManagerController suppresses the notification of an app without the permission,
  * then kills TerminalSessionService, and its binder cycles between null and not null in a crash
- * loop. Whatever the answer is, the caller goes on, and asks again next time.
+ * loop. So there is no session without it: the callback gets false after Cancel and on the way
+ * through Settings, and the page closes.
  */
 @Composable
 fun rememberSessionNotificationRequest(): ((Boolean) -> Unit) -> Unit =
@@ -113,15 +116,12 @@ fun rememberSessionNotificationRequest(): ((Boolean) -> Unit) -> Unit =
  */
 @Composable
 fun rememberOperationNotificationGate(): (() -> Unit) -> Unit {
-    val request = rememberNotificationRequest(R.string.operation_notification_rationale, R.string.cancel)
+    val request = rememberNotificationRequest(R.string.operation_notification_rationale)
     return { next -> request { granted -> if (granted) next() } }
 }
 
 @Composable
-private fun rememberNotificationRequest(
-    @StringRes rationale: Int,
-    @StringRes dismissLabel: Int = R.string.not_now,
-): ((Boolean) -> Unit) -> Unit {
+private fun rememberNotificationRequest(@StringRes rationale: Int): ((Boolean) -> Unit) -> Unit {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return { it(true) }
     val context = LocalContext.current
     return rememberPermissionRequest(
@@ -130,6 +130,6 @@ private fun rememberNotificationRequest(
         rationale = context.getString(rationale),
         settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-        dismissLabel = dismissLabel
+        dismissLabel = R.string.cancel
     )
 }

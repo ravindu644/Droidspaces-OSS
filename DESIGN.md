@@ -1206,8 +1206,8 @@ edge.
   / and - show their second sign, \ and |, small in the corner.
 - **Keyboard button,** only with "Open keyboard on tap" off: theme colours, like everything here.
 - **Notifications** are asked for when a terminal opens, not when the app starts, and again at the
-  next one until they are allowed. The terminal opens either way. Its notification has "Keep awake"
-  or "Let sleep", and "End sessions".
+  next one until they are allowed. Without them no terminal and no console opens: Cancel goes back.
+  The terminal's notification has "Keep awake" or "Let sleep", and "End sessions".
 
 ### Services
 
