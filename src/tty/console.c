@@ -37,6 +37,28 @@ int ds_console_recv(int sock, int fds[2]) {
   "\0337\033[r\033[?1049l\0338\033[?25h\033[?1l\033>"                          \
   "\033[?1000;1002;1003;1004;1006;2004l\033[m"
 
+/* Attaching shows old console output, and a terminal answers the questions in
+ * it a second time: a new systemd asks for the size on every boot. Nobody in
+ * there waits for those answers any more, so they would be typed at the login
+ * prompt. A terminal answers in order, so we ask one thing ourselves behind
+ * the old output and hold back what it sends: all of it up to our answer was
+ * answers too, and goes. With no answer in time it was somebody typing at a
+ * terminal that does not answer, and it is typed late and not lost.
+ * shortcut: a terminal slower than DS_TTY_SETTLE_MS still types its answers,
+ * raise it if one turns up. */
+#define DS_TTY_PING "\033[5n"
+#define DS_TTY_PONG "\033[0n"
+#define DS_TTY_SETTLE_MS 1000
+
+/* Ctrl+Alt+Q, at the start of what was read */
+#define DS_IS_DETACH(b, n) ((n) >= 2 && (b)[0] == '\x1b' && (b)[1] == '\x11')
+
+static long long mono_ms(void) {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
+}
+
 /* The caller's terminal on the container's console. The monitor sends what the
  * console prints over console_sock, and the pair to type into, a fresh one
  * after each reboot from inside (see DS_CMD_CONSOLE). It closes when the
@@ -96,8 +118,19 @@ int console_monitor_loop(int console_sock, struct ds_config *cfg,
   int is_tty = ds_setup_tios(STDIN_FILENO, &oldtios);
 
   int running = 1, greet = attached;
+  /* Held back since the ping, see DS_TTY_PING. settle_end is 0 when no ping
+   * is out. */
+  char held[sizeof(buf)];
+  size_t nheld = 0;
+  long long settle_end = 0;
   while (running) {
-    int nfds = epoll_wait(epfd, events, 10, -1);
+    int wait = -1;
+    if (settle_end && (wait = (int)(settle_end - mono_ms())) <= 0) {
+      write_all(master_fd, held, nheld);
+      settle_end = 0;
+      wait = -1;
+    }
+    int nfds = epoll_wait(epfd, events, 10, wait);
     if (nfds < 0) {
       if (errno == EINTR)
         continue;
@@ -112,8 +145,28 @@ int console_monitor_loop(int console_sock, struct ds_config *cfg,
         /* User input -> Container master */
         n = read(STDIN_FILENO, buf, sizeof(buf));
         if (n > 0) {
-          /* Check for CTRL+ALT+Q (\x1b\x11) escape sequence */
-          if (n >= 2 && buf[0] == '\x1b' && buf[1] == '\x11') {
+          /* Ahead of the check for the keys to leave, which may come in one
+           * read with the answer, and never holding those keys back */
+          if (settle_end && !DS_IS_DETACH(buf, n)) {
+            if (nheld + (size_t)n > sizeof(held)) {
+              /* More than answers come to: typing, and none of it is ours */
+              write_all(master_fd, held, nheld);
+            } else {
+              memcpy(held + nheld, buf, (size_t)n);
+              nheld += (size_t)n;
+              char *end =
+                  memmem(held, nheld, DS_TTY_PONG, sizeof(DS_TTY_PONG) - 1);
+              if (!end)
+                continue;
+              /* What follows the answer is in this read, so it fits buf */
+              end += sizeof(DS_TTY_PONG) - 1;
+              n = held + nheld - end;
+              memcpy(buf, end, (size_t)n);
+            }
+            settle_end = 0;
+          }
+
+          if (DS_IS_DETACH(buf, n)) {
             if (attached) {
               running = 0;
               break;
@@ -193,6 +246,10 @@ int console_monitor_loop(int console_sock, struct ds_config *cfg,
         int first = attached && master_fd < 0;
         master_fd = fds[0];
         slave_fd = fds[1];
+        /* Ahead of the resize below, whose redraw may ask things of its own */
+        if (first &&
+            write_all(STDOUT_FILENO, DS_TTY_PING, sizeof(DS_TTY_PING) - 1) >= 0)
+          settle_end = mono_ms() + DS_TTY_SETTLE_MS;
         struct winsize ws;
         if (is_tty == 0 && ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0) {
           /* A full-screen program draws itself again only when the size has
@@ -229,6 +286,11 @@ int console_monitor_loop(int console_sock, struct ds_config *cfg,
       }
     }
   }
+
+  /* Leaving with the ping unanswered: a script that typed and left, more
+   * likely than a terminal that slow */
+  if (settle_end)
+    write_all(master_fd, held, nheld);
 
   /* Restore terminal settings */
   if (is_tty == 0) {

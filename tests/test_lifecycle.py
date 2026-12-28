@@ -341,9 +341,11 @@ class ConsoleClient:
     """`console`, or another command that shows the console, on a pseudo-terminal of its own."""
 
     DETACH = b"\x1b\x11"  # Ctrl+Alt+Q
+    PING = (b"\x1b[5n", b"\x1b[0n")  # asked behind the old output, and what a terminal answers
 
-    def __init__(self, name, *args, size=(24, 80)):
-        self.out, self.status = b"", None
+    def __init__(self, name, *args, size=(24, 80), answers=(PING,)):
+        """`answers` is what this terminal is asked and sends back, in the order it answers."""
+        self.out, self.status, self.answers = b"", None, answers
         self.pid, self.fd = pty.fork()
         if self.pid == 0:  # pragma: no cover
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("4H", *size, 0, 0))
@@ -369,6 +371,8 @@ class ConsoleClient:
                         break
                     raise AssertionError(f"exited {self.status} with no {text!r}:\n{self.out[-800:]!r}")
                 self.out += chunk
+                for asked, answer in self.answers:
+                    os.write(self.fd, answer * chunk.count(asked))
         got, self.out = self.out, b""
         return got
 
@@ -397,7 +401,8 @@ class Console(DsTest):
     def attach(self, c, **kw):
         con = ConsoleClient(c.name, **kw)
         self.addCleanup(con.close)
-        con.wait_for(b"press CTRL+ALT+Q)")
+        # The ping comes last. What is typed ahead of its answer counts as an answer too, and is dropped
+        self.assertIn(b"press CTRL+ALT+Q)", con.wait_for(con.PING[0]))
         return con
 
     def ask(self, con, word):
@@ -418,9 +423,9 @@ class Console(DsTest):
         # What was printed before an attach is shown on it, behind how to leave
         con = ConsoleClient(c.name)
         self.addCleanup(con.close)
-        time.sleep(1)
+        out = con.wait_for(con.PING[0])
         con.type(con.DETACH)
-        out = con.wait_for(None)
+        out += con.wait_for(None)
         self.assertRegex(out, rb"(?s)^\S+\(to detach from the console mode, press CTRL\+ALT\+Q\)\r\n\r\n.*CONSOLE-UP")
         # Detaching puts the terminal back and says nothing
         self.assertRegex(out, rb"GOT-two\r\nlogin: \x1b\S+\r\n$")
@@ -438,6 +443,17 @@ class Console(DsTest):
             con = ConsoleClient(c.name)
             self.addCleanup(con.close)
             self.assertRegex(con.wait_for(shown), rb"CTRL\+ALT\+Q\)\r\n\r\n\x1b\[0m" + shown)
+
+    def test_answers_to_old_output_are_not_typed(self):
+        # A new systemd asks the terminal for its size on every boot, and the question is shown again
+        c = self.echo_container("console-query")
+        c.sh("printf '\\033[6n' > /dev/console")
+        self.ask(self.attach(c, answers=((b"\x1b[6n", b"\x1b[24;80R"), ConsoleClient.PING)), b"clean")
+        # One that answers nothing loses no keys, they come once the wait for its answer is over
+        mute = ConsoleClient(c.name, answers=())
+        self.addCleanup(mute.close)
+        mute.wait_for(ConsoleClient.PING[0])
+        self.ask(mute, b"kept")
 
     def test_two_clients_see_the_same_console(self):
         c = self.echo_container("console-two")
