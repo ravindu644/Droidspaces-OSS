@@ -1,48 +1,29 @@
 package com.droidspaces.app.ui.screen
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.R
 import com.droidspaces.app.util.ContainerSystemdManager
 import com.droidspaces.app.util.ServiceInfo
 
-private fun ServiceInfo.toRow(
-    containerName: String,
-    onInspectUnit: (String) -> Unit,
-    onEditOverride: (String) -> Unit,
-    onViewLogs: (String) -> Unit,
-) = InitServiceRow(
-    name = name,
-    description = description,
-    isRunning = isRunning,
-    isEnabled = isEnabled,
-    isMasked = isMasked,
-    isStatic = isStatic,
-    status = status,
-    startStop = { if (isRunning) ContainerSystemdManager.stopService(containerName, name) else ContainerSystemdManager.startService(containerName, name) },
-    enableDisable = { if (isEnabled) ContainerSystemdManager.disableService(containerName, name) else ContainerSystemdManager.enableService(containerName, name) },
-    unmask = if (isMasked) { { ContainerSystemdManager.unmaskService(containerName, name) } } else null,
-    menu = buildList {
-        if (isRunning) add(InitServiceMenuAction.Command(R.string.restart_service, Icons.Default.Refresh) { ContainerSystemdManager.restartService(containerName, name) })
-        add(InitServiceMenuAction.Command(R.string.mask_service, Icons.Default.Lock) { ContainerSystemdManager.maskService(containerName, name) })
-        add(InitServiceMenuAction.Navigate(R.string.inspect_unit, Icons.Default.Info) { onInspectUnit(name) })
-        add(InitServiceMenuAction.Navigate(R.string.view_logs, Icons.AutoMirrored.Filled.Article) { onViewLogs(name) })
-        add(InitServiceMenuAction.Navigate(R.string.edit_override, Icons.Default.Edit) { onEditOverride(name) })
+private fun ServiceInfo.toRow(containerName: String) = InitServiceRow(
+    this,
+    buildList {
+        if (isMasked) {
+            add(ServiceAction.UNMASK to { ContainerSystemdManager.unmaskService(containerName, name) })
+        } else {
+            // A bare template (getty@.service) has no instance to start
+            if (!isTemplate()) {
+                add(if (isRunning) ServiceAction.STOP to { ContainerSystemdManager.stopService(containerName, name) } else ServiceAction.START to { ContainerSystemdManager.startService(containerName, name) })
+                if (isRunning) add(ServiceAction.RESTART to { ContainerSystemdManager.restartService(containerName, name) })
+            }
+            if (!isStatic) add(if (isEnabled) ServiceAction.DISABLE to { ContainerSystemdManager.disableService(containerName, name) } else ServiceAction.ENABLE to { ContainerSystemdManager.enableService(containerName, name) })
+            add(ServiceAction.MASK to { ContainerSystemdManager.maskService(containerName, name) })
+        }
     }
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SystemdScreen(
     containerName: String,
@@ -56,12 +37,12 @@ fun SystemdScreen(
 
     val filters = listOf(
         InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled && !it.isMasked },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning && !it.isMasked },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services, StateWord.SHORT) { it.isEnabled && !it.isMasked },
         InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning && !it.isMasked && !it.isStatic },
-        InitServiceFilterChip("ABNORMAL", R.string.abnormal_legend, R.string.no_abnormal_services) { it.isRunning && !it.isEnabled && !it.isStatic && !it.isMasked },
-        InitServiceFilterChip("STATIC", R.string.static_legend, R.string.no_static_services) { it.isStatic },
+        InitServiceFilterChip("NOT_ENABLED", R.string.running_not_enabled_legend, R.string.no_running_not_enabled_services) { it.isRunning && !it.isEnabled && !it.isStatic && !it.isMasked },
+        InitServiceFilterChip("STATIC", R.string.static_legend, R.string.no_static_services, StateWord.SHORT) { it.isStatic },
         InitServiceFilterChip("MASKED", R.string.masked_legend, R.string.no_masked_services) { it.isMasked },
-        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found, StateWord.FULL) { true },
     )
 
     InitServiceScreen(
@@ -69,8 +50,9 @@ fun SystemdScreen(
         titleRes = R.string.systemd_services,
         onNavigateBack = onNavigateBack,
         isAvailable = { cn -> ContainerSystemdManager.isAvailable(cn) },
-        fetchRows = { cn -> ContainerSystemdManager.getAllServices(cn).map { it.toRow(cn, onInspectUnit, onEditOverride, onViewLogs) } },
+        fetchRows = { cn -> ContainerSystemdManager.getAllServices(cn).map { it.toRow(cn) } },
         filters = filters,
         defaultFilterId = "RUNNING",
+        unitPages = UnitPages(inspect = onInspectUnit, logs = onViewLogs, editOverride = onEditOverride),
     )
 }

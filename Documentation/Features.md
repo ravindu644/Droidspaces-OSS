@@ -14,55 +14,56 @@ Each setting below is one toggle in the app's container configuration, and one f
 
 Every container has a `container.config` file of `key=value` lines. The app writes it from the configuration form. On the CLI, the flags you pass to the first `start` are saved into it, so later starts only need `--name`. Flags passed to a later `start` or `restart` update the file; `--reset` returns it to defaults while keeping the name, the rootfs and whether the container is unprivileged.
 
-A change takes effect the next time the container starts. In the app, the container's menu has **Edit Container Configuration**.
+A change takes effect the next time the container starts. In the app, the container's menu has **Edit configuration**.
 
 ## Networking
 
-### Network Mode
+### Network mode
 
 `--net=MODE`, key `net_mode`. The default is `nat`.
 
 | Mode | What the container gets | Use it when |
 |------|-------------------------|-------------|
-| **NAT (Default)** | Its own network stack and a private address, with internet through the host. Nothing to set up. The host's active connection is followed as it changes between Wi-Fi, mobile data and Ethernet. | You want a container with internet. This is the right choice for almost everything. |
-| **Gateway (Virtual Router)** | Its own network stack, on a LAN owned by another running container, usually OpenWrt, which does DHCP, DNS, firewalling, routing and VPN for it. | You want a VPN kill switch, DNS filtering, or several containers on one isolated LAN behind one router. |
-| **Macvlan (Wired LAN)** | Its own MAC address on a wired network the phone is plugged into, and an address from that network's router. No NAT. | The container should be a first-class device on your home LAN, reachable without port forwarding. Needs a USB Ethernet adapter on a phone. |
+| **NAT (default)** | Its own network stack and a private address, with internet through the host. Nothing to set up. The host's active connection is followed as it changes between Wi-Fi, mobile data and Ethernet. | You want a container with internet. This is the right choice for almost everything. |
+| **Gateway (virtual router)** | Its own network stack, on a LAN owned by another running container, usually OpenWrt, which does DHCP, DNS, firewalling, routing and VPN for it. | You want a VPN kill switch, DNS filtering, or several containers on one isolated LAN behind one router. |
+| **Macvlan (wired LAN)** | Its own MAC address on a wired network the phone is plugged into, and an address from that network's router. No NAT. | The container should be a first-class device on your home LAN, reachable without port forwarding. Needs a USB Ethernet adapter on a phone. |
 | **Host** | The host's own network stack, shared. | A program needs an interface only the host has. Services bind host ports directly, and a network manager inside the container can break the phone's connectivity. |
-| **None (Air-gapped)** | A network stack with only loopback. | The container must be offline. |
+| **None (air-gapped)** | A network stack with only loopback. | The container must be offline. |
 
 [Networking from zero](Networking-From-Zero.md) explains all five in depth, including how to set up an OpenWrt gateway.
 
-### Static IP Address
+### Static IP address
 
-`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. The container's address in the `172.28.0.0/16` range. Leave it empty and the first start picks a free address from the container's name and saves it here, so it stays the same on every start. Set it when you want a specific address.
+`--nat-ip=IP`, key `static_nat_ip`. NAT mode only. The container's address in the `172.28.0.0/16` range, with each of the last two numbers between 1 and 254. Leave it empty and the first start picks a free address from the container's name and saves it here, so it stays the same on every start. Set it when you want a specific address.
 
-### Upstream Interface
+### Upstream interface
 
 `--upstream=IFACE[,IFACE...]`, key `upstream_interfaces`. NAT mode only. Leave it empty and the container follows whatever connection the host is using. Set it and the container's internet goes out through the listed interfaces only, the first one in the list that is up and has a route wins. Wildcards work, and `rmnet*` is the way to name mobile data, whose interface number changes between reconnects.
 
 - `tun0`: the container can only reach the internet through a VPN app running on the phone. When the VPN is down, the container is offline.
 - `rmnet*`: the container stays on mobile data while the phone uses Wi-Fi. Turn on "Mobile data always active" in Developer Options for this.
 - `wlan0,rmnet*`: Wi-Fi when available, mobile data otherwise.
+- `eth0`: on a PC with both connected, the container stays on Ethernet while the PC itself uses Wi-Fi.
 
-### Port Forwarding
+### Port forwarding
 
 `--port=[HOST:]CONTAINER[/tcp|udp|tcp6|udp6]`, key `port_forwards`. NAT mode only. Makes a service inside the container reachable on a port of the host, from the host itself and from any network it is on. `--port=22` maps the same port on both sides, `--port=8080:80` maps host 8080 to container 80, and `--port=1000-2000:1000-2000` maps a range of the same size. Without a protocol only TCP is forwarded; add `/udp` for UDP. Repeat the flag or separate entries with commas.
 
 `/tcp6` and `/udp6` forward the same way over IPv6: `--port=2222:22/tcp6` makes port 22 of the container reachable on port 2222 of the host's routable IPv6 addresses. This needs IPv6 NAT (see [Disable IPv6](#disable-ipv6)), and unlike IPv4 it only answers connections that come from other machines, not from the host itself.
 
-### Gateway Container and Gateway LAN
+### Gateway container and gateway LAN
 
-`--gateway=NAME`, key `gateway_container`. Gateway mode only. The container that routes for this one. The three **Gateway LAN** fields have defaults that work for one LAN behind one gateway:
+`--gateway=NAME`, key `gateway_container`. Gateway mode only. The container that routes for this one. In the app, **LAN** under **Gateway LAN** opens the three fields below. Their defaults work for one LAN behind one gateway:
 
-- **Interface in Gateway**: `--gateway-iface=IFACE`, key `gateway_lan_ifname`, default `eth1`. The name this link gets inside the gateway container. It must be the interface the gateway serves DHCP on.
-- **LAN Name**: `--gateway-net=NAME`, key `gateway_net`, default `lan`. Containers on the same gateway with the same LAN name share one virtual switch. A different name makes a separate segment.
-- **Host Bridge**: `--gateway-bridge=BR`, key `gateway_bridge`, default `ds-` followed by the LAN name. The switch's name on the host, at most 15 characters.
+- **Interface in the gateway**: `--gateway-iface=IFACE`, key `gateway_lan_ifname`, default `eth1`. The name this link gets inside the gateway container. It must be the interface the gateway serves DHCP on.
+- **LAN name**: `--gateway-net=NAME`, key `gateway_net`, default `lan`. Containers on the same gateway with the same LAN name share one virtual switch. A different name makes a separate segment.
+- **Host bridge**: `--gateway-bridge=BR`, key `gateway_bridge`, default `ds-` followed by the LAN name. The switch's name on the host, at most 15 characters.
 
-### Host Interface and Macvlan Mode
+### Host interface and macvlan mode
 
-`--macvlan-parent=IF`, key `macvlan_parent`, and `--macvlan-mode=MODE`, key `macvlan_mode`. Macvlan mode only. **Host Interface** is the wired interface the container sits on, usually the USB Ethernet adapter, by its exact name. **Macvlan Mode** sets how containers on that interface reach each other:
+`--macvlan-parent=IF`, key `macvlan_parent`, and `--macvlan-mode=MODE`, key `macvlan_mode`. Macvlan mode only. **Host interface** is the wired interface the container sits on, usually the USB Ethernet adapter, by its exact name. **Macvlan mode** sets how containers on that interface reach each other:
 
-- **Bridge (Default)**: directly.
+- **Bridge (default)**: directly.
 - **Private**: not at all, only the LAN.
 - **VEPA**: through the LAN switch and back, which needs a switch with hairpin support.
 - **Passthru**: the whole interface goes to this one container, and the phone loses network on it.
@@ -71,17 +72,17 @@ A change takes effect the next time the container starts. In the app, the contai
 
 `--disable-ipv6`, key `disable_ipv6`. Turns IPv6 off inside the container. In NAT mode the container normally gets IPv6 as well as IPv4, provided the kernel has IPv6 NAT; without it the app holds this toggle on. In host mode the setting reaches the host's own stack, which can break VPN apps on the phone.
 
-### DNS Servers
+### DNS servers
 
 `--dns=SERVER[,SERVER...]`, key `dns_servers`. Without it, NAT, host and none mode containers use Cloudflare and Google's public resolvers: `1.1.1.1`, `8.8.8.8` and `2606:4700:4700::1111`. Gateway and macvlan containers use whatever DNS their LAN's DHCP server hands out, which is what you want when the gateway filters ads or resolves local names, so set this only to override that on purpose.
 
 ## Integration and hardware
 
-### Android Storage
+### Android storage
 
 `--enable-android-storage`, key `enable_android_storage`. Android only. Mounts the phone's shared storage at `/storage/emulated/0` inside the container, so your photos, downloads and documents are reachable from Linux.
 
-### Hardware Access
+### Hardware access
 
 `--hw-access`, key `enable_hw_access`. Gives the container the host's real `/dev`: GPU, USB devices, sensors, input devices, and every block device, partitions and SD card included. The container behaves like a Linux machine with that hardware. Turn it on for USB peripherals, for a desktop with GPU acceleration on Linux, or for anything that needs a device node the GPU toggle does not cover.
 
@@ -91,9 +92,9 @@ A change takes effect the next time the container starts. In the app, the contai
 
 The six host virtual terminals, `tty1` to `tty6`, stay hidden even with hardware access on, because a systemd container would otherwise put its login prompt on the host console. `--allow-vts` reveals them. The app has no toggle for it.
 
-### GPU Access
+### GPU access
 
-`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU nodes are mirrored into it, so programs can use the GPU without seeing the rest of the host's devices. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware Access turns this on as well.
+`--gpu`, key `enable_gpu_mode`. The middle ground. The container keeps its private `/dev` and only the GPU nodes are mirrored into it, so programs can use the GPU without seeing the rest of the host's devices. Mirrored nodes are owned by root and a `droidspaces-gpu` group; add other users to that group with `usermod`. Hardware access turns this on as well.
 
 Known GPU families: Mesa DRI render nodes on Intel, AMD and most ARM SoCs, Qualcomm Adreno (`kgsl`), ARM Mali, NVIDIA, PowerVR and the DMA heaps these drivers need.
 
@@ -101,11 +102,11 @@ On Android, a privileged container also gets `binder`, `hwbinder`, `vndbinder` a
 
 Hardware video codecs (`/dev/video*`) come along too. On a Linux host a privileged container gets every `/dev/video*` node, webcams and capture cards included; an unprivileged one gets only the codecs.
 
-### Anland Display
+### Anland display
 
-`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU Access or Hardware Access, a patched compositor in the container and the Anland app on the phone, which needs Android 11 or newer. It cannot be on together with [Zygone Display](#zygone-display). The [Anland guide](Anland.md) walks through it.
+`--anland`, key `enable_anland`. Android only. Starts the Anland display daemon for the container, so a Wayland compositor patched for Anland can show its desktop in the Anland app. Needs GPU access or Hardware access, a patched compositor in the container and the Anland app on the phone, which needs Android 11 or newer. It cannot be on together with [Zygone display](#zygone-display). The [Anland guide](Anland.md) walks through it.
 
-### Zygone Display
+### Zygone display
 
 `--zygone`, key `enable_zygone`. Android only. Shows the container's desktop on the phone's own screen, through [Zygone](https://github.com/ravindu644/zygone), a separate root module. When the container starts, Zygone's folder, `/data/local/zygone/guest`, is mounted at `/run/zygone` in it, with the Wayland socket a desktop connects to and a pipe for sound. [Display, audio and desktop](Graphics-and-Audio.md) has what the container needs next.
 
@@ -115,7 +116,7 @@ In the app the switch can be turned on when all of this holds, and the row says 
 - The Zygone module is installed. Without it, **How to install Zygone** under the switch opens Zygone's install guide.
 - Zygone's daemon is running.
 
-A switch that is on can always be turned off. Turning it on turns **Anland Display** off, and the other way round.
+A switch that is on can always be turned off. Turning it on turns **Anland display** off, and the other way round.
 
 Any number of containers can have the switch on. Zygone shows one desktop at a time: the first one to connect keeps the screen until it is gone, and a desktop from another container is refused until then. [How Zygone works](https://github.com/ravindu644/zygone/blob/main/docs/USAGE.md#how-it-works) has the rule, and its [troubleshooting](https://github.com/ravindu644/zygone/blob/main/docs/TROUBLESHOOTING.md#the-screen) the line a refused desktop leaves in the log.
 
@@ -123,7 +124,7 @@ The container boots even when it cannot have the screen, with a warning:
 
 - **No mount for that boot**: Zygone's folder is missing, or one of your own bind mounts puts something else at `/run/zygone`. The setting stays on.
 - **Zygone's daemon is not running**: the folder is mounted, and the desktop shows once the daemon is up.
-- **Anland Display is on too**, from the flags or an imported config: neither display starts until one is turned off.
+- **Anland display is on too**, from the flags or an imported config: neither display starts until one is turned off.
 
 A bind mount of Zygone's folder at `/run/zygone` that you added yourself keeps working.
 
@@ -145,16 +146,16 @@ One gap: a program that asks the kernel directly through `sysinfo()` rather than
 
 ## Security and boot
 
-### Unprivileged Container
+### Unprivileged container
 
 `--unprivileged`, key `unprivileged`. The container runs in a user namespace: root inside is an ordinary user on the device, and its users 0 to 65535 are the host's 1024000000 to 1024065535. Every other container is privileged: root inside is the device's root, held back by Droidspaces. Use an unprivileged one for anything you do not fully trust. The [security policy](../SECURITY.md) says what each type promises.
 
 This is not a switch, because it describes the rootfs: an unprivileged container's files have to be owned by that range. So the app asks where the rootfs is made, and converts it where it already exists.
 
-- At install, the wizard's **Container Type** step offers **Privileged** and **Unprivileged**. Privileged is selected.
-- Afterwards, **Container Type** at the top of Security & Boot in **Edit Container Configuration** shows which one it is and opens the same choice. Picking the other type turns on the button, **Convert to unprivileged** or **Convert to privileged**. The conversion stops the container, moves the owner of every file in the rootfs, and shows its log. It usually takes a few seconds, and it can be converted back from the same page. When a file cannot be moved, the conversion puts the container back as it was and names the file in the log. A conversion that is cut off, or cannot be put back, leaves a container that will not start, and the page then offers the same conversion again to finish it.
+- At install, the wizard's **Container type** step offers **Privileged** and **Unprivileged**. Privileged is selected.
+- Afterwards, **Container type** at the top of Security & boot in **Edit configuration** shows which one it is and opens the same choice. Picking the other type turns on the button, **Convert to unprivileged** or **Convert to privileged**. The conversion stops the container, moves the owner of every file in the rootfs, and shows its log. It usually takes a few seconds, and it can be converted back from the same page. When a file cannot be moved, the conversion puts the container back as it was and names the file in the log. A conversion that is cut off, or cannot be put back, leaves a container that will not start, and the page then offers the same conversion again to finish it.
 
-What you give up for it: files shared in from the device keep their owners, so most of them cannot be changed from inside until you give a container user access, with [the bind's owner option or ACLs](#bind-mounts). And five settings are turned off: **Hardware Access**, **Android Storage**, the **Host** network mode, **Force Cgroup V1** and **Privileged Mode**. The app greys them out, or leaves them out, for such a container. On the command line they go back to their default with a warning and are saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids.
+What you give up for it: files shared in from the device keep their owners, so most of them cannot be changed from inside until you give a container user access, with [the bind's owner option or ACLs](#bind-mounts). And five settings are turned off: **Hardware access**, **Android storage**, the **Host** network mode, **Force cgroup v1** and **Privileged mode**. The app greys them out, or leaves them out, for such a container. On the command line they go back to their default with a warning and are saved that way: `--net=host` becomes NAT, and `--hw-access`, `--force-cgroupv1`, `--privileged` and `--enable-android-storage` are skipped. Android gives shared storage only to its own uids.
 
 Inside, the kernel refuses what needs the host's root. Three more calls are refused because the kernel leaves them to settings Android keeps loose: reading the host's kernel log (`dmesg`), BPF and `perf_event_open`, as systemd-nspawn and Docker do. The rootfs is mounted `nodev`, because a device node in it would be the container root's to open, and the app also removes device nodes when it moves a rootfs into the range, at install and at conversion; overlay whiteouts stay. The container cannot make new ones.
 
@@ -164,11 +165,11 @@ The command line has no converter; the [Linux installation guide](Installation-L
 
 A custom bind whose source has other filesystems mounted underneath it logs a failed unmount when the container shuts down, because the container cannot unmount its copies of those inner mounts; the shutdown still completes.
 
-### SELinux Permissive
+### SELinux permissive
 
 `--selinux-permissive`, key `selinux_permissive`. For hosts with SELinux. Switches the host's SELinux to permissive when the container starts, and back to enforcing when the last running container that asked for it stops. A host that was already permissive before Droidspaces stays permissive.
 
-### Allow Sandboxing
+### Allow sandboxing
 
 `--allow-sandboxing`, key `allow_sandboxing`. Off by default. Turn it on when something inside the container builds its own sandbox: rootless Docker or Podman, Flatpak, bwrap, Firefox, Chromium. They all create a user namespace and mount their own `/proc` inside it, and a stock container blocks both. It is also what lets Docker `exec` into, and run healthchecks in, a container whose process runs as a user other than root: root needs `CAP_SYS_PTRACE` to enter another user's process, and the container keeps it only with this toggle on. With the toggle on, user namespaces are allowed and the container gets the pristine `/proc` and read-only `/sys` instances the kernel requires for that, under `/run/droidspaces/`.
 
@@ -178,39 +179,39 @@ On Android it is also a statement of trust in the container's first user. A priv
 
 Needs `CONFIG_USER_NS`, reported by `droidspaces check` as **Sandboxing (user namespaces)**. [Docker inside a container](Cool-things-you-can-do.md#docker-inside-a-container) has the Docker setup.
 
-### Volatile Mode
+### Volatile mode
 
 `--volatile`, key `volatile_mode`. Every write goes to RAM and is thrown away when the container stops; the rootfs is never changed. Good for trying a package, for a clean environment on every boot, or for breaking things on purpose. Needs OverlayFS in the kernel. A directory rootfs on f2fs, which Android's data partition usually is, is refused as the base, so on Android use a sparse image.
 
-### Force Cgroup V1
+### Force cgroup v1
 
 `--force-cgroupv1`, key `force_cgroupv1`. Makes the container use the legacy cgroup v1 hierarchy even when the host offers v2. For old Android kernels, 4.9 and earlier, whose cgroup v2 is missing the controllers systemd expects, which makes systemd misread the environment and fail to boot. Leave it off unless a systemd container will not boot on such a kernel.
 
-### Privileged Mode
+### Privileged mode
 
 `--privileged=TAG[,TAG...]`, key `privileged`. Removes security barriers one at a time:
 
-- `nomask`: `/proc` and `/sys` are not masked. `/sys` stays read-only unless Hardware Access is on.
+- `nomask`: `/proc` and `/sys` are not masked. `/sys` stays read-only unless Hardware access is on.
 - `nocaps`: no capabilities are dropped; root in the container is full root.
 - `noseccomp`: no system call filtering.
 - `shared`: mounts made in the container propagate to the host.
 - `full`: all of the above.
 
-Each one is a hole in the container's isolation. Nothing in ordinary use needs them; Allow Sandboxing covers Flatpak, bwrap and rootless Docker on its own. Bugs seen with privileged mode on are not accepted, and the app asks you to confirm that.
+Each one is a hole in the container's isolation. Nothing in ordinary use needs them; Allow sandboxing covers Flatpak, bwrap and rootless Docker on its own. Bugs seen with privileged mode on are not accepted, and the app asks you to confirm that.
 
-### Run at Boot
+### Run at boot
 
-Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container when the phone boots, before the lock screen, through the boot module the app installed. Containers start in the order set under **Settings**, **Auto Boot Priority**; put a gateway container before the containers that route through it.
+Key `run_at_boot`, with `run_at_boot_priority`. App only. Starts the container when the phone boots, before the lock screen, through the boot module the app installed. Containers start in the order set under **Settings**, **Auto boot priority**; put a gateway container before the containers that route through it.
 
 ## Advanced options
 
-### Environment Variables
+### Environment variables
 
 `--env=PATH`, key `env_file`. A file of `KEY=value` lines, one per line, `#` for comments. The variables are set for the container's init and for every `enter` and `run` session. The app edits the file for you.
 
 Inside, they are in `/run/droidspaces.env`, and login shells read them through `/etc/profile.d`. In `zsh`, `fish` or another shell that skips it, run `source /run/droidspaces.env` once after the container boots. Services that systemd starts do not get them.
 
-### Bind Mounts
+### Bind mounts
 
 `--bind=SRC:DEST[:ro][:owner[=UID]]`, key `bind_mounts`. Makes a host directory visible inside the container at `DEST`, read-only with `:ro` (`:rw`, the default, is accepted too). Repeat the flag or separate entries with commas. The destination must be an absolute path inside the container and cannot be `/`, and the source cannot be the host's `/`. A source that is missing at start is skipped with a warning rather than failing the boot. An option it does not know is refused.
 
@@ -232,7 +233,7 @@ setfacl -R -d -m u:104:rwX,u:1024000104:rwX /data/jellyfin
 
 The first line lets the container's `jellyfin` in now; the second makes every file and folder created later open to it both as the privileged container's uid 104 and as the unprivileged one's 1024000104. Inside, the files still show `nobody` as their owner, but the kernel checks the ACL against the real uid. The filesystem has to support ACLs (Android's `/data` is mounted with `acl`), and the commands have to run as the host's root: Android has no `setfacl`, so run them in a privileged container that has the folder bound, such as this one before converting it. Only the users named get in; the container's root and other users stay out unless they are added the same way.
 
-### Custom Init Binary
+### Custom init binary
 
 `--init=PATH`, key `custom_init`. The program to run as PID 1 instead of `/sbin/init`. For a distribution that keeps its init elsewhere, or to start a shell as PID 1 when debugging a rootfs that will not boot.
 
@@ -240,7 +241,7 @@ The first line lets the container's `jellyfin` in now; the second makes every fi
 
 Chosen once, when the container is installed.
 
-**Sparse image**: the rootfs lives in one ext4 image file that Droidspaces loop-mounts at start. The CLI equivalent is `--rootfs-img=PATH`, which also accepts a block device. The image behaves the same whatever filesystem the host uses, which matters on Android's f2fs, and it is one file to copy when you move the container. Images are checked with `e2fsck` when their superblock says they need it. The size you pick is a ceiling; the file grows as the container uses space. The app can **Resize the sparse image** later, and **Migrate to a sparse image** converts a directory container.
+**Sparse image**: the rootfs lives in one ext4 image file that Droidspaces loop-mounts at start. The CLI equivalent is `--rootfs-img=PATH`, which also accepts a block device. The image behaves the same whatever filesystem the host uses, which matters on Android's f2fs, and it is one file to copy when you move the container. Images are checked with `e2fsck` when their superblock says they need it. The size you pick is a ceiling; the file grows as the container uses space. In the app, **Resize sparse image** changes it later, and **Migrate to sparse image** converts a directory container.
 
 **Directory**: the rootfs is a plain directory, `--rootfs=PATH` on the CLI. Simpler to look into from the host. On Android, use it only if the image path is not possible.
 
@@ -248,11 +249,11 @@ Chosen once, when the container is installed.
 
 ## Things with no toggle
 
-**Init systems.** Any init that can run as PID 1 works: systemd, OpenRC, runit, s6, SysVinit, OpenWrt's procd. The container's `/sbin/init` must exist, or you name another with Custom Init Binary. The app's container details recognise systemd, OpenRC, procd and runit and let you manage their services.
+**Init systems.** Any init that can run as PID 1 works: systemd, OpenRC, runit, s6, SysVinit, OpenWrt's procd. The container's `/sbin/init` must exist, or you name another with Custom init binary. A container's page in the app recognises systemd, OpenRC, procd and runit and lets you manage their services.
 
 **Hostname.** `--hostname=NAME`, key `hostname`. Defaults to the container name.
 
-**Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up.
+**Foreground mode.** `--foreground` on the CLI attaches your terminal to the container's console for the whole boot, which is the best way to see why a container does not come up. A container that runs in the background has the same console: [`console`](Linux-CLI.md#console) attaches to it and leaves it again without stopping anything. In the app it is [**Console**](Usage-Android-App.md#console) on the container's page.
 
 ---
 

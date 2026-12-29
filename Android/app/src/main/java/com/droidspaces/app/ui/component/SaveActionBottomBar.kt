@@ -1,28 +1,29 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.droidspaces.app.R
+import com.droidspaces.app.ui.util.LoadingIndicator
+import com.droidspaces.app.ui.util.LoadingSize
 
 /**
  * The save bar used by the edit and auto boot screens: one button that reads
- * "Save changes", then a spinner and "Saving", then a check mark and "Saved".
- * Both screens had grown their own copy of all three states.
+ * "Save changes", then a spinner and "Saving", then a check mark and "Saved", or
+ * "Save failed" in red, which tries again.
  *
  * [canSave] gates the click. The saved and saving states are not clickable
  * either, so the caller only has to say which state it is in.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SaveActionBottomBar(
     isSaved: Boolean,
@@ -33,38 +34,31 @@ fun SaveActionBottomBar(
     savingLabel: String,
     savedLabel: String,
     modifier: Modifier = Modifier,
+    failed: Boolean = false,
 ) {
-    val containerColor = when {
-        isSaved -> MaterialTheme.colorScheme.primaryContainer
-        isSaving || canSave -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when {
+        isSaved -> colors.primaryContainer to colors.onPrimaryContainer
+        failed && canSave && !isSaving -> colors.errorContainer to colors.onErrorContainer
+        isSaving || canSave -> colors.primary to colors.onPrimary
+        else -> colors.onSurface.copy(alpha = 0.12f) to colors.onSurface.copy(alpha = 0.38f)
     }
     PrimaryActionBottomBar(
         onClick = onSave,
-        containerColor = containerColor,
+        containerColor = container,
+        contentColor = content,
         modifier = modifier,
         enabled = canSave
     ) {
         when {
-            isSaved -> {
-                val fg = MaterialTheme.colorScheme.onPrimaryContainer
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
-                Text(savedLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
-            }
+            isSaved -> ButtonLabel(savedLabel, Icons.Outlined.Check)
             isSaving -> {
-                val fg = MaterialTheme.colorScheme.onPrimary
-                LoadingIndicator(modifier = Modifier.size(18.dp), color = fg)
-                Text(savingLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
+                LoadingIndicator(LoadingSize.Small, color = content)
+                Spacer(Modifier.width(8.dp))
+                Text(savingLabel)
             }
-            else -> {
-                val fg = if (canSave) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                }
-                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
-                Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg)
-            }
+            failed && canSave -> ButtonLabel(stringResource(R.string.save_failed), Icons.Outlined.ErrorOutline)
+            else -> ButtonLabel(saveLabel, Icons.Outlined.Save)
         }
     }
 }

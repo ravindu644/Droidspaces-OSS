@@ -1,33 +1,21 @@
 package com.droidspaces.app.ui.screen
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.R
 import com.droidspaces.app.util.ContainerOpenRCManager
 import com.droidspaces.app.util.ServiceInfo
 
 private fun ServiceInfo.toRow(containerName: String) = InitServiceRow(
-    name = name,
-    description = description,
-    isRunning = isRunning,
-    isEnabled = isEnabled,
-    isMasked = false,
-    isStatic = false,
-    status = status,
-    startStop = { if (isRunning) ContainerOpenRCManager.stopService(containerName, name) else ContainerOpenRCManager.startService(containerName, name) },
-    enableDisable = { if (isEnabled) ContainerOpenRCManager.disableService(containerName, name) else ContainerOpenRCManager.enableService(containerName, name) },
-    unmask = null,
-    menu = buildList {
-        if (isRunning) add(InitServiceMenuAction.Command(R.string.restart_service, Icons.Default.Refresh) { ContainerOpenRCManager.restartService(containerName, name) })
+    this,
+    buildList {
+        add(if (isRunning) ServiceAction.STOP to { ContainerOpenRCManager.stopService(containerName, name) } else ServiceAction.START to { ContainerOpenRCManager.startService(containerName, name) })
+        if (isRunning) add(ServiceAction.RESTART to { ContainerOpenRCManager.restartService(containerName, name) })
+        add(if (isEnabled) ServiceAction.DISABLE to { ContainerOpenRCManager.disableService(containerName, name) } else ServiceAction.ENABLE to { ContainerOpenRCManager.enableService(containerName, name) })
     }
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OpenRCScreen(
     containerName: String,
@@ -38,10 +26,10 @@ fun OpenRCScreen(
 
     val filters = listOf(
         InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services, StateWord.SHORT) { it.isEnabled },
         InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning },
-        InitServiceFilterChip("ABNORMAL", R.string.abnormal_legend, R.string.no_abnormal_services) { it.isRunning && !it.isEnabled },
-        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
+        InitServiceFilterChip("NOT_ENABLED", R.string.running_not_enabled_legend, R.string.no_running_not_enabled_services) { it.isRunning && !it.isEnabled },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found, StateWord.FULL) { true },
     )
 
     InitServiceScreen(

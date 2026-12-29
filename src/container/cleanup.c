@@ -16,15 +16,12 @@ void cleanup_container_resources(struct ds_config *cfg, pid_t pid,
 
   if (is_android() && !skip_unmount) {
     ds_anland_daemon_stop(cfg);
-    if (count_running_containers(NULL, 0) == 0) {
-      android_optimizations(0);
-    }
+    android_optimizations(0);
   }
 
   /* Back to enforcing once no running container needs permissive. A restart
    * (skip_unmount) keeps it, so the container never boots half enforcing. */
-  if (!skip_unmount && ds_get_selinux_status() == 0 &&
-      check_selinux_permissive_needs() != 1)
+  if (!skip_unmount)
     ds_set_selinux_permissive(0);
 
   /* 1. Cleanup firmware path (hw_access mode only; skip on force-cleanup

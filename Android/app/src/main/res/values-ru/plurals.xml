@@ -1,3 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <plurals name="commit_count">
+        <item quantity="one">%d коммит</item>
+        <item quantity="few">%d коммита</item>
+        <item quantity="many">%d коммитов</item>
+        <item quantity="other">%d коммита</item>
+    </plurals>
+    <plurals name="notification_sessions_running">
+        <item quantity="one">Активен %d сеанс</item>
+        <item quantity="few">Активно %d сеанса</item>
+        <item quantity="many">Активно %d сеансов</item>
+        <item quantity="other">Активно %d сеанса</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d строка</item>
+        <item quantity="few">%d строки</item>
+        <item quantity="many">%d строк</item>
+        <item quantity="other">%d строки</item>
+    </plurals>
+</resources>

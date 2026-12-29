@@ -1,30 +1,22 @@
 package com.droidspaces.app.ui.viewmodel
 
 import android.app.Application
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.AndroidViewModel
+import com.droidspaces.app.service.TerminalSessionService
 import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.ContainerOSInfoManager
 import kotlinx.coroutines.delay
 
 /**
- * Holds per-container stats and exposes the polling loop as a suspend function.
- * The loop is NOT self-managed here: the screen drives it via
- * repeatOnLifecycle(STARTED), so polling runs only while the Panel tab is
- * actually on screen AND the app is in the foreground, and is cancelled
- * structurally when either stops being true.  This avoids the old
- * ProcessLifecycleOwner observer, which stopped on background but never
- * restarted on return (polling stayed dead until a tab switch re-composed it).
+ * Keeps [ContainerOSInfoManager.live] up to date. The polling loop is a suspend function and not started
+ * here: the Panel drives it with repeatOnLifecycle, so it runs only while the Panel is on screen
+ * and the app in front, and comes back by itself.
  */
 class SystemStatsViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val CONTAINER_INTERVAL_MS = 2000L
     }
-
-    // Per-container OS info (containerName -> OSInfo), single source of truth for all UI
-    var containerUsageMap = mutableStateMapOf<String, ContainerOSInfoManager.OSInfo>()
-        private set
 
     /**
      * Poll OS info for every running container until cancelled.  Returns
@@ -46,17 +38,9 @@ class SystemStatsViewModel(application: Application) : AndroidViewModel(applicat
                 continue
             }
             val dead = running.filter { it.name !in live }
-            dead.forEach { container ->
-                com.droidspaces.app.service.TerminalSessionService.stopContainerSessions(getApplication(), container.name)
-                containerUsageMap.remove(container.name)
-            }
-            containerUsageMap.putAll(live)
+            dead.forEach { TerminalSessionService.stopContainerSessions(getApplication(), it.name) }
             if (dead.isNotEmpty()) onStopped()
             delay(CONTAINER_INTERVAL_MS)
         }
-    }
-
-    fun clearContainerUsage(containerName: String) {
-        containerUsageMap.remove(containerName)
     }
 }

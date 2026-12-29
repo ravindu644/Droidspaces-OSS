@@ -19,9 +19,6 @@ import kotlin.coroutines.resume
  * Flow: Binary stdout → RootExec's onLine [IO thread] → Handler.post → logImmediate() → TerminalConsole
  */
 object ContainerOperationExecutor {
-    // Pre-compiled error pattern for efficient matching
-    private val errorPattern = Regex("""(?i)(error|failed|fail)""")
-
     // A plain sync Handler on purpose: every line and the summary go through it, and
     // Dispatchers.Main is an async Handler on API 28+, which may jump a frame's
     // sync barrier and land the summary above lines still queued behind it.
@@ -31,7 +28,7 @@ object ContainerOperationExecutor {
      * Execute a container command with real-time output streaming.
      *
      * Each line from the binary appears in the terminal as it's printed. The coroutine
-     * waits until the process exits or [timeoutMs] kills it, which reads as a failure
+     * waits until the process exits or [LIFECYCLE_TIMEOUT_MS] kills it, which reads as a failure
      * with exit code -1.
      *
      * Final log lines ("Command executed", operationCompletedMessage) are posted via
@@ -41,16 +38,18 @@ object ContainerOperationExecutor {
      * @param operationCompletedMessage Optional message to log after success.
      *        Logged in guaranteed order after all binary output, before the function returns.
      *        Pass null to skip (e.g. for internal checks).
-     * @param timeoutMs What the command may take: [LIFECYCLE_TIMEOUT_MS] for the backend's
-     *        own commands, [BULK_TIMEOUT_MS] for a script that walks a whole rootfs.
+     * @param skipSummary Says nothing of our own when it worked, for a log that is only what the
+     *        backend printed. A failure still says its exit code: a timeout prints nothing else.
+     * @param container The one it changes, see [RootExec.change].
      */
     suspend fun executeCommand(
         command: String,
         operation: String, // "start", "stop", "restart", "check"
         logger: ViewModelLogger,
         skipHeader: Boolean = false,
+        skipSummary: Boolean = false,
         operationCompletedMessage: String? = null,
-        timeoutMs: Long = LIFECYCLE_TIMEOUT_MS
+        container: String = ""
     ) = withContext(Dispatchers.IO) {
         try {
             if (!skipHeader) {
@@ -67,22 +66,23 @@ object ContainerOperationExecutor {
                     logger.logImmediate(Log.INFO, "")
                     lastLineWasEmpty.set(true)
                 } else {
-                    if (errorPattern.containsMatchIn(trimmed)) {
-                        logger.logImmediate(Log.ERROR, s)
-                    } else {
-                        logger.logImmediate(Log.INFO, s)
-                    }
+                    val (level, message) = logLine(s)
+                    logger.logImmediate(level, message)
                     lastLineWasEmpty.set(false)
                 }
             }
 
-            val result = Root.change("$command 2>&1", timeoutMs) { line -> mainHandler.post { show(line) } }
+            val result = Root.change("$command 2>&1", LIFECYCLE_TIMEOUT_MS, container) { line -> mainHandler.post { show(line) } }
 
             // Lines may still be queued on the main looper when the command has ended.
             // A post through the same Handler lands behind every one of them, so the
             // summary stays last.
             suspendCancellableCoroutine<Unit> { continuation ->
                 mainHandler.post {
+                    if (result.isSuccess && skipSummary) {
+                        continuation.resume(Unit)
+                        return@post
+                    }
                     if (!lastLineWasEmpty.get()) {
                         logger.logImmediate(Log.INFO, "")
                     }
@@ -103,8 +103,8 @@ object ContainerOperationExecutor {
         } catch (e: Exception) {
             // The screen that asked is gone, so nothing is left to log to
             if (e is CancellationException) throw e
-            logger.e("Exception executing command: ${e.message}")
-            logger.e(e.stackTraceToString())
+            Log.e("ContainerOperationExecutor", "Could not run $operation", e)
+            logger.e("The command could not be run: ${e.message}")
             false
         }
     }

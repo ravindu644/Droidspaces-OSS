@@ -10,4 +10,9 @@
         <item quantity="many">%d commits</item>
         <item quantity="other">%d commits</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d linha</item>
+        <item quantity="many">%d linhas</item>
+        <item quantity="other">%d linhas</item>
+    </plurals>
 </resources>

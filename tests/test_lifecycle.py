@@ -1,13 +1,17 @@
 """start, stop, restart, pid, show, info, enter, run, config persistence, init, env, binds, volatile, images, logs."""
 
+import fcntl
 import os
 import pty
 import re
 import select
 import shutil
+import struct
 import subprocess
+import termios
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dstest import (DS, WORKSPACE, Container, DsTest, ds, ds_json, foreign_running, pty_session, require_daemon,
@@ -333,6 +337,225 @@ class Foreground(DsTest):
         self.assertIsNone(c.pid())
 
 
+class ConsoleClient:
+    """`console`, or another command that shows the console, on a pseudo-terminal of its own."""
+
+    DETACH = b"\x1b\x11"  # Ctrl+Alt+Q
+    PING = (b"\x1b[5n", b"\x1b[0n")  # asked behind the old output, and what a terminal answers
+
+    def __init__(self, name, *args, size=(24, 80), answers=(PING,)):
+        """`answers` is what this terminal is asked and sends back, in the order it answers."""
+        self.out, self.status, self.answers = b"", None, answers
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:  # pragma: no cover
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("4H", *size, 0, 0))
+            os.execvp(DS, [DS, "-n", name, *(args or ("console",))])
+
+    def type(self, data):
+        os.write(self.fd, data)
+
+    def wait_for(self, text, timeout=20):
+        """Read until `text` shows, or with None until the command exits. Returns what came since the last call."""
+        end = time.time() + timeout
+        while text is None or text not in self.out:
+            if time.time() > end:
+                raise AssertionError(f"no {text!r} within {timeout}s:\n{self.out[-800:]!r}")
+            if select.select([self.fd], [], [], 0.5)[0]:
+                try:
+                    chunk = os.read(self.fd, 65536)
+                except OSError:
+                    chunk = b""
+                if not chunk:
+                    self.status = os.waitstatus_to_exitcode(os.waitpid(self.pid, 0)[1])
+                    if text is None:
+                        break
+                    raise AssertionError(f"exited {self.status} with no {text!r}:\n{self.out[-800:]!r}")
+                self.out += chunk
+                for asked, answer in self.answers:
+                    os.write(self.fd, answer * chunk.count(asked))
+        got, self.out = self.out, b""
+        return got
+
+    def close(self):
+        if self.status is None:
+            os.kill(self.pid, 9)
+            os.waitpid(self.pid, 0)
+            self.status = -9
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+
+class Console(DsTest):
+    def echo_container(self, tag, start=True, answer="while read -r x; do echo \"GOT-$x\"; done"):
+        """A container whose console answers every line typed on it with GOT-<line>."""
+        c = self.container(tag, start=False)
+        script = c.rootfs / "answer"
+        script.write_text(f"#!/bin/sh\n{answer}\n")
+        script.chmod(0o755)
+        (c.rootfs / "etc/inittab").write_text("::sysinit:/bin/echo CONSOLE-UP\nconsole::respawn:/answer\n::ctrlaltdel:/sbin/reboot\n")
+        if start:
+            c.start()
+        return c
+
+    def attach(self, c, **kw):
+        con = ConsoleClient(c.name, **kw)
+        self.addCleanup(con.close)
+        # The ping comes last. What is typed ahead of its answer counts as an answer too, and is dropped
+        self.assertIn(b"press CTRL+ALT+Q)", con.wait_for(con.PING[0]))
+        return con
+
+    def ask(self, con, word):
+        con.type(word + b"\r")
+        con.wait_for(b"GOT-" + word)
+
+    def test_attach_detach_and_attach_again(self):
+        c = self.echo_container("console", answer="while printf 'login: ' && read -r x; do echo \"GOT-$x\"; done")
+        pid = c.pid()
+        for word in (b"one", b"two"):
+            con = self.attach(c)
+            self.ask(con, word)
+            con.type(con.DETACH)
+            # A full-screen program left on the console must not leave us in the alternate screen
+            self.assertIn(b"\x1b[?1049l", con.wait_for(None))
+            self.assertEqual(con.status, 0)
+            self.assertEqual(c.pid(), pid)
+        # What was printed before an attach is shown on it, behind how to leave
+        con = ConsoleClient(c.name)
+        self.addCleanup(con.close)
+        out = con.wait_for(con.PING[0])
+        con.type(con.DETACH)
+        out += con.wait_for(None)
+        self.assertRegex(out, rb"(?s)^\S+\(to detach from the console mode, press CTRL\+ALT\+Q\)\r\n\r\n.*CONSOLE-UP")
+        # Detaching puts the terminal back and says nothing
+        self.assertRegex(out, rb"GOT-two\r\nlogin: \x1b\S+\r\n$")
+
+    def test_a_cleared_console_stays_cleared(self):
+        c = self.echo_container("console-clear")
+        self.ask(self.attach(c), b"before")
+        for printed, shown in (
+            ("old\\n\\033[H\\033[Jbusybox", b"busybox"),
+            ("old\\n\\033[H\\033[2J\\033[3Jncurses", b"ncurses"),
+            # vim and less clear a screen of their own, not the one they were started on
+            ("\\033[?1049h\\033[H\\033[2Jvim\\033[?1049l", b"ncurses"),
+        ):
+            c.sh(f"printf '{printed}' > /dev/console")
+            con = ConsoleClient(c.name)
+            self.addCleanup(con.close)
+            self.assertRegex(con.wait_for(shown), rb"CTRL\+ALT\+Q\)\r\n\r\n\x1b\[0m" + shown)
+
+    def test_answers_to_old_output_are_not_typed(self):
+        # A new systemd asks the terminal for its size on every boot, and the question is shown again
+        c = self.echo_container("console-query")
+        c.sh("printf '\\033[6n' > /dev/console")
+        self.ask(self.attach(c, answers=((b"\x1b[6n", b"\x1b[24;80R"), ConsoleClient.PING)), b"clean")
+        # One that answers nothing loses no keys, they come once the wait for its answer is over
+        mute = ConsoleClient(c.name, answers=())
+        self.addCleanup(mute.close)
+        mute.wait_for(ConsoleClient.PING[0])
+        self.ask(mute, b"kept")
+
+    def test_two_clients_see_the_same_console(self):
+        c = self.echo_container("console-two")
+        first, second = self.attach(c), self.attach(c)
+        self.ask(first, b"hello")
+        second.wait_for(b"GOT-hello")
+        first.type(first.DETACH)
+        first.wait_for(None)
+        self.ask(second, b"still-here")
+
+    def test_it_mirrors_a_foreground_start_both_ways(self):
+        c = self.echo_container("console-fg", start=False)
+        fg = ConsoleClient(c.name, "-r", str(c.rootfs), "--reset", "-f", "start")
+        self.addCleanup(fg.close)
+        fg.wait_for(b"CONSOLE-UP", timeout=40)
+        con = self.attach(c)
+        # With no newline yet nothing in there answers: what the other one sees is the typing itself
+        for word, one, other in ((b"here", con, fg), (b"there", fg, con)):
+            one.type(word)
+            other.wait_for(word)
+            one.type(b"\r")
+            other.wait_for(b"GOT-" + word)
+        c.sh("echo from-inside > /dev/console")
+        for client in (con, fg):
+            client.wait_for(b"from-inside")
+        con.type(con.DETACH)
+        con.wait_for(None)
+        self.ask(fg, b"still-here")
+        # In a foreground start the same keys stop the container
+        self.attach(c)
+        fg.type(fg.DETACH)
+        fg.wait_for(None, timeout=40)
+        self.assertIsNone(c.pid())
+
+    def test_leaving_does_not_leave_the_console_stopped(self):
+        c = self.echo_container("console-xoff")
+        con = self.attach(c)
+        con.type(b"\x13")  # Ctrl+S, after which a write to the console waits for a Ctrl+Q
+        time.sleep(1)
+        con.type(con.DETACH)
+        con.wait_for(None)
+        self.assertEqual(c.sh("timeout 5 sh -c 'echo x > /dev/console'; echo $?"), "0")
+
+    def test_a_dead_or_stuck_client_does_not_hold_the_container_up(self):
+        c = self.echo_container("console-stuck")
+        os.kill(self.attach(c).pid, 9)
+        # Nobody reads this one's terminal, and the console prints far more than fits on the way to it
+        self.attach(c)
+        c.sh("yes 0123456789012345678901234567890123456789 | timeout 30 head -n 100000 > /dev/console")
+        self.ask(self.attach(c), b"alive")
+
+    def test_it_survives_a_reboot_and_ends_with_the_container(self):
+        c = self.echo_container("console-reboot")
+        con = self.attach(c)
+        self.ask(con, b"booted")  # past the replay, which has a CONSOLE-UP of its own
+        pid = c.pid()
+        c.sh("reboot", check=False)
+        con.wait_for(b"CONSOLE-UP", timeout=40)
+        self.ask(con, b"rebooted")
+        self.assertNotEqual(c.pid(), pid)
+        c.stop()
+        self.assertIn(b"which has stopped", con.wait_for(None))
+
+    def test_window_size(self):
+        c = self.echo_container("console-size")
+        con = self.attach(c)
+        fcntl.ioctl(con.fd, termios.TIOCSWINSZ, struct.pack("4H", 41, 123, 0, 0))
+        end = time.time() + 10
+        while time.time() < end and c.sh("stty size < /dev/console") != "41 123":
+            time.sleep(0.2)
+        self.assertEqual(c.sh("stty size < /dev/console"), "41 123")
+        # A smaller one sets its own size, and gives the first one's back when it leaves
+        small = self.attach(c, size=(20, 60))
+        time.sleep(1)
+        self.assertEqual(c.sh("stty size < /dev/console"), "20 60")
+        small.type(small.DETACH)
+        small.wait_for(None)
+        time.sleep(1)
+        self.assertEqual(c.sh("stty size < /dev/console"), "41 123")
+
+    def test_attaching_makes_a_full_screen_program_draw_itself(self):
+        c = self.echo_container("console-draw", answer="trap 'echo DRAW' WINCH; while :; do sleep 60 & wait; done")
+        self.attach(c).close()
+        time.sleep(1)
+        c.sh("echo REPLAYED > /dev/console")
+        con = ConsoleClient(c.name)  # same size as the last one, so nothing else would say so
+        self.addCleanup(con.close)
+        con.wait_for(b"REPLAYED")
+        con.wait_for(b"DRAW")
+
+    def test_refusals(self):
+        c = self.container("console-off")
+        p = ds("-n", c.name, "console")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("Interactive terminal is required", p.stdout + p.stderr)
+        c.stop()
+        con = ConsoleClient(c.name)
+        self.addCleanup(con.close)
+        self.assertIn(b"is not running", con.wait_for(None))
+        self.assertNotEqual(con.status, 0)
+
+
 class Init(DsTest):
     def test_custom_init(self):
         c = self.container("init", start=False)
@@ -427,6 +650,38 @@ class Binds(DsTest):
         c.start("-B", f"{c.work}/share:/mnt/s", reset=False)
         c.run("touch", "/mnt/s/x")
         self.assertEqual(c.saved_config()["bind_mounts"], f"{c.work}/share:/mnt/s")
+
+    def test_list_flags_add_up_and_an_empty_one_clears(self):
+        c = self.container("list-clear", start=False)
+        for d in "ab":
+            (c.work / d).mkdir()
+        lists = lambda: tuple(c.saved_config().get(k) for k in ("upstream_interfaces", "port_forwards", "bind_mounts"))
+        c.start("--upstream=eth0", "--port=18191:80", "-B", f"{c.work}/a:/mnt/a")
+        c.stop(expect=0)
+        c.start("--upstream=wlan0", "--port=18192:81", "-B", f"{c.work}/b:/mnt/b", reset=False)
+        self.assertEqual(lists(), ("eth0,wlan0", "18191:80/tcp,18192:81/tcp", f"{c.work}/a:/mnt/a,{c.work}/b:/mnt/b"))
+        c.stop(expect=0)
+        c.start("--upstream=", "--upstream=wlan0", "--port=", "--port=18193:80", "-B", "", "-B", f"{c.work}/b:/mnt/b",
+                reset=False)
+        self.assertEqual(lists(), ("wlan0", "18193:80/tcp", f"{c.work}/b:/mnt/b"))
+        self.assertEqual(c.info()["bind_mount_count"], 1)
+        c.stop(expect=0)
+        c.start("--upstream=", "--port=", "-B", "", reset=False)
+        self.assertEqual(lists(), (None, None, None))
+
+    def test_an_empty_list_key_in_the_config_clears(self):
+        c = self.container("list-key", start=False)
+        (c.work / "a").mkdir()
+        conf = c.work / "lists.config"
+        conf.write_text(f"name={c.name}\nrootfs_path={c.rootfs}\n"
+                        f"upstream_interfaces=eth0\nupstream_interfaces=\nupstream_interfaces=wlan0\n"
+                        f"port_forwards=18194:80\nport_forwards=\n"
+                        f"bind_mounts={c.work}/a:/mnt/a\nbind_mounts=\n")
+        c.start(f"--conf={conf}", rootfs=False, reset=False)
+        saved = c.saved_config()
+        self.assertEqual(saved["upstream_interfaces"], "wlan0")
+        self.assertNotIn("port_forwards", saved)
+        self.assertNotIn("bind_mounts", saved)
 
     def test_unknown_option_in_the_config_refuses_the_start(self):
         # As on the command line. Started without the folder, the container would write into an empty one,
@@ -526,6 +781,55 @@ class Image(DsTest):
         c.stop()
         self.assertNotIn(f" /mnt/Droidspaces/{c.name} ", Path("/proc/self/mountinfo").read_text())
         other.start("-i", str(img), rootfs=False)
+
+
+class SeveralAtOnce(DsTest):
+    """What containers share on the host, while several of them start, stop and restart at the same time."""
+
+    def at_once(self, *commands):
+        """Run every command at the same moment, check that each worked, and return what they printed."""
+        with ThreadPoolExecutor(len(commands)) as pool:
+            results = list(pool.map(lambda args: ds(*args), commands))
+        for args, p in zip(commands, results):
+            self.assertEqual(p.returncode, 0, f"droidspaces {' '.join(args)}\n{p.stdout}{p.stderr}")
+        return [p.stdout + p.stderr for p in results]
+
+    def test_start_restart_and_stop(self):
+        every = [self.container(f"many{i}", start=False) for i in range(6)]
+        for c in every:
+            (c.rootfs / "id").write_text(c.name + "\n")
+        self.at_once(*(["-n", c.name, "-r", str(c.rootfs), "--reset", "start"] for c in every))
+        before = [c.pid() for c in every]
+        up, down = every[:4], every[4:]
+        self.at_once(*(["-n", c.name, "restart"] for c in up[:2]), *(["-n", c.name, "stop"] for c in down))
+        self.assertEqual({n for n in running_names() if n.startswith("dstest-many")}, {c.name for c in up})
+        for c, old in zip(up, before):
+            self.assertEqual(c.sh("cat /id; hostname").split(), [c.name, c.name])
+            self.assertIn("eth0", c.links())
+            self.assertEqual(c.pid() == old, c not in up[:2])
+        self.at_once(*(["-n", c.name, "stop"] for c in up), *(["-n", c.name, "start"] for c in down))
+        self.assertEqual({n for n in running_names() if n.startswith("dstest-many")}, {c.name for c in down})
+
+    def test_first_starts_never_share_an_address(self):
+        # These two names hash to the same address, so both starts look at it first
+        pair = [self.container(tag, start=False) for tag in ("same29", "same2584")]
+        for _ in range(3):
+            self.at_once(*(["-n", c.name, "-r", str(c.rootfs), "--reset", "start"] for c in pair))
+            self.assertNotEqual(*(c.info()["nat_ip"] for c in pair))
+            self.at_once(*(["-n", c.name, "stop"] for c in pair))
+
+    def test_images_never_race_for_a_loop_device(self):
+        if shutil.which("mkfs.ext4") is None:
+            self.skipTest("mkfs.ext4 not installed")
+        every = [self.container(f"loop{i}", start=False) for i in range(8)]
+        for c in every:
+            subprocess.run(["truncate", "-s", "96M", str(c.work / "root.img")], check=True)
+            subprocess.run(["mkfs.ext4", "-q", "-F", "-d", str(c.rootfs), str(c.work / "root.img")], check=True)
+        for _ in range(3):
+            for out in self.at_once(*(["-n", c.name, "-i", str(c.work / "root.img"), "--net=none", "--reset", "start"]
+                                      for c in every)):
+                self.assertNotIn("LOOP_SET_FD", out)
+            self.at_once(*(["-n", c.name, "stop"] for c in every))
 
 
 class Records(DsTest):

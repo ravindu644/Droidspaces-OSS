@@ -1,9 +1,5 @@
 package com.droidspaces.app.ui.screen
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -12,23 +8,15 @@ import com.droidspaces.app.util.ContainerRunitManager
 import com.droidspaces.app.util.ServiceInfo
 
 private fun ServiceInfo.toRow(containerName: String) = InitServiceRow(
-    name = name,
-    description = description,
-    isRunning = isRunning,
-    isEnabled = isEnabled,
-    isMasked = false,
-    isStatic = false,
-    status = status,
-    startStop = { if (isRunning) ContainerRunitManager.stopService(containerName, name) else ContainerRunitManager.startService(containerName, name) },
-    enableDisable = { if (isEnabled) ContainerRunitManager.disableService(containerName, name) else ContainerRunitManager.enableService(containerName, name) },
-    unmask = null,
-    menu = buildList {
-        if (isRunning) add(InitServiceMenuAction.Command(R.string.restart_service, Icons.Default.Refresh) { ContainerRunitManager.restartService(containerName, name) })
-        add(InitServiceMenuAction.Command(R.string.toggle_run_at_boot, Icons.Rounded.PowerSettingsNew) { ContainerRunitManager.toggleDefaultState(containerName, name) })
+    this,
+    buildList {
+        add(if (isRunning) ServiceAction.STOP to { ContainerRunitManager.stopService(containerName, name) } else ServiceAction.START to { ContainerRunitManager.startService(containerName, name) })
+        if (isRunning) add(ServiceAction.RESTART to { ContainerRunitManager.restartService(containerName, name) })
+        add(if (isEnabled) ServiceAction.DISABLE to { ContainerRunitManager.disableService(containerName, name) } else ServiceAction.ENABLE to { ContainerRunitManager.enableService(containerName, name) })
+        add((if (runsAtBoot) ServiceAction.BOOT_OFF else ServiceAction.BOOT_ON) to { ContainerRunitManager.toggleDefaultState(containerName, name) })
     }
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RunitScreen(
     containerName: String,
@@ -39,9 +27,9 @@ fun RunitScreen(
 
     val filters = listOf(
         InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services, StateWord.SHORT) { it.isEnabled },
         InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning },
-        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found, StateWord.FULL) { true },
     )
 
     InitServiceScreen(

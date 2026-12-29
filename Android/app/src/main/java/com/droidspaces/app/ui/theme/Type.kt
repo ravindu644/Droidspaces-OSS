@@ -2,119 +2,20 @@ package com.droidspaces.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.Font
-import com.droidspaces.app.R
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
+import com.droidspaces.app.R
 
-val Typography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 57.sp,
-        lineHeight = 64.sp,
-        letterSpacing = (-0.25).sp
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 45.sp,
-        lineHeight = 52.sp,
-        letterSpacing = 0.sp
-    ),
-    displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 44.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-        letterSpacing = 0.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
+/** Static cuts, as the full variable file is 3.9 MB. Scripts it lacks fall back to the system font. */
+val GoogleSansFlex = FontFamily(
+    Font(R.font.google_sans_flex_regular, FontWeight.Normal),
+    Font(R.font.google_sans_flex_medium, FontWeight.Medium),
+    Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold)
 )
 
 val JetBrainsMono = FontFamily(
@@ -124,3 +25,46 @@ val JetBrainsMono = FontFamily(
     Font(R.font.jetbrains_mono_bold_italic, FontWeight.Bold, FontStyle.Italic)
 )
 
+private fun style(size: Int, lineHeight: Int, weight: FontWeight, family: FontFamily) = TextStyle(
+    fontFamily = family,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    // As Material's own styles: without it the first line loses the space above it, the last the one below
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    // Material's positive tracking is tuned for Roboto
+    letterSpacing = 0.sp
+)
+
+// The weight is part of the style, so a call site names a style and nothing else
+private fun typography(family: FontFamily) = Typography(
+    displayLarge = style(57, 64, FontWeight.Medium, family),
+    displayMedium = style(45, 52, FontWeight.Medium, family),
+    displaySmall = style(36, 44, FontWeight.Medium, family),
+    headlineLarge = style(32, 40, FontWeight.Medium, family),
+    headlineMedium = style(28, 36, FontWeight.Medium, family),
+    headlineSmall = style(24, 32, FontWeight.Medium, family),
+    titleLarge = style(22, 28, FontWeight.Medium, family),
+    titleMedium = style(16, 24, FontWeight.Medium, family),
+    titleSmall = style(14, 20, FontWeight.SemiBold, family),
+    bodyLarge = style(16, 24, FontWeight.Normal, family),
+    bodyMedium = style(14, 20, FontWeight.Normal, family),
+    bodySmall = style(12, 16, FontWeight.Normal, family),
+    labelLarge = style(14, 20, FontWeight.Medium, family),
+    labelMedium = style(12, 16, FontWeight.Medium, family),
+    labelSmall = style(11, 16, FontWeight.Medium, family)
+)
+
+val Typography = typography(GoogleSansFlex)
+
+/** For "Use system font": the one picked on the phone, not always Roboto. The machine's values stay as they are. */
+val SystemTypography = typography(FontFamily.Default)
+
+/**
+ * A value a machine wrote: an address, a kernel version, a unit name. Such a value reads from left to
+ * right in Arabic and Persian too, where "/srv" would come out as "srv/" and a port rule turned round.
+ */
+val MonoMedium = style(14, 20, FontWeight.Normal, JetBrainsMono).copy(textDirection = TextDirection.Ltr)
+
+/** The same as a row's supporting text, and for logs and code. */
+val MonoSmall = style(12, 16, FontWeight.Normal, JetBrainsMono).copy(textDirection = TextDirection.Ltr)

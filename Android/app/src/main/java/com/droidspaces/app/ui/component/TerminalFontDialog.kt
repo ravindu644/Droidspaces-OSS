@@ -3,15 +3,22 @@ package com.droidspaces.app.ui.component
 import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.theme.JetBrainsMono
@@ -100,6 +107,7 @@ fun TerminalFontDialog(
 
     DsDialog(
         onDismiss = onDismiss,
+        scrollableContent = false,
         footer = {
             DialogFooterRow(
                 dismissLabel = context.getString(R.string.cancel),
@@ -109,50 +117,68 @@ fun TerminalFontDialog(
             )
         }
     ) {
-        Column {
-            Text(
-                context.getString(R.string.terminal_font_family),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+        Text(context.getString(R.string.terminal_font_family), style = MaterialTheme.typography.titleLarge)
+        // The list scrolls by itself, so Import never leaves the screen. A window too low for that
+        // scrolls everything under the title as one.
+        val short = isShortHeight()
+        val listScroll = rememberScrollState()
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             Text(
                 context.getString(R.string.terminal_font_description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.padding(top = 2.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            DsRadioRow(
-                label = context.getString(R.string.terminal_font_default),
-                fontFamily = JetBrainsMono,
-                selected = effectiveSelection.isEmpty(),
-                onClick = { selected = "" }
-            )
-            importedFonts.forEach { file ->
-                DsRadioRow(
-                    label = fontNames[file.name] ?: file.nameWithoutExtension,
-                    fontFamily = fontFamilies[file.name] ?: JetBrainsMono,
-                    selected = effectiveSelection == file.name,
-                    onClick = { selected = file.name },
-                    delete = context.getString(R.string.terminal_font_delete) to {
-                        file.delete()
-                        if (selected == file.name) selected = ""
-                        importedFonts = listFonts()
-                    }
+            RowGroup(
+                if (short) {
+                    Modifier.selectableGroup()
+                } else {
+                    Modifier
+                        .weight(1f, fill = false)
+                        // Five rows and a half: the bins make them taller than DialogListHeight counts with
+                        .heightIn(max = 406.dp)
+                        .scrollbar(listScroll)
+                        .clip(MaterialTheme.shapes.largeIncreased)
+                        .verticalScroll(listScroll)
+                        .selectableGroup()
+                }
+            ) {
+                RadioRow(
+                    title = context.getString(R.string.terminal_font_default),
+                    description = null,
+                    fontFamily = JetBrainsMono,
+                    selected = effectiveSelection.isEmpty(),
+                    onClick = { selected = "" }
+                )
+                importedFonts.forEach { file ->
+                    val name = fontNames[file.name] ?: file.nameWithoutExtension
+                    RadioRow(
+                        title = name,
+                        description = null,
+                        fontFamily = fontFamilies[file.name] ?: JetBrainsMono,
+                        selected = effectiveSelection == file.name,
+                        onClick = { selected = file.name },
+                        delete = context.getString(R.string.delete_item, name) to {
+                            file.delete()
+                            if (selected == file.name) selected = ""
+                            importedFonts = listFonts()
+                        }
+                    )
+                }
+            }
+            importError?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
+            AddEntryButton(context.getString(R.string.terminal_font_import), onClick = { fontPickerLauncher.launch("*/*") })
         }
-
-        importError?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        AddEntryButton(context.getString(R.string.terminal_font_import), onClick = { fontPickerLauncher.launch("*/*") })
     }
 }

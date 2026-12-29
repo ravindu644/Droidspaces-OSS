@@ -104,7 +104,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
 
   int has_side_effects = 0;
   int sync_pipe[2] = {-1, -1}; /* read by cleanup: set before any goto */
-  pid_t tweaks_pid = -1;       /* the android_optimizations(1) helper */
 
   /* Console fds, filled in once init sends its pty up. Every caller hands us
    * a zeroed cfg, and 0 is stdin, which cleanup must never close. */
@@ -354,8 +353,12 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
    *     any IPC needed.
    *
    * Only relevant for NAT mode -- host/none modes skip this cleanly. */
-  if (cfg->net_mode == DS_NET_NAT)
+  int ip_lock = -1;
+  if (cfg->net_mode == DS_NET_NAT) {
+    /* Until the address is in the workspace, where the next start looks */
+    ip_lock = ds_host_lock(DS_NAT_LOCK);
     ds_net_resolve_static_ip(cfg);
+  }
 
   /* Persist UUID and resolved static_nat_ip (for NAT) to config immediately
    * so disk always matches the running container. CLI overrides (e.g. -f)
@@ -366,6 +369,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     if (ds_config_save(cfg->config_file, cfg) < 0) {
       ds_error("Failed to persist configuration to '%s': %s", cfg->config_file,
                strerror(errno));
+      ds_host_unlock(ip_lock);
       goto cleanup;
     }
     if (was_new) {
@@ -379,6 +383,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     ds_warn("Failed to mirror configuration to workspace for '%s': %s",
             cfg->container_name, strerror(errno));
   }
+  ds_host_unlock(ip_lock);
 
   /* After the saves: which display this boot gets is about this phone at
    * this moment, not for the file. Then the Android helper servers, before
@@ -410,26 +415,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   /* 5. Resolve the PID file path early so the monitor inherits it */
   resolve_pidfile_from_name(cfg->container_name, cfg->pidfile,
                             sizeof(cfg->pidfile));
-
-  /* Three binder round trips into system_server. They used to run after the
-   * host-side network setup, in series, with the whole start waiting on them.
-   * Nothing between here and init's exec needs them, so a helper applies them
-   * while the container boots and is reaped after wait_for_boot(), so they
-   * are still in place by the time start returns. The guest may fork its
-   * first services before the phantom process cap is lifted; the cap is
-   * applied by a periodic trim of the app's cgroup, which the container's
-   * processes have left by then, not at fork. Forked before the sync pipe
-   * exists: holding its write end would hold back the EOF that marks init's
-   * exec. */
-  if (is_android()) {
-    tweaks_pid = fork();
-    if (tweaks_pid == 0) {
-      android_optimizations(1);
-      _exit(0);
-    }
-    if (tweaks_pid < 0)
-      android_optimizations(1);
-  }
 
   /* 6. Pipe for synchronization */
   if (pipe(sync_pipe) < 0) {
@@ -517,6 +502,28 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   if (write_file_atomic(cfg->pidfile, pid_str) < 0)
     ds_error("Failed to write PID file: %s", cfg->pidfile);
 
+  /* The host's switches, now that the pidfile shows us as running. Another
+   * container's stop puts them back when nothing it can see still needs them,
+   * under the same locks, so either it sees us or this undoes what it did. The
+   * SELinux one was set before the boot as well, this is a no-op then.
+   * The others are binder round trips into system_server, so a helper does
+   * them while the container boots, and is reaped after wait_for_boot(). The
+   * guest may fork its first services before the phantom process cap is
+   * lifted; the cap is applied by a periodic trim of the app's cgroup, which
+   * the container's processes have left by then, not at fork. */
+  if (cfg->selinux_permissive)
+    ds_set_selinux_permissive(1);
+  pid_t tweaks_pid = -1;
+  if (is_android()) {
+    tweaks_pid = fork();
+    if (tweaks_pid == 0) {
+      android_optimizations(1);
+      _exit(0);
+    }
+    if (tweaks_pid < 0)
+      android_optimizations(1);
+  }
+
   /* 11. Do not show the info or return until init has exec'd. A command that
    * returned earlier left init still logging to a terminal nobody was reading
    * any more, and its last lines, "Booting ..." among them, went missing. */
@@ -525,7 +532,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   sync_pipe[0] = -1;
   while (tweaks_pid > 0 && waitpid(tweaks_pid, NULL, 0) < 0 && errno == EINTR)
     ;
-  tweaks_pid = -1;
 
   if (cfg->foreground) {
     /* We stay attached for the container's whole life, so let go of the lock
@@ -534,9 +540,18 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     ds_container_unlock(*lock_fd);
     *lock_fd = -1;
 
-    int ret = console_monitor_loop(cfg->console_fwd[0], monitor_pid, cfg);
+    int ret = console_monitor_loop(cfg->console_fwd[0], cfg, 0);
     close(cfg->console_fwd[0]);
     cfg->console_fwd[0] = -1;
+    /* The monitor lets go of a console that takes nothing for a second, this
+     * one included, and it closes the others only once the container is gone.
+     * Without a word a stalled terminal would read as a container that died */
+    pid_t pid = 0;
+    if (is_container_running(cfg, &pid) && pid > 0)
+      ds_warn("This terminal stopped taking the console's output and was "
+              "detached. '%s' is still running: '%s --name=\"%s\" console' "
+              "attaches again.",
+              cfg->container_name, cfg->prog_name, cfg->container_name);
     free_config_env_vars(cfg);
     return ret;
   } else {
@@ -566,11 +581,6 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   return 0;
 
 cleanup:
-  /* The helper must be done before cleanup's android_optimizations(0), or its
-   * last command would land after the reset. */
-  while (tweaks_pid > 0 && waitpid(tweaks_pid, NULL, 0) < 0 && errno == EINTR)
-    ;
-
   /* Centralized host-side cleanup IF we are returning error.
    * This ensures image mounts and tracking files are reverted on fatal boot
    * errors. Only execute if we successfully crossed the point of creating

@@ -16,7 +16,9 @@
 #include "internal.h"
 
 /* Policy rule management (RTM_NEWRULE / RTM_DELRULE), either family.
- * src and dst point at an in_addr or in6_addr matching `family`. */
+ * src and dst point at an in_addr or in6_addr matching `family`. A table of
+ * DS_RULE_UNREACHABLE makes the rule answer "network unreachable" instead of
+ * looking anything up. */
 
 /* Is this exact rule already installed? Kernels before 4.12 ignore NLM_F_EXCL
  * on RTM_NEWRULE and happily add a second copy, so the EEXIST that makes
@@ -80,9 +82,9 @@ static int ds_nl_rule_exists(ds_nl_ctx_t *ctx, int family, const void *src,
   }
 }
 
-static int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
-                         uint8_t src_len, const void *dst, uint8_t dst_len,
-                         int table, int priority) {
+int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
+                  uint8_t src_len, const void *dst, uint8_t dst_len, int table,
+                  int priority) {
   int alen = (family == AF_INET6) ? 16 : 4;
   if (cmd == RTM_NEWRULE && ds_nl_rule_exists(ctx, family, src, src_len, dst,
                                               dst_len, table, priority))
@@ -106,7 +108,8 @@ static int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
   req.r.rtm_family = (unsigned char)family;
   req.r.rtm_protocol = 0; /* res1 in fib_rule_hdr */
   req.r.rtm_scope = 0;    /* res2 in fib_rule_hdr */
-  req.r.rtm_type = 1;     /* FR_ACT_TO_TBL (1) == RTN_UNICAST */
+  req.r.rtm_type =
+      table == DS_RULE_UNREACHABLE ? FR_ACT_UNREACHABLE : FR_ACT_TO_TBL;
   req.r.rtm_src_len = src_len;
   req.r.rtm_dst_len = dst_len;
   req.r.rtm_table =

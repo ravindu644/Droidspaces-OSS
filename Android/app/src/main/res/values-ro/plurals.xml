@@ -3,11 +3,16 @@
     <plurals name="commit_count">
         <item quantity="one">%d commit</item>
         <item quantity="few">%d commit-uri</item>
-        <item quantity="other">Commit-urile %d</item>
+        <item quantity="other">%d de commit-uri</item>
     </plurals>
     <plurals name="notification_sessions_running">
         <item quantity="one">%d sesiune activă</item>
         <item quantity="few">%d sesiuni active</item>
         <item quantity="other">%d de sesiuni active</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d linie</item>
+        <item quantity="few">%d linii</item>
+        <item quantity="other">%d de linii</item>
     </plurals>
 </resources>

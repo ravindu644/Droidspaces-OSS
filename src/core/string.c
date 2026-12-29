@@ -31,9 +31,17 @@ void safe_strncpy(char *dst, const char *src, size_t size) {
  * the same list (e.g. on container restart) is a no-op instead of growing the
  * array.  *count is advanced up to `max`; the return value is the number of
  * tokens dropped because the array was already full (0 = all fit), letting
- * the caller warn or fail as it likes. */
+ * the caller warn or fail as it likes.
+ *
+ * An empty value clears the list instead. A list only ever adds up, what is
+ * saved included, and this is how an entry is taken out of it again: the rule
+ * LXC has for the keys of its config. Bind mounts and port forwards follow it
+ * too, on the command line and in the config file. */
 int ds_parse_iface_csv(const char *val, char ifaces[][IFNAMSIZ], int *count,
                        int max) {
+  if (!val[0])
+    *count = 0;
+
   char copy[1024];
   safe_strncpy(copy, val, sizeof(copy));
   int dropped = 0;

@@ -8,7 +8,7 @@
 #include "droidspaces.h"
 
 void print_ds_banner(void) {
-  printf(C_CYAN C_BOLD "Welcome to " C_WHITE DS_PROJECT_NAME
+  printf(C_CYAN C_BOLD "Welcome to " C_RESET C_BOLD DS_PROJECT_NAME
                        " v" DS_VERSION C_CYAN " !" C_RESET "\r\n\r\n");
   fflush(stdout);
 }
@@ -31,6 +31,7 @@ void print_usage(void) {
          "  stop                      Stop one or more containers\n"
          "  restart                   Restart a container\n"
          "  enter [user]              Enter a running container\n"
+         "  console                   Attach to a running container's console\n"
          "  run [--] <cmd> [args]     Run a command in a running container\n"
          "  info                      Show detailed container info\n"
          "  pid                       Show the live PID of the container init\n"
@@ -144,6 +145,11 @@ void print_usage(void) {
       "      --reset               Reset config to defaults (keeps "
       "name/rootfs\n"
       "                            and --unprivileged)\n"
+      "                            --bind, --port and --upstream add to what "
+      "is\n"
+      "                            saved: an empty value, as in --port=, "
+      "clears\n"
+      "                            that list\n"
       "      --json                JSON output (show, info, check)\n"
       "      --help                Show this help message\n"
       "      --version             Show version information\n\n");

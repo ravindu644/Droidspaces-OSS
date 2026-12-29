@@ -90,6 +90,7 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/net/nl/addr.c \
        $(SRC_DIR)/net/nl/linkdump.c \
        $(SRC_DIR)/net/nl/route_query.c \
+       $(SRC_DIR)/net/nl/pin.c \
        $(SRC_DIR)/net/nl/rule.c \
        $(SRC_DIR)/net/nl/nft.c \
        $(SRC_DIR)/net/ipt/core.c \

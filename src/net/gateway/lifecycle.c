@@ -228,7 +228,7 @@ void ds_net_gateway_teardown(const char *gateway_name) {
                bridge);
     }
 
-    gateway_segment_unlock(lock);
+    ds_host_unlock(lock);
     ds_nl_close(ctx);
     ds_config_free(&c);
   }

@@ -1,11 +1,7 @@
 package com.droidspaces.app.ui.screen
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.droidspaces.app.R
 import com.droidspaces.app.util.ContainerProcdManager
@@ -13,23 +9,15 @@ import com.droidspaces.app.util.ServiceInfo
 import com.droidspaces.app.util.ServiceStatus
 
 private fun ServiceInfo.toRow(containerName: String) = InitServiceRow(
-    name = name,
-    description = description,
-    isRunning = isRunning,
-    isEnabled = isEnabled,
-    isMasked = false,
-    isStatic = false,
-    status = status,
-    startStop = { if (isRunning) ContainerProcdManager.stopService(containerName, name) else ContainerProcdManager.startService(containerName, name) },
-    enableDisable = { if (isEnabled) ContainerProcdManager.disableService(containerName, name) else ContainerProcdManager.enableService(containerName, name) },
-    unmask = null,
-    menu = listOf(
-        InitServiceMenuAction.Command(R.string.restart_service, Icons.Default.Refresh) { ContainerProcdManager.restartService(containerName, name) },
-        InitServiceMenuAction.Command(R.string.reload_service, Icons.Default.Refresh) { ContainerProcdManager.reloadService(containerName, name) },
-    )
+    this,
+    buildList {
+        add(if (isRunning) ServiceAction.STOP to { ContainerProcdManager.stopService(containerName, name) } else ServiceAction.START to { ContainerProcdManager.startService(containerName, name) })
+        add(ServiceAction.RESTART to { ContainerProcdManager.restartService(containerName, name) })
+        add(ServiceAction.RELOAD to { ContainerProcdManager.reloadService(containerName, name) })
+        add(if (isEnabled) ServiceAction.DISABLE to { ContainerProcdManager.disableService(containerName, name) } else ServiceAction.ENABLE to { ContainerProcdManager.enableService(containerName, name) })
+    }
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProcdScreen(
     containerName: String,
@@ -40,11 +28,11 @@ fun ProcdScreen(
 
     val filters = listOf(
         InitServiceFilterChip("RUNNING", R.string.running, R.string.no_running_services) { it.isRunning && it.isEnabled },
-        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services) { it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
+        InitServiceFilterChip("ENABLED", R.string.enabled_legend, R.string.no_enabled_services, StateWord.SHORT) { it.isEnabled && it.status != ServiceStatus.UNKNOWN },
         InitServiceFilterChip("DISABLED", R.string.disabled_legend, R.string.no_disabled_services) { !it.isEnabled && !it.isRunning && it.status != ServiceStatus.UNKNOWN },
-        InitServiceFilterChip("ABNORMAL", R.string.abnormal_legend, R.string.no_abnormal_services) { it.isRunning && !it.isEnabled },
+        InitServiceFilterChip("NOT_ENABLED", R.string.running_not_enabled_legend, R.string.no_running_not_enabled_services) { it.isRunning && !it.isEnabled },
         InitServiceFilterChip("UNKNOWN", R.string.unknown_legend, R.string.no_unknown_services) { it.status == ServiceStatus.UNKNOWN },
-        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found) { true },
+        InitServiceFilterChip("ALL", R.string.all_legend, R.string.no_services_found, StateWord.FULL) { true },
     )
 
     InitServiceScreen(

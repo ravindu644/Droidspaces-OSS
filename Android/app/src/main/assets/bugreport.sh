@@ -23,14 +23,14 @@ fi
 
 # We need busybox for reliable cross-device tools (tar, sort, grep, etc.)
 if [ ! -f "${BUSYBOX}" ] || [ ! -x "${BUSYBOX}" ]; then
-    echo "ERROR: busybox not found or not executable at ${BUSYBOX}"
+    echo "[ERROR] busybox not found or not executable at ${BUSYBOX}"
     echo "       Cannot generate bug report without it. Aborting."
     exit 1
 fi
 
 # Make sure the logs directory actually exists before we try to work in it
 if [ ! -d "${LOGS_DIR}" ]; then
-    echo "ERROR: Logs directory not found at ${LOGS_DIR}"
+    echo "[ERROR] Logs directory not found at ${LOGS_DIR}"
     echo "       Has droidspacesd ever run on this device? Aborting."
     exit 1
 fi
@@ -38,7 +38,7 @@ fi
 echo "Creating bugreport folder..."
 mkdir -p "${BUGREPORT_DIR}" 2>/dev/null
 if [ ! -d "${BUGREPORT_DIR}" ]; then
-    echo "ERROR: Failed to create bugreport directory at ${BUGREPORT_DIR}"
+    echo "[ERROR] Failed to create bugreport directory at ${BUGREPORT_DIR}"
     echo "       Check permissions on ${LOGS_DIR}. Aborting."
     exit 1
 fi
@@ -147,7 +147,7 @@ echo "Packing bugreport tarball..."
 "${BUSYBOX}" tar -czf "${OUTPUT_TARBALL}" \
     -C "${LOGS_DIR}" "bugreport_${DATE_TIME}"
 if [ $? -ne 0 ]; then
-    echo "ERROR: Failed to create tarball at ${OUTPUT_TARBALL}"
+    echo "[ERROR] Failed to create tarball at ${OUTPUT_TARBALL}"
     echo "       Is /sdcard mounted and writable?"
     "${BUSYBOX}" rm -rf "${BUGREPORT_DIR}" 2>/dev/null
     exit 1

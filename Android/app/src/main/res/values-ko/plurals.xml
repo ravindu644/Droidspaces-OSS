@@ -6,4 +6,7 @@
     <plurals name="notification_sessions_running">
         <item quantity="other">세션 %d개 실행 중</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="other">%d줄</item>
+    </plurals>
 </resources>

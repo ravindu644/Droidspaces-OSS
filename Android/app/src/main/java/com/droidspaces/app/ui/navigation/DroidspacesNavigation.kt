@@ -1,26 +1,47 @@
 package com.droidspaces.app.ui.navigation
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.unveilIn
+import androidx.compose.animation.veilOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import androidx.navigation.compose.composable as navComposable
 import androidx.navigation.compose.rememberNavController
+import com.droidspaces.app.service.LongOperation
+import com.droidspaces.app.service.LongOperationService
+import com.droidspaces.app.service.OperationPhase
+import com.droidspaces.app.ui.component.rememberOperationNotificationGate
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.RootChecker
 import com.droidspaces.app.util.RootStatus
-import com.droidspaces.app.util.Constants
-import com.droidspaces.app.util.AnimationUtils
 import com.droidspaces.app.ui.screen.InstallationScreen
 import com.droidspaces.app.ui.screen.MainTabScreen
 import com.droidspaces.app.ui.screen.TabItem
@@ -32,12 +53,11 @@ import com.droidspaces.app.ui.screen.TerminalAppearanceScreen
 import com.droidspaces.app.ui.screen.WelcomeScreen
 import com.droidspaces.app.ui.screen.ContainerNameScreen
 import com.droidspaces.app.ui.screen.ContainerTypeScreen
-import com.droidspaces.app.ui.screen.ConversionProgressScreen
 import com.droidspaces.app.ui.screen.RecommendedConfigScreen
 import com.droidspaces.app.ui.screen.SparseImageConfigScreen
 import com.droidspaces.app.ui.screen.ContainerConfigScreen
 import com.droidspaces.app.ui.screen.InstallationSummaryScreen
-import com.droidspaces.app.ui.screen.InstallationProgressScreen
+import com.droidspaces.app.ui.screen.OperationPage
 import com.droidspaces.app.ui.screen.EditContainerScreen
 import com.droidspaces.app.ui.screen.ContainerDetailsScreen
 import com.droidspaces.app.ui.screen.SystemdScreen
@@ -46,17 +66,19 @@ import com.droidspaces.app.ui.screen.OverrideEditorScreen
 import com.droidspaces.app.ui.screen.ProcdScreen
 import com.droidspaces.app.ui.screen.OpenRCScreen
 import com.droidspaces.app.ui.screen.RunitScreen
+import com.droidspaces.app.ui.screen.ContainerConsoleScreen
 import com.droidspaces.app.ui.screen.ContainerTerminalScreen
 import com.droidspaces.app.ui.viewmodel.ContainerInstallationViewModel
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
 import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.FilePickerUtils
-import com.droidspaces.app.ui.util.FullScreenLoading
-import com.droidspaces.app.ui.util.LoadingSize
 import com.droidspaces.app.R
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droidspaces.app.ui.viewmodel.AppStateViewModel
 import android.net.Uri
+import android.os.SystemClock
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.droidspaces.app.ui.screen.JournaldScreen
@@ -64,10 +86,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Sealed class representing all navigation destinations.
- * Simplified to remove skipRefresh parameter - state is now managed by ViewModel.
- */
+/** Every destination of the app. */
 sealed class Screen(val route: String) {
     data object Welcome : Screen("welcome")
     data object RootCheck : Screen("rootcheck")
@@ -86,10 +105,12 @@ sealed class Screen(val route: String) {
     }
     data object ContainerType : Screen("container_type")
     data object SparseImageConfig : Screen("sparse_image_config")
-    data object RecommendedConfig : Screen("recommended_config")
+    data object ContainerNameAfterNote : Screen("container_name_after_note")
     data object ContainerConfig : Screen("container_config")
     data object InstallationSummary : Screen("installation_summary")
-    data object InstallationProgress : Screen("installation_progress")
+
+    // The one page of every long operation
+    data object Operation : Screen("operation")
 
     // Container editing screen
     data object EditContainer : Screen("edit_container/{containerName}") {
@@ -129,6 +150,9 @@ sealed class Screen(val route: String) {
         fun createRoute(containerName: String) = "runit/${Uri.encode(containerName)}"
     }
 
+    data object Console : Screen("console/{containerName}") {
+        fun createRoute(containerName: String) = "console/${Uri.encode(containerName)}"
+    }
     data object Terminal : Screen("terminal/{containerName}") {
         fun createRoute(containerName: String) = "terminal/${Uri.encode(containerName)}"
     }
@@ -138,18 +162,45 @@ sealed class Screen(val route: String) {
  * Resolve the install-wizard [ContainerInstallationViewModel] scoped to the first
  * wizard screen's back-stack entry (so all wizard steps share one instance),
  * falling back to the current entry if that route isn't on the stack.
+ *
+ * When Android has killed the app meanwhile, the step comes back and what was entered does not.
+ * The wizard then starts over, as nothing could be installed at the end of it.
  */
 @Composable
 private fun wizardScopedViewModel(
     navController: NavHostController,
     backStackEntry: NavBackStackEntry
-): ContainerInstallationViewModel = viewModel(
-    remember(backStackEntry) {
-        runCatching { navController.getBackStackEntry(Screen.ContainerName.route) }
-            .getOrElse { backStackEntry }
+): ContainerInstallationViewModel {
+    val viewModel: ContainerInstallationViewModel = viewModel(
+        remember(backStackEntry) {
+            runCatching { navController.getBackStackEntry(Screen.ContainerName.route) }
+                .getOrElse { backStackEntry }
+        }
+    )
+    LaunchedEffect(viewModel) {
+        if (viewModel.tarballUri == null) navController.popBackStack(Screen.ContainerName.route, false)
     }
-)
+    return viewModel
+}
 
+/**
+ * One page back, but never past the first one, which would leave an empty screen: a page that is
+ * still sliding away hears back once more.
+ */
+private fun NavHostController.back() {
+    if (previousBackStackEntry != null) popBackStack()
+}
+
+/** Away for longer than this, somebody comes back to other containers than they left. */
+private const val NEW_VISIT_MILLIS = 60_000L
+
+/** These share one frame, so they fade into each other. */
+private val setupRoutes = setOf(Screen.Welcome.route, Screen.RootCheck.route, Screen.Installation.route)
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenSetupPages(): Boolean =
+    initialState.destination.route in setupRoutes && targetState.destination.route in setupRoutes
+
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun DroidspacesNavigation(
     navController: NavHostController = rememberNavController(),
@@ -159,6 +210,7 @@ fun DroidspacesNavigation(
 ) {
     val context = LocalContext.current
     val prefsManager = remember { PreferencesManager.getInstance(context) }
+    val operationGate = rememberOperationNotificationGate()
 
     // Tab requested by a launcher shortcut (Containers / Panel). Fed into
     // MainTabScreen, which scrolls the pager to it and clears the request.
@@ -168,6 +220,13 @@ fun DroidspacesNavigation(
     // every screen.
     val sharedContainerViewModel: ContainerViewModel = viewModel()
     val sharedAppStateViewModel: AppStateViewModel = viewModel()
+
+    // The process outlives a visit, so without this the pages come back with what was true hours ago
+    var leftAt by remember { mutableLongStateOf(Long.MAX_VALUE) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { leftAt = SystemClock.elapsedRealtime() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (SystemClock.elapsedRealtime() - leftAt > NEW_VISIT_MILLIS) sharedContainerViewModel.startVisit()
+    }
 
     // The installer and the converter run on this APK's backend. Until it is in place they
     // go through the backend installer, which goes on to where the user was heading.
@@ -181,9 +240,15 @@ fun DroidspacesNavigation(
         }
     }
 
-    // Determine initial destination immediately (synchronous read)
-    val initialDestination = remember(prefsManager) {
-        if (prefsManager.isSetupCompleted) Screen.Home.route else Screen.Welcome.route
+    // Determine initial destination immediately (synchronous read). A denied root check restarts
+    // the app, and comes back to that page and not to the welcome ones. Saved, as the back
+    // stack that a new activity restores was built on it.
+    val initialDestination = rememberSaveable {
+        when {
+            prefsManager.isSetupCompleted -> Screen.Home.route
+            prefsManager.rootChecked -> Screen.RootCheck.route
+            else -> Screen.Welcome.route
+        }
     }
 
     var rootStatus by remember { mutableStateOf<RootStatus?>(null) }
@@ -198,12 +263,25 @@ fun DroidspacesNavigation(
         }
     }
 
+    // A long operation covers everything until its page is closed, wherever it was started. The
+    // list is read again when it ends, so that it is current by the time that happens.
+    val operation by LongOperationService.state.collectAsState()
+    LaunchedEffect(operation == null) {
+        if (operation != null && navController.currentDestination?.route != Screen.Operation.route) {
+            navController.navigate(Screen.Operation.route) { popUpTo(Screen.Home.route) }
+        }
+    }
+    LaunchedEffect(operation?.phase) {
+        if (operation != null && operation?.phase != OperationPhase.RUNNING) sharedContainerViewModel.fetchContainerList()
+    }
+
     // Route a launcher long-press shortcut to its destination. Containers/Panel
     // select a tab on the (reused) Home screen; Settings is pushed on top of it.
-    // Ignored until onboarding is complete so we never deep-link past setup.
+    // Ignored until onboarding is complete so we never deep-link past setup, and over a long
+    // operation, which nobody leaves.
     LaunchedEffect(pendingShortcut) {
         val shortcut = pendingShortcut ?: return@LaunchedEffect
-        if (prefsManager.isSetupCompleted) {
+        if (prefsManager.isSetupCompleted && operation == null) {
             when {
                 // Tap on a "download complete" notification, carries the tarball's URI
                 shortcut.startsWith("install:") -> navigateWithBackend(
@@ -229,44 +307,52 @@ fun DroidspacesNavigation(
         onShortcutHandled()
     }
 
-    // The NavHost default: a 200 ms fade both ways. Pop transitions follow these too.
-    val defaultEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        fadeIn(animationSpec = AnimationUtils.fastSpec())
-    }
-    val defaultExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        fadeOut(animationSpec = AnimationUtils.fastSpec())
-    }
+    // A page slides in from the end over the one underneath, which drifts back by a quarter and
+    // dims. Back plays the same the other way round.
+    val slide = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+    val dim = MaterialTheme.motionScheme.slowEffectsSpec<Color>()
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val dimmed = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f)
 
-    val setupEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        fadeIn(animationSpec = AnimationUtils.mediumSpec())
-    }
-    val setupExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        fadeOut(animationSpec = AnimationUtils.mediumSpec())
-    }
-
-    // Home grows in over a finished installer, backend or container, so landing there
-    // reads as arriving somewhere rather than the installer being torn away.
-    val installers = setOf(Screen.Installation.route, Screen.InstallationProgress.route, Screen.ConvertContainer.route)
-    val homeEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (initialState.destination.route in installers) {
-            scaleIn(initialScale = 0.9f, animationSpec = AnimationUtils.mediumSpec()) +
-                fadeIn(animationSpec = AnimationUtils.mediumSpec())
-        } else {
-            fadeIn(animationSpec = AnimationUtils.fastSpec())
-        }
+    // A page. It paints its own background, as two of them lie on top of each other while one slides.
+    // The one that is left takes no more touches, or a double tap opens or closes two. It takes no
+    // transitions: the one pair on the NavHost is everybody's.
+    fun NavGraphBuilder.composable(
+        route: String,
+        arguments: List<NamedNavArgument> = emptyList(),
+        content: @Composable (NavBackStackEntry) -> Unit
+    ) = navComposable(route, arguments) { entry ->
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pointerInput(entry.id) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (navController.currentBackStackEntry?.id != entry.id) event.changes.forEach { it.consume() }
+                    }
+                }
+            }
+        ) { content(entry) }
     }
 
     NavHost(
         navController = navController,
         startDestination = initialDestination,
-        enterTransition = defaultEnterTransition,
-        exitTransition = defaultExitTransition
+        enterTransition = {
+            if (betweenSetupPages()) fadeIn(fade) else slideIntoContainer(SlideDirection.Start, slide)
+        },
+        exitTransition = {
+            if (betweenSetupPages()) fadeOut(fade)
+            else slideOutOfContainer(SlideDirection.Start, slide) { it / 4 } + veilOut(dim, dimmed)
+        },
+        popEnterTransition = {
+            if (betweenSetupPages()) fadeIn(fade)
+            else slideIntoContainer(SlideDirection.End, slide) { it / 4 } + unveilIn(dim, dimmed)
+        },
+        popExitTransition = {
+            if (betweenSetupPages()) fadeOut(fade) else slideOutOfContainer(SlideDirection.End, slide)
+        }
     ) {
-        composable(
-            route = Screen.Welcome.route,
-            enterTransition = setupEnterTransition,
-            exitTransition = setupExitTransition
-        ) {
+        composable(Screen.Welcome.route) {
             WelcomeScreen(
                 onNavigateToRootCheck = {
                     navController.navigate(Screen.RootCheck.route)
@@ -274,38 +360,43 @@ fun DroidspacesNavigation(
             )
         }
 
-        composable(
-            route = Screen.RootCheck.route,
-            enterTransition = setupEnterTransition,
-            exitTransition = setupExitTransition
-        ) {
+        composable(Screen.RootCheck.route) {
             RootCheckScreen(
                 rootStatus = rootStatus,
                 onRootCheck = { status ->
                     rootStatus = status
                     prefsManager.rootChecked = true
+                    // Opened from the card on Home, which goes by this
+                    sharedAppStateViewModel.checkRootStatus()
                 },
+                // From Home it goes back there, where the card says what the backend needs next
                 onNavigateToInstallation = {
-                    navController.navigate(Screen.Installation.route)
+                    if (prefsManager.isSetupCompleted) {
+                        sharedAppStateViewModel.checkBackendStatus(force = true)
+                        navController.back()
+                    } else {
+                        navController.navigate(Screen.Installation.route)
+                    }
                 },
                 onSkip = {
-                    prefsManager.isSetupCompleted = true
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                    if (prefsManager.isSetupCompleted) {
+                        navController.back()
+                    } else {
+                        prefsManager.isSetupCompleted = true
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(initialDestination) { inclusive = true }
+                        }
                     }
                 }
             )
         }
 
-        composable(
-            route = Screen.Installation.route,
-            enterTransition = setupEnterTransition,
-            // Home scales in over this screen, so the result hero has to be gone before
-            // the new screen has settled or the two cross-paint; the fast spec does that.
-            exitTransition = { fadeOut(animationSpec = AnimationUtils.fastSpec()) }
-        ) {
+        composable(Screen.Installation.route) {
+            // Read once: it turns true on the way out
+            val isSetupCompleted = remember { prefsManager.isSetupCompleted }
             InstallationScreen(
                 appStateViewModel = sharedAppStateViewModel,
+                isSetupCompleted = isSetupCompleted,
                 onInstallationComplete = {
                     prefsManager.isSetupCompleted = true
 
@@ -313,7 +404,7 @@ fun DroidspacesNavigation(
                     val isFromSetup = navController.previousBackStackEntry?.destination?.route == Screen.RootCheck.route
                     navController.navigate(Screen.Home.createRoute(fromInstallation = true)) {
                         if (isFromSetup) {
-                            popUpTo(Screen.Welcome.route) { inclusive = true }
+                            popUpTo(initialDestination) { inclusive = true }
                         } else {
                             popUpTo(Screen.Home.route) { inclusive = true }
                         }
@@ -332,9 +423,7 @@ fun DroidspacesNavigation(
                     type = NavType.BoolType
                     defaultValue = false
                 }
-            ),
-            enterTransition = homeEnterTransition,
-            popEnterTransition = homeEnterTransition,
+            )
         ) { backStackEntry ->
             val fromInstallation = backStackEntry.arguments?.getBoolean("fromInstallation") ?: false
 
@@ -351,6 +440,12 @@ fun DroidspacesNavigation(
                 onNavigateToInstallation = {
                     navController.navigate(Screen.Installation.route)
                 },
+                onNavigateToRootCheck = {
+                    navController.navigate(Screen.RootCheck.route)
+                },
+                onNavigateToRequirements = {
+                    navController.navigate(Screen.Requirements.route)
+                },
                 onNavigateToContainerInstallation = { uri ->
                     navigateWithBackend(Screen.ContainerName.createRoute(uri.toString()))
                 },
@@ -366,7 +461,23 @@ fun DroidspacesNavigation(
             )
         }
 
-        // Container installation wizard screens
+        // Container installation wizard screens. The first one is the name, or the note about settings
+        // that came with the archive, which puts the name on a page of its own.
+        val namePage: @Composable (ContainerInstallationViewModel, Boolean) -> Unit = { viewModel, first ->
+            ContainerNameScreen(
+                initialName = viewModel.containerName,
+                initialHostname = viewModel.hostname,
+                recommendationNotice = viewModel.recommendationNotice,
+                existingContainerNames = sharedContainerViewModel.containerList.map { it.name },
+                close = first,
+                onNext = { name, hostname ->
+                    viewModel.setName(name, hostname)
+                    navController.navigate(Screen.ContainerType.route)
+                },
+                onBack = { navController.back() }
+            )
+        }
+
         composable(Screen.ContainerName.route) { backStackEntry ->
             val viewModel: ContainerInstallationViewModel = viewModel(backStackEntry)
             val tarballUriString = backStackEntry.arguments?.getString("tarballUri") ?: ""
@@ -378,23 +489,20 @@ fun DroidspacesNavigation(
 
             // ContainerNameScreen only reads its initial values once, so hold it until
             // the archive has been checked for settings to prefill.
-            if (viewModel.readingRecommendation) {
-                FullScreenLoading(context.getString(R.string.rootfs_config_loading))
-            } else {
-                ContainerNameScreen(
-                    initialName = viewModel.containerName,
-                    initialHostname = viewModel.hostname,
-                    recommendationNotice = viewModel.recommendationNotice,
-                    existingContainerNames = sharedContainerViewModel.containerList.map { it.name },
-                    onNext = { name, hostname ->
-                        viewModel.setName(name, hostname)
-                        navController.navigate(Screen.ContainerType.route)
-                    },
-                    onClose = {
-                        navController.popBackStack()
-                    }
-                )
+            LoadingContent(viewModel.readingRecommendation, message = context.getString(R.string.rootfs_config_loading)) {
+                if (viewModel.recommendationLoaded) {
+                    RecommendedConfigScreen(
+                        onNext = { navController.navigate(Screen.ContainerNameAfterNote.route) },
+                        onClose = { navController.back() }
+                    )
+                } else {
+                    namePage(viewModel, true)
+                }
             }
+        }
+
+        composable(Screen.ContainerNameAfterNote.route) { backStackEntry ->
+            namePage(wizardScopedViewModel(navController, backStackEntry), false)
         }
 
         composable(Screen.ContainerType.route) { backStackEntry ->
@@ -405,19 +513,9 @@ fun DroidspacesNavigation(
                 initialUnprivileged = viewModel.configState.unprivileged,
                 onNext = { unprivileged ->
                     viewModel.setUnprivileged(unprivileged)
-                    navController.navigate(
-                        if (viewModel.recommendationLoaded) Screen.RecommendedConfig.route
-                        else Screen.ContainerConfig.route
-                    )
+                    navController.navigate(Screen.ContainerConfig.route)
                 },
-                onBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.RecommendedConfig.route) {
-            RecommendedConfigScreen(
-                onNext = { navController.navigate(Screen.ContainerConfig.route) },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.back() }
             )
         }
 
@@ -433,7 +531,7 @@ fun DroidspacesNavigation(
                     navController.navigate(Screen.SparseImageConfig.route)
                 },
                 onBack = {
-                    navController.popBackStack()
+                    navController.back()
                 }
             )
         }
@@ -451,7 +549,7 @@ fun DroidspacesNavigation(
                     navController.navigate(Screen.InstallationSummary.route)
                 },
                 onBack = {
-                    navController.popBackStack()
+                    navController.back()
                 }
             )
         }
@@ -471,52 +569,36 @@ fun DroidspacesNavigation(
                 }
 
                 // Show loading while extracting filename
-                if (tarballName == null) {
-                    FullScreenLoading()
-                } else {
+                LoadingContent(tarballName == null) {
                     InstallationSummaryScreen(
                         config = config,
-                        tarballName = tarballName!!,
+                        tarballName = tarballName.orEmpty(),
                         onInstall = {
-                            navController.navigate(Screen.InstallationProgress.route)
+                            operationGate { LongOperationService.start(ctx, LongOperation.Install(config, tarballUri)) }
                         },
                         onBack = {
-                            navController.popBackStack()
+                            navController.back()
                         }
                     )
-                }
-            } else {
-                // Error state - navigate back
-                LaunchedEffect(Unit) {
-                    navController.popBackStack(Screen.Home.route, false)
                 }
             }
         }
 
-        composable(Screen.InstallationProgress.route) { backStackEntry ->
-            val viewModel = wizardScopedViewModel(navController, backStackEntry)
-            val config = viewModel.buildConfig()
-            val tarballUri = viewModel.tarballUri
-
-            if (config != null && tarballUri != null) {
-                InstallationProgressScreen(
-                    tarballUri = tarballUri,
-                    config = config,
-                    onSuccess = {
-                        viewModel.reset()
-                        // Trigger container list refresh before navigating back
-                        sharedContainerViewModel.fetchContainerList()
+        composable(Screen.Operation.route) {
+            // What it showed last, for its way out: the state is gone by then
+            var shown by remember { mutableStateOf(operation) }
+            LaunchedEffect(operation) { operation?.let { shown = it } }
+            shown?.let { state ->
+                OperationPage(
+                    state = operation ?: state,
+                    logs = LongOperationService.logs,
+                    onClose = {
                         navController.popBackStack(Screen.Home.route, false)
-                    },
-                    onError = {
-                        navController.popBackStack(Screen.Home.route, false)
+                        LongOperationService.clear()
                     }
                 )
-            } else {
-                // Error state - navigate back
-                LaunchedEffect(Unit) {
-                    navController.popBackStack(Screen.Home.route, false)
-                }
+            } ?: LaunchedEffect(Unit) {
+                navController.popBackStack(Screen.Home.route, false)
             }
         }
 
@@ -537,22 +619,20 @@ fun DroidspacesNavigation(
                 isLoading = false
             }
 
-            if (isLoading) {
-                FullScreenLoading(size = LoadingSize.Medium)
-            } else {
+            LoadingContent(isLoading) {
                 containerInfo?.let { container ->
                     EditContainerScreen(
                         container = container,
                         containerViewModel = containerViewModel,
                         onBack = {
-                            navController.popBackStack()
+                            navController.back()
                         },
                         onConvert = { toUnprivileged ->
-                            navigateWithBackend(Screen.ConvertContainer.createRoute(containerName, toUnprivileged))
+                            operationGate { navigateWithBackend(Screen.ConvertContainer.createRoute(containerName, toUnprivileged)) }
                         }
                     )
                 } ?: LaunchedEffect(Unit) {
-                    navController.popBackStack()
+                    navController.back()
                 }
             }
         }
@@ -560,14 +640,9 @@ fun DroidspacesNavigation(
         composable(Screen.ConvertContainer.route) { backStackEntry ->
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             val toUnprivileged = backStackEntry.arguments?.getString("to") == "unprivileged"
-            ConversionProgressScreen(
-                containerName = containerName,
-                toUnprivileged = toUnprivileged,
-                // Whichever way it ended, the list is read again.
-                onFinished = { sharedContainerViewModel.fetchContainerList() },
-                // The Edit screen under this one shows the config as it was, so both go.
-                onClose = { navController.popBackStack(Screen.Home.route, false) }
-            )
+            // A stop on the way to the page of the operation, for navigateWithBackend: the backend
+            // may have to be updated first
+            LaunchedEffect(Unit) { LongOperationService.start(context, LongOperation.Convert(containerName, toUnprivileged)) }
         }
 
         composable(Screen.Settings.route) {
@@ -575,7 +650,7 @@ fun DroidspacesNavigation(
                 appStateViewModel = sharedAppStateViewModel,
                 onBack = {
                     // Simply pop back - no refresh needed (ViewModel preserves state)
-                    navController.popBackStack()
+                    navController.back()
                 },
                 onNavigateToInstallation = {
                     navController.navigate(Screen.Installation.route)
@@ -595,7 +670,7 @@ fun DroidspacesNavigation(
         composable(Screen.TerminalAppearance.route) {
             TerminalAppearanceScreen(
                 onBack = {
-                    navController.popBackStack()
+                    navController.back()
                 }
             )
         }
@@ -604,7 +679,7 @@ fun DroidspacesNavigation(
             AutoBootPriorityScreen(
                 containerViewModel = sharedContainerViewModel,
                 onBack = {
-                    navController.popBackStack()
+                    navController.back()
                 }
             )
         }
@@ -613,7 +688,7 @@ fun DroidspacesNavigation(
             RequirementsScreen(
                 appStateViewModel = sharedAppStateViewModel,
                 onNavigateBack = {
-                    navController.popBackStack()
+                    navController.back()
                 }
             )
         }
@@ -628,7 +703,7 @@ fun DroidspacesNavigation(
                 ContainerDetailsScreen(
                     container = it,
                     onNavigateBack = {
-                        navController.popBackStack()
+                        navController.back()
                         sharedContainerViewModel.refresh()
                     },
                     onNavigateToServices = { initSystem ->
@@ -643,12 +718,15 @@ fun DroidspacesNavigation(
                                 navController.navigate(Screen.Runit.createRoute(containerName))
                         }
                     },
+                    onNavigateToConsole = {
+                        navController.navigate(Screen.Console.createRoute(containerName))
+                    },
                     onNavigateToTerminal = {
                         navController.navigate(Screen.Terminal.createRoute(containerName))
                     }
                 )
             } ?: LaunchedEffect(Unit) {
-                navController.popBackStack()
+                navController.back()
             }
         }
 
@@ -656,7 +734,7 @@ fun DroidspacesNavigation(
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             SystemdScreen(
                 containerName = containerName,
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { navController.back() },
                 onInspectUnit = { unitName -> navController.navigate(Screen.UnitDetail.createRoute(containerName, unitName)) },
                 onEditOverride = { unitName -> navController.navigate(Screen.OverrideEditor.createRoute(containerName, unitName)) },
                 onViewLogs = { unitName -> navController.navigate(Screen.JournaldDump.createRoute(containerName, unitName)) }
@@ -669,7 +747,7 @@ fun DroidspacesNavigation(
             JournaldScreen(
                 containerName = containerName,
                 unitName = unitName,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.back() }
             )
         }
 
@@ -679,7 +757,7 @@ fun DroidspacesNavigation(
             UnitDetailScreen(
                 containerName = containerName,
                 unitName = unitName,
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { navController.back() },
                 onEditOverride = { navController.navigate(Screen.OverrideEditor.createRoute(containerName, unitName)) },
                 onViewLogs = { navController.navigate(Screen.JournaldDump.createRoute(containerName, unitName)) }
             )
@@ -691,7 +769,7 @@ fun DroidspacesNavigation(
             OverrideEditorScreen(
                 containerName = containerName,
                 unitName = unitName,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.back() }
             )
         }
 
@@ -699,7 +777,7 @@ fun DroidspacesNavigation(
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             ProcdScreen(
                 containerName = containerName,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.back() }
             )
         }
 
@@ -707,7 +785,7 @@ fun DroidspacesNavigation(
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             OpenRCScreen(
                 containerName = containerName,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.back() }
             )
         }
 
@@ -715,7 +793,14 @@ fun DroidspacesNavigation(
             val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
             RunitScreen(
                 containerName = containerName,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.back() }
+            )
+        }
+
+        composable(Screen.Console.route) { backStackEntry ->
+            ContainerConsoleScreen(
+                containerName = backStackEntry.arguments?.getString("containerName") ?: "",
+                onNavigateBack = { navController.back() }
             )
         }
 
@@ -724,7 +809,7 @@ fun DroidspacesNavigation(
             ContainerTerminalScreen(
                 containerName = containerName,
                 onNavigateBack = {
-                    navController.popBackStack()
+                    navController.back()
                     sharedContainerViewModel.refresh()
                 }
             )

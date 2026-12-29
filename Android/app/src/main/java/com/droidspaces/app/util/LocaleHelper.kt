@@ -1,7 +1,7 @@
 package com.droidspaces.app.util
 
 import android.content.Context
-import android.content.res.Configuration
+import android.icu.util.ULocale
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.droidspaces.app.R
@@ -41,27 +41,36 @@ object LocaleHelper {
     }
 
     /**
-     * The `lang` or `lang-rCC` code this object keys languages by. It comes from
+     * The script, when it is not the one the language is written in anyway: Latn
+     * for hi-Latn, nothing for the zh-Hans-CN the system's own picker may set.
+     */
+    private fun scriptOf(locale: Locale): String =
+        locale.script.takeIf { it != ULocale.addLikelySubtags(ULocale(locale.language, locale.country)).script }.orEmpty()
+
+    /**
+     * The `lang`, `lang-Scrp` or `lang-rCC` code this object keys languages by. It comes from
      * Locale.language, so the legacy code a folder may use (Indonesian is
      * values-in) and the current one a tag may use (id) land on the same string,
      * which is also what the current app locale reports.
      */
     private fun codeOf(locale: Locale): String =
-        if (locale.country.isNotEmpty()) "${locale.language}-r${locale.country}" else locale.language
+        locale.language +
+            scriptOf(locale).let { if (it.isEmpty()) "" else "-$it" } +
+            locale.country.let { if (it.isEmpty()) "" else "-r$it" }
 
     /** Display names come from the Locale API, so a new language needs no name strings. */
     private fun localeToLanguage(locale: Locale): Language {
-        val englishName = if (locale.country.isNotEmpty()) {
-            "${locale.getDisplayLanguage(Locale.ENGLISH)} (${locale.getDisplayCountry(Locale.ENGLISH)})"
-        } else {
-            locale.getDisplayLanguage(Locale.ENGLISH)
-        }.replaceFirstChar { it.uppercaseChar() }
-
-        val nativeName = if (locale.country.isNotEmpty()) {
-            "${locale.getDisplayLanguage(locale)} (${locale.getDisplayCountry(locale)})"
-        } else {
-            locale.getDisplayLanguage(locale)
-        }.replaceFirstChar { it.uppercaseChar() }
+        fun nameIn(display: Locale): String {
+            val details = listOfNotNull(
+                locale.getDisplayScript(display).takeIf { scriptOf(locale).isNotEmpty() },
+                locale.getDisplayCountry(display).takeIf { it.isNotEmpty() }
+            )
+            val name = locale.getDisplayLanguage(display) +
+                if (details.isEmpty()) "" else details.joinToString(prefix = " (", postfix = ")")
+            return name.replaceFirstChar { it.uppercaseChar() }
+        }
+        val englishName = nameIn(Locale.ENGLISH)
+        val nativeName = nameIn(locale)
 
         val code = codeOf(locale)
         return Language(

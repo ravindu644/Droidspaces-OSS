@@ -15,26 +15,13 @@ import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.Constants
 import com.droidspaces.app.util.LIFECYCLE_TIMEOUT_MS
 import com.droidspaces.app.util.Root
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * ViewModel for container list management - optimized for performance and correctness.
- *
- * Key improvements over previous version:
- * 1. NO static companion object - state is instance-scoped (proper MVVM)
- * 2. Uses proper Compose state management inside ViewModel
- * 3. Single refresh job with cancellation support
- * 4. Caches counts in preferences for instant display on restart
- * 5. Thread-safe state updates via Main dispatcher
- *
- * Performance characteristics:
- * - fetchContainerList(): ~50-200ms (IO bound)
- * - State reads: ~0 overhead (Compose snapshot system)
- * - Memory: Single list instance, no unnecessary copies
- */
+/** The container list, shared by every screen that shows or changes a container. */
 class ContainerViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
@@ -51,12 +38,18 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
     // count comes from the number saved with them.
     private var loaded by mutableStateOf(false)
 
-    // Refresh state
-    var isRefreshing by mutableStateOf(false)
-        private set
+    private var isRefreshing by mutableStateOf(false)
 
     // Current refresh job for cancellation
     private var refreshJob: Job? = null
+
+    private var readingAhead: Job? = null
+
+    // Reads are numbered as they begin. Actions on several containers end side by side and each
+    // reads the list, so the one that comes in last need not be the newest
+    private var lastLoad = 0
+    private var lastRead = 0
+    private var shownRead = 0
 
     val containerList: List<ContainerInfo>
         get() = _containers
@@ -67,64 +60,62 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
         if (loaded) _containers.count { it.isRunning } else prefsManager.cachedRunningCount
     }
 
-    /**
-     * Fetch container list from backend.
-     * Cancels any ongoing fetch and starts a new one.
-     *
-     * Performance: ~50-200ms (IO dispatcher)
-     * Thread safety: Updates state on Main dispatcher
-     */
+    /** The very first answer is still on its way. A later refresh leaves the page as it is. */
+    val isFirstLoad get() = isRefreshing && !loaded
+
+    /** Reads the list again, in place of a read that is still on its way. Returns at once. */
     fun fetchContainerList() {
-        // Cancel any ongoing refresh
         refreshJob?.cancel()
+        refreshJob = viewModelScope.launch { load() }
+    }
 
-        refreshJob = viewModelScope.launch {
-            isRefreshing = true
+    /** The same, and returns when the new list is in, or false when the backend gave none. */
+    suspend fun reload(): Boolean {
+        refreshJob?.cancel()
+        return load()
+    }
 
-            try {
-                val result = withContext(Dispatchers.IO) {
-                    ContainerManager.listContainers()
-                }
-
-                updateState(result)
-
-                Log.i(TAG, "Container list refreshed: ${result.size} containers, ${result.count { it.isRunning }} running")
-
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to fetch container list", e)
-                // Keep existing containers on error - don't clear
-
-            } finally {
-                isRefreshing = false
-            }
+    private suspend fun load(): Boolean {
+        val mine = ++lastLoad
+        isRefreshing = true
+        try {
+            readList()
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Keep the containers we have
+            Log.e(TAG, "Failed to fetch container list", e)
+            return false
+        } finally {
+            // Unless another load took over, and the flag is its own to clear
+            if (mine == lastLoad) isRefreshing = false
         }
+    }
+
+    private suspend fun readList() {
+        val read = ++lastRead
+        val result = withContext(Dispatchers.IO) { ContainerManager.listContainers() }
+        if (read < shownRead) return
+        shownRead = read
+        updateState(result)
+        Log.i(TAG, "Container list refreshed: ${result.size} containers, ${result.count { it.isRunning }} running")
     }
 
     /**
      * Updates the internal state and cache. Main-thread safe.
      */
-    fun updateState(result: List<ContainerInfo>) {
+    private fun updateState(result: List<ContainerInfo>) {
+        ContainerOSInfoManager.endRuns(result.associate { it.name to it.pid })
         _containers = result
         loaded = true
         prefsManager.saveCachedContainers(result)
         prefsManager.cachedRunningCount = result.count { it.isRunning }
 
-        // Prefetch distro icons for running containers (updates persistent cache)
-        result.filter { it.isRunning }.forEach { container ->
-            viewModelScope.launch(Dispatchers.IO) {
-                ContainerOSInfoManager.prefetchDistroIcon(container.name, getApplication())
-            }
-        }
-
-        // Proactive user fetch for running containers
-        result.filter { it.isRunning }.forEach { container ->
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    com.droidspaces.app.util.ContainerUsersManager.getUsers(container.name)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to prime user cache for ${container.name}")
-                }
-            }
+        // One reading ahead, so that the Panel opens with it. From then on the Panel reads for itself
+        val running = result.filter { it.isRunning }
+        if (readingAhead?.isActive != true && running.any { ContainerOSInfoManager.live[it.name]?.isOld != false }) {
+            readingAhead = viewModelScope.launch { ContainerOSInfoManager.readAhead(running.map { it.name }, getApplication()) }
         }
     }
 
@@ -132,13 +123,10 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
     suspend fun scan(showIndicator: Boolean) {
         if (showIndicator) isRefreshing = true
         try {
-            withContext(Dispatchers.IO) {
-                // A change: scan rewrites pidfiles and unmounts orphans, so it takes its
-                // turn with start and stop. The list below is read whatever it did
-                Root.change("${Constants.getDroidspacesCommand()} scan", LIFECYCLE_TIMEOUT_MS)
-                val result = ContainerManager.listContainers()
-                withContext(Dispatchers.Main) { updateState(result) }
-            }
+            // A change: scan rewrites pidfiles and unmounts orphans. The backend skips a container
+            // that is in the middle of something. The list below is read whatever it did
+            Root.change("${Constants.DROIDSPACES_BINARY_PATH} scan", LIFECYCLE_TIMEOUT_MS)
+            readList()
         } catch (e: Exception) {
             Log.e(TAG, "Scan failed", e)
         } finally {
@@ -151,8 +139,14 @@ class ContainerViewModel(application: Application) : AndroidViewModel(applicatio
      */
     fun refresh() = fetchContainerList()
 
-    init {
-        // Trigger initial fetch on creation to prime state
+    /** Somebody comes to the app, or back to it: containers may have stopped or restarted meanwhile. */
+    fun startVisit() {
+        ContainerOSInfoManager.startVisit()
         fetchContainerList()
+    }
+
+    init {
+        // A swipe from recents ends this ViewModel and not always the process
+        startVisit()
     }
 }

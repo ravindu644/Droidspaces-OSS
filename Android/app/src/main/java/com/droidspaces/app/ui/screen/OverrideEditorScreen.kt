@@ -1,24 +1,24 @@
 package com.droidspaces.app.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import com.droidspaces.app.ui.component.DsSnackbarHost
-import com.droidspaces.app.ui.theme.JetBrainsMono
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
-import com.droidspaces.app.ui.util.FullScreenLoading
+import com.droidspaces.app.ui.component.DialogFooterRow
+import com.droidspaces.app.ui.component.DsDialog
+import com.droidspaces.app.ui.component.DsSnackbarHost
+import com.droidspaces.app.ui.component.DsTopBar
+import com.droidspaces.app.ui.component.screenGutter
+import com.droidspaces.app.ui.theme.MonoMedium
+import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.ProgressDialog
 import com.droidspaces.app.ui.util.showError
 import com.droidspaces.app.ui.util.showSuccess
@@ -33,7 +33,6 @@ private const val OVERRIDE_TEMPLATE = "[Service]\n"
  * "Edit override" overflow-menu item on [SystemdScreen], or the edit icon on
  * [UnitDetailScreen].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverrideEditorScreen(
     containerName: String,
@@ -48,6 +47,10 @@ fun OverrideEditorScreen(
     var isSaving by remember { mutableStateOf(false) }
     var hasExistingOverride by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
+    // The text that is in the container, or the template: what differs from it is lost when leaving
+    var savedText by remember { mutableStateOf("") }
+    var askDelete by remember { mutableStateOf(false) }
+    var askLeave by remember { mutableStateOf(false) }
 
     LaunchedEffect(containerName, unitName) {
         val existing = ContainerSystemdManager.getOverrideConf(containerName, unitName).getOrElse {
@@ -56,16 +59,19 @@ fun OverrideEditorScreen(
             return@LaunchedEffect
         }
         hasExistingOverride = existing != null
-        text = existing ?: OVERRIDE_TEMPLATE
+        savedText = existing ?: OVERRIDE_TEMPLATE
+        text = savedText
         isLoading = false
     }
 
     fun save() {
         isSaving = true
+        val content = text
         scope.launch {
-            val result = ContainerSystemdManager.setOverrideConf(containerName, unitName, text)
+            val result = ContainerSystemdManager.setOverrideConf(containerName, unitName, content)
             isSaving = false
             if (result.isSuccess) {
+                savedText = content
                 hasExistingOverride = true
                 snackbarHostState.showSuccess(context.getString(R.string.override_saved))
             } else {
@@ -81,7 +87,8 @@ fun OverrideEditorScreen(
             val result = ContainerSystemdManager.deleteOverrideConf(containerName, unitName)
             isSaving = false
             if (result.isSuccess) {
-                text = OVERRIDE_TEMPLATE
+                savedText = OVERRIDE_TEMPLATE
+                text = savedText
                 hasExistingOverride = false
                 snackbarHostState.showSuccess(context.getString(R.string.override_removed))
             } else {
@@ -91,55 +98,77 @@ fun OverrideEditorScreen(
         }
     }
 
+    val back = { if (text != savedText) askLeave = true else onNavigateBack() }
+    BackHandler(enabled = text != savedText) { askLeave = true }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    // Title carries a unit name, so it stays small enough to survive one line.
-                    Text(
-                        context.getString(R.string.edit_override_title, unitName),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, context.getString(R.string.back))
+            DsTopBar(
+                stringResource(R.string.edit_override_title, unitName),
+                onBack = back,
+                titleStyle = MaterialTheme.typography.titleMedium
+            ) {
+                if (hasExistingOverride) {
+                    IconButton(onClick = { askDelete = true }, enabled = !isSaving) {
+                        Icon(Icons.Outlined.Delete, stringResource(R.string.delete_override))
                     }
-                },
-                actions = {
-                    if (hasExistingOverride) {
-                        IconButton(onClick = { delete() }, enabled = !isSaving) {
-                            Icon(Icons.Default.Delete, context.getString(R.string.delete_override))
-                        }
-                    }
-                    IconButton(onClick = { save() }, enabled = !isSaving) {
-                        Icon(Icons.Default.Save, context.getString(R.string.save_override))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
+                }
+                IconButton(onClick = { save() }, enabled = !isLoading && !isSaving) {
+                    Icon(Icons.Outlined.Save, stringResource(R.string.save_override))
+                }
+            }
         },
         snackbarHost = { DsSnackbarHost(snackbarHostState) }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-            if (isLoading) {
-                FullScreenLoading()
-            } else {
+        // The keyboard takes its room from the field, so the line being typed stays in view
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize()) {
+            LoadingContent(isLoading) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    modifier = Modifier.fillMaxSize(),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
-                    shape = RoundedCornerShape(16.dp),
-                    placeholder = { Text(context.getString(R.string.override_placeholder)) }
+                    modifier = Modifier.fillMaxSize().padding(start = screenGutter(), end = screenGutter(), top = 8.dp, bottom = 16.dp),
+                    textStyle = MonoMedium,
+                    shape = MaterialTheme.shapes.large,
+                    label = { Text("override.conf") },
+                    placeholder = { Text(stringResource(R.string.override_placeholder), style = MonoMedium) }
                 )
             }
         }
     }
 
+    if (askDelete) {
+        LoseTextDialog(
+            title = stringResource(R.string.remove_override_title),
+            body = stringResource(R.string.remove_override_body, unitName),
+            keepLabel = stringResource(R.string.cancel),
+            loseLabel = stringResource(R.string.remove),
+            onKeep = { askDelete = false },
+            onLose = { askDelete = false; delete() }
+        )
+    }
+    if (askLeave) {
+        LoseTextDialog(
+            title = stringResource(R.string.discard_edits_title),
+            body = stringResource(R.string.discard_override_body),
+            keepLabel = stringResource(R.string.keep_editing),
+            loseLabel = stringResource(R.string.discard),
+            onKeep = { askLeave = false },
+            onLose = { askLeave = false; onNavigateBack() }
+        )
+    }
     if (isSaving) {
-        ProgressDialog(message = context.getString(if (hasExistingOverride) R.string.saving_override else R.string.applying_override))
+        ProgressDialog(message = stringResource(if (hasExistingOverride) R.string.saving_override else R.string.applying_override))
+    }
+}
+
+/** Asked before text is gone for good, the override's own or what was typed since. */
+@Composable
+private fun LoseTextDialog(title: String, body: String, keepLabel: String, loseLabel: String, onKeep: () -> Unit, onLose: () -> Unit) {
+    DsDialog(
+        onDismiss = onKeep,
+        footer = { DialogFooterRow(keepLabel, loseLabel, onKeep, onLose, destructive = true) }
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -684,8 +684,8 @@ int internal_boot(struct ds_config *cfg) {
   /* Legacy compatibility: write version to the marker directory root */
   write_file("run/droidspaces/version", DS_VERSION);
   if (cfg->foreground) {
-    printf(C_BOLD C_WHITE "\r\n(to exit from the foreground mode, press "
-                          "CTRL+ALT+Q)\r\n" C_RESET);
+    printf(C_BOLD "\r\n(to exit from the foreground mode, press "
+                  "CTRL+ALT+Q)\r\n" C_RESET);
     fflush(stdout);
   }
   printf("\r\n");

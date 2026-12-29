@@ -1,33 +1,30 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.ManageAccounts
-import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.key
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
-import com.droidspaces.app.ui.theme.JetBrainsMono
+import com.droidspaces.app.ui.theme.MonoSmall
 import com.droidspaces.app.util.BindMount
 import com.droidspaces.app.util.HostCapabilities
 import com.droidspaces.app.util.ValidationUtils
@@ -50,30 +47,19 @@ fun BindMountsPage(mounts: List<BindMount>, unprivileged: Boolean, onSave: (List
         onSave = { onSave(draft) },
         onClose = onClose
     ) {
-        GroupHeader(context.getString(R.string.bind_mounts), sub = true)
+        Spacer(Modifier.height(8.dp))
         GroupIntro(context.getString(R.string.bind_mounts_intro))
         EntryGroup(visible = draft.isNotEmpty()) {
-            draft.forEachIndexed { i, mount ->
+            draft.forEach { mount ->
                 key(mount) {
                     AnimatedRemoval(onRemoved = { draft = draft - mount }) { remove ->
-                        Column {
-                            if (i > 0) GroupDivider()
-                            EntryRow(
-                                text = mount.dest,
-                                supporting = context.getString(R.string.mount_from, mount.src),
-                                deleteDescription = context.getString(R.string.delete_item, mount.dest),
-                                onDelete = remove,
-                                leading = { Icon(Icons.Default.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                                trailingBadge = if (mount.ro || mount.owner != null) {
-                                    {
-                                        Row {
-                                            if (mount.ro) Badge(context.getString(R.string.read_only))
-                                            if (mount.owner != null) Badge(context.getString(R.string.bind_owner_badge))
-                                        }
-                                    }
-                                } else null
-                            )
-                        }
+                        EntryRow(
+                            text = mount.dest,
+                            supporting = mountSummary(mount),
+                            deleteDescription = context.getString(R.string.delete_item, mount.dest),
+                            onDelete = remove,
+                            leading = { Icon(Icons.Outlined.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        )
                     }
                 }
             }
@@ -88,6 +74,24 @@ fun BindMountsPage(mounts: List<BindMount>, unprivileged: Boolean, onSave: (List
             onDismiss = { adding = false },
             onAdd = { draft = draft + it; adding = false }
         )
+    }
+}
+
+/** Where a mount comes from, the path in the machine's face, then who may do what with it when that is not simply "all". */
+@Composable
+private fun mountSummary(mount: BindMount): AnnotatedString {
+    val context = LocalContext.current
+    // The two marks keep the path from left to right inside an Arabic or Persian sentence
+    val from = context.getString(R.string.mount_from, "\u2066${mount.src}\u2069")
+    val access = when {
+        mount.owner != null -> context.getString(if (mount.ro) R.string.bind_user_can_read else R.string.bind_user_can_edit, mount.owner)
+        mount.ro -> context.getString(R.string.read_only)
+        else -> null
+    }
+    return buildAnnotatedString {
+        append(listOfNotNull(from, access).joinToString("\n"))
+        val path = from.indexOf(mount.src)
+        addStyle(MonoSmall.toSpanStyle(), path, path + mount.src.length)
     }
 }
 
@@ -131,57 +135,61 @@ private fun AddBindMountSheet(existing: List<BindMount>, unprivileged: Boolean, 
             )
         }
     ) {
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        RowGroup {
             NavRow(
-                icon = Icons.Default.FolderOpen,
+                icon = Icons.Outlined.FolderOpen,
                 title = context.getString(R.string.folder_on_phone),
                 value = src.ifEmpty { context.getString(R.string.choose_folder) },
-                valueFontFamily = if (src.isEmpty()) null else JetBrainsMono,
+                mono = src.isNotEmpty(),
                 error = if (srcOk) null else context.getString(R.string.bind_path_separator),
                 onClick = { picking = true }
             )
-        }
-        MonoField(
-            value = dest,
-            onValueChange = { v -> dest = v.filter { !it.isWhitespace() } },
-            label = context.getString(R.string.path_in_container),
-            placeholder = context.getString(R.string.container_path_placeholder),
-            supporting = context.getString(if (taken) R.string.bind_dest_taken else R.string.path_in_container_hint),
-            isError = dest.isNotEmpty() && (!destOk || taken),
-            keyboardType = KeyboardType.Uri
-        )
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            GroupField {
+                MonoField(
+                    value = dest,
+                    onValueChange = { v -> dest = v.filter { !it.isWhitespace() } },
+                    label = context.getString(R.string.path_in_container),
+                    placeholder = context.getString(R.string.container_path_placeholder),
+                    supporting = context.getString(if (taken) R.string.bind_dest_taken else R.string.path_in_container_hint),
+                    isError = dest.isNotEmpty() && (!destOk || taken),
+                    keyboardType = KeyboardType.Uri
+                )
+            }
             SwitchItem(
-                icon = Icons.Default.Lock,
+                icon = Icons.Outlined.Lock,
                 title = context.getString(R.string.read_only),
                 summary = context.getString(R.string.read_only_description),
                 checked = ro,
                 onCheckedChange = { ro = it }
             )
-        }
-        // Only a user namespace has ids to map the owner to
-        if (unprivileged) {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                SwitchItem(
-                    icon = Icons.Default.ManageAccounts,
-                    title = context.getString(R.string.bind_map_owner),
-                    summary = context.getString(
-                        if (ownerSupported) R.string.bind_map_owner_description else R.string.bind_map_owner_not_supported
-                    ),
-                    checked = mapOwner && ownerSupported,
-                    enabled = ownerSupported,
-                    onCheckedChange = { mapOwner = it }
-                )
-            }
-            if (mapOwner && ownerSupported) {
-                MonoField(
-                    value = ownerUid,
-                    onValueChange = { v -> ownerUid = v.filter { it.isDigit() }.take(5) },
-                    label = context.getString(R.string.bind_owner_inside),
-                    supporting = context.getString(R.string.bind_owner_inside_hint),
-                    isError = !ownerOk,
-                    keyboardType = KeyboardType.Number
-                )
+            // Only a user namespace has ids to map the owner to
+            if (unprivileged) {
+                SwitchBlock(
+                    open = mapOwner && ownerSupported,
+                    switch = {
+                        SwitchItem(
+                            icon = Icons.Outlined.ManageAccounts,
+                            title = context.getString(R.string.bind_map_owner),
+                            summary = context.getString(
+                                if (ownerSupported) R.string.bind_map_owner_description else R.string.bind_map_owner_not_supported
+                            ),
+                            checked = mapOwner && ownerSupported,
+                            enabled = ownerSupported,
+                            onCheckedChange = { mapOwner = it }
+                        )
+                    }
+                ) {
+                    GroupField(top = 4.dp) {
+                        MonoField(
+                            value = ownerUid,
+                            onValueChange = { v -> ownerUid = v.filter { it.isDigit() }.take(5) },
+                            label = context.getString(R.string.bind_owner_inside),
+                            supporting = context.getString(R.string.bind_owner_inside_hint),
+                            isError = !ownerOk,
+                            keyboardType = KeyboardType.Number
+                        )
+                    }
+                }
             }
         }
     }
@@ -190,25 +198,9 @@ private fun AddBindMountSheet(existing: List<BindMount>, unprivileged: Boolean, 
         FilePickerDialog(
             onDismiss = { picking = false },
             onConfirm = { src = it; picking = false },
+            title = context.getString(R.string.bind_source_pick),
             // Bind mounting the host root hands the container the whole host filesystem.
             allowRoot = false
-        )
-    }
-}
-
-@Composable
-private fun Badge(text: String) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.padding(start = 8.dp)
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
         )
     }
 }
