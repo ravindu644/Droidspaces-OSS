@@ -126,8 +126,8 @@ void entry_view_ro(const struct xt_family *f, const void *e,
   entry_view(f, (void *)(uintptr_t)e, v);
 }
 
-/* CIDR helpers - net/ outside ipt/ uses parse_cidr too, so net/net.h
- * declares it */
+/* CIDR helpers - parse_cidr is for net/ outside ipt/, so net/net.h declares
+ * it */
 
 void parse_cidr(const char *cidr, uint32_t *ip_out, uint32_t *mask_out) {
   char buf[64];
@@ -179,8 +179,9 @@ int fam_parse_cidr(const struct xt_family *f, const char *cidr, uint8_t net[16],
  * The kernel loads a table's module by itself the first time the table is
  * asked for, but only once ip_tables / ip6_tables has registered the sockopt,
  * and nothing autoloads those. Loading the table modules pulls them in.
- * Called from get_table() when a table turns out to be missing, so a kernel
- * that has everything built in never pays for the ten forks. */
+ * Called from get_table() when a table turns out to be missing, and from
+ * portfwd.c when the addrtype match or an IPv6 DNAT is, so a kernel that has
+ * everything built in never pays for the ten forks. */
 
 int modules_probed = 0;
 

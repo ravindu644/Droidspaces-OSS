@@ -24,7 +24,7 @@
  *
  * Does NOT test iptables nat - that has a separate binary fallback path.
  *
- * Returns 0 if all supported.
+ * Returns 0 if all supported, 1 if only the bridge is missing.
  * Returns -1 and writes a human-readable reason into reason[rsz]. */
 
 int ds_nl_probe_nat_capability(char *reason, size_t rsz) {

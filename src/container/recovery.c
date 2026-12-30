@@ -44,8 +44,8 @@ static void restore_from_monitor(struct ds_config *booted, pid_t pid,
   if (access(path, F_OK) == 0 && read_and_validate_pid(pidfile, &live) == 0)
     return;
 
-  /* A start, stop or app edit of this name may be writing the same files:
-   * leave it to them this time. */
+  /* A start or stop of this name may be writing the same files: leave it to
+   * them this time. */
   int lock = ds_container_lock(name, 0);
   if (lock < 0)
     return;

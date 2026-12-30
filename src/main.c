@@ -273,7 +273,7 @@ int main(int argc, char **argv) {
       ret = 0;
       goto cleanup;
     }
-    /* Discover --net early so kernel probe can run before config load */
+    /* Check --net here, so a bad mode never reaches the daemon or root gate */
     if (opt == 257) {
       int mode = ds_parse_net_mode(optarg);
       if (mode < 0) {
@@ -318,7 +318,7 @@ int main(int argc, char **argv) {
   int is_daemon_cmd = (discovered_cmd && strcmp(discovered_cmd, "daemon") == 0);
 
   /*
-   * Commands that do not require root access (help, version) or
+   * Commands that do not require root access (help, version, check) or
    * must be run locally to avoid recursive loops (mode) are never proxied.
    */
   int is_no_root_cmd =
@@ -395,7 +395,7 @@ int main(int argc, char **argv) {
   }
 
   /* If we have a name but haven't successfully loaded a config file yet, load
-   * by name. Skip for comma-separated names - ds_multi_* handles those. */
+   * by name. Skip for comma-separated names - ds_multi_stop() handles those. */
   int multi = strchr(raw_names, ',') != NULL;
   if (!loaded && cfg.container_name[0] != '\0' && !multi) {
     if (ds_config_load_by_name(cfg.container_name, &cfg) < 0) {
@@ -418,7 +418,7 @@ int main(int argc, char **argv) {
     }
   }
 
-  /* 2. Override Pass: Apply CLI flags on top of config. It also handles
+  /* 3. Override Pass: Apply CLI flags on top of config. It also handles
    * --reset internally, wiping the loaded config before the flags land. */
   int strict = (discovered_cmd && (strcmp(discovered_cmd, "run") == 0));
   if (ds_apply_cli_overrides(argc, argv, &cfg, strict) < 0) {

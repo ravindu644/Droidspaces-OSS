@@ -19,7 +19,7 @@ int ds_cgroup_ctrl_dir(const char *ctrl, const char *container_name, char *dir,
 /* lifecycle.c */
 int ds_cgroup_attach(const char *container_name);
 
-/* Remove the entire /sys/fs/cgroup/droidspaces/<name>/ subtree on stop. */
+/* Remove the container's cgroups, v1 and cgroup2, on stop and before a boot. */
 void ds_cgroup_cleanup_container(const char *container_name);
 void ds_cgroup_setup(struct ds_config *cfg);
 void ds_cgroup_join(const char *container_name, pid_t pid);

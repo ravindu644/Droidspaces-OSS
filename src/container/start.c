@@ -153,10 +153,10 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     }
   }
 
-  /* 1. Logo & Uniqueness Check */
+  /* 1. Kernel version check */
   check_kernel_recommendation();
 
-  /* 1b. Name Uniqueness Check
+  /* 2. Name Uniqueness Check
    * We no longer auto-generate or increment names. The name must be provided
    * by the user and it must be unique. We hold the lifecycle lock, so nobody
    * can start the same name between this check and our pidfile write. */
@@ -169,12 +169,12 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     }
   }
 
-  /* 2. Preparation */
+  /* 3. Preparation */
   ensure_workspace();
 
-  /* 0a. Resolve any symlinks in rootfs paths to canonical absolute paths.
-   *     This prevents symlink-based attacks and ensures that all subsequent
-   *     operations use the intended location. */
+  /* 4. Resolve any symlinks in rootfs paths to canonical absolute paths.
+   *    This prevents symlink-based attacks and ensures that all subsequent
+   *    operations use the intended location. */
   if (cfg->rootfs_path[0]) {
     char *abs_path = ds_resolve_path_arg(cfg->rootfs_path);
     if (!abs_path || access(abs_path, F_OK) != 0) {
@@ -230,7 +230,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
 
   has_side_effects = 1;
 
-  /* 2. Mount rootfs image if provided (using the resolved name) */
+  /* 5. Mount rootfs image if provided (using the resolved name) */
   if (cfg->rootfs_img_path[0] && !reuse_mount) {
     if (mount_rootfs_img(cfg->rootfs_img_path, cfg->rootfs_path,
                          sizeof(cfg->rootfs_path), cfg->container_name,
@@ -242,7 +242,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
                  sizeof(cfg->img_mount_point));
   }
 
-  /* 2a. Verify init binary exists before any side effects (NAT, config save).
+  /* 6. Verify init binary exists before any side effects (NAT, config save).
    * For rootfs.img mode the image is now mounted; for directory mode the
    * rootfs_path is already set.  Either way we have a valid host path. */
   {
@@ -281,8 +281,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     }
 
     /* Classify the container init family while the normalized host rootfs
-     * path is already in scope. Detecting here avoids rebuilding the same
-     * probe path later solely for shutdown metadata. */
+     * path is already in scope. The boot and the seccomp shim ask whether it
+     * is systemd; a stop detects it again from the live root. */
     cfg->init_type = detect_container_init(rootfs_norm);
   }
 
@@ -324,7 +324,8 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     }
   }
 
-  /* 3. Early pre-flight for volatile mode (before any host changes) */
+  /* 7. Early pre-flight for volatile mode (before the config is saved and the
+   * host's network is set up) */
   if (check_volatile_mode(cfg) < 0) {
     goto cleanup;
   }
@@ -395,12 +396,10 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
    */
   parse_env_file_to_config(cfg);
 
-  /* Pre-populate volatile_dir for monitor cleanup (actual overlay setup
-   * happens inside internal_boot's isolated mount namespace) */
+  /* The overlay's directory. Its setup and its cleanup each work it out again
+   * for themselves. */
   if (cfg->volatile_mode)
     ds_volatile_dir(cfg);
-
-  /* 4. Parent-side PTY allocation (LXC Model) */
 
   /* Firmware path - hw_access mode only.
    * By this point cfg->rootfs_path is fully resolved and the
@@ -412,11 +411,11 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
     firmware_path_add(fw_path);
   }
 
-  /* 5. Resolve the PID file path early so the monitor inherits it */
+  /* 8. Resolve the PID file path early so the monitor inherits it */
   resolve_pidfile_from_name(cfg->container_name, cfg->pidfile,
                             sizeof(cfg->pidfile));
 
-  /* 6. Pipe for synchronization */
+  /* 9. Pipe for synchronization */
   if (pipe(sync_pipe) < 0) {
     ds_error("pipe failed: %s", strerror(errno));
     goto cleanup;
@@ -426,7 +425,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   fcntl(sync_pipe[0], F_SETFD, FD_CLOEXEC);
   fcntl(sync_pipe[1], F_SETFD, FD_CLOEXEC);
 
-  /* 7. Configure host-side networking (NAT, ip_forward, DNS) BEFORE fork.
+  /* 10. Configure host-side networking (NAT, ip_forward, DNS) BEFORE fork.
    * This eliminates the race condition where the child boots and reads
    * DNS before the parent has written it. */
   fix_networking_host(cfg);
@@ -453,7 +452,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   if (is_android() && !cfg->rootfs_img_path[0] && !is_ramfs("/"))
     android_remount_data_suid();
 
-  /* 8. Fork Monitor Process */
+  /* 11. Fork Monitor Process */
   pid_t monitor_pid = fork();
   if (monitor_pid < 0) {
     close(sync_pipe[0]);
@@ -495,7 +494,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
   if (cfg->volatile_mode)
     ds_log("Entering volatile mode (OverlayFS)...");
 
-  /* 10. Save PID file */
+  /* 12. Save PID file */
   char pid_str[32];
   snprintf(pid_str, sizeof(pid_str), "%d", cfg->container_pid);
 
@@ -524,7 +523,7 @@ int start_rootfs_locked(struct ds_config *cfg, int *lock_fd, int reuse_mount) {
       android_optimizations(1);
   }
 
-  /* 11. Do not show the info or return until init has exec'd. A command that
+  /* 13. Do not show the info or return until init has exec'd. A command that
    * returned earlier left init still logging to a terminal nobody was reading
    * any more, and its last lines, "Booting ..." among them, went missing. */
   int booted = wait_for_boot(sync_pipe[0], cfg->container_pid);
@@ -606,7 +605,7 @@ cleanup:
 
 /* What a user namespace cannot have goes back to the default that works in
  * one, with a warning, instead of a refused start. main.c calls this before
- * its own checks read these fields, and start_rootfs() again, because a
+ * its own checks read these fields, and start_rootfs_locked() again, because a
  * restart gets there with a config it has just reloaded. Both are before the
  * config is saved, so the file and info report what booted. A second call
  * finds nothing left to say. */

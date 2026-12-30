@@ -16,8 +16,8 @@
  * never be fully cleared.  We therefore never attempt a full clear; removal
  * is best-effort and skipped when it would leave an empty string.
  *
- * Only called when --hw-access is active AND /lib/firmware exists in the
- * rootfs - both conditions are enforced at every call site.
+ * Only called when --hw-access is active, which every call site checks. Adding
+ * also needs /lib/firmware in the rootfs, which is checked in here.
  * Not supported on desktop Linux - both functions are no-ops there. */
 
 /* Android kernel fw_path_para is 256 bytes including the NUL terminator. */
@@ -26,8 +26,8 @@
 /*
  * Token-aware removal: walk the comma-separated list and rebuild it without
  * the matching entry.  Matches on exact token boundaries (not substrings) to
- * avoid accidentally removing "/mnt/Droidspaces/Void" when removing
- * "/mnt/Droidspaces/Void2".
+ * avoid accidentally removing "/mnt/Droidspaces/Void2" when removing
+ * "/mnt/Droidspaces/Void".
  * Returns the length of the rebuilt string (0 = only entry, do not write).
  */
 static int fw_remove_token(const char *buf, const char *token, char *out,

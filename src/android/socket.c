@@ -15,7 +15,7 @@
 int ds_bind_mount_socket(const char *src, const char *dst, uid_t uid,
                          const char *label) {
   /* O_NOFOLLOW: never create through, chown/chmod, or bind-mount over a symlink
-   * planted at dst (which lives in the container's own /tmp).  Operate on the
+   * planted at dst (which lives in the container's own tree).  Operate on the
    * opened inode via fchown/fchmod so there is no path-re-resolution race. */
   int fd = open(dst, O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0666);
   if (fd >= 0) {

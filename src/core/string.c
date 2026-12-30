@@ -101,7 +101,7 @@ void ds_format_uptime(long uptime_sec, char *buf, size_t size) {
 /* Parse human-readable size: "512M", "1G", "2048" (bytes). Returns -1 on error.
  *
  * Use integer and fractional parts separately to avoid precision loss
- * for large values (e.g. 8192G overflows double's 53-bit mantissa):
+ * for large values (above 2^53 bytes they overflow double's 53-bit mantissa):
  *   - Integer part: strtoll → exact long long arithmetic.
  *   - Fractional part (e.g. "1.5G"): limited double multiplication only for
  *     the sub-unit portion, keeping precision loss < 1 byte.

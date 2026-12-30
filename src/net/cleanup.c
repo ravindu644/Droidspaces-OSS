@@ -117,9 +117,9 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
   ds_net_unpin(ctx, cfg->static_nat_ip);
 
   /* Check how many ds-v* veths remain AFTER deleting ours.
-   * Shared resources (DHCP server, MASQUERADE, FORWARD, Android
-   * policy rules) must only be torn down when we are the last container.
-   * Stopping them while others are running kills their networking. */
+   * Shared rules (MASQUERADE, FORWARD, Android policy rules) must only be
+   * removed when we are the last container. Removing them while others are
+   * running kills their networking. */
   int surviving = ds_nl_count_ifaces_with_prefix(ctx, "ds-v");
   if (surviving > 0) {
     ds_log("[NET] cleanup: %d other container(s) still running - "
@@ -135,7 +135,7 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
     return;
   }
 
-  /* Last container - safe to stop shared services and remove shared rules */
+  /* Last container - stop our DHCP server and remove the shared rules */
   ds_dhcp_server_stop();
 
   /* 2. Remove Android policy rules (last container - safe to clean up) */

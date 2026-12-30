@@ -43,11 +43,13 @@ int g_host_dns_managed = 0; /* resolv.conf holds our default list */
  * Steps:
  *   1. Create or reuse bridge ds-br0 with IP 172.28.0.1/16
  *   2. iptables: MASQUERADE + FORWARD ACCEPT + INPUT ACCEPT + MSS clamp
- *   3. Create veth pair (ds-vXXXXX / ds-pXXXXX)
+ *   3. Create veth pair (ds-vXXXXX / ds-pXXXXX), the peer already inside the
+ *      container's network namespace
  *   4. Prepare the host veth: TX checksum off, RPS on
  *   5. Attach host veth to bridge, bring up
- *   6. Move peer veth into container's network namespace
- *   7. Policy routing: Android, or a pinned uplink anywhere */
+ *   6. IPv6: NAT66, unless it is disabled or the kernel cannot do it
+ *   7. Policy routing: Android, or a pinned uplink anywhere
+ *   8. Start the DHCP server */
 
 int setup_veth_host_side(struct ds_config *cfg, pid_t child_pid) {
   char veth_host[IFNAMSIZ], veth_peer[IFNAMSIZ];
@@ -229,7 +231,7 @@ int setup_veth_host_side(struct ds_config *cfg, pid_t child_pid) {
     write_file(sysctl_path, "0");
   }
 
-  /* 5b. IPv6. Before the Android routing step, which adds the IPv6 policy
+  /* 6. IPv6. Before the policy routing step, which adds the IPv6 policy
    * rules only when this succeeded. */
   struct in6_addr ra_prefix;
   int nat6 = setup_nat6_host(ctx, cfg, &ra_prefix);

@@ -364,8 +364,8 @@ int ds_nl_sync_pin_table(ds_nl_ctx_t *ctx, int family, int table,
       if (r.type != RTN_UNICAST)
         r.oif = 0;
 
-      /* Only what we put there is ours to take out, and what the kernel put
-       * into the uplink's table is not ours to copy: older ones list an
+      /* Only what we put there is ours to take out, and a dead end the kernel
+       * put into the uplink's table is not ours to copy: older ones list an
        * "unreachable default" of their own in every IPv6 table. */
       struct pin_set *set;
       if (r_table == table && rtm->rtm_protocol == RTPROT_BOOT)

@@ -316,7 +316,7 @@ static double container_start_time_secs(pid_t pid) {
 }
 
 /* /proc/uptime - lxcfs-style: uptime = CLOCK_BOOTTIME - container_init_start.
- * idle = up*ncpus - cpu_busy (from cgv2 cpu.stat).
+ * idle = up*ncpus - cpu_busy (cgv2 cpu.stat, or v1 cpuacct before 4.15).
  * Falls back to cfg->start_time only if container_pid is not yet available. */
 char *gen_uptime(struct ds_config *cfg, size_t *out_len) {
   double up = container_uptime_secs(cfg);

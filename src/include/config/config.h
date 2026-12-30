@@ -85,11 +85,11 @@ typedef enum {
   DS_INIT_UNKNOWN = 0,
   DS_INIT_SYSTEMD,  /* SIGRTMIN+3 */
   DS_INIT_PROCD,    /* SIGUSR2    -- OpenWrt; SIGTERM = reboot there! */
-  DS_INIT_OPENRC,   /* SIGTERM    */
+  DS_INIT_OPENRC,   /* SIGPWR     */
   DS_INIT_RUNIT,    /* stopit flag + SIGCONT */
   DS_INIT_S6,       /* SIGUSR2    */
   DS_INIT_BUSYBOX,  /* SIGUSR2    */
-  DS_INIT_SYSVINIT, /* SIGTERM    */
+  DS_INIT_SYSVINIT, /* runlevel 0 over initctl, else SIGPWR */
 } ds_init_type_t;
 
 /* Container configuration - replaces all global variables */
@@ -110,7 +110,7 @@ struct ds_config {
   char macvlan_parent[IFNAMSIZ];     /* --macvlan-parent= host NIC */
   uint32_t macvlan_mode;             /* MACVLAN_MODE_*, 0 = bridge */
 
-  /* UUID for PID discovery */
+  /* UUID, made on the first start and kept. Nothing is found by it any more */
   char uuid[DS_UUID_LEN + 1];
 
   /* Flags */
@@ -146,7 +146,7 @@ struct ds_config {
   pid_t container_pid;         /* PID 1 of the container (host view) */
   pid_t anland_pid;            /* PID of the anland display daemon process */
   char anland_sock[108]; /* host socket of the anland daemon, sun_path size */
-  int is_img_mount;      /* 1 if rootfs was loop-mounted from .img */
+  int is_img_mount;      /* 1 if the rootfs is an image or block device */
   char img_mount_point[PATH_MAX]; /* where the .img was mounted */
   ds_init_type_t init_type;       /* detected container PID 1 init family */
   char custom_init[PATH_MAX]; /* --init=PATH override (default: /sbin/init) */
@@ -167,7 +167,7 @@ struct ds_config {
   int config_file_specified;
   int config_file_existed;
 
-  /* Terminal (console + ttys) */
+  /* The container's console */
   struct ds_tty_info console;
   /* The console travels on these socketpairs. Init allocates it from the
    * container's own devpts and sends the pair up console_sock[1]; the monitor
@@ -212,8 +212,8 @@ struct ds_config {
   long long pids_limit;
   char cpuset_cpus[DS_CPUSET_LEN]; /* "0-3,6", empty = any CPU */
 
-  /* Resource virtualization (auto-enabled when limits are set) */
-  struct timespec start_time; /* container start time (CLOCK_MONOTONIC) */
+  /* Resource virtualization (uptime and loadavg always, the rest by limit) */
+  struct timespec start_time; /* container start time (CLOCK_BOOTTIME) */
   unsigned long ns_inode;     /* PID namespace inode for PID-recycling guard */
 };
 
@@ -259,10 +259,10 @@ const char *ds_net_mode_name(enum ds_net_mode mode);
 uint32_t ds_parse_macvlan_mode(const char *s);
 const char *ds_macvlan_mode_name(uint32_t mode);
 
-/* One SRC:DEST[:ro] or HOST[:CONTAINER][/proto] spec into cfg, cut up in
- * place. 0 stored, 1 skipped as a duplicate or overlap (port forwards only,
- * already warned about), -1 with the reason in err, DS_BIND_BAD_OPTION the same
- * for a bind with an option we do not know. */
+/* One SRC:DEST[:ro][:owner[=UID]] or HOST[:CONTAINER][/proto] spec into cfg,
+ * cut up in place. 0 stored, 1 skipped (port forwards only: an exact duplicate,
+ * or an overlap already warned about), -1 with the reason in err,
+ * DS_BIND_BAD_OPTION the same for a bind with an option we do not know. */
 #define DS_BIND_BAD_OPTION (-2)
 int ds_parse_bind_spec(char *spec, struct ds_config *cfg, char *err,
                        size_t err_size);

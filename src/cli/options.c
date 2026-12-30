@@ -510,8 +510,8 @@ int ds_apply_cli_overrides(int argc, char **argv, struct ds_config *cfg,
 
     case 262: {
       /* --nat-ip: static container IP inside the NAT subnet.
-       * Only a basic format check here - subnet + uniqueness validation
-       * happens in ds_net_resolve_static_ip() inside start_rootfs(). */
+       * Format and subnet are checked here, uniqueness by
+       * ds_net_resolve_static_ip() when the container starts. */
       char _errbuf[128];
       if (ds_net_validate_static_ip(optarg, _errbuf, sizeof(_errbuf)) != 0) {
         ds_error("--nat-ip '%s' is invalid: %s", optarg, _errbuf);

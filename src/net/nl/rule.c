@@ -20,7 +20,7 @@
  * DS_RULE_UNREACHABLE makes the rule answer "network unreachable" instead of
  * looking anything up. */
 
-/* Is this exact rule already installed? Kernels before 4.12 ignore NLM_F_EXCL
+/* Is this exact rule already installed? Kernels before 4.8 ignore NLM_F_EXCL
  * on RTM_NEWRULE and happily add a second copy, so the EEXIST that makes
  * re-installing a rule a no-op never comes. The monitor re-installs on every
  * rule change, its own included, and on those kernels that fed itself: about
@@ -145,8 +145,8 @@ int ds_nl_del_rule4(ds_nl_ctx_t *ctx, uint32_t src_be, uint8_t src_len,
                        dst_len, table, priority);
 }
 
-/* IPv6 rules only ever match on one side, so `net` is the source when
- * from_net is set and the destination otherwise. */
+/* The shared IPv6 rules only ever match on one side, so `net` is the source
+ * when from_net is set and the destination otherwise. */
 int ds_nl_rule6(ds_nl_ctx_t *ctx, int add, const struct in6_addr *net,
                 uint8_t len, int from_net, int table, int priority) {
   return ds_nl_rule_op(ctx, add ? RTM_NEWRULE : RTM_DELRULE, AF_INET6,

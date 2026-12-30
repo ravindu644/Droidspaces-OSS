@@ -9,10 +9,6 @@
 
 #include "internal.h"
 
-/* Close a descriptor the monitor keeps a number for, and forget the number.
- * The handshake pipes live in cfg across boot cycles. Closing one without
- * resetting it leaves a stale number that the next cycle closes again, and by
- * then that number belongs to whatever was opened in between. */
 /* Set by SIGTERM and never cleared: a host that is going down does not want
  * this container back, whatever its init does with the request. A handler and
  * not SIG_IGN, so one that arrives outside the heartbeat loop, during a boot
@@ -25,6 +21,10 @@ static void on_sigterm(int sig) {
   halt_wanted = 1;
 }
 
+/* Close a descriptor the monitor keeps a number for, and forget the number.
+ * The handshake pipes live in cfg across boot cycles. Closing one without
+ * resetting it leaves a stale number that the next cycle closes again, and by
+ * then that number belongs to whatever was opened in between. */
 static void close_and_forget(int *fd) {
   if (*fd >= 0)
     close(*fd);
@@ -113,18 +113,6 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   }
   con.log_fd = console_log_open(cfg);
 
-  /* Reboot-aware boot loop
-   * Each iteration forks an intermediate child that creates a fresh PID
-   * namespace (unshare(CLONE_NEWPID)) and then forks the container init.
-   *
-   * Reboot detection uses EXIT CODES ONLY (no signal interception):
-   *   1. Init calls reboot(2) → kernel kills init with SIGHUP
-   *   2. Intermediate sees WTERMSIG(init)==SIGHUP via waitpid()
-   *   3. Intermediate exits with DS_REBOOT_EXIT (249)
-   *   4. Monitor sees WEXITSTATUS(mid)==249 → loop back
-   *
-   * This eliminates ghost containers because the Monitor never handles
-   * SIGHUP - it only checks a deterministic exit code. */
   /* The lifecycle lock, held while we act on our container's exit: through
    * an internal reboot until the new init is visible, or through cleanup. */
   int lifecycle_fd = -1;
@@ -144,6 +132,18 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   char asked_cpus[DS_CPUSET_LEN];
   safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
 
+  /* Reboot-aware boot loop
+   * Each iteration forks an intermediate child that creates a fresh PID
+   * namespace (unshare(CLONE_NEWPID)) and then forks the container init.
+   *
+   * Reboot detection uses EXIT CODES ONLY (no signal interception):
+   *   1. Init calls reboot(2) → kernel kills init with SIGHUP
+   *   2. Intermediate sees WTERMSIG(init)==SIGHUP via waitpid()
+   *   3. Intermediate exits with DS_REBOOT_EXIT (249)
+   *   4. Monitor sees WEXITSTATUS(mid)==249 → loop back
+   *
+   * This eliminates ghost containers because the Monitor never handles
+   * SIGHUP - it only checks a deterministic exit code. */
 reboot_loop:;
   /* Close whatever is left of the previous cycle's pipes. The handshake
    * closes each end as it finishes with it, so normally nothing is. */
@@ -317,7 +317,7 @@ reboot_loop:;
      * file (which uses direct file I/O, not stdout). Moving the redirect
      * here means only the intermediate itself goes silent; internal_boot()
      * retains the original terminal fds until it redirects to /dev/console
-     * at its own step 24. */
+     * at its own step 33. */
     if (!cfg->foreground) {
       int devnull = open("/dev/null", O_RDWR);
       if (devnull >= 0) {
@@ -362,7 +362,7 @@ reboot_loop:;
 
     /* Convert kernel signal to exit code:
      * SIGHUP from reboot(RESTART) → DS_REBOOT_EXIT (249)
-     * Everything else → pass through as-is */
+     * A normal exit → its own code, any other signal → EXIT_FAILURE */
     if (WIFSIGNALED(init_status) && WTERMSIG(init_status) == SIGHUP) {
       _exit(DS_REBOOT_EXIT);
     }
@@ -422,7 +422,7 @@ reboot_loop:;
    *   3. Call setup_veth_host_side → creates bridge/veth/rules
    *   4. Write ds_net_handshake to net_done_pipe[1] (init reads it)
    *
-   * This handshake ensures the veth peer is moved into the container's
+   * This handshake ensures the veth peer is created in the container's
    * netns while the init process is alive and waiting, avoiding the race
    * where we try to open /proc/<pid>/ns/net before the process exists. */
   if (cfg->net_mode != DS_NET_HOST) {
@@ -570,11 +570,8 @@ reboot_loop:;
 
   /* MONITOR waits for intermediate to complete */
 
-  /* CRITICAL TIMING: Close sync pipe write end ONLY after intermediate
-   * finishes. This ensures intermediate can write init PID to parent on first
-   * boot. Closing too early causes parent's read() to return EOF, triggering
-   * cleanup that deletes the PID file while container is still booting. See
-   * commit 6f9f99a for details on the boot-at-boot race this prevents. */
+  /* Already closed right after the fork. The intermediate has its own copy and
+   * sends init's PID through that one. */
   if (sync_pipe[1] >= 0) {
     close(sync_pipe[1]);
     sync_pipe[1] = -1;
@@ -754,9 +751,9 @@ reboot_loop:;
    * it: while we wait for the lock below, a stop or restart removes the
    * shared host rules, and a still-running route monitor would see them
    * missing and put them back from its own stale snapshot (old port forwards
-   * included). A reboot cycle starts both again in setup_veth_host_side().
-   * Joining the DHCP thread here also keeps the next cycle's
-   * ds_dhcp_server_start() from resetting state under a live thread. */
+   * included). A reboot cycle's NAT handshake starts both again. Joining the
+   * DHCP thread here also keeps the next cycle's ds_dhcp_server_start() from
+   * resetting state under a live thread. */
   ds_net_stop_route_monitor();
   ds_dhcp_server_stop();
 
@@ -833,9 +830,8 @@ reboot_loop:;
      * reused. */
     ds_android_helpers_sync(cfg);
 
-    /* Refresh ns_inode: new container has a new PID namespace inode.
-     * Without this, ds_virtualize_update's PID-recycling guard rejects
-     * all writes after the first reboot cycle (stale inode != new pid ns). */
+    /* The old ns_inode goes with it: container_pid is 0, so this stores 0.
+     * The next cycle reads the new one once it knows init's pid. */
     cfg->ns_inode = ds_get_pid_ns_inode(cfg->container_pid);
     if (cfg->foreground)
       ds_log_silent = 1;

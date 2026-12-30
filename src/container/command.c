@@ -254,12 +254,12 @@ static int holds_socket(pid_t pid, unsigned long ino) {
   return held;
 }
 
-/* 1 if the listener behind connected fd is a monitor of ours. SO_PEERCRED
- * gives the pid that called listen, recorded then and never updated, so on
- * its own it proves nothing: a container sharing the host network namespace
- * can bind the name, let that process exit and keep the socket in a child
- * until a host root process gets the pid. So the pid must be a [ds-monitor]
- * in our pid namespace and must hold that very socket now. */
+/* The pid of the monitor of ours listening behind connected fd, 0 if it is not
+ * one. SO_PEERCRED gives the pid that called listen, recorded then and never
+ * updated, so on its own it proves nothing: a container sharing the host
+ * network namespace can bind the name, let that process exit and keep the
+ * socket in a child until a host root process gets the pid. So the pid must be
+ * a [ds-monitor] in our pid namespace and must hold that very socket now. */
 static pid_t server_is_monitor(int fd, const char *sock, unsigned long ino) {
   struct ucred cred;
   socklen_t len = sizeof(cred);

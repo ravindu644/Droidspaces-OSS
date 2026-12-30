@@ -19,7 +19,7 @@
 
 #include "../internal.h"
 
-/* Uplink routing globals - shared by android routing setup and monitor */
+/* Uplink routing globals - shared by the routing setup and the monitor */
 
 int g_current_gw_table = 0;
 static int g_current_gw6_table = 0; /* same, for the uplink's IPv6 routes */
@@ -212,8 +212,9 @@ static int install_policy_rules(ds_nl_ctx_t *ctx) {
 /* Point the IPv6 FROM rule at the table of the uplink IPv4 just settled on.
  * On an IPv6-only carrier the IPv4 uplink is the CLAT device v4-rmnetX, whose
  * IPv6 routes live in the table of the real rmnetX underneath, so the prefix
- * is stripped. An uplink with no IPv6 route (or iface == NULL) clears the
- * rule, and the container simply keeps using IPv4. */
+ * is stripped. An uplink with no IPv6 route clears the rule, and the container
+ * simply keeps using IPv4. A pinned container keeps its rules and has its table
+ * emptied instead, also when no uplink is left (iface == NULL). */
 static void sync_uplink6(ds_nl_ctx_t *ctx, const char *iface) {
   if (!g_host_nat6)
     return;
@@ -365,7 +366,7 @@ void do_uplink_reprobe(void) {
                "(container WAN is down until it returns)");
     }
     /* Auto mode leaves the current rule in place (avoid flapping on
-     * transients); pinned mode has already torn it down above. */
+     * transients); pinned mode has already emptied its table above. */
     ds_nl_close(ctx);
     return;
   }

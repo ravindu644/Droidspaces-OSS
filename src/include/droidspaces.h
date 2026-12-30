@@ -138,7 +138,7 @@
 /* Privileged Mode Flags */
 #define DS_PRIV_NOMASK (1 << 0) /* No jail masks (/proc, /sys) */
 #define DS_PRIV_NOCAPS (1 << 1) /* No capability drops */
-#define DS_PRIV_NOSEC (1 << 2)  /* Minimal seccomp only */
+#define DS_PRIV_NOSEC (1 << 2)  /* No seccomp filters */
 #define DS_PRIV_SHARED (1 << 3) /* MS_SHARED root propagation */
 #define DS_PRIV_FULL (0xFF)     /* All above */
 

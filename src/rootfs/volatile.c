@@ -91,7 +91,7 @@ int setup_volatile_overlay(struct ds_config *cfg) {
     return -1;
   }
 
-  /* 9. Update cfg->rootfs_path to the merged view */
+  /* 5. Update cfg->rootfs_path to the merged view */
   safe_strncpy(cfg->rootfs_path, merged, sizeof(cfg->rootfs_path));
 
   return 0;
@@ -166,8 +166,7 @@ int cleanup_volatile_overlay(struct ds_config *cfg) {
     goto done;
   }
 
-  /* 2. Slow path: unmount visible mounts (e.g. stop-rootfs on live container)
-   */
+  /* 2. Slow path: unmount visible mounts (e.g. a setup that failed halfway) */
   sync();
   umount(merged);
   umount(cfg->volatile_dir);

@@ -177,8 +177,8 @@ int console_monitor_loop(int console_sock, struct ds_config *cfg,
                * We fork a detached child to call stop_rootfs() silently.
                * This allows the current console_monitor_loop to keep running,
                * streaming the systemd/sysvinit shutdown logs to the user's
-               * terminal until the container naturally dies and the PTY hangs
-               * up.
+               * terminal until the container naturally dies and the monitor
+               * closes its end.
                */
               pid_t bg_pid = fork();
               if (bg_pid == 0) {

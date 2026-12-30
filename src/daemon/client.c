@@ -77,8 +77,7 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
    * next line. A terminal session relays stdin anyway. */
   int relay_stdin = want_stdin && !interactive && strcmp(cmd, "run") == 0;
 
-  /* try to connect - single pass for execution path, retry loop only for 1st
-   * connect */
+  /* try to connect, once */
   int sock = -1;
   struct sockaddr_un addr;
   socklen_t alen = ds_abstract_addr(&addr, DS_SOCK_NAME);
@@ -102,13 +101,13 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
    * Without this the kernel kills us with SIGPIPE: exit 141, no output. */
   signal(SIGPIPE, SIG_IGN);
 
-  /* EPIPE means the daemon already closed. Its verdict (an error frame and
-   * the exit code) is queued on our socket, so fall through and relay it. */
   mode_t mask = umask(0); /* musl has no getumask(), read it by swapping */
   umask(mask);
   uint32_t flags = (interactive ? REQ_FLAG_PTY : 0u) |
                    (relay_stdin ? REQ_FLAG_STDIN : 0u) | REQ_FLAG_UMASK |
                    ((uint32_t)(mask & 0777) << REQ_UMASK_SHIFT);
+  /* EPIPE means the daemon already closed. Its verdict (an error frame and
+   * the exit code) is queued on our socket, so fall through and relay it. */
   if (send_request(sock, argc, argv, flags) < 0 && errno != EPIPE)
     goto send_err;
 

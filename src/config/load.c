@@ -59,8 +59,6 @@ static void parse_bind_mounts(const char *value, struct ds_config *cfg) {
   }
 }
 
-/* A key parsed here must also be written by ds_config_serialize_known() in
- * config/save.c, or the next save drops its value. */
 int ds_config_load(const char *config_path, struct ds_config *cfg) {
   FILE *f = fopen(config_path, "re");
   if (!f) {
@@ -91,7 +89,9 @@ static void add_unknown_line(struct ds_config *cfg, const char *line) {
 }
 
 /* The parser behind ds_config_load, for a config that is not a file: the one
- * a monitor sends over its command socket. */
+ * a monitor sends over its command socket. A key parsed here must also be
+ * written by ds_config_serialize_known() in config/save.c, or the next save
+ * drops its value. */
 int ds_config_load_file(FILE *f, struct ds_config *cfg) {
   /* Clear existing unknown lines to avoid duplication on re-load */
   free_config_unknown_lines(cfg);

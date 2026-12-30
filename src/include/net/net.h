@@ -21,7 +21,7 @@ typedef struct ds_nl_ctx ds_nl_ctx_t;
 /* Handshake payload: Monitor → init via net_done_pipe */
 struct ds_net_handshake {
   char peer_name[16]; /* e.g. "ds-p12345"        */
-  char ip_str[32];    /* e.g. "172.28.4.47/16"  */
+  char ip_str[32];    /* e.g. "172.28.4.47"     */
 };
 
 /* NAT networking constants */
@@ -117,7 +117,7 @@ struct ds_pin_rule {
 void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid);
 
 /* dhcp/server.c */
-/* Start a single-lease DHCP server on veth_host (detached monitor thread).
+/* Start a single-lease DHCP server on veth_host (joinable monitor thread).
  * Offers offer_ip_be to any DHCP client that broadcasts on the interface.
  * gw_ip_be becomes the router/server-id option (typically DS_NAT_GW_IP).
  * Isolation is enforced by AF_PACKET bind to veth_host's ifindex; no MAC
@@ -169,7 +169,8 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg);
 /* ipt/rules.c */
 /* family is AF_INET or AF_INET6. Each call tries the raw ip_tables /
  * ip6_tables socket first and falls back to the iptables / ip6tables binary
- * for whatever the kernel rejects. */
+ * for whatever the kernel rejects, except ds_ipt_host_rules_present(), which
+ * never runs the binary. */
 int ds_ipt_ensure_masquerade(int family, const char *src_cidr);
 int ds_ipt_host_rules_present(int family, const char *iface,
                               const char *src_cidr, int expect_dnat);

@@ -15,19 +15,6 @@
 
 #include "internal.h"
 
-/* Find the default-route table used for internet connectivity
- *
- * On Android, the internet default route is in a policy table with id > 100
- * (named "wlan0", "rmnet1", etc.) rather than in the main table (254).
- * On desktop Linux, the default route is in RT_TABLE_MAIN (254).
- *
- * We dump all routes and return the first default route in a table > 100
- * that is not "dummy0" (Android placeholder interface).
- * Falls back to RT_TABLE_MAIN if no policy table is found.
- *
- * ifname_out and table_out may be NULL.
- * Returns 0 on success, -ENOENT if no default route found. */
-
 /* Per-interface route table lookup
  *
  * Finds the routing table that carries a specific named interface's egress
@@ -49,7 +36,7 @@
  *
  * Returns 0 and fills *table_out on success.
  * Returns -ENODEV if the interface doesn't exist.
- * Returns -ENOENT if no unicast route is found for that interface. */
+ * Returns -ENOENT if that interface has no unicast route wider than a /8. */
 int ds_nl_get_iface_table(ds_nl_ctx_t *ctx, int family, const char *ifname,
                           int *table_out) {
   unsigned int target_idx = if_nametoindex(ifname);

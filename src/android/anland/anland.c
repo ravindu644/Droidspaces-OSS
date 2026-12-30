@@ -119,7 +119,7 @@ int ds_anland_daemon_start(struct ds_config *cfg) {
 
   /* The log relay resolves its file relative to get_logs_dir() and creates
    * only the final component; the container's own log directory is already
-   * there from ds_open_container_log. */
+   * there from the ds_log above, see container_log_path(). */
   char safe_log_name[NAME_MAX + 1], log_rel[NAME_MAX + 16];
   sanitize_container_name(cfg->container_name, safe_log_name,
                           sizeof(safe_log_name));
