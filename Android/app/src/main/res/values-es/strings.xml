@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <string name="welcome_headline">Linux de verdad en tu teléfono</string>
     <string name="welcome_body">Droidspaces ejecuta distribuciones completas en contenedores sobre el propio kernel de tu dispositivo. Sin emulador ni máquina virtual.</string>
     <string name="get_started">Comenzar</string>
@@ -660,7 +660,7 @@
     <string name="resize_dialog_message">Se redimensionará la imagen sparse de \"%1$s\". Aumentar el tamaño es más seguro que reducirlo. Haz una copia de seguridad de tus datos.</string>
     <string name="help_card_title">¿Es tu primera vez con Droidspaces?</string>
     <string name="help_card_summary">Configura tu primer contenedor Linux</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Modo privilegiado</string>
     <string name="privileged_nomask_desc">Deshabilitar las máscaras de aislamiento para permitir la escritura en /proc y /sys. Nota: /sys sigue siendo de solo lectura a menos que también se habilite Acceso al hardware.</string>
     <string name="privileged_nocaps_desc">No descartar ninguna capability de Linux (todo el poder de root).</string>
@@ -683,7 +683,7 @@
     <string name="repo_refresh">Recargar</string>
     <string name="repo_banner_title">Los tarballs de rootfs bajo \"Droidspaces developers\" son de código abierto y transparentes.</string>
     <string name="repo_banner_tap">Toca esta tarjeta para descargar o revisar nuestros cambios manualmente.</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Error al cargar el repositorio</string>
     <string name="repo_download">Descargar</string>
     <string name="repo_cancel">Cancelar</string>
@@ -800,7 +800,7 @@
     <string name="feat_unkillable_title">No matable por diseño</string>
     <string name="feat_unkillable_desc">Soporta la integración init.rc nativa y daemons de espacio de usuario en 2 capas. Completamente ‘inmatable’.</string>
     <string name="feat_real_init_title">Sistemas de inicio reales</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit o SysVinit se ejecutan como PID\u00A01. Gestión de servicios real, no un entorno simulado.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit o SysVinit se ejecutan como PID 1. Gestión de servicios real, no un entorno simulado.</string>
     <string name="feat_isolation_title">Aislamiento completo</string>
     <string name="feat_isolation_desc">Árbol PID privado, tabla de montaje, nombre del host, IPC y jerarquía de cgroups por contenedor.</string>
     <string name="feat_hardware_title">Acceso completo de hardware/GPU</string>

@@ -16,7 +16,7 @@
     <string name="feat_unkillable_title">종료 불가능한 설계</string>
     <string name="feat_unkillable_desc">네이티브 init.rc 통합과 2계층 유저스페이스 데몬을 지원합니다. 절대 강제 종료되지 않습니다.</string>
     <string name="feat_real_init_title">진짜 init 시스템</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit 또는 SysVinit이 PID\u00A01로 실행됩니다. 흉내 낸 환경이 아닌 진짜 서비스 관리입니다.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit 또는 SysVinit이 PID 1로 실행됩니다. 흉내 낸 환경이 아닌 진짜 서비스 관리입니다.</string>
     <string name="feat_isolation_title">완전한 격리</string>
     <string name="feat_isolation_desc">컨테이너별 독립적인 PID 트리, 마운트 테이블, 호스트명, IPC, cgroup 계층 구조.</string>
     <string name="feat_hardware_title">전체 하드웨어/GPU 액세스</string>

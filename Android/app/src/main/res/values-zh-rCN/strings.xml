@@ -391,7 +391,7 @@
     <string name="feat_unkillable_title">设计上不可终止</string>
     <string name="feat_unkillable_desc">原生支持 init.rc 集成与双层用户空间守护进程。不会被轻易终止。</string>
     <string name="feat_real_init_title">真正的 init 系统</string>
-    <string name="feat_real_init_desc">systemd、OpenRC、runit 或 SysVinit 以 PID\u00A01 运行。真正的服务管理，而不是模拟环境。</string>
+    <string name="feat_real_init_desc">systemd、OpenRC、runit 或 SysVinit 以 PID 1 运行。真正的服务管理，而不是模拟环境。</string>
     <string name="feat_isolation_title">完全隔离</string>
     <string name="feat_isolation_desc">为每个容器提供独立的 PID 树、挂载表、主机名、IPC 及 cgroup 层级。</string>
     <string name="feat_hardware_title">完整的硬件及 GPU 访问权限</string>

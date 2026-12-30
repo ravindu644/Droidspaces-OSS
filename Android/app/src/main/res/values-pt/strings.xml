@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <string name="welcome_headline">Linux a sério no seu telemóvel</string>
     <string name="welcome_body">O Droidspaces executa distribuições completas em contentores sobre o próprio kernel do seu dispositivo. Sem emulador, sem máquina virtual.</string>
     <string name="get_started">Começar</string>
@@ -119,7 +119,7 @@
     <string name="about_droidspaces">Sobre o Droidspaces</string>
     <string name="about_description">Um runtime de contentores leve, ao estilo do LXC, para Android e Linux. Execute distribuições Linux completas nativamente, sem qualquer perda de desempenho</string>
     <string name="developers">Programador(es)</string>
-    <string name="developer_ravindu644">ravindu644</string>
+    <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Responsável pelo projeto</string>
     <string name="telegram_channel">Canal no Telegram</string>
     <string name="contributors">Colaboradores</string>
@@ -368,7 +368,7 @@
     <string name="rootfs_config_unreadable">Não foi possível carregar as configurações recomendadas.</string>
     <string name="rootfs_config_manual">Configure este contentor manualmente. %1$s</string>
     <string name="container_name_label">Nome do Contentor *</string>
-    <string name="container_name_placeholder">meu-contentor</string>
+    <string name="container_name_placeholder" translatable="false">meu-contentor</string>
     <string name="hostname_placeholder">Deixe vazio para usar o padrão</string>
     <string name="hostname_hint">Se vazio, usará o nome do contentor como hostname</string>
     <string name="container_name_exists">Já existe um contentor com este nome</string>
@@ -680,7 +680,7 @@
     <string name="resize_dialog_message">Vai redimensionar a imagem esparsa de \"%1$s\". Aumentar o tamanho é mais seguro do que reduzi-lo. Faça uma cópia de segurança dos seus dados.</string>
     <string name="help_card_title">É novo no Droidspaces?</string>
     <string name="help_card_summary">Configure o seu primeiro contentor Linux</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Modo privilegiado</string>
     <string name="privileged_nomask_desc">Desativar as máscaras de isolamento para permitir a escrita em /proc e /sys. Nota: /sys continua só de leitura, a menos que o Acesso ao Hardware também esteja ativado.</string>
     <string name="privileged_nocaps_desc">Não remover nenhuma capability do Linux (poder total de root).</string>
@@ -703,7 +703,7 @@
     <string name="repo_refresh">Atualizar</string>
     <string name="repo_banner_title">Os tarballs de rootfs em \"Droidspaces developers\" são transparentes e de código aberto.</string>
     <string name="repo_banner_tap">Pode transferi-los manualmente ou inspecionar as nossas alterações tocando neste cartão.</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Falha ao carregar o repositório</string>
     <string name="repo_download">Transferir</string>
     <string name="repo_cancel">Cancelar</string>
@@ -820,7 +820,7 @@
     <string name="feat_unkillable_title">Imortal por natureza</string>
     <string name="feat_unkillable_desc">Suporta a integração nativa com init.rc e daemons de 2 camadas no espaço de utilizador. Completamente imortal.</string>
     <string name="feat_real_init_title">Sistemas de init reais</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit ou SysVinit é executado como PID\u00A01. Gestão de serviços real, não um ambiente simulado.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit ou SysVinit é executado como PID 1. Gestão de serviços real, não um ambiente simulado.</string>
     <string name="feat_isolation_title">Isolamento completo</string>
     <string name="feat_isolation_desc">Árvore de PID, tabela de montagens, hostname, IPC e hierarquia de cgroups privados em cada contentor.</string>
     <string name="feat_hardware_title">Acesso completo ao hardware/GPU</string>
