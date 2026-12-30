@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <!-- Welcome Screen -->
     <string name="welcome_headline">आपके फ़ोन पर असली Linux</string>
     <string name="welcome_body">Droidspaces आपके डिवाइस के अपने कर्नेल पर कंटेनर में पूरे डिस्ट्रीब्यूशन चलाता है। कोई एमुलेटर नहीं, कोई वर्चुअल मशीन नहीं।</string>
@@ -728,7 +728,7 @@
     <string name="feat_unkillable_title">डिज़ाइन से अवध्य</string>
     <string name="feat_unkillable_desc">नेटिव init.rc एकीकरण और दो स्तरीय userspace डेमन को सपोर्ट करता है। पूरी तरह से अमर।</string>
     <string name="feat_real_init_title">असली इनिट सिस्टम</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit या SysVinit PID\u00A01 के रूप में चलता है। असली सेवा प्रबंधन, कोई नकली वातावरण नहीं।</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit या SysVinit PID 1 के रूप में चलता है। असली सेवा प्रबंधन, कोई नकली वातावरण नहीं।</string>
     <string name="feat_isolation_title">पूर्ण आइसोलेशन</string>
     <string name="feat_isolation_desc">हर कंटेनर के लिए अलग PID ट्री, माउंट टेबल, होस्टनेम, IPC और cgroup पदानुक्रम।</string>
     <string name="feat_hardware_title">पूर्ण हार्डवेयर/GPU एक्सेस</string>
@@ -740,7 +740,7 @@
     <string name="root_access_title">रूट एक्सेस</string>
     <string name="help_card_title">Droidspaces में नए हैं?</string>
     <string name="help_card_summary">अपना पहला Linux कंटेनर सेट करें</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">प्रिविलेज्ड मोड</string>
     <string name="privileged_nomask_desc">/proc और /sys में लिखने की अनुमति देने के लिए जेल मास्क अक्षम करें। ध्यान दें: हार्डवेयर एक्सेस भी सक्रिय न होने पर /sys केवल पढ़ने योग्य रहता है।</string>
     <string name="privileged_nocaps_desc">कोई भी Linux capability न हटाएँ (रूट की पूरी शक्ति)।</string>
@@ -763,7 +763,7 @@
     <string name="repo_refresh">रीफ्रेश</string>
     <string name="repo_banner_title">\"Droidspaces developers\" के rootfs टारबॉल ओपन-सोर्स और पारदर्शी हैं।</string>
     <string name="repo_banner_tap">इस कार्ड पर टैप करके आप उन्हें मैन्युअल रूप से डाउनलोड कर सकते हैं या हमारे परिवर्तन देख सकते हैं।</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">रिपॉजिटरी लोड करने में विफल</string>
     <string name="repo_download">डाउनलोड करें</string>
     <string name="repo_cancel">रद्द करें</string>

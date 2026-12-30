@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <string name="welcome_headline">Prawdziwy Linux w telefonie</string>
     <string name="welcome_body">Droidspaces uruchamia pełne dystrybucje w kontenerach, na jądrze Twojego urządzenia. Bez emulatora i bez maszyny wirtualnej.</string>
     <string name="get_started">Rozpocznij</string>
@@ -13,7 +13,7 @@
     <string name="feat_unkillable_title">Nie do ubicia</string>
     <string name="feat_unkillable_desc">Natywna integracja z init.rc i dwuwarstwowe demony w przestrzeni użytkownika. System ich nie ubije.</string>
     <string name="feat_real_init_title">Prawdziwe systemy init</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit lub SysVinit działa jako PID\u00A01. Prawdziwe zarządzanie usługami, a nie symulowane środowisko.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit lub SysVinit działa jako PID 1. Prawdziwe zarządzanie usługami, a nie symulowane środowisko.</string>
     <string name="feat_isolation_title">Pełna izolacja</string>
     <string name="feat_isolation_desc">Każdy kontener ma własne drzewo PID, tablicę montowań, nazwę hosta, IPC i hierarchię cgroup.</string>
     <string name="feat_hardware_title">Pełny dostęp do sprzętu i GPU</string>
@@ -147,7 +147,7 @@
     <string name="about_droidspaces">O Droidspaces</string>
     <string name="about_description">Lekkie środowisko uruchomieniowe kontenerów w stylu LXC dla Androida i Linuksa. Uruchamiaj pełne dystrybucje Linuksa natywnie, bez żadnej utraty wydajności</string>
     <string name="developers">Twórcy</string>
-    <string name="developer_ravindu644">ravindu644</string>
+    <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Opiekun projektu</string>
     <string name="telegram_channel">Kanał na Telegramie</string>
     <string name="contributors">Współtwórcy</string>
@@ -405,7 +405,7 @@
     <string name="rootfs_config_unreadable">Nie udało się wczytać zalecanych ustawień.</string>
     <string name="rootfs_config_manual">Skonfiguruj ten kontener ręcznie. %1$s</string>
     <string name="container_name_label">Nazwa kontenera *</string>
-    <string name="container_name_placeholder">moj-kontener</string>
+    <string name="container_name_placeholder" translatable="false">moj-kontener</string>
     <string name="hostname_placeholder">Zostaw puste, aby użyć domyślnej</string>
     <string name="hostname_hint">Jeśli pole jest puste, nazwą hosta będzie nazwa kontenera</string>
     <string name="container_name_exists">Kontener o tej nazwie już istnieje</string>
@@ -718,7 +718,7 @@
     <string name="resize_dialog_message">Zmiana rozmiaru obrazu rzadkiego kontenera „%1$s”. Powiększanie jest bezpieczniejsze niż zmniejszanie. Zrób kopię zapasową danych.</string>
     <string name="help_card_title">Pierwszy raz z Droidspaces?</string>
     <string name="help_card_summary">Skonfiguruj swój pierwszy kontener Linuksa</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Tryb uprzywilejowany</string>
     <string name="privileged_nomask_desc">Wyłącz maskowanie ścieżek, aby umożliwić zapis w /proc i /sys. Uwaga: /sys pozostaje tylko do odczytu, chyba że włączysz też „Dostęp do sprzętu”.</string>
     <string name="privileged_nocaps_desc">Nie odbieraj żadnych uprawnień (capabilities) Linuksa (pełna moc roota).</string>
@@ -741,7 +741,7 @@
     <string name="repo_refresh">Odśwież</string>
     <string name="repo_banner_title">Archiwa rootfs w sekcji „Droidspaces developers” są otwartoźródłowe i przejrzyste.</string>
     <string name="repo_banner_tap">Dotknij tej karty, aby pobrać je ręcznie lub sprawdzić nasze zmiany.</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Nie udało się wczytać repozytorium</string>
     <string name="repo_download">Pobierz</string>
     <string name="repo_cancel">Anuluj</string>

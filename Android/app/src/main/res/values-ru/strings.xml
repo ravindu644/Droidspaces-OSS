@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App Info -->
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <!-- Welcome Screen -->
     <string name="welcome_headline">Настоящий Linux на вашем телефоне</string>
     <string name="welcome_body">Droidspaces запускает полноценные дистрибутивы в контейнерах на собственном ядре вашего устройства. Без эмулятора и виртуальной машины.</string>
@@ -16,7 +16,7 @@
     <string name="feat_unkillable_title">Неубиваемый по замыслу</string>
     <string name="feat_unkillable_desc">Поддерживает нативную интеграцию с init.rc и двухуровневые демоны в пространстве пользователя. Убить невозможно.</string>
     <string name="feat_real_init_title">Настоящие системы init</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit или SysVinit работает как PID\u00A01. Настоящее управление службами, а не имитация среды.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit или SysVinit работает как PID 1. Настоящее управление службами, а не имитация среды.</string>
     <string name="feat_isolation_title">Полная изоляция</string>
     <string name="feat_isolation_desc">У каждого контейнера своё дерево PID, таблица монтирования, имя хоста, IPC и иерархия cgroup.</string>
     <string name="feat_hardware_title">Полный доступ к оборудованию и GPU</string>
@@ -757,7 +757,7 @@
     <string name="resize_dialog_message">Изменение размера sparse image для \"%1$s\". Увеличивать размер безопаснее, чем уменьшать. Пожалуйста, сделайте резервную копию данных.</string>
     <string name="help_card_title">Впервые в Droidspaces?</string>
     <string name="help_card_summary">Настройте свой первый контейнер Linux</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Привилегированный режим</string>
     <string name="privileged_nomask_desc">Отключить защитные маски, чтобы разрешить запись в /proc и /sys. Примечание: /sys остаётся доступным только для чтения, если не включён также доступ к оборудованию.</string>
     <string name="privileged_nocaps_desc">Не сбрасывать никакие capabilities Linux (полные права root).</string>
@@ -781,7 +781,7 @@
     <string name="repo_refresh">Обновить</string>
     <string name="repo_banner_title">Tar-архивы rootfs в разделе \"Droidspaces developers\" имеют открытый исходный код и прозрачны.</string>
     <string name="repo_banner_tap">Нажмите на эту карточку, чтобы скачать их вручную или изучить наши изменения.</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Не удалось загрузить репозиторий</string>
     <string name="repo_download">Скачать</string>
     <string name="repo_cancel">Отмена</string>

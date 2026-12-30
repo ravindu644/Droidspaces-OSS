@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Droidspaces</string>
+    <string name="app_name" translatable="false">Droidspaces</string>
     <string name="get_started">Začít</string>
     <string name="feat_containers_title">Skutečné linuxové kontejnery</string>
     <string name="feat_containers_desc">Stejná technologie jmenných prostorů jádra jako u LXC, Podmanu a Dockeru. Bez emulace a bez chrootu.</string>
@@ -9,7 +9,7 @@
     <string name="feat_unkillable_title">Neukončitelné už z principu</string>
     <string name="feat_unkillable_desc">Podporuje nativní integraci s init.rc a dvouvrstvé démony v uživatelském prostoru. Nelze jej vůbec ukončit.</string>
     <string name="feat_real_init_title">Skutečné inicializační systémy</string>
-    <string name="feat_real_init_desc">systemd, OpenRC, runit nebo SysVinit běží jako PID\u00A01. Skutečná správa služeb, ne simulované prostředí.</string>
+    <string name="feat_real_init_desc">systemd, OpenRC, runit nebo SysVinit běží jako PID 1. Skutečná správa služeb, ne simulované prostředí.</string>
     <string name="feat_isolation_title">Úplná izolace</string>
     <string name="feat_isolation_desc">Soukromý strom PID, tabulka připojení, název hostitele, IPC a hierarchie cgroup pro každý kontejner.</string>
     <string name="feat_hardware_title">Plný přístup k hardwaru/GPU</string>
@@ -117,7 +117,7 @@
     <string name="about_droidspaces">O aplikaci Droidspaces</string>
     <string name="about_description">Odlehčené běhové prostředí kontejnerů ve stylu LXC pro Android a Linux. Spouštějte kompletní linuxové distribuce nativně s nulovou ztrátou výkonu</string>
     <string name="developers">Vývojáři</string>
-    <string name="developer_ravindu644">ravindu644</string>
+    <string name="developer_ravindu644" translatable="false">ravindu644</string>
     <string name="developer_ravindu644_role">Správce projektu</string>
     <string name="telegram_channel">Kanál na Telegramu</string>
     <string name="contributors">Přispěvatelé</string>
@@ -292,7 +292,7 @@
     <string name="custom_init_warning_text">S nesprávným binárním souborem init se kontejner nespustí.</string>
     <string name="container_setup">Nastavení kontejneru</string>
     <string name="container_name_label">Název kontejneru *</string>
-    <string name="container_name_placeholder">muj-kontejner</string>
+    <string name="container_name_placeholder" translatable="false">muj-kontejner</string>
     <string name="hostname_placeholder">Pro výchozí hodnotu ponechte prázdné</string>
     <string name="hostname_hint">Ponecháte-li pole prázdné, jako název hostitele se použije název kontejneru</string>
     <string name="container_name_exists">Kontejner s tímto názvem již existuje</string>
@@ -498,7 +498,7 @@
     <string name="resize_dialog_message">Mění se velikost řídkého obrazu kontejneru „%1$s“. Zvětšení je bezpečnější než zmenšení. Zálohujte si data.</string>
     <string name="help_card_title">Začínáte s Droidspaces?</string>
     <string name="help_card_summary">Nastavte si svůj první linuxový kontejner</string>
-    <string name="help_card_url">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
+    <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
     <string name="privileged_mode">Privilegovaný režim</string>
     <string name="privileged_nomask_desc">Vypne ochranné maskování a povolí zápis do /proc a /sys. Poznámka: /sys zůstane jen pro čtení, pokud není zapnutý také přístup k hardwaru.</string>
     <string name="privileged_nocaps_desc">Neodebírá žádné schopnosti (capabilities) Linuxu (plný přístup roota).</string>
@@ -516,7 +516,7 @@
     <string name="repo_refresh">Obnovit</string>
     <string name="repo_banner_title">Archivy tar rootfs v části „Droidspaces developers“ jsou open source a jejich obsah je transparentní.</string>
     <string name="repo_banner_tap">Klepnutím na tuto kartu můžete naše změny ručně stáhnout nebo prozkoumat.</string>
-    <string name="repo_banner_url">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
+    <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>
     <string name="repo_failed_to_load">Repozitář se nepodařilo načíst</string>
     <string name="repo_download">Stáhnout</string>
     <string name="repo_cancel">Zrušit</string>
