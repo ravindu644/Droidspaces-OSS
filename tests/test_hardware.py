@@ -87,3 +87,20 @@ class DeviceNodes(DsTest):
         for node in ("null", "zero", "full", "random", "urandom", "tty", "console", "ptmx", "net/tun"):
             self.assertEqual(c.sh(f"[ -c /dev/{node} ] && echo c"), "c", node)
         self.assertEqual(c.sh("ls /dev/pts >/dev/null && echo pts"), "pts")
+
+    def test_dev_shm_is_mounted_for_everyone(self):
+        # The base is not systemd, so nothing in it mounts this: labwc on Alpine died without it.
+        for tag, flags in (("shm", ()), ("shm-hw", ("-H",))):
+            with self.subTest(flags=flags):
+                c = self.container(tag, *flags)
+                self.assertEqual(c.fstype("/dev/shm"), "tmpfs")
+                self.assertEqual(c.sh("stat -c %a /dev/shm"), "1777")
+                self.assertEqual(c.sh("echo x > /dev/shm/mine && cat /dev/shm/mine", user="tester"), "x")
+
+    def test_a_bind_onto_dev_shm_wins(self):
+        c = self.container("shm-bind", start=False)
+        source = c.work / "shared"
+        source.mkdir()
+        (source / "mark").write_text("mine")
+        c.start(f"--bind-mount={source}:/dev/shm")
+        self.assertEqual(c.sh("cat /dev/shm/mark"), "mine")

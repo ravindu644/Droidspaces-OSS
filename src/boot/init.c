@@ -547,6 +547,18 @@ int internal_boot(struct ds_config *cfg) {
   if (domount("tmpfs", "tmp", "tmpfs", MS_NOSUID | MS_NODEV, "mode=1777") < 0)
     ds_warn("Failed to mount tmpfs at /tmp: %s", strerror(errno));
 
+  /* 14. Setup /dev/shm: systemd mounts it by itself and skips one that is
+   * there, but on Alpine nothing does, and shm_open() fails. Before the custom
+   * binds, so a bind onto it wins. With --hw-access /dev is the shared
+   * devtmpfs, and a container may have left a symlink in it. */
+  struct stat shm;
+  mkdir("dev/shm", 0755);
+  if (lstat("dev/shm", &shm) < 0 || !S_ISDIR(shm.st_mode))
+    ds_warn("/dev/shm is not a directory, not mounting it");
+  else if (domount("tmpfs", "dev/shm", "tmpfs", MS_NOSUID | MS_NODEV,
+                   "mode=1777") < 0)
+    ds_warn("Failed to mount tmpfs at /dev/shm: %s", strerror(errno));
+
   /* 15. Android-specific storage */
   if (cfg->android_storage) {
     android_setup_storage(".");
