@@ -1216,6 +1216,8 @@ one group of rows. A row is the unit name in `MonoMedium`, its description, stop
 included, and a three-dots menu that holds every action. A swipe on the list moves to the next
 filter.
 
+- **It opens with the list its container's page has read,** or waits for the one that page has begun,
+  so the count and the list never load twice. The refresh button reads anew.
 - **No status colour, no pill, no red.** Under Running, all of them run. Where a filter mixes states
   (Enabled, Static, All) the row opens with the word: "Stopped, OpenSSH server".
 - **Enabled counts every enabled service,** the running ones too.

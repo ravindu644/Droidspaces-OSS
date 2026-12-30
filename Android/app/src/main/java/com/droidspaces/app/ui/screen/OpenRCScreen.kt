@@ -37,7 +37,8 @@ fun OpenRCScreen(
         titleRes = R.string.openrc_services,
         onNavigateBack = onNavigateBack,
         isAvailable = { cn -> ContainerOpenRCManager.isAvailable(cn) },
-        fetchRows = { cn -> ContainerOpenRCManager.getAllServices(cn).map { it.toRow(cn) } },
+        fetchServices = { cn -> ContainerOpenRCManager.getAllServices(cn) },
+        toRow = { it.toRow(containerName) },
         filters = filters,
         defaultFilterId = "RUNNING",
     )

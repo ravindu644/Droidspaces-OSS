@@ -41,25 +41,25 @@ class ContainerOSInfoManagerTest {
     @Test
     fun aNewVisitKeepsAReadingAsOldUntilTheNextOne() {
         manager.keep(mapOf("g" to run(10)), System.nanoTime())
-        ContainerUsersManager.services["g"] = ContainerUsersManager.Services(7)
+        ContainerUsersManager.services["g"] = ContainerUsersManager.Services(emptyList())
         assertEquals(false, manager.live["g"]?.isOld)
         manager.startVisit()
         assertEquals(run(10).copy(isOld = true), manager.live["g"])
-        assertEquals(ContainerUsersManager.Services(7, isOld = true), ContainerUsersManager.services["g"])
+        assertEquals(ContainerUsersManager.Services(emptyList(), isOld = true), ContainerUsersManager.services["g"])
         // The same run says nothing about the values in it
         manager.endRuns(mapOf("g" to 10))
         assertEquals(true, manager.live["g"]?.isOld)
         manager.keep(mapOf("g" to run(10)), System.nanoTime())
         assertEquals(run(10), manager.live["g"])
         // A reading does not count the services
-        assertEquals(ContainerUsersManager.Services(7, isOld = true), ContainerUsersManager.services["g"])
+        assertEquals(ContainerUsersManager.Services(emptyList(), isOld = true), ContainerUsersManager.services["g"])
     }
 
     @Test
     fun whatEndedWhileAwayGoes() {
         for ((name, pid) in listOf("restarted" to 20, "stopped" to null)) {
             manager.keep(mapOf(name to run(10)), System.nanoTime())
-            ContainerUsersManager.services[name] = ContainerUsersManager.Services(7)
+            ContainerUsersManager.services[name] = ContainerUsersManager.Services(emptyList())
             manager.startVisit()
             manager.endRuns(mapOf(name to pid))
             assertNull(manager.live[name])
@@ -86,7 +86,7 @@ class ContainerOSInfoManagerTest {
     @Test
     fun aReadingOfAnotherRunEndsTheCountOfServices() {
         manager.keep(mapOf("h" to run(10)), System.nanoTime())
-        ContainerUsersManager.services["h"] = ContainerUsersManager.Services(7)
+        ContainerUsersManager.services["h"] = ContainerUsersManager.Services(emptyList())
         manager.startVisit()
         manager.keep(mapOf("h" to run(20)), System.nanoTime())
         assertEquals(run(20), manager.live["h"])
@@ -99,9 +99,9 @@ class ContainerOSInfoManagerTest {
         manager.startVisit()
         manager.gaveNoAnswer(System.nanoTime())
         assertNull(manager.live["k"])
-        ContainerUsersManager.services["k"] = ContainerUsersManager.Services(7)
+        ContainerUsersManager.services["k"] = ContainerUsersManager.Services(emptyList())
         manager.endRuns(mapOf("k" to 10))
-        assertEquals(ContainerUsersManager.Services(7), ContainerUsersManager.services["k"])
+        assertEquals(ContainerUsersManager.Services(emptyList()), ContainerUsersManager.services["k"])
         // Without the reading, another run still ends it
         manager.keep(mapOf("k" to run(20)), System.nanoTime())
         assertNull(ContainerUsersManager.services["k"])

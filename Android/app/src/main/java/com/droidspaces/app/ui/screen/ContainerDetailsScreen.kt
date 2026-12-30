@@ -109,9 +109,8 @@ fun ContainerDetailsScreen(
                     inside = answer
                     ContainerUsersManager.save(container.name, answer, context)
                     // The last count stands until the new one is in
-                    val running = initSystemOf(answer.initSystem)?.countRunning(context, container.name)
-                    if (running == null) ContainerUsersManager.forgetServices(container.name)
-                    else ContainerUsersManager.services[container.name] = ContainerUsersManager.Services(running)
+                    if (initSystemOf(answer.initSystem)?.readServices(context, container.name) != true)
+                        ContainerUsersManager.forgetServices(container.name)
                 } else if (ContainerUsersManager.services[container.name]?.isOld == true) {
                     // Nothing is on its way to replace it
                     ContainerUsersManager.forgetServices(container.name)
@@ -307,18 +306,21 @@ enum class InitSystem(val services: Int) {
 /** Null for a container without one of them, which [ContainerUsersManager.probe] calls "none". */
 private fun initSystemOf(name: String): InitSystem? = InitSystem.entries.find { it.name.equals(name, ignoreCase = true) }
 
-/** What the services page counts under Running. Null when the container gave no answer. */
-private suspend fun InitSystem.countRunning(context: Context, containerName: String): Int? = try {
-    when (this) {
-        InitSystem.SYSTEMD -> ContainerSystemdManager.run { initialize(context); getAllServices(containerName) }
-        InitSystem.PROCD -> ContainerProcdManager.run { initialize(context); getAllServices(containerName) }
-        InitSystem.OPENRC -> ContainerOpenRCManager.run { initialize(context); getAllServices(containerName) }
-        InitSystem.RUNIT -> ContainerRunitManager.run { initialize(context); getAllServices(containerName) }
-    }.count { it.isRunning && it.isEnabled && !it.isMasked }
+/** Reads what the services row counts and the services page lists. False when the container gave no answer. */
+private suspend fun InitSystem.readServices(context: Context, containerName: String): Boolean = try {
+    ContainerUsersManager.readServices(containerName) {
+        when (this) {
+            InitSystem.SYSTEMD -> ContainerSystemdManager.run { initialize(context); getAllServices(it) }
+            InitSystem.PROCD -> ContainerProcdManager.run { initialize(context); getAllServices(it) }
+            InitSystem.OPENRC -> ContainerOpenRCManager.run { initialize(context); getAllServices(it) }
+            InitSystem.RUNIT -> ContainerRunitManager.run { initialize(context); getAllServices(it) }
+        }
+    }
+    true
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {
-    null
+    false
 }
 
 private fun percent(value: Double?): Float = ((value ?: 0.0) / 100).toFloat()

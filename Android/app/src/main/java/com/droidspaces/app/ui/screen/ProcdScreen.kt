@@ -40,7 +40,8 @@ fun ProcdScreen(
         titleRes = R.string.openwrt_services,
         onNavigateBack = onNavigateBack,
         isAvailable = { cn -> ContainerProcdManager.isAvailable(cn) },
-        fetchRows = { cn -> ContainerProcdManager.getAllServices(cn).map { it.toRow(cn) } },
+        fetchServices = { cn -> ContainerProcdManager.getAllServices(cn) },
+        toRow = { it.toRow(containerName) },
         filters = filters,
         defaultFilterId = "RUNNING",
     )

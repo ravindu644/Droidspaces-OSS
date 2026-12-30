@@ -61,6 +61,7 @@ import com.droidspaces.app.util.CommandResult
 import com.droidspaces.app.util.ServiceInfo
 import com.droidspaces.app.util.ServiceStatus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
@@ -118,7 +119,8 @@ fun InitServiceScreen(
     titleRes: Int,
     onNavigateBack: () -> Unit,
     isAvailable: suspend (String) -> Boolean,
-    fetchRows: suspend (String) -> List<InitServiceRow>,
+    fetchServices: suspend (String) -> List<ServiceInfo>,
+    toRow: (ServiceInfo) -> InitServiceRow,
     filters: List<InitServiceFilterChip>,
     defaultFilterId: String,
     unitPages: UnitPages? = null,
@@ -127,14 +129,17 @@ fun InitServiceScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    viewModel.open(containerName, defaultFilterId, toRow)
     val screenState = viewModel.screenState
     var working by remember { mutableStateOf<String?>(null) }
     var failure by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
 
-    suspend fun reload() {
-        if (!viewModel.fetchServices(containerName, isAvailable, fetchRows).await())
+    suspend fun sayIfOld(fetch: Deferred<Boolean>?) {
+        if (fetch?.await() == false)
             scope.showError(snackbarHostState, context.getString(R.string.no_answer_description, containerName))
     }
+
+    suspend fun reload() = sayIfOld(viewModel.fetchRows(containerName, isAvailable, fetchServices, toRow))
 
     fun execute(service: String, action: ServiceAction, run: suspend () -> CommandResult) {
         viewModel.cancelFetch()
@@ -159,7 +164,7 @@ fun InitServiceScreen(
         }
     }
 
-    LaunchedEffect(Unit) { viewModel.loadOnce(defaultFilterId, isAvailable, fetchRows, containerName) }
+    LaunchedEffect(Unit) { sayIfOld(viewModel.loadOnce(containerName, isAvailable, fetchServices, toRow)) }
 
     Scaffold(
         topBar = {

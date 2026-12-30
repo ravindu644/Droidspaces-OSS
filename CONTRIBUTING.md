@@ -299,7 +299,7 @@ for the case where nothing here fits and you have to build something new.
 | `DraftPageScaffold(title, dirty, canSave, onSave, onClose, confirmLabel) { }` | `ui/component/ContainerConfigHost.kt` | A config page: a draft kept on back while the page's rules pass, a discard prompt when they fail. `confirmLabel` adds an explicit button instead. Built on `ConfigPageScaffold` |
 | `ContainerConfigState` | `util/ContainerConfigState.kt` | The single source of truth for editable config. Add a field here, not to a parallel state class |
 | `ContainerInfo.toConfigState()` / `.withConfig(state)` | `util/ContainerConfigState.kt` | Prefill the form from a container, or write edits back |
-| `InitServiceScreen(containerName, titleRes, isAvailable, fetchRows, filters, ...)` | `ui/screen/InitServiceScreen.kt` | Supporting a new init system. Supply the lambdas, do not write a new screen. `unitPages` is for systemd's pages about one unit |
+| `InitServiceScreen(containerName, titleRes, isAvailable, fetchServices, toRow, filters, ...)` | `ui/screen/InitServiceScreen.kt` | Supporting a new init system. Supply the lambdas, do not write a new screen. `unitPages` is for systemd's pages about one unit |
 | `InitServiceRow`, `ServiceAction`, `InitServiceFilterChip`, `StateWord`, `UnitPages` | `ui/screen/InitServiceScreen.kt` | Mapping a manager's service list into the shared screen. An action brings its own words, and a filter's count comes from the predicate that filters, so they cannot drift |
 | `NetworkModePage(...)` | `ui/component/NetworkModePage.kt` | The network mode list and each mode's settings (NAT, gateway, macvlan). Add a mode's settings here. `netModeLabel(mode)`, in the same file, is a mode's name |
 | `UpstreamPickerSheet`, `HostInterfaceSheet`, `GatewayLanSheet`, `AddPortForwardSheet` | `ui/component/NetworkSheets.kt` | Adding to the network page's lists, and a gateway's LAN |
@@ -501,7 +501,7 @@ All four init managers share the same shape. The container name is always quoted
 | `ContainerOpenRCManager` | `util/ContainerOpenRCManager.kt` | OpenRC services |
 | `ContainerProcdManager` | `util/ContainerProcdManager.kt` | procd services. The only manager that also allow-lists the action |
 | `ContainerRunitManager` | `util/ContainerRunitManager.kt` | runit services |
-| `ContainerUsersManager` | `util/ContainerUsersManager.kt` | A container's login users and its init system, from one `probe()`. The last answer is saved |
+| `ContainerUsersManager` | `util/ContainerUsersManager.kt` | A container's login users and its init system, from one `probe()`. The last answer is saved. `readServices(containerName, anew) { }` is the one way to list services: who asks while a reading is on its way gets that one |
 | `ContainerOSInfoManager` | `util/ContainerOSInfoManager.kt` | Distro name, version, icon, and live CPU, RAM, uptime and IP of every running container from one `fetchAll()`. `OSInfo.ramLabel(context)` is the one formatter for the RAM text, limit aware |
 | `ContainerDiskUsageManager` | `util/ContainerDiskUsageManager.kt` | Sparse image disk usage |
 

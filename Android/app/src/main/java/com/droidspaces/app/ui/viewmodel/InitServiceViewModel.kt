@@ -6,6 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.droidspaces.app.ui.screen.InitServiceRow
+import com.droidspaces.app.util.ContainerOSInfoManager
+import com.droidspaces.app.util.ContainerUsersManager
+import com.droidspaces.app.util.ServiceInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -34,33 +37,50 @@ class InitServiceViewModel : ViewModel() {
     var selectedFilterId by mutableStateOf("")
     var searchQuery by mutableStateOf("")
 
+    private var opened = false
     private var started = false
     private var fetchJob: Job? = null
+
+    /** Shows the list the container's page has read, once. Called in composition, so that it is there from the first frame. */
+    fun open(containerName: String, defaultFilterId: String, toRow: (ServiceInfo) -> InitServiceRow) {
+        if (opened) return
+        opened = true
+        selectedFilterId = defaultFilterId
+        ContainerUsersManager.services[containerName]?.let { screenState = InitScreenState.Ready(it.list.map(toRow)) }
+    }
 
     /**
      * First-composition fetch. Guarded by [started] rather than by the state so a
      * NotAvailable result is not silently retried every time the screen comes back.
+     *
+     * Null when there is nothing to fetch. The list that [open] has shown is read again only when it
+     * is of an earlier visit, or of a container that is still starting its services.
      */
     fun loadOnce(
-        defaultFilterId: String,
-        isAvailable: suspend (String) -> Boolean,
-        fetchRows: suspend (String) -> List<InitServiceRow>,
         containerName: String,
-    ) {
-        if (started) return
+        isAvailable: suspend (String) -> Boolean,
+        fetchServices: suspend (String) -> List<ServiceInfo>,
+        toRow: (ServiceInfo) -> InitServiceRow,
+    ): Deferred<Boolean>? {
+        if (started) return null
         started = true
-        selectedFilterId = defaultFilterId
-        fetchServices(containerName, isAvailable, fetchRows)
+        if (screenState is InitScreenState.Ready && ContainerUsersManager.services[containerName]?.isOld == false &&
+            !ContainerUsersManager.isReadingServices(containerName) && ContainerOSInfoManager.live[containerName]?.isSettling != true
+        ) return null
+        return fetchRows(containerName, isAvailable, fetchServices, toRow, anew = false)
     }
 
     /**
      * Reads the services. A list that is there stays until the new one replaces it, also when no
      * new one comes: then the answer is false, and the screen has to say that the list is old.
+     * Without [anew] a reading that the container's page has begun will do.
      */
-    fun fetchServices(
+    fun fetchRows(
         containerName: String,
         isAvailable: suspend (String) -> Boolean,
-        fetchRows: suspend (String) -> List<InitServiceRow>,
+        fetchServices: suspend (String) -> List<ServiceInfo>,
+        toRow: (ServiceInfo) -> InitServiceRow,
+        anew: Boolean = true,
     ): Deferred<Boolean> {
         fetchJob?.cancel()
         val hasList = screenState is InitScreenState.Ready
@@ -68,7 +88,8 @@ class InitServiceViewModel : ViewModel() {
         reloading = hasList
         return viewModelScope.async {
             try {
-                screenState = if (hasList || isAvailable(containerName)) InitScreenState.Ready(fetchRows(containerName))
+                val available = hasList || !anew && ContainerUsersManager.isReadingServices(containerName) || isAvailable(containerName)
+                screenState = if (available) InitScreenState.Ready(ContainerUsersManager.readServices(containerName, anew, fetchServices).map(toRow))
                 else InitScreenState.NotAvailable
                 true
             } catch (e: Exception) {

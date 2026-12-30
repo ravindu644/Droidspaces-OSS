@@ -37,7 +37,8 @@ fun RunitScreen(
         titleRes = R.string.runit_services,
         onNavigateBack = onNavigateBack,
         isAvailable = { cn -> ContainerRunitManager.isAvailable(cn) },
-        fetchRows = { cn -> ContainerRunitManager.getAllServices(cn).map { it.toRow(cn) } },
+        fetchServices = { cn -> ContainerRunitManager.getAllServices(cn) },
+        toRow = { it.toRow(containerName) },
         filters = filters,
         defaultFilterId = "RUNNING",
     )
