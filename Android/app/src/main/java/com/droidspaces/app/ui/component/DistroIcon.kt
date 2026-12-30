@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -51,7 +52,11 @@ fun DistroIcon(icon: Painter, state: DistroIconState, modifier: Modifier = Modif
             .drawBehind { drawRoundRect(fill.value, cornerRadius = CornerRadius(corner.value.toPx())) },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, tint = ColorProducer { glyph.value }, contentDescription = null, modifier = Modifier.size(24.dp))
+        // With a ColorProducer, Icon draws again only when the color changes. So a new icon needs an
+        // Icon of its own, or it stays unseen until the container changes state
+        key(icon) {
+            Icon(icon, tint = ColorProducer { glyph.value }, contentDescription = null, modifier = Modifier.size(24.dp))
+        }
         AnimatedVisibility(
             visible = ring && state == DistroIconState.Changing,
             enter = fadeIn(motion.defaultEffectsSpec()),
