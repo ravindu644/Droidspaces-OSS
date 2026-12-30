@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -10,9 +10,9 @@
 
 /* console.c */
 int ds_console_send(int sock, int master, int slave);
-int ds_console_recv(int sock, int *master, int *slave);
-int console_monitor_loop(int console_sock, pid_t monitor_pid,
-                         struct ds_config *cfg);
+int ds_console_recv(int sock, int fds[2]);
+int console_monitor_loop(int console_sock, struct ds_config *cfg, int attached);
+int ds_console_command(struct ds_config *cfg);
 
 /* proxy.c */
 /* How much to read of what a finished command left behind. It is as much as a

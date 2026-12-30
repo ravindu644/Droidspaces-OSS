@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -8,7 +8,8 @@
 /* Zygone is a separate root module whose daemon turns the phone's screen into
  * a Wayland socket. It keeps the socket, with its sound and settings pipes,
  * in one folder, and a container can reach the screen once that folder is
- * bound at /run/zygone. --zygone makes that bind. Nothing of Zygone runs from here. */
+ * bound at /run/zygone. --zygone makes that bind. Nothing of Zygone runs from
+ * here. */
 
 #include "droidspaces.h"
 

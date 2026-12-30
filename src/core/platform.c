@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -34,9 +34,9 @@ int is_android(void) {
 
 /* A 32-bit Android on a 64-bit kernel runs init as PER_LINUX32 and every
  * process inherits it, the container included, so a 64-bit rootfs sees uname
- * report armv8l and install scripts fetch 32-bit builds. Only the 64-bit
- * backend can be running on a 64-bit kernel, so it alone resets this. Call
- * while the host /system is still visible, is_android() looks there. */
+ * report armv8l and install scripts fetch 32-bit builds. The 64-bit backend can
+ * only be running on a 64-bit kernel, so it alone resets this. Call while the
+ * host /system is still visible, is_android() looks there. */
 void android_native_personality(void) {
 #if UINTPTR_MAX > 0xffffffffu
   if (!is_android())

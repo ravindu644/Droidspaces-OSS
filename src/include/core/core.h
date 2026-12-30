@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -11,6 +11,7 @@
 /* exec.c */
 int run_command_quiet(char *const argv[]);
 int run_command_log(char *const argv[]);
+int run_command_output(char *const argv[], char *out, size_t size);
 void ds_oom_protect(void);
 void ds_oom_unprotect(void);
 void ds_reset_signals(void);

@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -16,7 +16,7 @@
 #include "internal.h"
 
 /* Add an IPv4 address to an interface
- * ip_be and bcast_be are in network byte order. */
+ * ip_be is in network byte order. */
 
 int ds_nl_add_addr4(ds_nl_ctx_t *ctx, const char *ifname, uint32_t ip_be,
                     uint8_t prefix) {
@@ -91,7 +91,7 @@ int ds_nl_add_route4(ds_nl_ctx_t *ctx, uint32_t dst_be, uint8_t dst_len,
  * the old 8-bit flag, so it works on the 3.10 floor.
  *
  * The route is always link scope (no gateway): the only caller points a
- * container's /64 at its point-to-point veth. */
+ * container's /64 at its point-to-point veth, or the whole /48 at ds-br0. */
 
 int ds_nl_add_addr6(ds_nl_ctx_t *ctx, const char *ifname,
                     const struct in6_addr *ip, uint8_t prefix) {

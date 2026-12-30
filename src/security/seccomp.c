@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -35,7 +35,7 @@
  * ds_seccomp_apply_minimal()
  *
  * Blocks direct host kernel takeover vectors (module loading, kexec).
- * Applied unconditionally to all kernels and all modes.
+ * Applied to all kernels and all modes, except --privileged=noseccomp.
  */
 int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
                              int unprivileged) {
@@ -138,15 +138,12 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
         BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
   }
   /*
-   * 9. CVE-2026-31431 ("Copy Fail") - mitigation layer 2.
+   * 9. CVE-2026-31431 ("Copy Fail").
    *
    * Block socket(AF_ALG, ...) - the mandatory first step of the exploit.
    * AF_ALG == 38.  The filter must reload the syscall number after the
-   * argument-inspecting unshare/clone blocks above (those leave the acc
-   * pointing at args[0]).  Pattern mirrors the unshare handler above.
-   *
-   * Instruction budget: JEQ/socket(5) + JEQ/arg(4) = 6 insns.
-   * filter[] was sized to 74 to accommodate this.
+   * argument-inspecting clone block above (it leaves the acc pointing at
+   * args[0]).  Pattern mirrors the unshare handler above.
    */
   filter[curr++] = (struct sock_filter)BPF_STMT(
       BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
@@ -161,7 +158,7 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
   /* Reload nr for any rules that follow this block. */
   filter[curr++] = (struct sock_filter)BPF_STMT(
       BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
-  /* 9b. KernelSU magic-reboot fd-install suppression.
+  /* 10. KernelSU magic-reboot fd-install suppression.
    *
    * KSU hooks reboot() via kprobe and, when invoked with the magic pair
    * (0xDEADBEEF, 0xCAFEBABE), installs an anonymous [ksu_driver] fd -
@@ -191,16 +188,16 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
   filter[curr++] = (struct sock_filter)BPF_STMT(
       BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
   /*
-   * 10. Block host clock modification syscalls.
+   * 11. Block host clock modification syscalls.
    *
-   * CAP_SYS_TIME dropped from the bounding set is insufficient: the kernel
-   * checks the capability against the *initial* user namespace, and
-   * Droidspaces containers run as real root without a user namespace, so
-   * the check passes even after the bounding-set drop.  Seccomp is the
-   * only reliable barrier.
+   * caps.c does not drop CAP_SYS_TIME, and without --unprivileged the
+   * container's root is the host's own, so the kernel would let it set the
+   * host's clock.  Seccomp is the only barrier.
    *
-   * Blocked: settimeofday, adjtimex, clock_settime, clock_adjtime,
-   *          clock_settime64 (32-bit ARM compat, ifdef-guarded).
+   * Blocked: settimeofday, adjtimex, clock_settime, clock_adjtime, and on
+   * 32-bit builds their 64-bit twins and stime. musl has names of its own
+   * there for the old settimeofday and clock_settime (_time32 and 32), and
+   * the plain ones are not defined.
    * TZ changes (/etc/localtime, TZ env) are pure userspace and unaffected.
    */
 #ifdef __NR_settimeofday
@@ -233,9 +230,33 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
   filter[curr++] = (struct sock_filter)BPF_STMT(
       BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
 #endif
+#ifdef __NR_clock_adjtime64
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_clock_adjtime64, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_settimeofday_time32
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_settimeofday_time32, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_clock_settime32
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_clock_settime32, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_stime
+  filter[curr++] =
+      (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_stime, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
 
   /*
-   * 11. Unprivileged mode: what a user namespace does not already refuse.
+   * 12. Unprivileged mode: what a user namespace does not already refuse.
    *
    * There the kernel checks most of what is dangerous against the host's
    * capabilities, which the container's root does not have. These three

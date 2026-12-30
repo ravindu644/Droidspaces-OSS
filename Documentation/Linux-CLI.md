@@ -10,7 +10,7 @@ keywords: droidspaces, cli, linux, container, command, line, reference, flags, c
 
 This page is for running containers from a terminal or a script. For the same things through the app, read the [Android app guide](Usage-Android-App.md); for complete projects, see the [recipes](Cool-things-you-can-do.md).
 
-The `droidspaces` binary is the same on Linux and Android, and so are its commands and flags. On Android the app installs it at `/data/local/Droidspaces/bin/droidspaces`; the **Integrate Droidspaces to the system path** setting links it into `/system/bin` after a reboot, so a root shell finds it by name. Most commands need root, and the kernel needs namespaces and a few other features: `droidspaces check` lists what yours has.
+The `droidspaces` binary is the same on Linux and Android, and so are its commands and flags. On Android the app installs it at `/data/local/Droidspaces/bin/droidspaces`; the **Add to system path** setting links it into `/system/bin` after a reboot, so a root shell finds it by name. Most commands need root, and the kernel needs namespaces and a few other features: `droidspaces check` lists what yours has.
 
 ```
 droidspaces [options] <command> [args]
@@ -21,7 +21,7 @@ Options and the command can come in any order, short and long forms are intercha
 
 | Global option | Meaning |
 |---------------|---------|
-| `-n`, `--name=NAME` | The container. Can be left out of `stop`, `restart`, `enter`, `run`, `info` and `pid` when exactly one container is running. |
+| `-n`, `--name=NAME` | The container. Can be left out of `stop`, `restart`, `enter`, `console`, `run`, `info` and `pid` when exactly one container is running. |
 | `-C`, `--conf`, `--config=FILE` | Load the container's config from this file. |
 | `--json` | JSON output from `show`, `info` and `check`. |
 | `--help` | Same as `help`. |
@@ -36,6 +36,7 @@ Options and the command can come in any order, short and long forms are intercha
 | [`stop`](#stop) | Shuts one or more containers down. |
 | [`restart`](#restart) | Stops and starts a running container. |
 | [`enter`](#enter) | Opens a shell inside a running container. |
+| [`console`](#console) | Attaches your terminal to a running container's console. |
 | [`run`](#run) | Runs one command inside a running container. |
 | [`show`](#show) | Lists the running containers. |
 | [`info`](#info) | Shows a running container's settings and live state. |
@@ -50,6 +51,7 @@ Options and the command can come in any order, short and long forms are intercha
 
 - **The workspace** holds every container's config, PID file and logs: `/var/lib/Droidspaces` on Linux, `/data/local/Droidspaces` on Android.
 - **Flags are saved on `start`.** Each start writes the container's config, with the flags you gave, to `<workspace>/Containers/<name>/container.config`, so later commands need only the name. See [The config file](#the-config-file).
+- **Lists add up.** `--bind`, `--port` and `--upstream` add their entries to the ones already saved, and a `--port` that overlaps a saved one is skipped with a warning. To take entries out, give the flag an empty value first, which clears that list: `--upstream= --upstream=wlan0` leaves `wlan0` alone, and `--port=` by itself removes every forward. The config file follows the same rule: a key with nothing after the `=` clears the list.
 - **The daemon.** When `droidspaces daemon` is running, every command except `check`, `help`, `version` and `mode` is handed to it. The daemon accepts root and members of the `droidspaces` group, so those users need no `sudo`. With no daemon, the binary does the work itself and needs root. `mode` tells you which case you are in.
 - **A running container answers for itself.** Commands read a running container's config from its monitor process, the config it booted with, so edits to `container.config` apply on the next start or restart.
 
@@ -62,7 +64,7 @@ droidspaces --name=NAME [flags] start                       # later starts, from
 droidspaces --config=FILE [flags] start                     # from a config file
 ```
 
-Takes every flag in [Flags](#flags) and saves the ones that configure the container. A first start needs a name and a rootfs; after that the saved config supplies the rootfs. `start` takes one name only. It returns once the container's init is running, unless you pass `--foreground` from a terminal.
+Takes every flag in [Flags](#flags) and saves the ones that configure the container. A first start needs a name and a rootfs; after that the saved config supplies the rootfs. `start` takes one name only. It returns once the container's init is running, unless you pass `--foreground` from a terminal. To watch a container that runs in the background, use [`console`](#console).
 
 ## stop
 
@@ -92,6 +94,20 @@ droidspaces --name=NAME enter USER     # a login shell as USER
 ```
 
 Logs in with the container's own `su -l USER`. Without `su`, it starts the user's shell from `/etc/passwd`, then the first of `/bin/bash`, `/bin/ash` and `/bin/sh` that exists. Through the daemon, `enter` needs a terminal.
+
+## console
+
+```
+droidspaces --name=NAME console    # attach, Ctrl+Alt+Q detaches
+```
+
+The console is the terminal the container's init prints its boot and shutdown messages on, and where its login prompt is, if it runs one there. `console` first shows the last 16 KB of what this run printed, then what comes, and passes on what you type. A full-screen program left running there draws itself again. It needs a terminal.
+
+**Ctrl+Alt+Q** detaches, and so does closing the terminal. The container keeps running, and you can attach again as often as you like. A login you leave open on the console is still open for the next one to attach. The console stays attached through a `reboot` inside the container, and ends when the container stops.
+
+Up to eight terminals can be attached at once, a `start --foreground` included. They show the same console, whatever is typed in any of them included. The last one to attach or resize sets its size, and when it leaves the console goes back to the size of one that stays. A terminal that takes no output for a second while the console prints is detached, so it cannot hold the container up.
+
+A container started by a version without this command needs one restart first.
 
 ## run
 
@@ -139,7 +155,7 @@ droidspaces --name=NAME pid    # the PID of the container's init as the host see
 droidspaces scan
 ```
 
-Finds running containers whose host-side config or PID file was lost and registers them again, from what each container's monitor process holds: the config it booted with and its init PID. Nothing is read from inside a container. It also removes stale PID files, unmounts image rootfs mounts under `/mnt/Droidspaces` that no container uses any more, and warns about a container init with no monitor, with the `kill -KILL` command to stop it. Commands run a scan on their own when they cannot find a container by name.
+Finds running containers whose host-side config or PID file was lost and registers them again, from what each container's monitor process holds: the config it booted with and its init PID. Nothing is read from inside a container. It also removes stale PID files, unmounts image rootfs mounts under `/mnt/Droidspaces` that no container uses any more, and warns about a container init with no monitor, with the `kill -KILL` command to stop it. A command given no name runs a scan on its own when it finds no container running.
 
 ## check
 
@@ -257,7 +273,7 @@ Each flag that configures the container is saved in its config file on `start`, 
 
 ## The config file
 
-A plain `key=value` file, one key per line, with the keys from the tables above. Droidspaces reads one: the file named by `--config`; otherwise, when `--rootfs` or `--rootfs-img` is given, `container.config` in the directory that holds the rootfs; otherwise `<workspace>/Containers/<name>/container.config`. `start` saves to the file it used and always to the workspace copy.
+A plain `key=value` file, one key per line, with the keys from the tables above and a `uuid` that the first start adds. Droidspaces reads one: the file named by `--config`; otherwise, when `--rootfs` or `--rootfs-img` is given, `container.config` in the directory that holds the rootfs; otherwise `<workspace>/Containers/<name>/container.config`. `start` saves to the file it used and always to the workspace copy.
 
 ```ini
 name=web
@@ -303,7 +319,7 @@ Keys that do not apply are left out, and the limits are read from the container'
 {"root":0,"kernel_version":1,"pid_ns":0,"mnt_ns":0, ... ,"user_ns":1,"version":"7.2.0","requirements_met":0}
 ```
 
-One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed. On Android there are two more, which are not kernel probes: `zygone` is `1` with the Zygone module installed, and `zygone_daemon` is `1` while its daemon serves the screen.
+One key per probe: `root`, `kernel_version`, `pid_ns`, `mnt_ns`, `uts_ns`, `ipc_ns`, `pivot_root`, `procfs`, `sysfs`, `seccomp` are required; `epoll`, `signalfd`, `pty`, `devpts`, `loop`, `ext4`, `cgroup2`, `cgroup_ns`, `mount_api`, `idmapped_binds`, `devtmpfs` are recommended; `fuse`, `tun`, `overlayfs`, `net_ns`, `bridge`, `veth`, `macvlan`, `ipv6_nat`, `memory_limit`, `swap_limit`, `cpu_limit`, `cpu_accounting`, `pids_limit`, `cpu_pinning`, `user_ns` are optional. `requirements_met` is `1` when every required probe passed. On Android there are two more, which are not kernel probes: `zygone` is `1` with the Zygone module installed, and `zygone_daemon` is `1` while its daemon serves the screen.
 
 ## Examples
 
@@ -316,6 +332,9 @@ sudo droidspaces --name=web start
 
 # Watch the boot on the console
 sudo droidspaces --name=web --foreground start
+
+# Look at the console of a running container, Ctrl+Alt+Q leaves it
+sudo droidspaces --name=web console
 
 # A shell as a user, and a one-off command with a pipe
 sudo droidspaces --name=web enter alice
@@ -346,6 +365,7 @@ sudo droidspaces --json show
 |------|----------|
 | `<workspace>/Containers/<name>/` | the container's config and, for app-installed containers, its rootfs |
 | `<workspace>/Logs/<name>/log` | the log of each start, stop and restart |
+| `<workspace>/Logs/<name>/console` | what the container printed on its console |
 | `<workspace>/Logs/droidspacesd.log` | the daemon's log |
 | `/mnt/Droidspaces/<name>` | where an image rootfs is mounted while the container runs |
 
@@ -353,10 +373,10 @@ sudo droidspaces --json show
 
 | Code | Meaning |
 |------|---------|
-| `0` | Success. `check` always exits `0`: read `requirements_met` instead. |
-| `1` | A bad flag value such as `--net=foo`, no root, a container name that was not found, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
+| `0` | Success. `check --json` always exits `0`: read `requirements_met` instead. |
+| `1` | A bad flag value such as `--net=foo`, no root, a required feature missing in `check`, a `start` with no rootfs to boot, no name given when no container or more than one is running, `pid` printing `NONE`, a failed container in a `stop` list or a `stop --all`, a daemon that refused you. |
 | `2` | A mistyped command line: an unknown, ambiguous or incomplete option, or a missing or unknown command. The error names the closest real spelling when there is one. |
-| `255` | `start`, `stop` or `restart` failed, or `info`, `enter` or `run` found the container not running. |
+| `255` | `start`, `stop` or `restart` failed, or `info`, `enter`, `console` or `run` found the container not running. |
 
 `run` and `enter` exit with the command's or the shell's own status instead: `128` plus the signal number when it was killed, `127` when the command does not exist, `126` when it exists but cannot run. A command that exits `255` itself looks the same as a failure of Droidspaces.
 

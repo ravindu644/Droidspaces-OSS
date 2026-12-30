@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -10,8 +10,7 @@
 
 /* Daemon lifecycle helpers
  *
- * Building blocks for android/anland/anland.c.  Generic (not
- * Android-specific). */
+ * Building blocks for android/anland/anland.c. */
 
 /* A daemon pidfile is "<pid> <starttime>\n". Pids/ survives a device reboot,
  * and by then the pid can belong to any process, which a stop would SIGKILL.

@@ -1,6 +1,5 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,16 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -50,14 +48,12 @@ import com.droidspaces.app.ui.util.rememberClearFocus
  * the body is already bounded. [modifier] is for what is genuinely per-dialog,
  * a `fillMaxHeight` fraction or a `heightIn` cap. The shell handles the keyboard
  * itself, so no `imePadding()`. Never pass `wrapContentHeight()`, the shell
- * already wraps. [borderColor] outlines
- * destructive dialogs in error.
+ * already wraps.
  */
 @Composable
 fun DsDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
     scrollableContent: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -102,8 +98,10 @@ fun DsDialog(
         ) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = gutter, vertical = gutter)
+                    // Material's widest dialog, or in landscape a line of text runs across the whole phone
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
                     .heightIn(max = screenHeight - gutter * 2)
                     .then(modifier)
                     // A dialog is its own window, so the ClearFocusOnClickOutside that wraps the
@@ -111,10 +109,8 @@ fun DsDialog(
                     // detector rather than clickable keeps TalkBack from announcing the dialog as
                     // a button.
                     .pointerInput(Unit) { detectTapGestures { clearFocus() } },
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, borderColor),
-                tonalElevation = 0.dp
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(
                     modifier = Modifier.padding(inner),

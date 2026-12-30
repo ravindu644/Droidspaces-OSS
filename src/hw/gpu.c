@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - Hardware Access Module
+ * Droidspaces v8 - Hardware Access Module
  *
  * This module manages GPU acceleration and hardware device nodes.
  *
@@ -184,8 +184,8 @@ static void mirror_gpu_node(const char *host_path, const char *dev_path,
     return;
   }
 
-  /* Unified GPU group so UID 1000 can open the node regardless of the GID the
-   * host assigned to it. */
+  /* Unified GPU group so its members can open the node regardless of the GID
+   * the host assigned to it. */
   if (chown(tgt, 0, DS_GPU_UNIFIED_GID) < 0)
     ds_warn("[GPU] chown %s: %s", tgt, strerror(errno));
   chmod(tgt, 0660);

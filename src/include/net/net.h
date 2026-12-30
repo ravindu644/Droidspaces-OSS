@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,7 +21,7 @@ typedef struct ds_nl_ctx ds_nl_ctx_t;
 /* Handshake payload: Monitor → init via net_done_pipe */
 struct ds_net_handshake {
   char peer_name[16]; /* e.g. "ds-p12345"        */
-  char ip_str[32];    /* e.g. "172.28.4.47/16"  */
+  char ip_str[32];    /* e.g. "172.28.4.47"     */
 };
 
 /* NAT networking constants */
@@ -30,6 +30,8 @@ struct ds_net_handshake {
 #define DS_NAT_BRIDGE "ds-br0"
 #define DS_NAT_GW_IP "172.28.0.1"
 #define DS_NAT_PREFIX 16
+/* ds_host_lock() for the NAT addresses and rules that containers share */
+#define DS_NAT_LOCK "nat"
 
 /* NAT66. One ULA /48 for everything we masquerade. RFC 4193 wants the global
  * ID random; ours is fixed (64:73:70 is "dsp") for the same reason the IPv4
@@ -91,11 +93,31 @@ struct ds_net_handshake {
  * (RouteController::ROUTE_TABLE_LOCAL_NETWORK, constant since Android 5.x). */
 #define DS_ANDROID_TABLE_LOCAL_NETWORK 97
 
+/* --upstream. A pinned container has rules of its own, see ds_net_pin() in
+ * route/policy.c, in front of the shared ones above. A rule added without a
+ * priority, which is how wg-quick adds its own, lands in front of whatever
+ * is first, so the priority is only where they start out: they are moved
+ * ahead of any rule that would catch the container before them, see
+ * ds_nl_sync_pin_rules().
+ *
+ * The rules point at a table of the container's own, which holds the routes
+ * of its uplink and nothing else: the base ("ds") plus the last two octets of
+ * its address, so stop and the next start find it without any saved state. */
+#define DS_RULE_PRIO_PIN 6080
+#define DS_PIN_TABLE_BASE 0x64730000
+#define DS_RULE_UNREACHABLE (-1)
+
+struct ds_pin_rule {
+  const void *dst; /* in_addr or in6_addr, NULL for any */
+  uint8_t dst_len;
+  int table; /* or DS_RULE_UNREACHABLE */
+};
+
 /* cleanup.c */
 void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid);
 
 /* dhcp/server.c */
-/* Start a single-lease DHCP server on veth_host (detached monitor thread).
+/* Start a single-lease DHCP server on veth_host (joinable monitor thread).
  * Offers offer_ip_be to any DHCP client that broadcasts on the interface.
  * gw_ip_be becomes the router/server-id option (typically DS_NAT_GW_IP).
  * Isolation is enforced by AF_PACKET bind to veth_host's ifindex; no MAC
@@ -147,7 +169,8 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg);
 /* ipt/rules.c */
 /* family is AF_INET or AF_INET6. Each call tries the raw ip_tables /
  * ip6_tables socket first and falls back to the iptables / ip6tables binary
- * for whatever the kernel rejects. */
+ * for whatever the kernel rejects, except ds_ipt_host_rules_present(), which
+ * never runs the binary. */
 int ds_ipt_ensure_masquerade(int family, const char *src_cidr);
 int ds_ipt_host_rules_present(int family, const char *iface,
                               const char *src_cidr, int expect_dnat);
@@ -222,6 +245,13 @@ int ds_nl_count_ifaces_with_prefix(ds_nl_ctx_t *ctx, const char *prefix);
 int ds_nl_count_bridge_members_with_prefix(ds_nl_ctx_t *ctx, const char *bridge,
                                            const char *prefix);
 int ds_nl_list_ifaces(ds_nl_ctx_t *ctx, char names[][IFNAMSIZ], int max);
+
+/* nl/pin.c */
+int ds_nl_sync_pin_rules(ds_nl_ctx_t *ctx, int family, const void *src,
+                         uint8_t src_len, const struct ds_pin_rule *want,
+                         int count, int install);
+int ds_nl_sync_pin_table(ds_nl_ctx_t *ctx, int family, int table,
+                         const char *ifname, int from);
 
 /* nl/probe.c */
 /* 1 if the kernel can create a macvlan, cached per boot */

@@ -42,6 +42,7 @@ fun rememberThemeState(): ThemeState {
     var themePalette by remember {
         mutableStateOf(ThemePalette.fromName(prefsManager.themePalette))
     }
+    var useSystemFont by remember { mutableStateOf(prefsManager.useSystemFont) }
 
     // Register SharedPreferences listener to detect changes
     DisposableEffect(prefsManager) {
@@ -62,6 +63,7 @@ fun rememberThemeState(): ThemeState {
                 "theme_palette" -> {
                     themePalette = ThemePalette.fromName(prefsManager.themePalette)
                 }
+                "use_system_font" -> useSystemFont = prefsManager.useSystemFont
             }
         }
 
@@ -78,13 +80,14 @@ fun rememberThemeState(): ThemeState {
     val effectiveDarkTheme = if (followSystemTheme) systemDark else darkTheme
 
     // Return state that triggers recomposition when any theme preference changes
-    return remember(followSystemTheme, darkTheme, amoledMode, useDynamicColor, systemDark, themePalette) {
+    return remember(followSystemTheme, darkTheme, amoledMode, useDynamicColor, systemDark, themePalette, useSystemFont) {
         ThemeState(
             followSystemTheme = followSystemTheme,
             darkTheme = effectiveDarkTheme,
             amoledMode = amoledMode,
             useDynamicColor = useDynamicColor,
-            themePalette = themePalette
+            themePalette = themePalette,
+            useSystemFont = useSystemFont
         )
     }
 }
@@ -94,5 +97,6 @@ data class ThemeState(
     val darkTheme: Boolean,
     val amoledMode: Boolean,
     val useDynamicColor: Boolean,
-    val themePalette: ThemePalette
+    val themePalette: ThemePalette,
+    val useSystemFont: Boolean
 )

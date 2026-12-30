@@ -1,231 +1,126 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.DesktopWindows
+import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.service.TerminalSessionService
-import com.droidspaces.app.util.AnimationUtils
-import com.droidspaces.app.util.ContainerInfo
+import com.droidspaces.app.ui.util.AnimatedListEntry
+import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.util.ContainerOSInfoManager
 import com.droidspaces.app.util.IconUtils
 
 /**
- * Container card for the Panel tab. Shows container name, OS info, resource usage, and quick actions.
- * Receives fully-populated OSInfo from SystemStatsViewModel (single polling source).
+ * A running container on the Panel: its address, what it uses, and the ways into it. [live] is its
+ * latest reading, and null with [waiting] until the first one of this run is in.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RunningContainerCard(
-    container: ContainerInfo,
-    onEnter: () -> Unit = {},
-    onTerminalClick: () -> Unit = {},
-    anlandEnabled: Boolean = false,
-    onLaunchAnland: () -> Unit = {},
-    osInfo: ContainerOSInfoManager.OSInfo? = null,
+    name: String,
+    live: ContainerOSInfoManager.OSInfo?,
+    waiting: Boolean,
+    onOpen: (String) -> Unit,
+    onTerminal: (String) -> Unit,
+    onAnland: (name: String, socket: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val old = live?.isOld == true
+    // Only what a new run does not change, for the icon
+    val known = remember(name) { ContainerOSInfoManager.getCachedOSInfo(name, context) }
+    val sessions by remember(name) {
+        derivedStateOf { TerminalSessionService.globalSessionList.values.count { it.containerName == name } }
+    }
 
-    val cardShape = RoundedCornerShape(20.dp)
-
-    Surface(
-        onClick = onEnter,
-        modifier = modifier.fillMaxWidth().clip(cardShape),
-        shape = cardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(animationSpec = AnimationUtils.mediumSpec())
-                .padding(CardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    SettingsGroup(modifier) {
+        GroupRow(
+            title = name,
+            modifier = Modifier.groupRow().clickable(role = Role.Button) { onOpen(name) },
+            leading = { DistroIcon(IconUtils.getDistroIcon(live?.prettyName ?: known?.prettyName ?: known?.name ?: name), DistroIconState.Running) },
+            // One reading fills the whole card, so its loading indicator stands here and nowhere else
+            supporting = live?.runningFor(context) ?: stringResource(if (waiting) R.string.checking else R.string.running),
+            live = !waiting,
+            old = old
         ) {
-            // Top row: icon, name, terminal pill
-            Row(
-                modifier = Modifier.fillMaxWidth().height(CardHeaderHeight),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = IconUtils.getDistroIcon(osInfo?.prettyName ?: container.name),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = container.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // Anland pill beside the terminal one, only once the heartbeat has
-                // reported the broker's socket, so a tap always has somewhere to go.
-                if (anlandEnabled) {
-                    Surface(
-                        onClick = onLaunchAnland,
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.height(30.dp).clip(RoundedCornerShape(12.dp)),
-                        tonalElevation = 0.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DesktopWindows,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = context.getString(R.string.anland_option),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                }
-
-                val sessionCount by remember(container.name) {
-                    derivedStateOf {
-                        TerminalSessionService.globalSessionList.values.count {
-                            it.containerName == container.name
-                        }
-                    }
-                }
-                Surface(
-                    onClick = onTerminalClick,
-                    shape = RoundedCornerShape(12.dp), // Sharper, refined radius
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.height(30.dp).clip(RoundedCornerShape(12.dp)),
-                    tonalElevation = 0.dp
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp), // Tighter padding
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = if (sessionCount > 0) Icons.Default.Terminal else Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp) // Slightly smaller icon
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = if (sessionCount > 0) context.getString(R.string.restore) else context.getString(R.string.terminal),
-                            style = MaterialTheme.typography.labelMedium, // More compact typography
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-
-            // OS info rows
-            osInfo?.prettyName?.let { distro ->
-                Text(
-                    text = distro,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Box(
+            Modifier.groupRow().fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = rowInset(), vertical = 12.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            FactLine(
+                stringResource(R.string.ip_address),
+                live?.ipAddress ?: stringResource(if (waiting || live?.isSettling == true) R.string.checking else R.string.unknown),
+                mono = live?.ipAddress != null,
+                live = !waiting && (live?.ipAddress != null || live?.isSettling != true),
+                // All but the address has been read
+                sign = !waiting,
+                old = old
+            )
+        }
+        Usage(live, waiting)
+        // Only once the broker's socket is there, so a tap always has somewhere to go
+        rememberAnimatedEntries(listOfNotNull(live?.anlandSocket)) { it }.forEach { entry ->
+            AnimatedListEntry(entry) {
+                NavRow(
+                    title = stringResource(R.string.anland_desktop),
+                    onClick = { onAnland(name, entry.item) },
+                    icon = Icons.Outlined.DesktopWindows,
+                    tinted = false,
+                    external = true
                 )
             }
-            Text(
-                text = context.getString(R.string.uptime_label, context.getString(R.string.uptime), osInfo?.uptime ?: ""),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-            Text(
-                text = context.getString(R.string.ip_address_label, context.getString(R.string.ip_address), osInfo?.ipAddress ?: ""),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
+        }
+        NavRow(
+            title = stringResource(R.string.terminal),
+            onClick = { onTerminal(name) },
+            icon = Icons.Outlined.Terminal,
+            tinted = false,
+            value = if (sessions > 0) pluralStringResource(R.plurals.notification_sessions_running, sessions, sessions) else null
+        )
+    }
+}
 
+@Composable
+private fun Usage(live: ContainerOSInfoManager.OSInfo?, waiting: Boolean) {
+    val context = LocalContext.current
+    val old = live?.isOld == true
+    val unread = stringResource(if (waiting) R.string.checking else R.string.unknown)
+    val cpuText = live?.cpuLabel() ?: unread
+    val memoryText = live?.ramLabel(context) ?: unread
+    val cpuPart = ((live?.cpuUsage ?: 0.0) / 100).toFloat()
+    val memoryPart = ((live?.ramPercent ?: 0.0) / 100).toFloat()
 
-            // Resource usage row, only shown when we have real data. Null is the
-            // only "no data" signal: a container idling under 1 MB reads in KB and
-            // still deserves its chip.
-            val ramUsedKb = osInfo?.ramUsedKb
-            val cpuPercent = osInfo?.cpuUsage ?: -1.0
-            if (ramUsedKb != null || cpuPercent >= 0.0) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                ) {
-                    // FlowRow, not Row: on a narrow display (watch, small phone, or a
-                    // locale with longer labels) CPU and RAM do not fit side by side.
-                    // A Row would hand RAM whatever sliver is left and shred its text;
-                    // this drops it onto a second line instead.
-                    FlowRow(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (cpuPercent >= 0.0) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Speed,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "${context.getString(R.string.cpu)} ${context.getString(R.string.cpu_percent_label, cpuPercent)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                        if (ramUsedKb != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Memory,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
-                                Text(
-                                    text = "${context.getString(R.string.ram)} ${osInfo.ramLabel(context)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                        }
-                    }
-                }
+    GroupBlock {
+        if (isCompactWidth()) {
+            UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, live = !waiting, old = old)
+            UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, live = !waiting, old = old)
+        } else {
+            // From the bottom, so the bars stay on one line when a value takes two
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
+                UsageMeter(stringResource(R.string.cpu_label), cpuText, cpuPart, Modifier.weight(1f), stacked = true, live = !waiting, old = old)
+                UsageMeter(stringResource(R.string.property_memory), memoryText, memoryPart, Modifier.weight(1f), stacked = true, live = !waiting, old = old)
             }
         }
     }

@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -10,9 +10,10 @@
  * Everything is read from the host side. Kernel 3.10 compatible.
  *
  *   uptime  field 22 (starttime) of /proc/<init_pid>/stat subtracted from
- *           /proc/uptime.
- *   memory  any process whose ns/pid link matches the container init's
- *           namespace belongs to it. Sum VmRSS.
+ *           CLOCK_BOOTTIME.
+ *   memory  the memory cgroup's usage without file cache. Without such a
+ *           cgroup, sum VmRSS: any process whose ns/pid link matches the
+ *           container init's namespace belongs to it.
  *   cpu     same walk, sum utime+stime jiffies, two samples 250 ms apart,
  *           divided by the host CPU delta. Per-mille avoids integer floor
  *           on sub-1% values.
@@ -235,8 +236,8 @@ long ds_collect_status(struct ds_status *st, int n) {
   long long host1 = host_cpu_ticks();
 
   /* 250ms measurement window - short enough for a responsive UI,
-   * long enough for a meaningful CPU delta (1 jiffie = 10ms at HZ=100,
-   * so 250ms gives 25-jiffie resolution = ~0.4% minimum granularity). */
+   * long enough for a meaningful CPU delta (1 jiffie = 10ms at HZ=100, so
+   * 250ms is 25 jiffies per core: steps of 4% of a core, 0.5% of 8 cores). */
   struct timespec ts = {0, 250000000L};
   nanosleep(&ts, NULL);
 

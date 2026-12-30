@@ -1,21 +1,11 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,9 +27,6 @@ fun <T> DsDropdown(
     // at once. The open menu shows the selection it opened with, the field shows the new one.
     var menuSelected by remember { mutableStateOf(selected) }
 
-    val fieldShape = RoundedCornerShape(16.dp)
-    val fieldColors = DsTextFieldDefaults.colors()
-
     ExposedDropdownMenuBox(
         expanded = expanded && enabled,
         onExpandedChange = {
@@ -59,8 +46,7 @@ fun <T> DsDropdown(
             supportingText = supportingText?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             leadingIcon = leadingIcon?.let { icon -> { Icon(icon, contentDescription = null) } },
-            shape = fieldShape,
-            colors = fieldColors,
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 // The text field takes focus from a tap only after the double-tap timeout, so a
@@ -69,30 +55,16 @@ fun <T> DsDropdown(
                 .focusProperties { canFocus = expanded }
                 .fillMaxWidth()
         )
-        DsMenuTheme {
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                modifier = Modifier.dsMenuBorder()
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(displayName(option), fontWeight = FontWeight.Medium) },
-                        onClick = {
-                            onSelect(option)
-                            expanded = false
-                        },
-                        leadingIcon = if (option == menuSelected) {
-                            {
-                                Icon(
-                                    Icons.Default.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        } else null
-                    )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+        ) {
+            options.forEach { option ->
+                PickMenuItem(displayName(option), option == menuSelected, MaterialTheme.typography.bodyLarge) {
+                    onSelect(option)
+                    expanded = false
                 }
             }
         }

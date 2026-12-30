@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -34,17 +34,24 @@ int ds_get_selinux_status(void) {
  * A host the user left permissive has no marker, and one from an earlier boot
  * does not match, so neither gets switched to enforcing behind their back. */
 void ds_set_selinux_permissive(int enable) {
-  int status = ds_get_selinux_status();
-  if (status == -1) {
+  if (ds_get_selinux_status() == -1) {
     if (enable)
       ds_warn("SELinux not supported or interface missing. Skipping permissive "
               "mode.");
     return;
   }
 
+  /* Held over the look at who still needs it too, see start.c */
+  int lock = ds_host_lock("selinux");
+  int status = ds_get_selinux_status();
   char marker[PATH_MAX], boot_id[64] = "", seen[64] = "";
   snprintf(marker, sizeof(marker), "%s/selinux.enforcing", get_pids_dir());
   read_file("/proc/sys/kernel/random/boot_id", boot_id, sizeof(boot_id));
+
+  /* Enforcing while the marker is still there: someone else switched it back.
+   * Gone with it, or a permissive they set later would pass for ours */
+  if (status == 1)
+    unlink(marker);
 
   if (enable) {
     if (status == 1) {
@@ -59,13 +66,12 @@ void ds_set_selinux_permissive(int enable) {
                 "permissive after the container stops",
                 marker);
     }
-  } else {
-    if (access(marker, F_OK) != 0)
-      return;
+  } else if (status == 0 && access(marker, F_OK) == 0 &&
+             check_selinux_permissive_needs() != 1) {
     read_file(marker, seen, sizeof(seen));
     unlink(marker);
     /* An unreadable boot_id reads "" both times and still matches */
-    if (status == 0 && strcmp(seen, boot_id) == 0) {
+    if (strcmp(seen, boot_id) == 0) {
       ds_log("Setting SELinux back to enforcing...");
       if (write_file("/sys/fs/selinux/enforce", "1") < 0) {
         char *args[] = {"setenforce", "1", NULL};
@@ -73,6 +79,7 @@ void ds_set_selinux_permissive(int enable) {
       }
     }
   }
+  ds_host_unlock(lock);
 }
 
 int set_selinux_context(const char *path, const char *context) {

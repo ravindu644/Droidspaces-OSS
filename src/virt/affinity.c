@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - Resource Visibility Virtualization
+ * Droidspaces v8 - Resource Visibility Virtualization
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -23,12 +23,6 @@ void ds_virtualize_affinity(struct ds_config *cfg) {
             strerror(errno));
 }
 
-/* A session entering a running container takes the CPU set its init has.
- * The limited set is applied to init at boot and inherited by everything it
- * forks, but an enter or run session is forked on the host and only joins the
- * namespaces, so without this it would see, and run on, every host CPU while
- * the rest of the container sees one. Call before setns(): init_pid is a host
- * PID. */
 /* Qualcomm kernels with core_ctl drop isolated CPUs from sched_getaffinity(),
  * and which CPUs are isolated changes by the second. Copying that pins a
  * session to whichever of init's CPUs happened to be awake, or leaves it on
@@ -65,6 +59,12 @@ int ds_cpus_online(cpu_set_t *up) {
   return CPU_COUNT(up) ? CPU_COUNT(up) : -1;
 }
 
+/* A session entering a running container takes the CPU set its init has.
+ * The limited set is applied to init at boot and inherited by everything it
+ * forks, but an enter or run session is forked on the host and only joins the
+ * namespaces, so without this it would see, and run on, every host CPU while
+ * the rest of the container sees one. Call before setns(): init_pid is a host
+ * PID. */
 void ds_virtualize_join(pid_t init_pid) {
   cpu_set_t mask;
   CPU_ZERO(&mask);

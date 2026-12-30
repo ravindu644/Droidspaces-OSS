@@ -1,63 +1,51 @@
 package com.droidspaces.app.ui.component
 
 import androidx.activity.compose.BackHandler
-import com.droidspaces.app.util.AnimationUtils
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.util.rememberClearFocus
+import com.droidspaces.app.util.ConfigErrors
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ContainerInfo
-import com.droidspaces.app.util.GatewayErrors
-import com.droidspaces.app.util.MacvlanErrors
 
 enum class ConfigPage { Root, Network, Env, Privileged, Mounts, Cores, Unprivileged }
 
@@ -81,9 +69,7 @@ fun ContainerConfigHost(
     onStateChange: (ContainerConfigState) -> Unit,
     installedContainers: List<ContainerInfo>,
     selfName: String,
-    gatewayErrors: GatewayErrors,
-    macvlanErrors: MacvlanErrors,
-    collisionContainer: ContainerInfo?,
+    errors: ConfigErrors,
     unsaved: Boolean = false,
     leadingContent: @Composable ColumnScope.() -> Unit = {},
     // The page that converts the container between types, handed its own way out.
@@ -105,13 +91,20 @@ fun ContainerConfigHost(
     var cores by remember { mutableStateOf(emptyList<Core>()) }
     LaunchedEffect(Unit) { cores = readCores() }
 
-    // The same crossfade the navigation graph gives every pushed screen (the
-    // Settings and Auto Boot Priority pages), so a sub-page opens like one.
+    // The motion the navigation graph gives every pushed screen, so a page opens like one: it slides
+    // in from the end while the form drifts back a quarter of its width and dims. Back is the reverse.
+    val slide = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+    val dim = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
     AnimatedContent(
         targetState = page,
         transitionSpec = {
-            fadeIn(animationSpec = AnimationUtils.fastSpec()) togetherWith
-                fadeOut(animationSpec = AnimationUtils.fastSpec())
+            if (targetState != ConfigPage.Root) {
+                slideIntoContainer(SlideDirection.Start, slide) togetherWith
+                    slideOutOfContainer(SlideDirection.Start, slide) { it / 4 } + fadeOut(dim, targetAlpha = 0.6f)
+            } else {
+                slideIntoContainer(SlideDirection.End, slide) { it / 4 } + fadeIn(dim, initialAlpha = 0.6f) togetherWith
+                    slideOutOfContainer(SlideDirection.End, slide)
+            }.apply { targetContentZIndex = if (targetState == ConfigPage.Root) 0f else 1f }
         },
         label = "config_page"
     ) { current ->
@@ -137,15 +130,14 @@ fun ContainerConfigHost(
                         bottomBar = bottomBar,
                         scrollState = rootScroll
                     ) {
+                        Spacer(Modifier.height(8.dp))
                         leadingContent()
                         ContainerConfigForm(
                             state = state,
                             onStateChange = onStateChange,
                             onOpenPage = open,
                             showTypeRow = typePage != null,
-                            gatewayErrors = gatewayErrors,
-                            macvlanErrors = macvlanErrors,
-                            collisionContainer = collisionContainer
+                            errors = errors
                         )
                     }
                 }
@@ -159,7 +151,7 @@ fun ContainerConfigHost(
                     selfName = selfName
                 )
                 ConfigPage.Env -> EnvironmentVariablesPage(
-                    initial = state.envFileContent,
+                    initial = state.envFileContent.orEmpty(),
                     onSave = { onStateChange(state.copy(envFileContent = it)); close() },
                     onClose = close
                 )
@@ -196,7 +188,6 @@ val LocalPageActive = staticCompositionLocalOf { true }
  * also clears the navigation bar itself. Set [scrollable] false when the body
  * fills the height with a weighted child instead.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfigPageScaffold(
     title: String,
@@ -206,30 +197,8 @@ fun ConfigPageScaffold(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val context = LocalContext.current
     Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = context.getString(R.string.back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                expandedHeight = if (isShortHeight()) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
-                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-            )
-        },
+        topBar = { DsTopBar(title, onBack = onBack) },
         bottomBar = { bottomBar?.invoke() },
         contentWindowInsets = WindowInsets(0)
     ) { inner ->
@@ -244,11 +213,9 @@ fun ConfigPageScaffold(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
-            ) {
-                content()
-                if (scrollable) Spacer(Modifier.height(24.dp))
-            }
+                    .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier),
+                content = content
+            )
         }
     }
 }
@@ -262,6 +229,9 @@ fun ConfigPageScaffold(
  * [confirmLabel] is for the one page whose edits need an explicit go-ahead
  * (privileged mode): it gets a bar with that button, grey until something
  * changed and the page's rules pass, and back never keeps its draft.
+ *
+ * [onRefused] runs when leaving had to ask, for a page that waits until then to
+ * say what is missing.
  */
 @Composable
 fun DraftPageScaffold(
@@ -272,6 +242,7 @@ fun DraftPageScaffold(
     onClose: () -> Unit,
     scrollable: Boolean = true,
     confirmLabel: String? = null,
+    onRefused: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val clearFocus = rememberClearFocus()
@@ -279,7 +250,8 @@ fun DraftPageScaffold(
         dirty = dirty,
         keep = if (confirmLabel == null && canSave) onSave else null,
         explicit = confirmLabel != null,
-        onClose = onClose
+        onClose = onClose,
+        onRefused = onRefused
     )
     ConfigPageScaffold(
         title = title,
@@ -289,7 +261,7 @@ fun DraftPageScaffold(
             {
                 PrimaryActionBottomBar(
                     label = label,
-                    icon = Icons.Default.Check,
+                    icon = Icons.Outlined.Check,
                     onClick = { clearFocus(); onSave() },
                     enabled = dirty && canSave
                 )
@@ -321,12 +293,12 @@ fun DiscardEditsDialog(explicit: Boolean, onDiscard: () -> Unit, onKeepEditing: 
     ) {
         Text(
             context.getString(R.string.discard_edits_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleLarge
         )
         Text(
             context.getString(if (explicit) R.string.discard_edits_body else R.string.discard_invalid_body),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -337,13 +309,13 @@ fun DiscardEditsDialog(explicit: Boolean, onDiscard: () -> Unit, onKeepEditing: 
  * function the top bar's arrow calls, so both paths behave the same.
  */
 @Composable
-fun rememberDraftBack(dirty: Boolean, keep: (() -> Unit)?, explicit: Boolean, onClose: () -> Unit): () -> Unit {
+fun rememberDraftBack(dirty: Boolean, keep: (() -> Unit)?, explicit: Boolean, onClose: () -> Unit, onRefused: () -> Unit = {}): () -> Unit {
     var asking by rememberSaveable { mutableStateOf(false) }
     val back = {
         when {
             !dirty -> onClose()
             keep != null -> keep()
-            else -> asking = true
+            else -> { onRefused(); asking = true }
         }
     }
     BackHandler(enabled = LocalPageActive.current, onBack = back)

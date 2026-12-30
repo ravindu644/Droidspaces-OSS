@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <plurals name="commit_count">
-        <item quantity="one">%d உறுதி</item>
-        <item quantity="other">%d உறுதியளிக்கிறது</item>
+        <item quantity="one">%d commit</item>
+        <item quantity="other">%d commits</item>
     </plurals>
     <plurals name="notification_sessions_running">
         <item quantity="one">%d அமர்வு இயங்குகிறது</item>

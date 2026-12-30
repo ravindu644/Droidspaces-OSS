@@ -1,399 +1,179 @@
 package com.droidspaces.app.ui.viewmodel
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
+import android.content.Context
+import android.text.format.DateFormat
+import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.droidspaces.app.R
+import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.service.TerminalSessionService
-import com.droidspaces.app.util.BULK_TIMEOUT_MS
 import com.droidspaces.app.util.ContainerCommandBuilder
 import com.droidspaces.app.util.ContainerInfo
-import com.droidspaces.app.util.ContainerInstaller
 import com.droidspaces.app.util.ContainerManager
-import com.droidspaces.app.util.ContainerOSInfoManager
-import com.droidspaces.app.util.ContainerDiskUsageManager
-import com.droidspaces.app.util.ContainerUsersManager
 import com.droidspaces.app.util.ContainerOperationExecutor
-import com.droidspaces.app.util.FilePickerUtils
 import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.SystemInfoManager
 import com.droidspaces.app.util.ViewModelLogger
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import java.io.File
+import java.util.Date
+import kotlinx.coroutines.launch
 
-/** Progress state for the stop/uninstall flow (drives the ProgressDialog). */
-sealed class UninstallState {
-    data object Idle : UninstallState()
-    data class InProgress(val containerName: String, val message: String) : UninstallState()
+/** What the card can do to a container while the app goes on, and the words for each stage of it. */
+enum class ContainerAction(
+    @StringRes val running: Int,
+    @StringRes val failed: Int,
+    @StringRes val failedAt: Int,
+    // Uninstall needs neither: its dialog covers the log while it runs, and after it there is no card
+    @StringRes val runningNow: Int? = null,
+    @StringRes val endedAt: Int? = null,
+) {
+    START(R.string.action_starting, R.string.action_start_failed, R.string.log_start_failed_at, R.string.log_starting_now, R.string.log_started_at),
+    STOP(R.string.action_stopping, R.string.action_stop_failed, R.string.log_stop_failed_at, R.string.log_stopping_now, R.string.log_stopped_at),
+    RESTART(R.string.action_restarting, R.string.action_restart_failed, R.string.log_restart_failed_at, R.string.log_restarting_now, R.string.log_restarted_at),
+    UNINSTALL(R.string.uninstalling_container, R.string.action_uninstall_failed, R.string.log_uninstall_failed_at),
 }
 
-/** A sparse-image operation awaiting a size from the user. */
-enum class SparseOp { MIGRATE, RESIZE }
+/**
+ * The last action on one container. [wasRunning] is what the container was when it began: a list
+ * read halfway through a restart says stopped, and the card would move twice.
+ */
+data class ActionState(
+    val action: ContainerAction,
+    val wasRunning: Boolean,
+    /** Null while it runs. */
+    val endedAt: Long? = null,
+    val failed: Boolean = false,
+    /** It failed, and nobody has opened the log since. */
+    val unread: Boolean = false,
+) {
+    val busy get() = endedAt == null
+
+    /** The line under the name in the log sheet: "Restarting now", then "Restarted at 17:54". */
+    fun logLine(context: Context): String? {
+        if (endedAt == null) return action.runningNow?.let(context::getString)
+        val line = if (failed) action.failedAt else action.endedAt ?: return null
+        return context.getString(line, DateFormat.getTimeFormat(context).format(Date(endedAt)))
+    }
+}
 
 /**
- * Owns the container lifecycle/maintenance operations (start/stop/restart,
- * export, uninstall, sparse migrate/resize) that used to live as suspend
- * functions inside `ContainersScreen`. Root shell, asset deploy, command
- * building and content-URI streaming now live here; the composable observes the
- * state below and passes UI concerns (snackbar, list refresh, usage-cache clear)
- * back as callbacks so behavior is identical.
+ * Start, stop, restart and uninstall, one at a time per container. They run here and not in the
+ * screen, so that leaving it stops nothing. The long operations are [LongOperationService]'s.
  */
 class ContainerOperationsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val appContext get() = getApplication<Application>()
     private val prefsManager get() = PreferencesManager.getInstance(appContext)
 
-    /** Container whose operation is currently running (shows the terminal icon / blocks the log dialog). */
-    var runningOperationContainer by mutableStateOf<String?>(null)
+    private val _actions = mutableStateMapOf<String, ActionState>()
+    val actions: Map<String, ActionState> get() = _actions
+
+    /** What each container's last action printed, since the app started. Before that, see [savedLog]. */
+    private val _logs = mutableStateMapOf<String, SnapshotStateList<Pair<Int, String>>>()
+    val logs: Map<String, List<Pair<Int, String>>> get() = _logs
+
+    /** The container whose log is open. */
+    var openLog by mutableStateOf<String?>(null)
         private set
 
-    /** Per-container streaming log buffers. */
-    var containerLogs by mutableStateOf<Map<String, SnapshotStateList<Pair<Int, String>>>>(emptyMap())
+    /** A container that has just been uninstalled, until the screen has said so. */
+    var uninstalled by mutableStateOf<String?>(null)
+
+    /** The container being uninstalled has to stop first. */
+    var stoppingFirst by mutableStateOf(false)
         private set
 
-    /** Container whose log viewer dialog is open (set from UI and from operations). */
-    var showLogViewerFor by mutableStateOf<String?>(null)
-
-    /** Stop/uninstall progress. */
-    var uninstallState by mutableStateOf<UninstallState>(UninstallState.Idle)
-        private set
-
-    /** Non-null when an uninstall failed and its logs should be shown (dismissed from UI). */
-    var uninstallLogsDialog by mutableStateOf<List<String>?>(null)
-
-    fun dismissUninstallLogs() { uninstallLogsDialog = null }
-
-    /** Get-or-create the streaming log buffer for [name] (matches the previous inline pattern). */
-    private fun logsFor(name: String): SnapshotStateList<Pair<Int, String>> {
-        containerLogs[name]?.let { return it }
-        val newLogs = mutableStateListOf<Pair<Int, String>>()
-        containerLogs = containerLogs.toMutableMap().apply { put(name, newLogs) }
-        return newLogs
-    }
-
-    /** Clear the in-memory + cached logs for [name] (log dialog "clear" action). */
-    fun clearLogsBuffer(name: String) {
-        val buffer = containerLogs[name] ?: mutableStateListOf<Pair<Int, String>>().also {
-            containerLogs = containerLogs.toMutableMap().apply { put(name, it) }
+    init {
+        // A long operation saves its own log. What this has in memory is of the action before it.
+        viewModelScope.launch {
+            LongOperationService.state.collect {
+                if (it != null) {
+                    _logs.remove(it.containerName)
+                    _actions.remove(it.containerName)
+                }
+            }
         }
-        buffer.clear()
-        prefsManager.clearContainerLogs(name)
-        containerLogs = containerLogs.toMutableMap()
     }
 
-    private fun string(resId: Int, vararg args: Any): String =
-        if (args.isEmpty()) appContext.getString(resId) else appContext.getString(resId, *args)
+    fun showLog(name: String) {
+        openLog = name
+        _actions[name]?.let { _actions[name] = it.copy(unread = false) }
+    }
+
+    fun closeLog() { openLog = null }
+
+    fun savedLog(name: String) = prefsManager.loadContainerLogs(name)
+
+    fun clearLog(name: String) {
+        _logs.getOrPut(name) { mutableStateListOf() }.clear()
+        prefsManager.clearContainerLogs(name)
+    }
 
     /**
-     * Stops [container] if it runs, behind the progress dialog, which stays up on
-     * success for the caller's next step. False, with the dialog gone and the failure
-     * logged, when the stop failed.
+     * Runs [action], unless the container is busy with another. [reload] reads the container list
+     * again: the new list and the end of the action have to reach the card together.
      */
-    private suspend fun stopIfRunning(container: ContainerInfo, logger: ViewModelLogger): Boolean {
-        // No answer is not "stopped", and what follows deletes, moves or archives the
-        // rootfs: try the stop then, which fails when there is nothing to stop
-        if (ContainerManager.checkContainerStatus(container.name)?.first == false) return true
-        uninstallState = UninstallState.InProgress(container.name, string(R.string.stopping_container))
-        val stopped = ContainerOperationExecutor.executeCommand(ContainerCommandBuilder.buildStopCommand(container), "stop", logger)
-        if (!stopped) {
-            uninstallState = UninstallState.Idle
-            logger.e(string(R.string.failed_to_stop_container, container.name))
-            return false
-        }
-        // `stop` returns when init has exited, but the monitor unmounts the rootfs after
-        // that. The uninstall removes that rootfs and the sparse migrate moves it, so
-        // give the teardown a second; the export only reads and loses nothing by waiting.
-        delay(1000)
-        return true
-    }
+    fun run(container: ContainerInfo, action: ContainerAction, reload: suspend () -> Unit) {
+        val name = container.name
+        if (_actions[name]?.busy == true) return
+        val state = ActionState(action, container.isRunning)
+        _actions[name] = state
+        clearLog(name)
+        val log = _logs.getValue(name)
 
-    // ── Export ────────────────────────────────────────────────────────────────
-    suspend fun executeExport(
-        container: ContainerInfo,
-        outputUri: Uri,
-        includeEnv: Boolean,
-        onError: (String) -> Unit,
-    ) {
-        runningOperationContainer = container.name
-        val logs = logsFor(container.name)
-        logs.clear()
-        prefsManager.clearContainerLogs(container.name)
-
-        val logger = ViewModelLogger { level, message -> logs.add(level to message) }
-
-        var scriptFile: File? = null
-        var tempArchive: File? = null
-        try {
-            if (!stopIfRunning(container, logger)) {
-                onError(string(R.string.failed_to_stop_container, container.name))
-                return
+        viewModelScope.launch {
+            if (container.isRunning) TerminalSessionService.stopContainerSessions(appContext, name)
+            val succeeded = when (action) {
+                ContainerAction.START -> execute(name, ContainerCommandBuilder.buildStartCommand(container), "start", log)
+                ContainerAction.STOP -> execute(name, ContainerCommandBuilder.buildStopCommand(container), "stop", log)
+                ContainerAction.RESTART -> execute(name, ContainerCommandBuilder.buildRestartCommand(container), "restart", log)
+                ContainerAction.UNINSTALL -> uninstall(container, log)
             }
-            uninstallState = UninstallState.Idle
-
-            logs.clear()
-            showLogViewerFor = container.name
-            logger.i(string(R.string.starting_export))
-
-            val deployed = ContainerInstaller.deployAsset(appContext, "export_container.sh")
-            scriptFile = deployed
-
-            // Write straight into the picked document when its provider exposes a file.
-            // Only a pipe-backed one (cloud storage) still goes through cacheDir.
-            val output = FilePickerUtils.realPath(appContext, outputUri, "w")
-                ?: File("${appContext.cacheDir}/${container.name}_export_tmp.tar.gz")
-                    .also { it.delete(); tempArchive = it }.absolutePath
-
-            val cmd = "${ContainerCommandBuilder.quote(deployed.absolutePath)} " +
-                "${ContainerCommandBuilder.quote(container.name)} " +
-                ContainerCommandBuilder.quote(output) +
-                if (includeEnv) " --with-env" else ""
-            val success = ContainerOperationExecutor.executeCommand(
-                command = cmd,
-                operation = "export",
-                logger = logger,
-                skipHeader = true,
-                operationCompletedMessage = string(R.string.operation_completed_success),
-                timeoutMs = BULK_TIMEOUT_MS
-            )
-
-            val staged = tempArchive
-            if (!success) {
-                logger.e(string(R.string.export_container_failed, container.name))
-                onError(string(R.string.export_container_failed, container.name))
-            } else if (staged != null && staged.length() > 0) {
-                logger.i("Writing archive to destination...")
-                withContext(Dispatchers.IO) {
-                    appContext.contentResolver.openOutputStream(outputUri)?.use { out ->
-                        staged.inputStream().use { it.copyTo(out) }
-                    }
-                }
-                logger.i("Done! Archive written successfully.")
+            val ended = System.currentTimeMillis()
+            SystemInfoManager.refreshSELinuxStatus()
+            reload()
+            if (action == ContainerAction.UNINSTALL && succeeded) {
+                _logs.remove(name)
+                _actions.remove(name)
+                uninstalled = name
+                return@launch
             }
-        } catch (e: Exception) {
-            logger.e("Export error: ${e.message}")
-            logger.e(e.stackTraceToString())
-            onError(string(R.string.export_container_failed, container.name))
-        } finally {
-            scriptFile?.delete()
-            tempArchive?.delete()
-            prefsManager.saveContainerLogs(container.name, logs.toList())
-            delay(500)
-            runningOperationContainer = null
+            _actions[name] = state.copy(endedAt = ended, failed = !succeeded, unread = !succeeded && openLog != name)
+            if (action == ContainerAction.UNINSTALL) showLog(name)
         }
     }
 
-    // ── Uninstall ───────────────────────────────────────────────────────────────
-    suspend fun executeUninstall(
-        container: ContainerInfo,
-        onError: (String) -> Unit,
-        onSuccess: (String) -> Unit,
-        onRefresh: () -> Unit,
-    ) {
-        val collectedLogs = mutableListOf<String>()
-        val logger = ViewModelLogger { _, message -> collectedLogs.add(message) }
-
+    // Only what the backend printed goes into the log, so no header and no summary of ours
+    private suspend fun execute(name: String, command: String, operation: String, log: MutableList<Pair<Int, String>>): Boolean =
         try {
-            if (!stopIfRunning(container, logger)) {
-                uninstallLogsDialog = collectedLogs
-                onRefresh()
-                return
-            }
-
-            uninstallState = UninstallState.InProgress(container.name, string(R.string.uninstalling_container))
-            val result = ContainerManager.uninstallContainer(container, logger)
-            uninstallState = UninstallState.Idle
-
-            if (result.isFailure) {
-                if (collectedLogs.isNotEmpty()) uninstallLogsDialog = collectedLogs
-                else onError(string(R.string.failed_to_uninstall_container, container.name))
-                onRefresh()
-            } else {
-                ContainerOSInfoManager.clearCache(container.name, appContext)
-                ContainerUsersManager.clearCache(container.name)
-                ContainerDiskUsageManager.forget(container.rootfsPath)
-                prefsManager.forgetContainer(container.name)
-                containerLogs = containerLogs - container.name
-                onSuccess(string(R.string.container_uninstalled_success, container.name))
-                onRefresh()
-            }
-        } catch (e: Exception) {
-            uninstallState = UninstallState.Idle
-            collectedLogs.add("Exception: ${e.message}")
-            collectedLogs.add(e.stackTraceToString())
-            if (collectedLogs.isNotEmpty()) uninstallLogsDialog = collectedLogs
-            else onError(string(R.string.failed_to_uninstall_container, container.name))
-            onRefresh()
-        }
-    }
-
-    // ── Start / Stop / Restart ────────────────────────────────────────────────
-    suspend fun executeOperation(
-        container: ContainerInfo,
-        operation: String,
-        onRefresh: () -> Unit,
-        onClearUsage: (String) -> Unit,
-        onFailureSnackbar: (String) -> Unit,
-    ) {
-        runningOperationContainer = container.name
-        val logs = logsFor(container.name)
-        logs.clear()
-        prefsManager.clearContainerLogs(container.name)
-        showLogViewerFor = container.name
-
-        val logger = ViewModelLogger { level, message -> logs.add(level to message) }
-
-        try {
-            if (operation == "stop" || operation == "restart") {
-                TerminalSessionService.stopContainerSessions(appContext, container.name)
-                onClearUsage(container.name)
-            }
-
-            val command = when (operation) {
-                "start" -> ContainerCommandBuilder.buildStartCommand(container)
-                "stop" -> ContainerCommandBuilder.buildStopCommand(container)
-                "restart" -> ContainerCommandBuilder.buildRestartCommand(container)
-                else -> {
-                    runningOperationContainer = null
-                    return
-                }
-            }
-
-            val success = ContainerOperationExecutor.executeCommand(
+            ContainerOperationExecutor.executeCommand(
                 command = command,
                 operation = operation,
-                logger = logger,
-                operationCompletedMessage = string(R.string.operation_completed_success)
-            )
-
-            if (!success) {
-                logger.e("")
-                logger.e(string(R.string.operation_failed))
-                onFailureSnackbar(string(R.string.failure_in_operation, operation, container.name))
-                onRefresh()
-                SystemInfoManager.refreshSELinuxStatus()
-            } else {
-                onRefresh()
-                SystemInfoManager.refreshSELinuxStatus()
-            }
-        } catch (e: Exception) {
-            logger.e("Error: ${e.message}")
-            logger.e(e.stackTraceToString())
-            onFailureSnackbar(string(R.string.failure_in_operation, operation, container.name))
-            onRefresh()
-        } finally {
-            prefsManager.saveContainerLogs(container.name, logs.toList())
-            delay(500)
-            runningOperationContainer = null
-        }
-    }
-
-    // ── Sparse migrate / resize ─────────────────────────────────────────────────
-    suspend fun executeSparseOperation(
-        container: ContainerInfo,
-        op: SparseOp,
-        sizeGb: Int,
-        onRefresh: () -> Unit,
-    ) {
-        runningOperationContainer = container.name
-        val logs = logsFor(container.name)
-        logs.clear()
-        prefsManager.clearContainerLogs(container.name)
-
-        val logger = ViewModelLogger { level, message -> logs.add(level to message) }
-
-        var scriptFile: File? = null
-        try {
-            if (!stopIfRunning(container, logger)) return
-            uninstallState = UninstallState.Idle
-
-            logs.clear()
-            showLogViewerFor = container.name
-
-            val deployedFile = ContainerInstaller.deployAsset(appContext, "sparsemgr.sh")
-            scriptFile = deployedFile
-
-            // container.config is the only record of where the rootfs actually is; a
-            // container installed to a custom location cannot be derived from its name.
-            val rootfsPath = ContainerManager.readRootfsPath(container.name)
-            if (rootfsPath == null) {
-                logger.e("Could not read rootfs_path from ${container.name}'s container.config")
-                return
-            }
-            val rootfsParent = rootfsPath.substringBeforeLast('/')
-            val qScript = ContainerCommandBuilder.quote(deployedFile.absolutePath)
-
-            val cmd = when (op) {
-                SparseOp.MIGRATE -> {
-                    // sparsemgr derives <dir>/rootfs and <dir>/rootfs.img from -d, so it
-                    // wants the rootfs's own parent, not the container directory. Refuse
-                    // anything not laid out that way rather than pointing it at a path
-                    // that does not exist.
-                    if (rootfsPath.substringAfterLast('/') != "rootfs") {
-                        logger.e("Rootfs at $rootfsPath is not a directory-mode rootfs; cannot migrate.")
-                        return
-                    }
-                    logger.i(string(R.string.starting_migration))
-                    "$qScript -d ${ContainerCommandBuilder.quote(rootfsParent)} migrate $sizeGb"
-                }
-                SparseOp.RESIZE -> {
-                    if (rootfsPath.substringAfterLast('/') != "rootfs.img") {
-                        logger.e("Rootfs at $rootfsPath is not a sparse image; cannot resize.")
-                        return
-                    }
-                    logger.i(string(R.string.starting_resizing))
-                    "$qScript -i ${ContainerCommandBuilder.quote(rootfsPath)} resize $sizeGb --yes"
-                }
-            }
-
-            val success = ContainerOperationExecutor.executeCommand(
-                command = cmd,
-                operation = "sparse_op",
-                logger = logger,
+                logger = ViewModelLogger { level, message -> log.add(level to message) },
                 skipHeader = true,
-                operationCompletedMessage = string(R.string.operation_completed_success),
-                timeoutMs = BULK_TIMEOUT_MS
+                skipSummary = true,
+                container = name
             )
-
-            if (success) {
-                logger.i("Updating container configuration...")
-                val updatedConfig = if (op == SparseOp.MIGRATE) {
-                    container.copy(
-                        useSparseImage = true,
-                        sparseImageSizeGB = sizeGb,
-                        // sparsemgr writes the image beside the rootfs it replaced.
-                        rootfsPath = "$rootfsParent/rootfs.img"
-                    )
-                } else {
-                    container.copy(sparseImageSizeGB = sizeGb)
-                }
-                val configResult = withContext(Dispatchers.IO) {
-                    ContainerManager.updateContainerConfig(appContext, container.name, updatedConfig)
-                }
-                if (configResult.isSuccess) {
-                    logger.i("Configuration updated successfully")
-                    onRefresh()
-                } else {
-                    logger.w("Warning: Failed to update container.config: ${configResult.exceptionOrNull()?.message}")
-                }
-            } else {
-                logger.e(string(R.string.operation_failed))
-            }
-        } catch (e: Exception) {
-            logger.e("Error during sparse operation: ${e.message}")
-            logger.e(e.stackTraceToString())
         } finally {
-            scriptFile?.delete()
-            prefsManager.saveContainerLogs(container.name, logs.toList())
-            delay(500)
-            runningOperationContainer = null
+            prefsManager.saveContainerLogs(name, log.toList())
         }
+
+    /** The script forgets the container's saved log with the rest, so only a failure leaves one. */
+    private suspend fun uninstall(container: ContainerInfo, log: MutableList<Pair<Int, String>>): Boolean {
+        stoppingFirst = container.isRunning
+        val result = ContainerManager.uninstall(appContext, container, onStopped = { stoppingFirst = false })
+        stoppingFirst = false
+        val reason = result.reason ?: return true
+        log.addAll(result.log + (Log.ERROR to reason))
+        prefsManager.saveContainerLogs(container.name, log.toList())
+        return false
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -23,7 +23,7 @@ void ds_cgroup_host_bootstrap(int force_cgroupv1) {
       (unsigned long)sfs.f_type == (unsigned long)CGROUP2_SUPER_MAGIC)
     return;
 
-  /* No probe_cgroup2_mount(): mkdtemp fails on ramfs roots (no /tmp).
+  /* No trial mount first: mkdtemp fails on ramfs roots (no /tmp).
    * The mount() calls below self-report failure via errno. */
   if (grep_file("/proc/filesystems", "cgroup2") <= 0) {
     ds_log("[CGROUP] cgroup2 not in /proc/filesystems, skipping bootstrap.");
@@ -110,8 +110,8 @@ static int v1_mount_mixed(const char *mp, const char *ctrl) {
 }
 
 /* Runs inside the container. Every hierarchy already exists on the host by
- * now (ds_cgroup_v1_setup), so with a cgroup namespace each of these mounts
- * comes up rooted at the container's own cgroup. */
+ * now (v1_setup), so with a cgroup namespace each of these mounts comes up
+ * rooted at the container's own cgroup. */
 static void mount_v1_controller(const char *name, void *arg) {
   (void)arg;
   char mp[PATH_MAX];
@@ -137,9 +137,10 @@ static void mount_v1_controller(const char *name, void *arg) {
 
 /**
  * Ported LXC-style Cgroup Setup:
- * 1. Discover host hierarchies from /proc/self/mountinfo.
- * 2. If Cgroup Namespace is active (Linux 4.6+), mount hierarchies directly.
- * 3. Otherwise (Legacy), bind-mount the container's subset from the host.
+ * 1. If the host has cgroup2 and v1 is not forced, mount cgroup2 and be done.
+ * 2. Otherwise take the v1 controllers from /proc/cgroups.
+ * 3. If Cgroup Namespace is active (Linux 4.6+), mount them directly.
+ * 4. Otherwise (Legacy), bind-mount the container's subset from the host.
  */
 int setup_cgroups(int is_systemd, int force_cgroupv1) {
   ds_cgroup_host_bootstrap(force_cgroupv1);
@@ -167,7 +168,8 @@ int setup_cgroups(int is_systemd, int force_cgroupv1) {
       ds_error("Failed to mount cgroup2: %s", strerror(errno));
     }
   } else {
-    /* V1 PATH (force_cgroupv1): Synthesize fresh mounts for all controllers. */
+    /* V1 PATH (force_cgroupv1, or no cgroup2 on the host): Synthesize fresh
+     * mounts for all controllers. */
     each_v1_controller(mount_v1_controller, NULL);
     systemd_setup_done = 1; /* handled via systemd named cgroup below */
   }

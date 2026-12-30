@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -63,10 +63,10 @@ int setup_gateway_veth_side(struct ds_config *cfg, pid_t child_pid) {
  *
  * A client that starts before its gateway is left for the gateway's boot scan
  * below, and a client that starts after it wires itself. Both sides decide by
- * looking for the other's pidfile, which only appears once that container's
- * init has exec'd. Two containers booting at the same moment therefore each
- * see the other as "not running", and neither ever wires the client. So the
- * client keeps looking until it is connected. */
+ * looking for the other's pidfile, which the start command writes while its
+ * monitor is already wiring. Two containers booting at the same moment can
+ * therefore each see the other as "not running", and then neither wires the
+ * client. So the client keeps looking until it is connected. */
 int ds_net_gateway_reconcile(struct ds_config *cfg, pid_t client_pid) {
   if (!cfg || client_pid <= 0)
     return 0;
@@ -228,7 +228,7 @@ void ds_net_gateway_teardown(const char *gateway_name) {
                bridge);
     }
 
-    gateway_segment_unlock(lock);
+    ds_host_unlock(lock);
     ds_nl_close(ctx);
     ds_config_free(&c);
   }

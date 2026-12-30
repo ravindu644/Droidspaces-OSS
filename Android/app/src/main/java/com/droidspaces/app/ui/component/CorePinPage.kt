@@ -1,12 +1,16 @@
 package com.droidspaces.app.ui.component
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
@@ -65,11 +69,11 @@ fun CorePinPage(initial: String, cores: List<Core>, onSave: (String) -> Unit, on
         onSave = { onSave(cpuList(on)) },
         onClose = onClose
     ) {
+        Spacer(Modifier.height(8.dp))
         GroupIntro(context.getString(R.string.limit_pin_intro))
         if (cores.isNotEmpty()) {
             SettingsGroup {
-                cores.forEachIndexed { i, core ->
-                    if (i > 0) GroupDivider()
+                cores.forEach { core ->
                     SwitchItem(
                         title = context.getString(R.string.limit_pin_core, core.id),
                         summary = core.maxKhz.takeIf { it > 0 }?.let {

@@ -8,4 +8,8 @@
         <item quantity="one">%d Sitzung läuft</item>
         <item quantity="other">%d Sitzungen laufen</item>
     </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d Zeile</item>
+        <item quantity="other">%d Zeilen</item>
+    </plurals>
 </resources>

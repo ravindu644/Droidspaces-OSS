@@ -19,7 +19,7 @@ fi
 
 # Check tarball
 if [ -z "$TARBALL" ] || [ ! -f "$TARBALL" ]; then
-    log "Tarball not found: $TARBALL"
+    log "The archive is not there any more."
     exit 1
 fi
 
@@ -55,12 +55,13 @@ RESULT=$($DECOMP "$TARBALL" 2>/dev/null | $BB tar -tf - 2>/dev/null | $BB awk '
         if (ok || (b && s && e && u)) { ok = 1; print "OK"; exit }
     }
     END {
-        if (!ok) {
+        # Not one entry is no archive, and gets the answer for that below
+        if (!ok && NR) {
             miss = ""
-            if (!b) miss = miss " bin"
-            if (!s) miss = miss " sbin"
-            if (!e) miss = miss " etc"
-            if (!u) miss = miss " usr"
+            if (!b) miss = miss ", bin"
+            if (!s) miss = miss ", sbin"
+            if (!e) miss = miss ", etc"
+            if (!u) miss = miss ", usr"
             print "MISSING" miss
         }
     }')
@@ -70,11 +71,11 @@ case "$RESULT" in
         exit 0
         ;;
     MISSING*)
-        log "Not a Linux rootfs - missing top-level dirs:${RESULT#MISSING}"
+        log "Not a Linux rootfs. These top-level folders are missing: ${RESULT#MISSING, }"
         exit 2
         ;;
     *)
-        log "Could not read archive (corrupt or not a .tar.gz/.tar.xz?)"
+        log "The archive could not be read. It is damaged, or it is not a .tar.gz or .tar.xz file."
         exit 3
         ;;
 esac

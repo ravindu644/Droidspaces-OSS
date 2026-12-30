@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -574,7 +574,7 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
       /* Run the command directly as an alien process (instant results) */
       if (as_user != NULL) {
         /* Build the command string for su -c.
-         * If argv[0] has no spaces and argv[1] is NULL, pass it directly.
+         * If argv[1] is NULL, pass argv[0] directly.
          * Otherwise join all args into a single shell string. */
         char cmd_buf[4096];
         if (argv[1] == NULL) {

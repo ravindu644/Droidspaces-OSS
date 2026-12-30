@@ -11,6 +11,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 const val TIMED_OUT = -1
@@ -65,9 +66,10 @@ val Root = RootExec { ProcessBuilder("su", "--mount-master", "-c", it).start() }
  *   only the su client. A command the droidspaces client handed to the daemon is not under
  *   it: the daemon ends its own copy when our client's socket closes, and what already runs
  *   inside a container is left to finish;
- * - commands that change something queue on one lane, in order, as they did on the shared
- *   libsu shell. A timeout kills its command and frees the lane;
- * - reads never wait on the lane, and a read whose caller is cancelled is killed.
+ * - commands that change something queue in order, one lane per container and one for the host,
+ *   so containers start, stop and restart side by side. A timeout kills its command and frees
+ *   the lane;
+ * - reads never wait on a lane, and a read whose caller is cancelled is killed.
  *
  * The pipes are polled, never read blocking: a daemon a command forks can hold them open for
  * hours, and a blocked read cannot be interrupted.
@@ -78,11 +80,16 @@ val Root = RootExec { ProcessBuilder("su", "--mount-master", "-c", it).start() }
  * The same design as USB Arsenal's RootExec, without the streams nothing here needs.
  */
 class RootExec(private val launch: (String) -> Process) {
-    private val lane = Mutex()
+    private val lanes = ConcurrentHashMap<String, Mutex>()
+
+    private fun lane(container: String) = lanes.getOrPut(container) { Mutex() }
 
     suspend fun read(cmd: String, timeoutMs: Long = READ_TIMEOUT_MS) = run(cmd, timeoutMs, null)
 
     /*
+     * [container] is the one this changes, and nothing else changes it meanwhile. Without a name
+     * the change is one to the host. The backend itself guards what containers share.
+     *
      * [onLine] gets each line of stdout as it arrives, for a caller that shows the output live.
      *
      * Once asked for, a change happens: its caller going away neither drops it from the queue
@@ -90,11 +97,10 @@ class RootExec(private val launch: (String) -> Process) {
      * screens start changes from composition scopes: a switch flipped just before leaving
      * Settings must still be written, and a start, an extraction or a migrate killed halfway
      * because the activity was destroyed leaves more behind than one that ends.
-     * ponytail: one lane for every change, as the shared shell was, so a service action in one
-     * container waits behind an install of another; a lane per container if that ever bites
      */
-    suspend fun change(cmd: String, timeoutMs: Long = CHANGE_TIMEOUT_MS, onLine: ((String) -> Unit)? = null) =
-        withContext(NonCancellable) { lane.withLock { run(cmd, timeoutMs, onLine) } }
+    suspend fun change(
+        cmd: String, timeoutMs: Long = CHANGE_TIMEOUT_MS, container: String = "", onLine: ((String) -> Unit)? = null
+    ) = withContext(NonCancellable) { lane(container).withLock { run(cmd, timeoutMs, onLine) } }
 
     private suspend fun run(cmd: String, timeoutMs: Long, onLine: ((String) -> Unit)?): RootResult = withContext(Dispatchers.IO) {
         val p = try {
