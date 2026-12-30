@@ -14,7 +14,7 @@ The binary size comes from README.md, the logo from the launcher icon. The front
 containers.webp, the Containers tab, and the one behind it terminal.webp, the app's terminal. Both
 are 1080 px wide captures with the phone's status bar and gesture bar cropped off, as the website's
 screenshots are. In the hero about the first 1800 px of the front one are visible, in the link
-preview about 70 px less: after a new capture, check that neither edge cuts through a line of text.
+preview about 50 px less: after a new capture, check that neither edge cuts through a line of text.
 """
 
 import argparse
@@ -92,10 +92,10 @@ def main():
 
     og_dir = os.path.join(ROOT, "output", "readme-hero")
     os.makedirs(og_dir, exist_ok=True)
-    # The link preview is 1.905:1 and the hero 16:9, so the preview drops 36 px off the top and
-    # bottom, then renders at 0.625 for 1200x630
+    # The link preview is 1.905:1 and the hero 16:9, so the preview drops 44 px off the top and
+    # 28 off the bottom, then renders at 0.625 for 1200x630
     jobs = [(lang, os.path.join(OUT, w["file"]), 0, 1080, 1) for lang, w in LANGS.items()]
-    jobs.append(("en", os.path.join(og_dir, "og-image.png"), -36, 1008, 0.625))
+    jobs.append(("en", os.path.join(og_dir, "og-image.png"), -44, 1008, 0.625))
     with tempfile.TemporaryDirectory() as tmp:
         for lang, png, shift, height, scale in jobs:
             src = os.path.join(tmp, f"hero-{lang}{shift}.html")
