@@ -28,12 +28,12 @@ import kotlinx.coroutines.launch
 
 /** What the card can do to a container while the app goes on, and the words for each stage of it. */
 enum class ContainerAction(
-    @StringRes val running: Int,
-    @StringRes val failed: Int,
-    @StringRes val failedAt: Int,
+    @param:StringRes val running: Int,
+    @param:StringRes val failed: Int,
+    @param:StringRes val failedAt: Int,
     // Uninstall needs neither: its dialog covers the log while it runs, and after it there is no card
-    @StringRes val runningNow: Int? = null,
-    @StringRes val endedAt: Int? = null,
+    @param:StringRes val runningNow: Int? = null,
+    @param:StringRes val endedAt: Int? = null,
 ) {
     START(R.string.action_starting, R.string.action_start_failed, R.string.log_start_failed_at, R.string.log_starting_now, R.string.log_started_at),
     STOP(R.string.action_stopping, R.string.action_stop_failed, R.string.log_stop_failed_at, R.string.log_stopping_now, R.string.log_stopped_at),

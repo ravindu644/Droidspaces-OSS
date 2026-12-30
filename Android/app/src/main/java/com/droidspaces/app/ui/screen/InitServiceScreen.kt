@@ -67,11 +67,11 @@ import kotlinx.coroutines.launch
 
 /** What can be done with a service: its word in the menu, and a whole sentence for each phase. */
 enum class ServiceAction(
-    @StringRes val label: Int,
+    @param:StringRes val label: Int,
     val icon: ImageVector,
-    @StringRes val running: Int,
-    @StringRes val done: Int,
-    @StringRes val failed: Int,
+    @param:StringRes val running: Int,
+    @param:StringRes val done: Int,
+    @param:StringRes val failed: Int,
 ) {
     START(R.string.start, Icons.Outlined.PlayArrow, R.string.service_start_running, R.string.service_start_done, R.string.service_start_failed),
     STOP(R.string.stop, Icons.Outlined.Stop, R.string.service_stop_running, R.string.service_stop_done, R.string.service_stop_failed),

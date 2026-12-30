@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** A systemd property `inspectUnit` fetches, with its label. A [stacked] one is long and stands under it. */
-private enum class UnitProperty(val key: String, @StringRes val label: Int, val stacked: Boolean = false) {
+private enum class UnitProperty(val key: String, @param:StringRes val label: Int, val stacked: Boolean = false) {
     DESCRIPTION("Description", R.string.property_description, stacked = true),
     LOAD_STATE("LoadState", R.string.property_load_state),
     ACTIVE_STATE("ActiveState", R.string.property_active_state),

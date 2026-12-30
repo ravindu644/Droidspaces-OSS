@@ -65,7 +65,7 @@ sealed class LongOperation(val kind: OperationKind) {
     data class Resize(override val containerName: String, val sizeGB: Int) : LongOperation(OperationKind.RESIZE)
 }
 
-enum class OperationKind(@StringRes val running: Int, @StringRes val done: Int, @StringRes val failed: Int) {
+enum class OperationKind(@param:StringRes val running: Int, @param:StringRes val done: Int, @param:StringRes val failed: Int) {
     INSTALL(R.string.operation_installing, R.string.operation_installed, R.string.operation_install_failed),
     CONVERT(R.string.operation_converting, R.string.operation_converted, R.string.operation_convert_failed),
     EXPORT(R.string.operation_exporting, R.string.operation_exported, R.string.operation_export_failed),
