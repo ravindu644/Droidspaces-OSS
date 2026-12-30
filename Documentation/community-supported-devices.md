@@ -297,6 +297,7 @@ When you add or update an entry, follow these rules so the list stays usable:
 - Specify the `Root Method` used, such as `Magisk`, `KernelSU`, `APatch` or `none` (`none` means the kernel was built without a root implementation, and you patch `init_boot` yourself to get root).
 - Set `Status` to one of: `Working`, `Partial`, or `Unusable`.
 - In the notes column, list known quirks and issues, extra setup steps and recommended workloads.
+- Keep the notes to a few short sentences that an everyday user can follow: whether Droidspaces works on the phone, what does not work, and what to know before flashing. Kernel config names, driver lists, patch details and benchmarks belong in your own repository, which the row already links to.
 - Submit contributions through GitHub pull requests.
 - Update your entry when its status changes, and keep it current.
 - Put the entry in the table that matches its kernel version: 5.4 devices in the 5.4 section, 5.10 devices in the 5.10 section, and so on. This keeps the list readable and cheaper to maintain.
