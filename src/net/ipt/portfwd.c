@@ -659,9 +659,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
 
     /* Remove PREROUTING DNAT rules whose --to-destination targets this IP */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A PREROUTING ' | "
+             "iptables-save -t nat | grep '^-A PREROUTING ' | "
              "grep -- '--to-destination %s:' | "
-             "sed 's/ -A / -D /' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_nat[] = {"sh", "-c", cmd, NULL};
@@ -669,9 +669,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
 
     /* Remove FORWARD ACCEPT rules whose -d targets this IP */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t filter | grep ' -A FORWARD ' | "
-             "grep -- ' -d %s ' | grep ' -j ACCEPT' | "
-             "sed 's/ -A / -D /' | "
+             "iptables-save -t filter | grep '^-A FORWARD ' | "
+             "grep -- ' -d %s/32 ' | grep ' -j ACCEPT' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t filter $rule; done",
              container_ip);
     char *sh_fwd[] = {"sh", "-c", cmd, NULL};
@@ -680,9 +680,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
     /* Remove localhost OUTPUT DNAT rules whose --to-destination targets
      * this IP (127.0.0.1:HOST -> container_ip:PORT). */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A OUTPUT ' | "
+             "iptables-save -t nat | grep '^-A OUTPUT ' | "
              "grep -- '-o lo ' | grep -- '--to-destination %s:' | "
-             "sed 's/ -A / -D /' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_lo[] = {"sh", "-c", cmd, NULL};
@@ -692,9 +692,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
      * target this IP. Filtered on --dport too so the general uplink
      * MASQUERADE rule (whole subnet, no --dport) is never touched. */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A POSTROUTING ' | "
+             "iptables-save -t nat | grep '^-A POSTROUTING ' | "
              "grep -- ' -d %s/32 ' | grep -- '--dport' | "
-             "grep ' -j MASQUERADE' | sed 's/ -A / -D /' | "
+             "grep ' -j MASQUERADE' | sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_masq[] = {"sh", "-c", cmd, NULL};
