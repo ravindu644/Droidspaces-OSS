@@ -47,7 +47,7 @@ static void close_pipe(int p[2]) {
  * A child signalled before it made its group has forked nothing yet. */
 static void end_child(pid_t child, int sig) {
   if (kill(-child, sig) < 0)
-    end_child(child, sig);
+    kill(child, sig);
 }
 
 /* unified session handler for both pty and pipe modes
