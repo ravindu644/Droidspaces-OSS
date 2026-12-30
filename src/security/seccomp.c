@@ -194,8 +194,10 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
    * container's root is the host's own, so the kernel would let it set the
    * host's clock.  Seccomp is the only barrier.
    *
-   * Blocked: settimeofday, adjtimex, clock_settime, clock_adjtime,
-   *          clock_settime64 (32-bit builds, ifdef-guarded).
+   * Blocked: settimeofday, adjtimex, clock_settime, clock_adjtime, and on
+   * 32-bit builds their 64-bit twins and stime. musl has names of its own
+   * there for the old settimeofday and clock_settime (_time32 and 32), and
+   * the plain ones are not defined.
    * TZ changes (/etc/localtime, TZ env) are pure userspace and unaffected.
    */
 #ifdef __NR_settimeofday
@@ -225,6 +227,30 @@ int ds_seccomp_apply_minimal(int privileged_mask, int sandboxing_allowed,
 #ifdef __NR_clock_settime64
   filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
                                                 __NR_clock_settime64, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_clock_adjtime64
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_clock_adjtime64, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_settimeofday_time32
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_settimeofday_time32, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_clock_settime32
+  filter[curr++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                __NR_clock_settime32, 0, 1);
+  filter[curr++] = (struct sock_filter)BPF_STMT(
+      BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+#endif
+#ifdef __NR_stime
+  filter[curr++] =
+      (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_stime, 0, 1);
   filter[curr++] = (struct sock_filter)BPF_STMT(
       BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
 #endif
