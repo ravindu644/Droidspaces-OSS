@@ -117,7 +117,7 @@ CONFIG_MACVLAN=y
 # Must be off, or containers have no internet
 CONFIG_ANDROID_PARANOID_NETWORK=n
 
-# Unprivileged containers, Allow Sandboxing and Docker
+# Unprivileged containers, Allow sandboxing and Docker
 CONFIG_USER_NS=y
 ```
 
@@ -162,7 +162,7 @@ patch -p1 < /path/to/patchfile.patch
 
 ### Step 4: Build, flash, check
 
-Build and flash as usual for your device, then open the Droidspaces app and run **Settings**, **Requirements**, **Check Requirements**. Everything under `[MUST HAVE]` and `[RECOMMENDED]` should pass.
+Build and flash as usual for your device, then open the Droidspaces app and run **Settings**, **Requirements**, **Check requirements**. Everything under `[MUST HAVE]` should pass, and everything under `[RECOMMENDED]` that your kernel is new enough for: **Cgroup v2 support** needs 4.5, **Cgroup namespace** 4.6, **New mount API** 5.2 and **Owner-mapped bind mounts** 5.12.
 
 ## GKI kernels (5.4 and newer)
 
@@ -212,7 +212,7 @@ CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
 
 # Everything below is optional
 
-# Unprivileged containers, Allow Sandboxing and Docker
+# Unprivileged containers, Allow sandboxing and Docker
 CONFIG_USER_NS=y
 
 # IPv6 in NAT mode
@@ -246,7 +246,7 @@ CONFIG_TMPFS_XATTR=y
 
 ### Step 3: Build, flash, check
 
-Build with Bazel, the AOSP build scripts or plain `make`, whichever your tree uses, and flash the result. Your stock vendor modules keep working because the ABI did not move. Then open the Droidspaces app and run **Settings**, **Requirements**, **Check Requirements**.
+Build with Bazel, the AOSP build scripts or plain `make`, whichever your tree uses, and flash the result. Your stock vendor modules keep working because the ABI did not move. Then open the Droidspaces app and run **Settings**, **Requirements**, **Check requirements**.
 
 ### CPU and process limits on GKI
 
@@ -289,6 +289,7 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | Cgroup v2 | `CONFIG_CGROUPS`, kernel 4.5 or newer | Containers get cgroup v1, and systemd 258 and newer refuse to boot on it. [Unprivileged containers](Features.md#unprivileged-container) are unavailable. |
 | Cgroup namespace | `CONFIG_CGROUPS`, kernel 4.6 or newer | A container sees its cgroups under their host paths instead of at the root. |
 | New mount API | kernel 5.2, `fsopen()` and friends | systemd 259 and newer keep service credentials in a plain directory and `ProtectProc=` does nothing. On such a container Droidspaces answers EPERM for these calls so systemd takes those fallbacks instead of failing, and gives every unit and login shell `LIBMOUNT_FORCE_MOUNT2=always` so `mount` keeps using the classic call. A `mount` run behind an environment reset, `sudo` for one, needs that variable passed along. Older systemd is left alone. |
+| Owner-mapped bind mounts | kernel 5.12 or newer | A bind with `:owner`, **Give a container user access** in the app, is made without it, with a warning. See [Bind mounts](Features.md#bind-mounts). |
 | Loop device, ext4 | `CONFIG_BLK_DEV_LOOP`, `CONFIG_EXT4_FS` | Sparse image containers cannot mount. |
 | PTY, devpts, epoll, signalfd | always present on Android | Interactive sessions fail. |
 | Network namespace, veth, bridge | `CONFIG_NET_NS`, `CONFIG_VETH`, `CONFIG_BRIDGE` | Only host mode works. Without the bridge alone, NAT uses a direct veth and gateway mode is unavailable. |
@@ -296,7 +297,7 @@ Use a build made for your exact kernel version. Modules do not stay loaded acros
 | Macvlan | `CONFIG_MACVLAN` | Macvlan mode is unavailable. |
 | OverlayFS | `CONFIG_OVERLAY_FS` | Volatile mode is unavailable. |
 | FUSE, TUN | `CONFIG_FUSE_FS`, `CONFIG_TUN` | FUSE filesystems and VPNs inside the container do not work. |
-| User namespaces | `CONFIG_USER_NS` | [Unprivileged containers](Features.md#unprivileged-container) and **Allow Sandboxing** are unavailable. |
+| User namespaces | `CONFIG_USER_NS` | [Unprivileged containers](Features.md#unprivileged-container) and **Allow sandboxing** are unavailable. |
 | Memory, CPU and process limits, pinning to cores | `CONFIG_MEMCG`, `CONFIG_CFS_BANDWIDTH`, `CONFIG_CGROUP_PIDS`, `CONFIG_CPUSETS` (with `CONFIG_CPUSETS_V1` on 6.12 and later where cpuset is v1), and no `cgroup_disable=` for them on the kernel command line | That limit is skipped. |
 | Swap limit | `CONFIG_MEMCG_SWAP` with swap accounting on, `swapaccount=1` before 5.8 | A memory-limited container can still use swap. |
 | CPU usage accounting | `CONFIG_CGROUP_CPUACCT` on kernels before 4.15 | `info` shows no CPU usage, and a CPU-limited container sees the host's figures in `/proc/stat`. |

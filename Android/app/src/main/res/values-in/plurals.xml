@@ -3,4 +3,10 @@
     <plurals name="commit_count">
         <item quantity="other">%d commit</item>
     </plurals>
+    <plurals name="notification_sessions_running">
+        <item quantity="other">%d sesi berjalan</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="other">%d baris</item>
+    </plurals>
 </resources>

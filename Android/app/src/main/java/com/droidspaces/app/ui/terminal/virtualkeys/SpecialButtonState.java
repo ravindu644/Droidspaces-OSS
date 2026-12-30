@@ -40,12 +40,7 @@ public class SpecialButtonState {
   /** Set {@link #isActive}. */
   public void setIsActive(boolean value) {
     isActive = value;
-    for (Button button : buttons) {
-      button.setTextColor(
-          value
-              ? mVirtualKeysView.getButtonActiveTextColor()
-              : mVirtualKeysView.getButtonTextColor());
-    }
+    for (Button button : buttons) mVirtualKeysView.paintKey(button, value);
   }
 
   /** Set {@link #isLocked}. */

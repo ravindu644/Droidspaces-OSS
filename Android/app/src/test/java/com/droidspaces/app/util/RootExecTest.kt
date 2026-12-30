@@ -116,6 +116,45 @@ class RootExecTest {
         assertTrue("the cancel dropped the queued change", done.delete())
     }
 
+    // Each container has a lane of its own, so starting several takes as long as the slowest one
+    @Test
+    fun containersChangeSideBySide() = runBlocking<Unit> {
+        val start = System.nanoTime()
+        val seen = List(5) { CopyOnWriteArrayList<String>() }
+        val runs = List(5) { i ->
+            async(Dispatchers.Default) {
+                root.change("echo $i start; sleep 1; echo $i end; exit $i", container = "c$i", onLine = { seen[i] += it })
+            }
+        }.map { it.await() }
+        assertTrue("one waited for another: ${since(start)}ms", since(start) < 3_000)
+        runs.forEachIndexed { i, r ->
+            assertEquals(RootResult(i, listOf("$i start", "$i end"), emptyList()), r)
+            assertEquals(r.out, seen[i])
+        }
+    }
+
+    // A command stuck on one container, or on the host, costs the others nothing
+    @Test
+    fun aHungContainerHoldsUpNoOther() = runBlocking<Unit> {
+        val start = System.nanoTime()
+        val hung = listOf("stuck", "").map { async(Dispatchers.Default) { root.change("sleep 30", 3_000, it) } }
+        delay(300)
+        assertEquals(listOf("fine"), root.change("echo fine", container = "other").out)
+        assertTrue("it waited for a hung one: ${since(start)}ms", since(start) < 1_500)
+        hung.forEach { assertTrue(it.await().timedOut) }
+    }
+
+    // On one container the second change still waits for the first
+    @Test
+    fun oneContainerChangesInOrder() = runBlocking<Unit> {
+        val log = File.createTempFile("order", null).apply { deleteOnExit() }
+        val first = async(Dispatchers.Default) { root.change("echo 1 >> $log; sleep 1; echo 2 >> $log", container = "c") }
+        delay(300)
+        root.change("echo 3 >> $log", container = "c")
+        first.await()
+        assertEquals(listOf("1", "2", "3"), log.readLines())
+    }
+
     @Test
     fun outputErrorsAndExitCode() = runBlocking<Unit> {
         val r = root.read("echo a; echo b >&2; echo c; exit 3")

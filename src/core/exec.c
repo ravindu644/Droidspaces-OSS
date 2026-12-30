@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -73,6 +73,48 @@ int run_command_log(char *const argv[]) {
       if (l > 0)
         ds_log("[IPT] %s", buf);
     }
+    fclose(f);
+  } else {
+    close(pipefd[0]);
+  }
+
+  int status;
+  if (waitpid(pid, &status, 0) < 0)
+    return -1;
+  return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+/* run_command_output: runs argv and keeps the first line it prints, without
+ * the line ending. An empty string when it prints nothing or cannot run. */
+int run_command_output(char *const argv[], char *out, size_t size) {
+  int pipefd[2];
+  out[0] = '\0';
+  if (pipe(pipefd) < 0)
+    return -1;
+
+  pid_t pid = fork();
+  if (pid < 0) {
+    close(pipefd[0]);
+    close(pipefd[1]);
+    return -1;
+  }
+
+  if (pid == 0) {
+    int devnull = open("/dev/null", O_RDWR);
+    close(pipefd[0]);
+    dup2(pipefd[1], STDOUT_FILENO);
+    if (devnull >= 0)
+      dup2(devnull, STDERR_FILENO);
+    execvp(argv[0], argv);
+    _exit(127);
+  }
+
+  close(pipefd[1]);
+
+  FILE *f = fdopen(pipefd[0], "r");
+  if (f) {
+    if (fgets(out, (int)size, f))
+      out[strcspn(out, "\r\n")] = '\0';
     fclose(f);
   } else {
     close(pipefd[0]);

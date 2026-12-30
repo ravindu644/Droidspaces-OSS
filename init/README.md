@@ -1,6 +1,6 @@
 # Droidspaces System Integration (init.rc)
 
-Integrating Droidspaces natively into Android's `init.rc` allows for **Daemon Mode** at the deepest level. This enables containers to start independently of the userspace app, facilitates auto-start on boot, and ensures your containers remain persistent (unkillable by Android's OOM killer - auto-spawn if killed).
+Integrating Droidspaces natively into Android's `init.rc` allows for **Daemon mode** at the deepest level. This enables containers to start independently of the userspace app, facilitates auto-start on boot, and ensures your containers remain persistent (unkillable by Android's OOM killer - auto-spawn if killed).
 
 ## Prerequisites
 

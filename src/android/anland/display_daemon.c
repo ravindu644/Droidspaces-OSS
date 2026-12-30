@@ -17,8 +17,7 @@
  *
  * Logging is plain stderr on purpose: this code runs in the forked daemon,
  * whose stderr is the log relay pipe that writes Logs/<name>/anland. ds_log
- * would write to the launcher's log file through a descriptor the child has
- * closed.
+ * would write to the container's main log, Logs/<name>/log, instead.
  *
  * Copyright (C) 2026 the Anland authors
  * SPDX-License-Identifier: GPL-3.0-or-later

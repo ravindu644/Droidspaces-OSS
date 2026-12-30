@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -9,9 +9,10 @@
 
 /* PTY Allocation */
 
-/* Open master + slave from the ptmx node given. "/dev/ptmx" on the host;
- * inside a container "/dev/pts/ptmx", which is the newinstance node whatever
- * setup_devpts had to fall back to for /dev/ptmx itself.
+/* Open master + slave from the ptmx node given. "/dev/ptmx" on the host and
+ * for enter and run. init opens its console from "/dev/pts/ptmx", which is the
+ * newinstance node whatever setup_devpts had to fall back to for /dev/ptmx
+ * itself.
  * TIOCGPTPEER (4.13+) opens slave directly from master fd.
  * Falls back to TIOCGPTN + path open for kernel 3.x. */
 int ds_openpty(const char *ptmx, int *master, int *slave, char *name) {

@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <plurals name="commit_count">
+        <item quantity="one">%d commit</item>
+        <item quantity="other">%d commit</item>
+    </plurals>
+    <plurals name="notification_sessions_running">
+        <item quantity="one">%d oturum çalışıyor</item>
+        <item quantity="other">%d oturum çalışıyor</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d satır</item>
+        <item quantity="other">%d satır</item>
+    </plurals>
+</resources>

@@ -21,30 +21,25 @@ val ColorScheme.warningContainer: Color
 val ColorScheme.onWarningContainer: Color
     get() = if (isDark) Color(0xFFFFDF9E) else Color(0xFF261A00)
 
+/** The same amber as text on a row, for a warning line in a log. */
+val ColorScheme.warning: Color
+    get() = if (isDark) Color(0xFFFFDF9E) else Color(0xFF7A5900)
+
 /**
  * Pre-defined accent color palettes for the app, mimicking Android's
  * "Wallpaper & style" palette picker.
  *
- * Each palette defines primary, secondary, and tertiary colors for both
- * light and dark modes. A palette taken from a real Material You scheme also
- * carries that whole scheme in [fixedLight] and [fixedDark], used as is instead
- * of the blended surfaces the others get, and its own [swatch] colours.
+ * Every palette carries a whole Material You scheme for light and dark, and its own [swatch] colours.
  */
 enum class ThemePalette(
     val displayName: String,
-    val primaryLight: Color,
-    val secondaryLight: Color,
-    val tertiaryLight: Color,
-    val primaryDark: Color,
-    val secondaryDark: Color,
-    val tertiaryDark: Color,
-    val fixedLight: ColorScheme? = null,
-    val fixedDark: ColorScheme? = null,
     // Primary, secondary and tertiary for the picker swatch, the same in both modes. A
     // Material You scheme's own accents are dark tones in light mode and pale in dark, with
     // muted secondary and tertiary, so as a preview they read flat. These are the scheme's
     // hues at tone 70 with the chroma pushed up (60, 36, 48 in HCT).
-    val swatch: List<Color>? = null,
+    val swatch: List<Color>,
+    val fixedLight: ColorScheme,
+    val fixedDark: ColorScheme,
 ) {
     // The Material You scheme One UI built from a green wallpaper, seed #8CB496 in the
     // Tonal Spot style, read off the phone's system_* colour resources
@@ -218,66 +213,249 @@ enum class ThemePalette(
     ),
     CATPPUCCIN(
         displayName = "Catppuccin",
-        primaryLight = Color(0xFF8AADF4),   // Blue
-        secondaryLight = Color(0xFFB7BDF8), // Lavender
-        tertiaryLight = Color(0xFFA6DA95),  // Green
-        primaryDark = Color(0xFF7DC4E4),    // Sky
-        secondaryDark = Color(0xFFF5BDE6),  // Pink
-        tertiaryDark = Color(0xFFA6DA95)    // Green
+        swatch = listOf(Color(0xFF83ABFB), Color(0xFFA2A4F4), Color(0xFFCE95EA)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFF315DA8), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFADC6FF), onPrimaryContainer = Color(0xFF001A41),
+            inversePrimary = Color(0xFFADC6FF),
+            secondary = Color(0xFF595A8B), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFDEDCFF), onSecondaryContainer = Color(0xFF151643),
+            tertiary = Color(0xFF7C4997), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFF3D1FF), onTertiaryContainer = Color(0xFF310049),
+            background = Color(0xFFFBF8FF), onBackground = Color(0xFF1A1B23),
+            surface = Color(0xFFFBF8FF), onSurface = Color(0xFF1A1B23),
+            surfaceVariant = Color(0xFFE2E1F1), onSurfaceVariant = Color(0xFF454652),
+            inverseSurface = Color(0xFF2F3038), inverseOnSurface = Color(0xFFF1EFFA),
+            outline = Color(0xFF767684), outlineVariant = Color(0xFFC6C5D5),
+            surfaceBright = Color(0xFFFBF8FF), surfaceDim = Color(0xFFDAD9E4),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF4F2FD),
+            surfaceContainer = Color(0xFFEFECF8), surfaceContainerHigh = Color(0xFFE9E7F2),
+            surfaceContainerHighest = Color(0xFFE3E1EC),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFFADC6FF), onPrimary = Color(0xFF002E69),
+            primaryContainer = Color(0xFF2B58A3), onPrimaryContainer = Color(0xFFEDF0FF),
+            inversePrimary = Color(0xFF315DA8),
+            secondary = Color(0xFFC2C2F9), onSecondary = Color(0xFF2A2B59),
+            secondaryContainer = Color(0xFF464776), onSecondaryContainer = Color(0xFFF2EFFF),
+            tertiary = Color(0xFFE8B3FF), onTertiary = Color(0xFF4A1764),
+            tertiaryContainer = Color(0xFF6D3A87), onTertiaryContainer = Color(0xFFFDEBFF),
+            background = Color(0xFF101221), onBackground = Color(0xFFE1E1F6),
+            surface = Color(0xFF101221), onSurface = Color(0xFFE1E1F6),
+            surfaceVariant = Color(0xFF43455B), onSurfaceVariant = Color(0xFFC3C5DE),
+            inverseSurface = Color(0xFFE1E1F6), inverseOnSurface = Color(0xFF2E2F3F),
+            outline = Color(0xFF8D8FA7), outlineVariant = Color(0xFF43455B),
+            surfaceBright = Color(0xFF363848), surfaceDim = Color(0xFF101221),
+            surfaceContainerLowest = Color(0xFF0B0D1B), surfaceContainerLow = Color(0xFF191B29),
+            surfaceContainer = Color(0xFF1D1F2E), surfaceContainerHigh = Color(0xFF272938),
+            surfaceContainerHighest = Color(0xFF323444),
+        ),
     ),
+    // Deep blue (#0277BD), with cyan and teal.
     OCEAN(
         displayName = "Ocean",
-        primaryLight = Color(0xFF0277BD),   // Deep Blue
-        secondaryLight = Color(0xFF00ACC1), // Cyan
-        tertiaryLight = Color(0xFF26A69A),  // Teal
-        primaryDark = Color(0xFF4FC3F7),    // Light Blue
-        secondaryDark = Color(0xFF4DD0E1),  // Light Cyan
-        tertiaryDark = Color(0xFF80CBC4)    // Light Teal
+        swatch = listOf(Color(0xFF4FB2FF), Color(0xFF4BB8D6), Color(0xFF43BDB4)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFF00639A), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFA2D1FF), onPrimaryContainer = Color(0xFF001D32),
+            inversePrimary = Color(0xFF96CCFF),
+            secondary = Color(0xFF3B6471), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFBCE6F5), onSecondaryContainer = Color(0xFF001F27),
+            tertiary = Color(0xFF2D6863), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFADE8E1), onTertiaryContainer = Color(0xFF00201E),
+            background = Color(0xFFF5FAFF), onBackground = Color(0xFF171C20),
+            surface = Color(0xFFF5FAFF), onSurface = Color(0xFF171C20),
+            surfaceVariant = Color(0xFFDAE4EC), onSurfaceVariant = Color(0xFF3E484F),
+            inverseSurface = Color(0xFF2B3135), inverseOnSurface = Color(0xFFECF1F7),
+            outline = Color(0xFF6F7880), outlineVariant = Color(0xFFBEC8D0),
+            surfaceBright = Color(0xFFF5FAFF), surfaceDim = Color(0xFFD5DBE0),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFEFF4F9),
+            surfaceContainer = Color(0xFFE9EEF4), surfaceContainerHigh = Color(0xFFE3E9EE),
+            surfaceContainerHighest = Color(0xFFDEE3E8),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFF96CCFF), onPrimary = Color(0xFF003353),
+            primaryContainer = Color(0xFF00598B), onPrimaryContainer = Color(0xFFE8F2FF),
+            inversePrimary = Color(0xFF00639A),
+            secondary = Color(0xFFA3CDDC), onSecondary = Color(0xFF033541),
+            secondaryContainer = Color(0xFF224C58), onSecondaryContainer = Color(0xFFDBF5FF),
+            tertiary = Color(0xFF97D1CB), onTertiary = Color(0xFF003734),
+            tertiaryContainer = Color(0xFF155450), onTertiaryContainer = Color(0xFFC0FCF5),
+            background = Color(0xFF0C141B), onBackground = Color(0xFFDBE4ED),
+            surface = Color(0xFF0C141B), onSurface = Color(0xFFDBE4ED),
+            surfaceVariant = Color(0xFF3C4852), onSurfaceVariant = Color(0xFFBBC8D4),
+            inverseSurface = Color(0xFFDBE4ED), inverseOnSurface = Color(0xFF293138),
+            outline = Color(0xFF85929E), outlineVariant = Color(0xFF3C4852),
+            surfaceBright = Color(0xFF313A41), surfaceDim = Color(0xFF0C141B),
+            surfaceContainerLowest = Color(0xFF070F15), surfaceContainerLow = Color(0xFF141D23),
+            surfaceContainer = Color(0xFF182127), surfaceContainerHigh = Color(0xFF222B32),
+            surfaceContainerHighest = Color(0xFF2D363D),
+        ),
     ),
+    // Leaf green (#2E7D32), with olive and the blue of a stream.
     FOREST(
         displayName = "Forest",
-        primaryLight = Color(0xFF2E7D32),   // Deep Green
-        secondaryLight = Color(0xFF558B2F), // Olive Green
-        tertiaryLight = Color(0xFF8D6E63),  // Brown
-        primaryDark = Color(0xFF81C784),    // Light Green
-        secondaryDark = Color(0xFFA5D6A7),  // Pale Green
-        tertiaryDark = Color(0xFFBCAAA4)    // Light Brown
+        swatch = listOf(Color(0xFF78BB74), Color(0xFFA0B456), Color(0xFF50B7DB)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFF2B6B2E), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFF97DD92), onPrimaryContainer = Color(0xFF002204),
+            inversePrimary = Color(0xFF92D78D),
+            secondary = Color(0xFF596335), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFDAE5AC), onSecondaryContainer = Color(0xFF171E00),
+            tertiary = Color(0xFF336577), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFB2E4FA), onTertiaryContainer = Color(0xFF001F29),
+            background = Color(0xFFF8FAF0), onBackground = Color(0xFF191D17),
+            surface = Color(0xFFF8FAF0), onSurface = Color(0xFF191D17),
+            surfaceVariant = Color(0xFFDEE5D6), onSurfaceVariant = Color(0xFF42493E),
+            inverseSurface = Color(0xFF2E312B), inverseOnSurface = Color(0xFFEFF2E8),
+            outline = Color(0xFF73796D), outlineVariant = Color(0xFFC2C9BA),
+            surfaceBright = Color(0xFFF8FAF0), surfaceDim = Color(0xFFD8DBD1),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF2F5EA),
+            surfaceContainer = Color(0xFFECEFE5), surfaceContainerHigh = Color(0xFFE7E9DF),
+            surfaceContainerHighest = Color(0xFFE1E4DA),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFF92D78D), onPrimary = Color(0xFF00390A),
+            primaryContainer = Color(0xFF1A5C21), onPrimaryContainer = Color(0xFFC8FFC0),
+            inversePrimary = Color(0xFF2B6B2E),
+            secondary = Color(0xFFC1CC94), onSecondary = Color(0xFF2B340B),
+            secondaryContainer = Color(0xFF424B20), onSecondaryContainer = Color(0xFFEBF7BC),
+            tertiary = Color(0xFF9CCEE3), onTertiary = Color(0xFF003544),
+            tertiaryContainer = Color(0xFF1C5163), onTertiaryContainer = Color(0xFFDEF4FF),
+            background = Color(0xFF10150D), onBackground = Color(0xFFDFE4D7),
+            surface = Color(0xFF10150D), onSurface = Color(0xFFDFE4D7),
+            surfaceVariant = Color(0xFF41493B), onSurfaceVariant = Color(0xFFC0C9B7),
+            inverseSurface = Color(0xFFDFE4D7), inverseOnSurface = Color(0xFF2D3229),
+            outline = Color(0xFF8B9483), outlineVariant = Color(0xFF41493B),
+            surfaceBright = Color(0xFF353B31), surfaceDim = Color(0xFF10150D),
+            surfaceContainerLowest = Color(0xFF0B1008), surfaceContainerLow = Color(0xFF181D15),
+            surfaceContainer = Color(0xFF1C2119), surfaceContainerHigh = Color(0xFF262C23),
+            surfaceContainerHighest = Color(0xFF31362D),
+        ),
     ),
+    // Orange (#D84315), with amber and the violet of the sky after it.
     SUNSET(
         displayName = "Sunset",
-        primaryLight = Color(0xFFD84315),   // Deep Orange
-        secondaryLight = Color(0xFFF4511E), // Orange-Red
-        tertiaryLight = Color(0xFFFFB300),  // Amber
-        primaryDark = Color(0xFFFF8A65),    // Light Orange
-        secondaryDark = Color(0xFFFF8A80),  // Light Coral
-        tertiaryDark = Color(0xFFFFD54F)    // Light Amber
+        swatch = listOf(Color(0xFFFF8C5C), Color(0xFFE59B47), Color(0xFFCE97E2)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFFA63B00), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFFFB599), onPrimaryContainer = Color(0xFF370E00),
+            inversePrimary = Color(0xFFFFB599),
+            secondary = Color(0xFF83541C), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFFFD9B5), onSecondaryContainer = Color(0xFF2C1700),
+            tertiary = Color(0xFF72537D), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFF5D1FF), onTertiaryContainer = Color(0xFF2A1036),
+            background = Color(0xFFFFF8F5), onBackground = Color(0xFF211A16),
+            surface = Color(0xFFFFF8F5), onSurface = Color(0xFF211A16),
+            surfaceVariant = Color(0xFFF3DFD2), onSurfaceVariant = Color(0xFF52443B),
+            inverseSurface = Color(0xFF372F2A), inverseOnSurface = Color(0xFFFCEEE6),
+            outline = Color(0xFF84746A), outlineVariant = Color(0xFFD6C3B7),
+            surfaceBright = Color(0xFFFFF8F5), surfaceDim = Color(0xFFE5D7D0),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFFFF1E9),
+            surfaceContainer = Color(0xFFFAEBE3), surfaceContainerHigh = Color(0xFFF4E5DE),
+            surfaceContainerHighest = Color(0xFFEEE0D8),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFFFFB599), onPrimary = Color(0xFF5A1C00),
+            primaryContainer = Color(0xFFAE3E00), onPrimaryContainer = Color(0xFFFFEDE7),
+            inversePrimary = Color(0xFFA63B00),
+            secondary = Color(0xFFF9BA79), onSecondary = Color(0xFF492900),
+            secondaryContainer = Color(0xFF6D4209), onSecondaryContainer = Color(0xFFFFEEE0),
+            tertiary = Color(0xFFDFBAEA), onTertiary = Color(0xFF41254C),
+            tertiaryContainer = Color(0xFF63456E), onTertiaryContainer = Color(0xFFFEEBFF),
+            background = Color(0xFF1C110C), onBackground = Color(0xFFF4DED5),
+            surface = Color(0xFF1C110C), onSurface = Color(0xFFF4DED5),
+            surfaceVariant = Color(0xFF564239), onSurfaceVariant = Color(0xFFDDC1B4),
+            inverseSurface = Color(0xFFF4DED5), inverseOnSurface = Color(0xFF3B2E27),
+            outline = Color(0xFFA58B80), outlineVariant = Color(0xFF564239),
+            surfaceBright = Color(0xFF443630), surfaceDim = Color(0xFF1C110C),
+            surfaceContainerLowest = Color(0xFF160C07), surfaceContainerLow = Color(0xFF241914),
+            surfaceContainer = Color(0xFF291D17), surfaceContainerHigh = Color(0xFF342721),
+            surfaceContainerHighest = Color(0xFF3F322C),
+        ),
     ),
+    // Purple (#6A1B9A), with violet and the blue in the stone.
     AMETHYST(
         displayName = "Amethyst",
-        primaryLight = Color(0xFF6A1B9A),   // Deep Purple
-        secondaryLight = Color(0xFF8E24AA), // Purple
-        tertiaryLight = Color(0xFFAD1457),  // Deep Pink
-        primaryDark = Color(0xFFCE93D8),    // Light Purple
-        secondaryDark = Color(0xFFBA68C8),  // Medium Purple
-        tertiaryDark = Color(0xFFF48FB1)    // Light Pink
+        swatch = listOf(Color(0xFFD090FF), Color(0xFFB49FF0), Color(0xFF89A9FC)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFF7F40AE), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFE5BDFF), onPrimaryContainer = Color(0xFF2E004D),
+            inversePrimary = Color(0xFFE2B6FF),
+            secondary = Color(0xFF635789), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFE5DAFF), onSecondaryContainer = Color(0xFF1F1341),
+            tertiary = Color(0xFF3A5BA9), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFD2DCFF), onTertiaryContainer = Color(0xFF001847),
+            background = Color(0xFFFFF7FE), onBackground = Color(0xFF1E1A21),
+            surface = Color(0xFFFFF7FE), onSurface = Color(0xFF1E1A21),
+            surfaceVariant = Color(0xFFEADFED), onSurfaceVariant = Color(0xFF4B4450),
+            inverseSurface = Color(0xFF332F36), inverseOnSurface = Color(0xFFF7EEF8),
+            outline = Color(0xFF7C7481), outlineVariant = Color(0xFFCDC3D1),
+            surfaceBright = Color(0xFFFFF7FE), surfaceDim = Color(0xFFE0D7E1),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFFAF1FA),
+            surfaceContainer = Color(0xFFF4EBF5), surfaceContainerHigh = Color(0xFFEEE5EF),
+            surfaceContainerHighest = Color(0xFFE8E0E9),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFFE2B6FF), onPrimary = Color(0xFF4D007B),
+            primaryContainer = Color(0xFF7536A3), onPrimaryContainer = Color(0xFFFBECFF),
+            inversePrimary = Color(0xFF7F40AE),
+            secondary = Color(0xFFCDBEF7), onSecondary = Color(0xFF342957),
+            secondaryContainer = Color(0xFF504474), onSecondaryContainer = Color(0xFFF5EEFF),
+            tertiary = Color(0xFFB1C5FF), onTertiary = Color(0xFF002C72),
+            tertiaryContainer = Color(0xFF294C99), onTertiaryContainer = Color(0xFFEEF0FF),
+            background = Color(0xFF16111B), onBackground = Color(0xFFEADFED),
+            surface = Color(0xFF16111B), onSurface = Color(0xFFEADFED),
+            surfaceVariant = Color(0xFF4C4353), onSurfaceVariant = Color(0xFFCFC2D5),
+            inverseSurface = Color(0xFFEADFED), inverseOnSurface = Color(0xFF342E39),
+            outline = Color(0xFF988D9F), outlineVariant = Color(0xFF4C4353),
+            surfaceBright = Color(0xFF3D3742), surfaceDim = Color(0xFF16111B),
+            surfaceContainerLowest = Color(0xFF110C16), surfaceContainerLow = Color(0xFF1F1924),
+            surfaceContainer = Color(0xFF231D28), surfaceContainerHigh = Color(0xFF2E2832),
+            surfaceContainerHighest = Color(0xFF39323D),
+        ),
     ),
+    // Cherry blossom pink (#D81B60), with rose and violet.
     SAKURA(
         displayName = "Sakura",
-        primaryLight = Color(0xFFD81B60),   // Pink
-        secondaryLight = Color(0xFFEC407A), // Rose
-        tertiaryLight = Color(0xFF7E57C2),  // Violet
-        primaryDark = Color(0xFFF48FB1),    // Light Pink
-        secondaryDark = Color(0xFFF8BBD0),  // Pale Pink
-        tertiaryDark = Color(0xFFB39DDB)    // Light Violet
+        swatch = listOf(Color(0xFFFF84AA), Color(0xFFE98FBD), Color(0xFFB79DF7)),
+        fixedLight = lightColorScheme(
+            primary = Color(0xFFA82F5E), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFFFB9CB), onPrimaryContainer = Color(0xFF3F001B),
+            inversePrimary = Color(0xFFFFB1C5),
+            secondary = Color(0xFF7F5068), onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFFFD8E8), onSecondaryContainer = Color(0xFF320E23),
+            tertiary = Color(0xFF684FA4), onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFE4D6FF), onTertiaryContainer = Color(0xFF23005C),
+            background = Color(0xFFFFF8F8), onBackground = Color(0xFF22191C),
+            surface = Color(0xFFFFF8F8), onSurface = Color(0xFF22191C),
+            surfaceVariant = Color(0xFFF4DDE2), onSurfaceVariant = Color(0xFF524347),
+            inverseSurface = Color(0xFF372E30), inverseOnSurface = Color(0xFFFDEDEF),
+            outline = Color(0xFF857277), outlineVariant = Color(0xFFD7C1C6),
+            surfaceBright = Color(0xFFFFF8F8), surfaceDim = Color(0xFFE6D6D9),
+            surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFFFF0F2),
+            surfaceContainer = Color(0xFFFAEAED), surfaceContainerHigh = Color(0xFFF5E4E7),
+            surfaceContainerHighest = Color(0xFFEFDFE1),
+        ),
+        fixedDark = darkColorScheme(
+            primary = Color(0xFFFFB1C5), onPrimary = Color(0xFF650030),
+            primaryContainer = Color(0xFFA22A59), onPrimaryContainer = Color(0xFFFFECEF),
+            inversePrimary = Color(0xFFA82F5E),
+            secondary = Color(0xFFF1B6D1), onSecondary = Color(0xFF4B2339),
+            secondaryContainer = Color(0xFF6A3D54), onSecondaryContainer = Color(0xFFFFECF2),
+            tertiary = Color(0xFFD0BCFF), onTertiary = Color(0xFF391E72),
+            tertiaryContainer = Color(0xFF594194), onTertiaryContainer = Color(0xFFF6EDFF),
+            background = Color(0xFF1A1114), onBackground = Color(0xFFF1DEE3),
+            surface = Color(0xFF1A1114), onSurface = Color(0xFFF1DEE3),
+            surfaceVariant = Color(0xFF544248), onSurfaceVariant = Color(0xFFD9C0C8),
+            inverseSurface = Color(0xFFF1DEE3), inverseOnSurface = Color(0xFF392D31),
+            outline = Color(0xFFA18B92), outlineVariant = Color(0xFF544248),
+            surfaceBright = Color(0xFF42363A), surfaceDim = Color(0xFF1A1114),
+            surfaceContainerLowest = Color(0xFF150B0F), surfaceContainerLow = Color(0xFF23191C),
+            surfaceContainer = Color(0xFF271D20), surfaceContainerHigh = Color(0xFF32272B),
+            surfaceContainerHighest = Color(0xFF3E3136),
+        ),
     );
-
-    /** A palette read off a real Material You scheme: its accents are the scheme's own. */
-    constructor(displayName: String, swatch: List<Color>, fixedLight: ColorScheme, fixedDark: ColorScheme) : this(
-        displayName,
-        fixedLight.primary, fixedLight.secondary, fixedLight.tertiary,
-        fixedDark.primary, fixedDark.secondary, fixedDark.tertiary,
-        fixedLight, fixedDark, swatch,
-    )
 
     companion object {
         fun fromName(name: String): ThemePalette =

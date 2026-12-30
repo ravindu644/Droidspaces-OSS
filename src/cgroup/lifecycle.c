@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -251,16 +251,14 @@ void rmdir_cgroup_tree(const char *path) {
 
 /* ds_cgroup_cleanup_container
  *
- * Removes the entire /sys/fs/cgroup/droidspaces/<container_name>/ subtree
- * that was created at container start for cgroup namespace isolation.
+ * Removes the container's cgroup from every v1 hierarchy, then the entire
+ * /sys/fs/cgroup/droidspaces/<container_name>/ subtree.
  *
- * The kernel requires a bottom-up rmdir walk - a cgroup directory can only
- * be removed after all its children are gone.  All container processes are
- * dead by the time cleanup_container_resources() calls this, so every leaf
- * is empty and the walk always succeeds.
+ * cleanup_container_resources() calls this on a stop, and ds_cgroup_setup() on
+ * every boot, for what an earlier run left. What rmdir_cgroup_tree() gives up
+ * on stays, and mkdir_fresh() warns about it at the next boot.
  *
- * Safe to call on every stop regardless of whether the directory exists
- * (all rmdir calls are silently ignored on ENOENT). */
+ * Safe to call regardless of whether the directories exist. */
 void ds_cgroup_cleanup_container(const char *container_name) {
   if (!container_name || !container_name[0])
     return;

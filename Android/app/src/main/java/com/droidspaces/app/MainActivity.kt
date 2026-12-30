@@ -1,30 +1,43 @@
 package com.droidspaces.app
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.droidspaces.app.service.LongOperationService
 import com.droidspaces.app.service.RootfsDownloadService
-import com.droidspaces.app.ui.component.rememberPermissionRequest
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import com.droidspaces.app.ui.util.rememberClearFocus
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import com.droidspaces.app.ui.navigation.DroidspacesNavigation
 import com.droidspaces.app.ui.theme.DroidspacesTheme
+import com.droidspaces.app.ui.theme.LocalDarkThemes
 import com.droidspaces.app.ui.theme.rememberThemeState
 
 class MainActivity : AppCompatActivity() {
@@ -53,28 +66,19 @@ class MainActivity : AppCompatActivity() {
         // Start with false to show UI immediately (content is ready)
         splashScreen.setKeepOnScreenCondition { isLoading }
 
-        // Skip shortcut handling when the activity is relaunched from Recents,
-        // otherwise the stale shortcut intent would re-fire the deep link.
-        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+        // Skip shortcut handling when the activity is relaunched from Recents or built anew
+        // (light and dark, language), otherwise the stale shortcut intent would re-fire the
+        // deep link and take the user off their page. A new one comes to onNewIntent().
+        if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             handleIntent(intent)
         }
+
+        // An operation that outlived the app, or ended without it, comes back as its page
+        LongOperationService.resume(this)
 
         // Render UI immediately - no blocking operations
         setContent {
             ThemeWrapper {
-                // Samsung's SecFgsManagerController suppresses FGS notifications from apps without
-                // POST_NOTIFICATIONS, strips ONGOING, and then TerminalSessionService gets killed and
-                // its binder cycles null/non-null into a crash loop. Asking up front breaks that cycle.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val requestNotifications = rememberPermissionRequest(
-                        permission = android.Manifest.permission.POST_NOTIFICATIONS,
-                        title = getString(R.string.notification_permission_title),
-                        rationale = getString(R.string.notification_permission_rationale),
-                        settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                    )
-                    LaunchedEffect(Unit) { requestNotifications {} }
-                }
                 // A tap that no screen content consumes drops the focused text field
                 // and the keyboard with it, on every screen, so no screen has to wrap
                 // itself. Dialogs and sheets are their own windows and do the same
@@ -87,11 +91,14 @@ class MainActivity : AppCompatActivity() {
                         .pointerInput(Unit) { detectTapGestures { clearFocus() } },
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    DroidspacesNavigation(
-                        onContentReady = { isLoading = false },
-                        pendingShortcut = pendingShortcut,
-                        onShortcutHandled = { pendingShortcut = null }
-                    )
+                    // On its side a phone has its camera or its three buttons beside the page, on every screen
+                    Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                        DroidspacesNavigation(
+                            onContentReady = { isLoading = false },
+                            pendingShortcut = pendingShortcut,
+                            onShortcutHandled = { pendingShortcut = null }
+                        )
+                    }
                 }
             }
         }
@@ -121,16 +128,33 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-private fun ThemeWrapper(content: @Composable () -> Unit) {
+private fun ComponentActivity.ThemeWrapper(content: @Composable () -> Unit) {
     // Use reactive theme state that updates instantly when preferences change
     val themeState = rememberThemeState()
+    val darkThemes = remember { mutableIntStateOf(0) }
+    // The app's own theme is asked too, because the count is still 0 on the first frame
+    val darkBars = themeState.darkTheme || darkThemes.intValue > 0
 
-    DroidspacesTheme(
-        darkTheme = themeState.darkTheme,
-        dynamicColor = themeState.useDynamicColor,
-        amoledMode = themeState.amoledMode,
-        themePalette = themeState.themePalette
-    ) {
-        content()
+    // Transparent bars, icons matching the theme. The navigation bar is dark() or
+    // light() rather than auto(): auto() hands the OS a MODE_NIGHT_AUTO style, and on
+    // API 29+ that turns the navigation-bar contrast scrim back on, a grey band over
+    // the app's own bar on three-button phones.
+    SideEffect {
+        val transparent = Color.Transparent.toArgb()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(transparent, transparent) { darkBars },
+            navigationBarStyle = if (darkBars) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
+        )
+    }
+
+    CompositionLocalProvider(LocalDarkThemes provides darkThemes) {
+        DroidspacesTheme(
+            darkTheme = themeState.darkTheme,
+            dynamicColor = themeState.useDynamicColor,
+            amoledMode = themeState.amoledMode,
+            themePalette = themeState.themePalette,
+            systemFont = themeState.useSystemFont,
+            content = content
+        )
     }
 }

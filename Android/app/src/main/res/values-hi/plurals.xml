@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <plurals name="commit_count">
+        <item quantity="one">%d कमिट</item>
+        <item quantity="other">%d कमिट</item>
+    </plurals>
+    <plurals name="notification_sessions_running">
+        <item quantity="one">%d सेशन चल रहा है</item>
+        <item quantity="other">%d सेशन चल रहे हैं</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d लाइन</item>
+        <item quantity="other">%d लाइनें</item>
+    </plurals>
+</resources>

@@ -178,6 +178,10 @@ class Identity(UnprivTest):
     def test_our_own_mounts_work(self):
         self.assertEqual(self.c.sh("mount -t tmpfs none /mnt && echo ok && umount /mnt"), "ok")
 
+    def test_dev_shm_is_mounted(self):
+        self.assertEqual(self.c.fstype("/dev/shm"), "tmpfs")
+        self.assertEqual(self.c.sh("echo x > /dev/shm/mine && cat /dev/shm/mine", user="tester"), "x")
+
     def test_device_nodes_cannot_be_made(self):
         p = self.c.run("mknod", "/tmp/sda", "b", "8", "0", check=False)
         self.assertNotEqual(p.returncode, 0)

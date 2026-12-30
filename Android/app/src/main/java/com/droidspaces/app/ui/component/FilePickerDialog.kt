@@ -1,89 +1,47 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import com.droidspaces.app.ui.component.DsDialog
-import com.droidspaces.app.util.ContainerCommandBuilder
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import com.droidspaces.app.ui.util.FullScreenLoading
-import com.droidspaces.app.ui.util.LoadingSize
-import com.droidspaces.app.ui.theme.JetBrainsMono
-import com.droidspaces.app.R
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import com.droidspaces.app.ui.util.FocusUtils
+import com.droidspaces.app.R
+import com.droidspaces.app.ui.theme.MonoMedium
+import com.droidspaces.app.ui.util.LoadingIndicator
+import com.droidspaces.app.ui.util.LoadingSize
 import com.droidspaces.app.ui.util.rememberClearFocus
+import com.droidspaces.app.util.ContainerCommandBuilder
 import com.droidspaces.app.util.Root
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
-
-/**
- * Draws a vertical scrollbar indicator for LazyColumn on the right edge.
- */
-private fun Modifier.lazyListVerticalScrollbar(
-    listState: LazyListState,
-    color: Color,
-    thickness: Dp = 4.dp
-): Modifier = drawWithContent {
-    drawContent()
-
-    val totalItems = listState.layoutInfo.totalItemsCount
-    if (totalItems == 0) return@drawWithContent
-
-    val visibleItems = listState.layoutInfo.visibleItemsInfo
-    if (visibleItems.isEmpty() || visibleItems.size >= totalItems) return@drawWithContent
-
-    val viewportHeight = size.height
-    val thumbHeight = (visibleItems.size.toFloat() / totalItems * viewportHeight)
-        .coerceAtLeast(24.dp.toPx())
-    val scrollRange = viewportHeight - thumbHeight
-
-    val firstVisibleIndex = listState.firstVisibleItemIndex
-    val scrollFraction = firstVisibleIndex.toFloat() / (totalItems - visibleItems.size).coerceAtLeast(1)
-    val thumbOffset = scrollFraction * scrollRange
-    val barWidth = thickness.toPx()
-
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(size.width - barWidth - 2.dp.toPx(), thumbOffset),
-        size = Size(barWidth, thumbHeight),
-        cornerRadius = CornerRadius(barWidth / 2f)
-    )
-}
 
 /**
  * A root-aware file and directory picker dialog that allows browsing from the root (/).
@@ -93,7 +51,7 @@ private fun Modifier.lazyListVerticalScrollbar(
 fun FilePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    title: String = "Select Host Path",
+    title: String,
     showFiles: Boolean = true,
     allowRoot: Boolean = true
 ) {
@@ -103,9 +61,11 @@ fun FilePickerDialog(
     var searchQuery by remember { mutableStateOf("") }
 
     val context = LocalContext.current
+    val listState = rememberLazyListState()
 
     LaunchedEffect(currentPath) {
         isLoading = true
+        listState.scrollToItem(0)
         items = fetchItems(currentPath, showFiles)
         isLoading = false
     }
@@ -146,9 +106,26 @@ fun FilePickerDialog(
 
     val clearFocus = rememberClearFocus()
 
+    val short = isShortHeight()
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+
+    val top: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(currentPath, style = MonoMedium)
+            DsSearchBar(searchQuery, { searchQuery = it }, context.getString(R.string.filter_absolute_path_hint), mono = true)
+        }
+    }
+    fun open(path: String) {
+        clearFocus()
+        searchQuery = ""
+        currentPath = path
+    }
+
     DsDialog(
         onDismiss = onDismiss,
-        modifier = Modifier.fillMaxHeight(0.75f),
+        // One height for every folder, so nothing jumps on the way through them. A height and not a
+        // fraction of what the keyboard leaves, which would be almost nothing.
+        modifier = Modifier.height(if (short) screenHeight else screenHeight * 0.75f),
         scrollableContent = false,
         footer = {
             DialogFooterRow(
@@ -160,176 +137,76 @@ fun FilePickerDialog(
             )
         }
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                val pathScrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .horizontalScroll(pathScrollState),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = currentPath,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = JetBrainsMono,
-                            fontSize = 12.sp
-                        ),
-                        color = MaterialTheme.colorScheme.secondary,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            context.getString(R.string.filter_absolute_path_hint),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = FocusUtils.searchKeyboardOptions,
-                    keyboardActions = FocusUtils.clearFocusKeyboardActions(),
-                    textStyle = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = JetBrainsMono
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = DsTextFieldDefaults.surfaceColors()
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                val listState = rememberLazyListState()
-                val scrollbarColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .lazyListVerticalScrollbar(listState, scrollbarColor)
-                ) {
-                    if (isLoading) {
-                        FullScreenLoading(size = LoadingSize.Medium)
-                    } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize()
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            // A short window has no room for a list under all this, so there it scrolls with the list
+            if (!short) top()
+        }
+        val hasUp = currentPath != "/"
+        val rows = if (isLoading) 0 else filteredItems.size + if (hasUp) 1 else 0
+        // The box keeps its height for a short list, so the buttons stay where they are
+        Box(Modifier.weight(1f)) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .scrollbar(listState)
+                    // With the path on top the list has no corner of its own to round
+                    .then(if (short) Modifier else Modifier.clip(MaterialTheme.shapes.largeIncreased)),
+                verticalArrangement = Arrangement.spacedBy(GroupGap)
+            ) {
+                if (short) item(key = "/top") { Box(Modifier.padding(bottom = 16.dp)) { top() } }
+                if (isLoading) {
+                    item(key = "/loading") {
+                        Box(
+                            Modifier.fillMaxWidth().then(if (short) Modifier.heightIn(min = 96.dp) else Modifier.fillParentMaxHeight()),
+                            contentAlignment = Alignment.Center
                         ) {
-                            if (currentPath != "/") {
-                                item {
-                                    FileItemRow(
-                                        name = "..",
-                                        isDirectory = true,
-                                        icon = {
-                                            Icon(
-                                                Icons.Default.ArrowUpward,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(24.dp),
-                                                tint = MaterialTheme.colorScheme.tertiary
-                                            )
-                                        }
-                                    ) {
-                                        clearFocus()
-                                        searchQuery = ""
-                                        val parent = File(currentPath).parent ?: "/"
-                                        currentPath = parent
-                                    }
-                                }
-                            }
-
-                            items(filteredItems) { item ->
-                                FileItemRow(name = item.name, isDirectory = item.isDirectory) {
-                                    clearFocus()
-                                    searchQuery = ""
-                                    if (item.isDirectory) {
-                                        currentPath = if (currentPath == "/") "/${item.name}" else "$currentPath/${item.name}"
-                                    } else {
-                                        onConfirm(if (currentPath == "/") "/${item.name}" else "$currentPath/${item.name}")
-                                    }
-                                }
-                            }
-
-                            if (filteredItems.isEmpty() && !isLoading) {
-                                item {
-                                    Text(
-                                        text = if (searchQuery.isNotEmpty()) context.getString(R.string.no_matches) else context.getString(R.string.empty_directory),
-                                        modifier = Modifier.padding(16.dp),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.outline
-                                    )
-                                }
-                            }
+                            LoadingIndicator(LoadingSize.Large)
                         }
                     }
+                    return@LazyColumn
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
+                if (hasUp) {
+                    item(key = "/up") {
+                        FileRow("..", Icons.Outlined.ArrowUpward, Modifier.groupRow(0, rows)) { open(File(currentPath).parent ?: "/") }
+                    }
+                }
+                // No file name holds a slash, so none can be one of the keys above
+                itemsIndexed(filteredItems, key = { _, item -> item.name }) { index, item ->
+                    val path = "${currentPath.trimEnd('/')}/${item.name}"
+                    FileRow(
+                        name = item.name,
+                        icon = if (item.isDirectory) Icons.Outlined.Folder else Icons.Outlined.Description,
+                        modifier = Modifier.groupRow(index + if (hasUp) 1 else 0, rows)
+                    ) {
+                        if (item.isDirectory) open(path) else { clearFocus(); onConfirm(path) }
+                    }
+                }
+                if (filteredItems.isEmpty()) {
+                    item(key = "/empty") {
+                        Text(
+                            text = context.getString(if (searchQuery.isNotEmpty()) R.string.no_matches else R.string.empty_directory),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            }
         }
     }
-    }
-
+}
 
 data class FileItem(val name: String, val isDirectory: Boolean)
 
 @Composable
-private fun FileItemRow(
-    name: String,
-    isDirectory: Boolean,
-    icon: @Composable (() -> Unit)? = null,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) {
-            icon()
-        } else {
-            Icon(
-                imageVector = if (isDirectory) Icons.Default.Folder else Icons.Default.Description,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = if (isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-            )
-        }
-        Spacer(modifier = Modifier.width(16.dp))
-        val nameScrollState = rememberScrollState()
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(nameScrollState)
-        ) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-    }
+private fun FileRow(name: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    GroupRow(
+        title = name,
+        modifier = modifier.clickable(onClick = onClick),
+        leading = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    )
 }
 
 private suspend fun fetchItems(path: String, showFiles: Boolean): List<FileItem> = withContext(Dispatchers.IO) {

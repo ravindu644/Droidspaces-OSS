@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -57,8 +57,9 @@ static int addrtype_available(int family) {
  *   <addrtype|basic|local_out|local_post|dnat6|masq6> <proto> <host_port_str>
  *   <to_dest> <cont_port_str>     (masq6 records the bare address in to_dest)
  *
- * The file is created/truncated at ds_ipt_add_portforwards() time and
- * unlinked after ds_ipt_remove_portforwards() consumes it. */
+ * The pf_ file is created/truncated at ds_ipt_add_portforwards() time, the pf6_
+ * file at ds_ipt_sync_portforwards6() time. Both are unlinked after
+ * ds_ipt_remove_portforwards() consumes them. */
 
 static void pf_state_path(const char *container_ip, int ipv6, char *buf,
                           size_t len) {
@@ -275,14 +276,17 @@ static void pf_fmt_ports(const struct ds_port_forward *pf,
 
 /* Public API: ds_ipt_add_portforwards
  *
- * For each entry in cfg->port_forwards, inserts:
+ * For each IPv4 entry in pfs, inserts:
  *   -t nat    -I PREROUTING  -p <proto> --dport <host_port> -j DNAT
  *             --to-destination <container_ip>:<container_port>
  *   -t filter -I FORWARD     -p <proto> -d <container_ip>
  *             --dport <container_port> -j ACCEPT
  *
+ * plus the localhost DNAT and the return-path MASQUERADE, see below.
+ *
  * Binary fallback only - DNAT raw socket construction is disproportionately
- * complex for a feature that only fires at container start. */
+ * complex for rules that only go in at container start, and again when the
+ * route monitor finds them missing. */
 
 int ds_ipt_add_portforwards(struct ds_port_forward *pfs, int count,
                             const char *container_ip) {
@@ -462,7 +466,7 @@ int ds_ipt_sync_portforwards6(const struct ds_port_forward *pfs, int count,
     return 0;
 
   /* No addrtype means no IPv6 forward at all: there is no broad fallback (see
-   * pf_dnat6), and retrying would only repeat the warning every tick. */
+   * pf_dnat6), and a retry would find the same kernel. */
   if (!addrtype_available(AF_INET6)) {
     static int warned;
     if (!warned++)
@@ -655,9 +659,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
 
     /* Remove PREROUTING DNAT rules whose --to-destination targets this IP */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A PREROUTING ' | "
+             "iptables-save -t nat | grep '^-A PREROUTING ' | "
              "grep -- '--to-destination %s:' | "
-             "sed 's/ -A / -D /' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_nat[] = {"sh", "-c", cmd, NULL};
@@ -665,9 +669,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
 
     /* Remove FORWARD ACCEPT rules whose -d targets this IP */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t filter | grep ' -A FORWARD ' | "
-             "grep -- ' -d %s ' | grep ' -j ACCEPT' | "
-             "sed 's/ -A / -D /' | "
+             "iptables-save -t filter | grep '^-A FORWARD ' | "
+             "grep -- ' -d %s/32 ' | grep ' -j ACCEPT' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t filter $rule; done",
              container_ip);
     char *sh_fwd[] = {"sh", "-c", cmd, NULL};
@@ -676,9 +680,9 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
     /* Remove localhost OUTPUT DNAT rules whose --to-destination targets
      * this IP (127.0.0.1:HOST -> container_ip:PORT). */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A OUTPUT ' | "
+             "iptables-save -t nat | grep '^-A OUTPUT ' | "
              "grep -- '-o lo ' | grep -- '--to-destination %s:' | "
-             "sed 's/ -A / -D /' | "
+             "sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_lo[] = {"sh", "-c", cmd, NULL};
@@ -686,11 +690,11 @@ int ds_ipt_remove_portforwards(struct ds_config *cfg) {
 
     /* Remove localhost POSTROUTING MASQUERADE rules whose -d + --dport
      * target this IP. Filtered on --dport too so the general uplink
-     * MASQUERADE rule (whole subnet, no -d/--dport) is never touched. */
+     * MASQUERADE rule (whole subnet, no --dport) is never touched. */
     snprintf(cmd, sizeof(cmd),
-             "iptables-save -t nat | grep ' -A POSTROUTING ' | "
+             "iptables-save -t nat | grep '^-A POSTROUTING ' | "
              "grep -- ' -d %s/32 ' | grep -- '--dport' | "
-             "grep ' -j MASQUERADE' | sed 's/ -A / -D /' | "
+             "grep ' -j MASQUERADE' | sed 's/^-A /-D /' | "
              "while IFS= read -r rule; do iptables -t nat $rule; done",
              container_ip);
     char *sh_masq[] = {"sh", "-c", cmd, NULL};

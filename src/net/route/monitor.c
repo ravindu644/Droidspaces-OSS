@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -37,8 +37,8 @@ static volatile sig_atomic_t g_local_forward_active = 0;
  *
  * Watches FIB rule, route, link, and IPv4 address changes on the host.
  * When a relevant change is detected it re-probes which uplink is currently
- * active and atomically updates the container policy rule.  Fully automatic
- * - no user-declared interface list.
+ * active and moves the container over to it.  Fully automatic, unless
+ * --upstream gives a list of interfaces to pick from.
  *
  * Event triggers:
  *   RTM_NEWRULE / RTM_DELRULE   - netd swaps the default-network rule
@@ -52,7 +52,8 @@ static volatile sig_atomic_t g_local_forward_active = 0;
  *
  * A 1.5s heartbeat covers devices with broken netlink notifications and
  * re-asserts ip_forward, which Android periodically resets. On Linux the
- * monitor runs too, for the forwarding and the netfilter reconcile only. */
+ * monitor runs too, for the forwarding, the netfilter reconcile and the
+ * uplink of a pinned container. */
 
 static void *route_monitor_loop(void *arg) {
   (void)arg;
@@ -320,10 +321,9 @@ void ds_net_mark_local_forward_active(void) { g_local_forward_active = 1; }
 
 void ds_net_start_route_monitor(const char *container_name) {
   pthread_mutex_lock(&g_gw_mutex);
-  /* Idempotent: exactly one monitor thread per process.  setup_veth_host_side
-   * calls this on every boot cycle (including reboots); the monitor tracks the
-   * host uplink, which is independent of the container PID, so a single live
-   * instance rightly persists across the container's reboots.
+  /* Idempotent: exactly one monitor thread per process.  The container's
+   * monitor calls this after setup_veth_host_side() on every boot cycle,
+   * reboots included, and stops the thread again when that cycle ends.
    */
   if (g_route_monitor_started) {
     pthread_mutex_unlock(&g_gw_mutex);

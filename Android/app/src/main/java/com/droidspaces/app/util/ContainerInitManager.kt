@@ -15,6 +15,8 @@ data class ServiceInfo(
     val isRunning: Boolean,
     val isMasked: Boolean = false,
     val isStatic: Boolean = false,
+    /** False for a runit service whose down file keeps it from starting with the container. */
+    val runsAtBoot: Boolean = true,
 )
 
 // What timeout(1) exits with; a command the deadline ended reports it too
@@ -32,8 +34,8 @@ data class CommandResult(val exitCode: Int, val output: List<String>, val error:
 /**
  * What the four init-system managers share: a query script shipped as an asset
  * and streamed into the container base64-encoded, a bounded runner for the
- * management commands, the availability probe, and the list build from the
- * NAME|DESCRIPTION lines the scripts print. Every service name that reaches a
+ * management commands, the availability probe, and the reading of the
+ * lines the scripts print. Every service name that reaches a
  * command passes [isSafeServiceName] first: it was discovered inside a rootfs
  * that may be hostile and lands inside the single-quoted `run '...'` payload of
  * a host-root shell command, where one quote would break out of the payload.
@@ -84,21 +86,24 @@ abstract class ContainerInitManager(
         Root.read(inContainer(containerName, command)).bounded(command, READ_TIMEOUT_MS)
 
     /**
-     * [command] inside the container, one at a time with every other change. A hung
+     * [command] inside the container, one at a time with every other change to it. A hung
      * init tool is killed at [ACTION_TIMEOUT_MS], and so is a stop or a restart it was
      * in the middle of, which is why the deadline is that long.
      */
     protected suspend fun change(containerName: String, command: String): CommandResult =
-        Root.change(inContainer(containerName, command), ACTION_TIMEOUT_MS).bounded(command, ACTION_TIMEOUT_MS)
+        Root.change(inContainer(containerName, command), ACTION_TIMEOUT_MS, containerName).bounded(command, ACTION_TIMEOUT_MS)
 
-    /** The query script's output for one flag; false when the script is missing or failed. */
-    protected suspend fun runScript(containerName: String, flag: String): Pair<Boolean, List<String>> {
-        val b64 = scriptBase64 ?: return Pair(false, emptyList())
+    /** What the query script prints. An empty list would read as "no services", so no answer throws. */
+    protected suspend fun runScript(containerName: String, flag: String = ""): List<String> {
+        val b64 = checkNotNull(scriptBase64) { "$scriptAsset not loaded" }
         val result = exec(containerName, "echo $b64 | base64 -d | sh -s -- $flag")
-        // An empty list would read as "no services", so the screen gets its unavailable state
-        check(!result.timedOut) { "$scriptAsset $flag: no answer from $containerName" }
-        return Pair(result.isSuccess, result.output)
+        check(result.isSuccess) { "$scriptAsset $flag: no answer from $containerName" }
+        return result.output
     }
+
+    /** The script's NAME|STATE|RUNNING|DESCRIPTION lines, each as its four parts. */
+    protected suspend fun serviceLines(containerName: String): List<List<String>> =
+        runScript(containerName).map { it.split("|", limit = 4) }.filter { it.size == 4 && it[0].isNotBlank() }
 
     /** The script's own action on a service, for an init whose script owns the tool paths. */
     protected fun scriptAction(flag: String, name: String): String? =
@@ -115,21 +120,20 @@ abstract class ContainerInitManager(
         return run(containerName, cmd)
     }
 
-    suspend fun isAvailable(containerName: String): Boolean = exec(containerName, probeCommand).isSuccess
-
-    /** NAME|DESCRIPTION lines, or bare names, as a name-to-description map. */
-    protected fun pairs(lines: List<String>): Map<String, String> = lines.mapNotNull { line ->
-        val parts = line.split("|", limit = 2)
-        val name = parts[0].trim()
-        if (name.isBlank()) null else name to parts.getOrElse(1) { "" }.trim()
-    }.toMap()
+    /** Throws when the container gave no answer in time, which is not "no init system". */
+    suspend fun isAvailable(containerName: String): Boolean {
+        val result = exec(containerName, probeCommand)
+        check(!result.timedOut) { "no answer from $containerName" }
+        return result.isSuccess
+    }
 
     /** One service with the status its flags imply, as every list build decided it. */
     protected fun service(
         name: String, description: String, enabled: Boolean, running: Boolean,
-        masked: Boolean = false, static: Boolean = false,
+        masked: Boolean = false, static: Boolean = false, runsAtBoot: Boolean = true,
     ) = ServiceInfo(
-        name, description,
+        // systemd names a unit without a description after itself, which says nothing twice
+        name, description.takeIf { it != name }.orEmpty(),
         when {
             masked -> ServiceStatus.MASKED
             static -> ServiceStatus.STATIC
@@ -137,6 +141,6 @@ abstract class ContainerInitManager(
             running -> ServiceStatus.ABNORMAL
             else -> ServiceStatus.DISABLED_STOPPED
         },
-        enabled, running, masked, static,
+        enabled, running, masked, static, runsAtBoot,
     )
 }

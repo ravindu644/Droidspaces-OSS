@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -129,7 +129,6 @@
 #define C_YELLOW "\033[1;33m"
 #define C_BLUE "\033[1;34m"
 #define C_CYAN "\033[1;36m"
-#define C_WHITE "\033[1;37m"
 #define C_DIM "\033[2m"
 #define C_BOLD "\033[1m"
 
@@ -139,7 +138,7 @@
 /* Privileged Mode Flags */
 #define DS_PRIV_NOMASK (1 << 0) /* No jail masks (/proc, /sys) */
 #define DS_PRIV_NOCAPS (1 << 1) /* No capability drops */
-#define DS_PRIV_NOSEC (1 << 2)  /* Minimal seccomp only */
+#define DS_PRIV_NOSEC (1 << 2)  /* No seccomp filters */
 #define DS_PRIV_SHARED (1 << 3) /* MS_SHARED root propagation */
 #define DS_PRIV_FULL (0xFF)     /* All above */
 

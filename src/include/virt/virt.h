@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -18,8 +18,8 @@ int ds_cpus_online(cpu_set_t *up);
 /* vproc.c */
 /* The LXCFS-style views of /proc and /sys/devices/system/cpu, built in virt/ */
 
-/* Inside the container before init execs: bind-mounts the virtual files the
- * active limits need, no-op without limits. */
+/* Inside the container before init execs: always bind-mounts uptime and
+ * loadavg, and the other virtual files the active limits need. */
 int ds_virtualize_init(struct ds_config *cfg);
 
 /* From the monitor every 500 ms: rewrites the dynamic files in place so the

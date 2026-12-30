@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -75,7 +75,7 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
                  bridge);
       }
 
-      gateway_segment_unlock(lock);
+      ds_host_unlock(lock);
     }
 
     ds_nl_close(ctx);
@@ -90,6 +90,10 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
   ds_nl_ctx_t *ctx = ds_nl_open();
   if (!ctx)
     return;
+
+  /* From deleting our veth to removing the rules: a container that starts in
+   * between would count on the rules we are about to take away. */
+  int lock = ds_host_lock(DS_NAT_LOCK);
 
   /* Bridge or bridgeless is a property of the kernel, and ds-br0 is never
    * deleted once it exists, so ask the kernel instead of trusting a flag that
@@ -109,10 +113,13 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
     ds_nl_del_link(ctx, veth_host);
   }
 
+  /* A pin is this container's alone, so it goes with its veth */
+  ds_net_unpin(ctx, cfg->static_nat_ip);
+
   /* Check how many ds-v* veths remain AFTER deleting ours.
-   * Shared resources (DHCP server, MASQUERADE, FORWARD, Android
-   * policy rules) must only be torn down when we are the last container.
-   * Stopping them while others are running kills their networking. */
+   * Shared rules (MASQUERADE, FORWARD, Android policy rules) must only be
+   * removed when we are the last container. Removing them while others are
+   * running kills their networking. */
   int surviving = ds_nl_count_ifaces_with_prefix(ctx, "ds-v");
   if (surviving > 0) {
     ds_log("[NET] cleanup: %d other container(s) still running - "
@@ -123,11 +130,12 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
       ds_ipt_remove_iface_rules(AF_INET, veth_host);
       ds_ipt_remove_iface_rules(AF_INET6, veth_host);
     }
+    ds_host_unlock(lock);
     ds_nl_close(ctx);
     return;
   }
 
-  /* Last container - safe to stop shared services and remove shared rules */
+  /* Last container - stop our DHCP server and remove the shared rules */
   ds_dhcp_server_stop();
 
   /* 2. Remove Android policy rules (last container - safe to clean up) */
@@ -172,4 +180,5 @@ void ds_net_cleanup(struct ds_config *cfg, pid_t container_pid) {
   ds_ipt_remove_portforwards(cfg);
   ds_ipt_remove_ds_rules(AF_INET);
   ds_ipt_remove_ds_rules(AF_INET6);
+  ds_host_unlock(lock);
 }

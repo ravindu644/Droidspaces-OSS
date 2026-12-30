@@ -4,6 +4,6 @@
         <item quantity="other">%d បញ្ជូនកូដ (commits)</item>
     </plurals>
     <plurals name="notification_sessions_running">
-        <item quantity="other">%d សេសសិន កំពុងដំណើរការ</item>
+        <item quantity="other">%d វគ្គ កំពុងដំណើរការ</item>
     </plurals>
 </resources>

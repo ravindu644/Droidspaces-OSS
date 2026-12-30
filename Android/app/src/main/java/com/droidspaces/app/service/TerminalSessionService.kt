@@ -18,7 +18,6 @@ import com.droidspaces.app.MainActivity
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.terminal.DroidspacesTerminalSession
 import com.droidspaces.app.util.PreferencesManager
-import com.droidspaces.app.ui.terminal.NoOpTerminalSessionClient
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
 
@@ -44,31 +43,29 @@ class TerminalSessionService : Service() {
                 containerName = containerName,
                 containerUser = user,
             ).also {
-                sessions[sessionId] = it
                 globalSessionList[sessionId] = SessionInfo(
                     containerName,
                     user,
                     PreferencesManager.getInstance(this@TerminalSessionService).terminalFontSizePx
                 )
-                if (sessions.size == 1) {
-                    promoteToForeground()
-                } else {
-                    updateNotification()
-                }
+                register(sessionId, it)
             }
         }
 
-        fun getSession(id: String): TerminalSession? = sessions[id]
-
         /**
-         * Swap every session's client to the app-scoped no-op so a disposed terminal
-         * screen (its TerminalBackEnd -> Activity/TerminalView) is not retained by this
-         * long-lived service. Sessions keep running; the UI re-attaches its own client
-         * on re-entry.
+         * A container's console. It stays out of [globalSessionList], because it is no terminal
+         * tab and nobody closes it when the container stops: it ends by itself then, and what it
+         * says on the way out stays on screen.
          */
-        fun detachAllClients() {
-            sessions.values.forEach { it.updateTerminalSessionClient(NoOpTerminalSessionClient) }
+        fun createConsole(containerName: String, client: TerminalSessionClient, sessionId: String): TerminalSession =
+            DroidspacesTerminalSession.createConsole(client, containerName).also { register(sessionId, it) }
+
+        private fun register(sessionId: String, session: TerminalSession) {
+            sessions[sessionId] = session
+            if (sessions.size == 1) promoteToForeground() else updateNotification()
         }
+
+        fun getSession(id: String): TerminalSession? = sessions[id]
 
         fun terminateSession(id: String) = terminate(listOf(id))
 
@@ -159,14 +156,18 @@ class TerminalSessionService : Service() {
 
     /**
      * EOF to each shell first so bash exits and su unwinds on its own; SIGKILL follows
-     * 300 ms later for whatever did not. The registry updates at once, so a Restore
-     * button never shows for a tab on its way out, but the sessions stay in the map
-     * until the kill leg: the service must not stop itself before that, or onDestroy
-     * could no longer reach them.
+     * 300 ms later for whatever did not. A console gets its detach keys: an EOF there would
+     * log out whoever is logged in. The registry updates at once, so no row counts a tab on
+     * its way out, but the sessions stay in the map until the kill leg: the service must not
+     * stop itself before that, or onDestroy could no longer reach them.
      */
     private fun terminate(ids: Collection<String>) {
-        val targets = ids.mapNotNull { id -> sessions[id]?.also { globalSessionList.remove(id) } }
-        targets.forEach { runCatching { it.write("\u0004") } }
+        val targets = ids.mapNotNull { id ->
+            sessions[id]?.also {
+                val isTab = globalSessionList.remove(id) != null
+                runCatching { it.write(if (isTab) "\u0004" else DroidspacesTerminalSession.DETACH) }
+            }
+        }
         updateNotification()
         Handler(Looper.getMainLooper()).postDelayed({
             targets.forEach { runCatching { if (it.emulator != null) it.finishIfRunning() } }
@@ -202,9 +203,9 @@ class TerminalSessionService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val wakeLockLabel = if (wakeLock?.isHeld == true) {
-            getString(R.string.notification_wakelock_on)
+            getString(R.string.notification_let_sleep)
         } else {
-            getString(R.string.notification_wakelock_off)
+            getString(R.string.notification_keep_awake)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_title))
@@ -212,7 +213,7 @@ class TerminalSessionService : Service() {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(openIntent)
             .addAction(NotificationCompat.Action.Builder(null, wakeLockLabel, wakeLockIntent).build())
-            .addAction(NotificationCompat.Action.Builder(null, getString(R.string.notification_action_exit), exitIntent).build())
+            .addAction(NotificationCompat.Action.Builder(null, getString(R.string.notification_end_sessions), exitIntent).build())
             .setOngoing(true)
             .build()
     }

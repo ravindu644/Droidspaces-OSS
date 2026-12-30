@@ -6,7 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
-enum class DroidspacesBackendStatus { Checking, Available, UpdateAvailable, NotInstalled, ModuleMissing }
+enum class DroidspacesBackendStatus { Checking, Available, UpdateAvailable, NotInstalled, Damaged }
 
 object DroidspacesChecker {
     private const val DROIDSPACES_BINARY_PATH = Constants.DROIDSPACES_BINARY_PATH
@@ -15,33 +15,20 @@ object DroidspacesChecker {
     private const val MODULE_PROP_PATH = "$MAGISK_MODULE_PATH/module.prop"
 
     /**
-     * Check if Magisk module is installed.
-     * Returns true if both module directory and module.prop exist.
-     *
-     * Performance: ~10-20ms (runs in background, never blocks UI)
-     */
-    private suspend fun checkModuleInstalled(): Boolean = withContext(Dispatchers.IO) {
-        Shell.cmd("test -d '$MAGISK_MODULE_PATH' && test -f '$MODULE_PROP_PATH'").exec().isSuccess
-    }
-
-    /**
-     * Check if both droidspaces and busybox binaries are available and executable (non-blocking).
-     * Returns status without blocking the calling thread.
-     *
-     * Performance: ~10-50ms (runs in background, never blocks UI)
+     * The backend is three pieces: the boot module, droidspaces and busybox. None of them there
+     * is not installed, some of them is damaged. Tapping the card installs all three either way.
      */
     suspend fun checkBackendStatus(): DroidspacesBackendStatus = withContext(Dispatchers.IO) {
-        if (!checkModuleInstalled()) {
-            return@withContext DroidspacesBackendStatus.ModuleMissing
+        val pieces = listOf(
+            "-f '$MODULE_PROP_PATH'",
+            "-f '$DROIDSPACES_BINARY_PATH' -a -x '$DROIDSPACES_BINARY_PATH'",
+            "-f '$BUSYBOX_BINARY_PATH' -a -x '$BUSYBOX_BINARY_PATH'"
+        )
+        when (pieces.count { Shell.cmd("test $it").exec().isSuccess }) {
+            pieces.size -> DroidspacesBackendStatus.Available
+            0 -> DroidspacesBackendStatus.NotInstalled
+            else -> DroidspacesBackendStatus.Damaged
         }
-
-        fun checkBinary(binaryPath: String) =
-            Shell.cmd("test -f '$binaryPath' -a -x '$binaryPath'").exec().isSuccess
-
-        if (checkBinary(DROIDSPACES_BINARY_PATH) && checkBinary(BUSYBOX_BINARY_PATH))
-            DroidspacesBackendStatus.Available
-        else
-            DroidspacesBackendStatus.NotInstalled
     }
 
     /**

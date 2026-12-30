@@ -10,16 +10,13 @@ object ContainerRunitManager : ContainerInitManager("chkrunit.sh", "command -v s
 
     suspend fun getAllServices(containerName: String): List<ServiceInfo> = coroutineScope {
         val (running, enabled, disabled) = listOf("--running", "--enabled", "--disabled")
-            .map { async { runScript(containerName, it) } }.awaitAll()
-            .map { (ok, lines) -> if (ok) pairs(lines) else emptyMap() }
-        val all = mutableMapOf<String, ServiceInfo>()
-        enabled.forEach { (name, enabledDesc) ->
-            val desc = listOf(enabledDesc, running[name].orEmpty()).filter { it.isNotBlank() }.distinct().joinToString(" | ")
-            all[name] = service(name, desc, enabled = true, running = name in running)
+            .map { async { runScript(containerName, it).map { line -> line.split("|", limit = 2) } } }.awaitAll()
+        val names = running.map { it[0] }.toSet()
+        fun rows(lines: List<List<String>>, isEnabled: Boolean) = lines.map { line ->
+            service(line[0], "", isEnabled, line[0] in names, runsAtBoot = line.getOrNull(1) != "run-at-boot: disabled")
         }
-        disabled.forEach { (name, desc) -> all[name] = service(name, desc, enabled = false, running = name in running) }
-        running.forEach { (name, desc) -> all.getOrPut(name) { service(name, desc, enabled = false, running = true) } }
-        all.values.sortedBy { it.name }
+        // What runs is linked in the active directory, so the enabled ones hold it already
+        (rows(enabled, true) + rows(disabled, false)).distinctBy { it.name }
     }
 
     private suspend fun sv(containerName: String, serviceName: String, flag: String) =

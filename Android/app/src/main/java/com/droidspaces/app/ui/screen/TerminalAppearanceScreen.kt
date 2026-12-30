@@ -1,62 +1,63 @@
 package com.droidspaces.app.ui.screen
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.KeyboardBackspace
-import androidx.compose.material.icons.filled.FontDownload
-import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material.icons.automirrored.outlined.AlignHorizontalLeft
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.DsSlider
-import com.droidspaces.app.ui.component.GroupDivider
+import com.droidspaces.app.ui.component.DsTopBar
 import com.droidspaces.app.ui.component.GroupHeader
+import com.droidspaces.app.ui.component.GroupRow
 import com.droidspaces.app.ui.component.NavRow
+import com.droidspaces.app.ui.component.RowIcon
 import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.SwitchItem
 import com.droidspaces.app.ui.component.TerminalFontDialog
+import com.droidspaces.app.ui.component.groupRow
+import com.droidspaces.app.ui.component.rowInset
 import com.droidspaces.app.ui.theme.JetBrainsMono
-import com.droidspaces.app.ui.theme.rememberThemeState
+import com.droidspaces.app.ui.theme.MonoSmall
 import com.droidspaces.app.util.FontInfo
 import com.droidspaces.app.util.PreferencesManager
 import java.io.File
@@ -71,18 +72,15 @@ private const val FONT_SIZE_MAX_PX = 72f
  * Settings that only affect the terminal live here so the root settings page
  * stays flat while more terminal options accumulate.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TerminalAppearanceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val prefsManager = remember { PreferencesManager.getInstance(context) }
-    val darkTheme = rememberThemeState().darkTheme
+    val motion = MaterialTheme.motionScheme
 
     // Local mirrors so the controls update immediately without waiting on a
     // SharedPreferences listener, same reasoning as the toggles on SettingsScreen.
     var terminalDarkTheme by remember { mutableStateOf(prefsManager.terminalDarkTheme) }
-    var fontSizePx by remember { mutableFloatStateOf(prefsManager.terminalFontSizePx.toFloat()) }
     var confirmClose by remember { mutableStateOf(prefsManager.terminalConfirmClose) }
     var tapKeyboard by remember { mutableStateOf(prefsManager.terminalTapKeyboard) }
     var keyboardLeft by remember { mutableStateOf(prefsManager.terminalKeyboardLeft) }
@@ -91,8 +89,7 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
     var showFontDialog by remember { mutableStateOf(false) }
     // Re-resolved when the dialog closes too, since a delete inside it can
     // remove the file the selection points at
-    // The card previews the selection in its own face, same as the picker rows
-    val (fontSummary, fontFamily) = remember(selectedFont, showFontDialog) {
+    val (fontName, fontFamily) = remember(selectedFont, showFontDialog) {
         val file = selectedFont.takeIf { it.isNotEmpty() }
             ?.let { File(FontInfo.fontsDir(context), it) }
             ?.takeIf { it.isFile }
@@ -100,105 +97,31 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
         else FontInfo.displayName(file) to (FontInfo.family(file) ?: JetBrainsMono)
     }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = context.getString(R.string.terminal),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = context.getString(R.string.back)
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                windowInsets = WindowInsets.safeDrawing.only(
-                    WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                )
-            )
-        },
-        contentWindowInsets = WindowInsets(0)
-    ) { innerPadding ->
+    Scaffold(topBar = { DsTopBar(context.getString(R.string.terminal), onBack = onBack) }) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(top = innerPadding.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
         ) {
             GroupHeader(context.getString(R.string.terminal_font))
-
             SettingsGroup {
-                // Font family lives in a dialog, like the env vars picker
-                // The font row opens a dialog, not a page.
                 NavRow(
-                    icon = Icons.Default.FontDownload,
+                    icon = Icons.Outlined.FontDownload,
                     title = context.getString(R.string.terminal_font_family),
-                    value = fontSummary,
-                    valueFontFamily = fontFamily,
+                    value = fontName,
+                    mono = true,
                     onClick = { showFontDialog = true },
-                    chevron = false
                 )
-
-                GroupDivider()
-
-                // Plain layout rather than a ListItem: the slider needs the full row
-                // width and ListItem's fixed measure slots are the wrong home for it.
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.FormatSize,
-                            contentDescription = null
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.terminal_font_size),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = context.getString(R.string.terminal_font_size_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            text = "${fontSizePx.roundToInt()} px",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    DsSlider(
-                        value = fontSizePx,
-                        onValueChange = { fontSizePx = it },
-                        // Persist on release, not per drag tick
-                        onValueChangeFinished = {
-                            prefsManager.terminalFontSizePx = fontSizePx.roundToInt()
-                        },
-                        valueRange = FONT_SIZE_MIN_PX..FONT_SIZE_MAX_PX
-                    )
-                }
+                FontSizeRow(prefsManager, fontFamily)
             }
-            GroupHeader(context.getString(R.string.terminal_section_theme))
 
+            GroupHeader(context.getString(R.string.terminal_section_theme))
             SettingsGroup {
-                // Terminal Dark Mode - independent of the app-wide theme
+                // Independent of the app-wide theme
                 SwitchItem(
-                    icon = Icons.Default.Terminal,
+                    icon = Icons.Outlined.Terminal,
                     title = context.getString(R.string.terminal_dark_theme),
                     summary = context.getString(R.string.terminal_dark_theme_description),
                     checked = terminalDarkTheme,
@@ -208,12 +131,12 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                     }
                 )
             }
-            GroupHeader(context.getString(R.string.terminal_section_misc))
 
+            GroupHeader(context.getString(R.string.terminal_section_misc))
             SettingsGroup {
                 // Opt-in: guards the X on a terminal tab against fat fingers
                 SwitchItem(
-                    icon = Icons.Default.Close,
+                    icon = Icons.Outlined.Close,
                     title = context.getString(R.string.terminal_confirm_close),
                     summary = context.getString(R.string.terminal_confirm_close_description),
                     checked = confirmClose,
@@ -222,11 +145,8 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                         confirmClose = checked
                     }
                 )
-
-                GroupDivider()
-
                 SwitchItem(
-                    icon = Icons.Default.Keyboard,
+                    icon = Icons.Outlined.Keyboard,
                     title = context.getString(R.string.terminal_tap_keyboard),
                     summary = context.getString(R.string.terminal_tap_keyboard_description),
                     checked = tapKeyboard,
@@ -235,11 +155,14 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                         tapKeyboard = checked
                     }
                 )
-
                 // Nothing to place while taps still open the keyboard
-                AnimatedVisibility(visible = !tapKeyboard) {
+                AnimatedVisibility(
+                    visible = !tapKeyboard,
+                    enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+                    exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec())
+                ) {
                     SwitchItem(
-                        icon = Icons.AutoMirrored.Filled.KeyboardBackspace,
+                        icon = Icons.AutoMirrored.Outlined.AlignHorizontalLeft,
                         title = context.getString(R.string.terminal_keyboard_left),
                         summary = context.getString(R.string.terminal_keyboard_left_description),
                         checked = keyboardLeft,
@@ -250,8 +173,6 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 
@@ -266,4 +187,77 @@ fun TerminalAppearanceScreen(onBack: () -> Unit) {
             onDismiss = { showFontDialog = false }
         )
     }
+}
+
+/** The slider and what it does to two lines of terminal text. The size lives here, so a drag redraws only this row. */
+@Composable
+private fun FontSizeRow(prefsManager: PreferencesManager, fontFamily: FontFamily) {
+    val context = LocalContext.current
+    val title = context.getString(R.string.terminal_font_size)
+    var fontSizePx by remember { mutableFloatStateOf(prefsManager.terminalFontSizePx.toFloat()) }
+    val size = "${fontSizePx.roundToInt()} px"
+
+    Column(Modifier.groupRow()) {
+        GroupRow(
+            title = title,
+            leading = { RowIcon(Icons.Outlined.FormatSize) },
+            supporting = context.getString(R.string.terminal_font_size_description)
+        )
+        // On the line of the title above it, which starts after the 40 of the icon
+        Column(Modifier.padding(start = rowInset() * 2 + 40.dp, end = rowInset())) {
+            Text(size, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics { })
+            DsSlider(
+                value = fontSizePx,
+                onValueChange = { fontSizePx = it },
+                // Persist on release, not per drag tick
+                onValueChangeFinished = { prefsManager.terminalFontSizePx = fontSizePx.roundToInt() },
+                valueRange = FONT_SIZE_MIN_PX..FONT_SIZE_MAX_PX,
+                modifier = Modifier.semantics {
+                    contentDescription = title
+                    stateDescription = size
+                }
+            )
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(FONT_SIZE_MIN_PX, FONT_SIZE_MAX_PX).forEach {
+                    Text(
+                        "${it.roundToInt()} px",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        TerminalSample(fontSizePx.roundToInt(), fontFamily)
+    }
+}
+
+/** Two lines as a terminal shows them, on the terminal's own background. */
+@Composable
+private fun TerminalSample(sizePx: Int, fontFamily: FontFamily) {
+    val colors = MaterialTheme.colorScheme
+    val text = remember(colors) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(colors.primary)) { append("root@ubuntu") }
+            append(":")
+            withStyle(SpanStyle(colors.tertiary)) { append("~") }
+            append("# ls /srv\n")
+            withStyle(SpanStyle(colors.tertiary)) { append("media  projects  www") }
+        }
+    }
+    Text(
+        text,
+        // The size is what this line shows, in raw pixels like the terminal's own
+        style = MonoSmall.copy(
+            fontFamily = fontFamily,
+            fontSize = with(LocalDensity.current) { sizePx.toSp() },
+            lineHeight = TextUnit.Unspecified
+        ),
+        softWrap = false,
+        modifier = Modifier
+            .padding(start = rowInset(), end = rowInset(), top = 12.dp, bottom = 16.dp)
+            .fillMaxWidth()
+            .background(colors.background, MaterialTheme.shapes.large)
+            .padding(16.dp, 12.dp)
+            .clearAndSetSemantics { }
+    )
 }

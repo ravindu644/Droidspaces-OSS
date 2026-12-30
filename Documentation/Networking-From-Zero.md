@@ -55,7 +55,7 @@ Your ISP gives the router one public IP address for the WAN side. Every device i
 [Your Phone]--+
 [Your Laptop]-+--[Router]--[ISP]--[The Internet]
 [Your TV]-----+
-  (LAN side)     (WAN side)
+  (LAN side)              (WAN side)
 ```
 
 ### Gateway
@@ -154,7 +154,7 @@ Your Browser:   "Thanks." [now connects to 142.250.80.46]
 
 Every device is configured with a DNS server address. On most home networks the router *is* the DNS server: it forwards your queries to your ISP's DNS or to a public one like `1.1.1.1`.
 
-In **Droidspaces NAT mode**, Droidspaces writes a `resolv.conf` inside the container that points at a DNS server (`1.1.1.1` and `8.8.8.8` by default, or whatever you pass with `--dns`). The same DNS servers are also advertised in the DHCP lease.
+In **Droidspaces NAT mode**, Droidspaces writes a `resolv.conf` inside the container that points at a DNS server (`1.1.1.1`, `8.8.8.8` and `2606:4700:4700::1111` by default, or whatever you pass with `--dns`). The DHCP lease advertises the first two IPv4 ones.
 
 
 ## Part 5: NAT (the magic your router does)
@@ -200,7 +200,7 @@ In NAT mode, Droidspaces does for containers what your home router does for your
 - The container can reach the internet, and the internet sees Android's IP, not the container's.
 - Droidspaces runs an embedded DHCP server for the container and configures its DNS.
 - The container also gets IPv6. Droidspaces announces a private `/64` prefix under `fd64:7370::/48` with router advertisements, so the container configures its own address, and translates it on the way out with the IPv6 version of `MASQUERADE`. This needs the IPv6 NAT table in the kernel; without it the container is IPv4 only.
-- On Android, a background route monitor finds the active internet uplink by reading the kernel's routing rules, and re-points container traffic as soon as the active network changes (for example, a handoff from Wi-Fi to mobile data). On Linux the same monitor keeps IP forwarding on and puts back NAT rules that a firewall reload removed.
+- On Android, a background route monitor finds the active internet uplink by reading the kernel's routing rules, and re-points container traffic as soon as the active network changes (for example, a handoff from Wi-Fi to mobile data). On Linux the same monitor keeps IP forwarding on, puts back NAT rules that a firewall reload removed, and follows the interfaces you pin with `--upstream`.
 
 ### How NAT mode picks the WAN uplink (automatic)
 
@@ -209,7 +209,7 @@ A NAT container has to know *which* of Android's real interfaces has internet ri
 By default Droidspaces handles this and **there is nothing to configure**:
 
 - It reads the kernel's *own* answer to "which interface is the internet right now". On Android that is the policy-routing rule `netd` installs for the active default network. On desktop Linux it is the default route in the main routing table.
-- A background **route monitor** subscribes to kernel routing events (rule, route, link and address changes). When the host switches networks, say you walk out of Wi-Fi range and it falls back to mobile data, or you plug a USB-ethernet dongle into a laptop, the monitor re-points the container's traffic straight away. No restart, no config.
+- A background **route monitor** subscribes to kernel routing events (rule, route, link and address changes). When the phone switches networks, say you walk out of Wi-Fi range and it falls back to mobile data, the monitor re-points the container's traffic straight away. No restart, no config. On a Linux host nothing has to be re-pointed, because the container's traffic uses the same main routing table as the host's own.
 - CLAT/464xlat interfaces (the `v4-rmnet...` interfaces phones create on IPv6-only mobile networks) are picked up automatically.
 
 Automatic mode is the right choice for almost everyone. The rest of this section only matters if you want to *override* it.
@@ -231,9 +231,17 @@ You can list **several interfaces, comma-separated**, and use **wildcards** (`*`
 droidspaces --name=box --rootfs=/data/box --net=nat --upstream=wlan0,rmnet* start
 ```
 
-The list is **in priority order**. The route monitor walks it from the top and uses the first interface that is up and has internet. So `wlan0,rmnet*` means "prefer Wi-Fi, and if Wi-Fi is down, fall back to mobile data". When Wi-Fi comes back, it switches back. Failover stays strictly *inside your list*: it never falls back to an interface you did not list. That is the difference from auto mode. You decide the WAN, not the host.
+The list is **in priority order**. The route monitor walks it from the top and uses the first interface that is up and has a route. So `wlan0,rmnet*` means "prefer Wi-Fi, and if Wi-Fi is down, fall back to mobile data". When Wi-Fi comes back, it switches back. Failover stays strictly *inside your list*: it never falls back to an interface you did not list. That is the difference from auto mode. You decide the WAN, not the host.
 
 A pinned interface that is missing when the container starts, or that disappears mid-session and comes back later, is handled too. The container has no WAN until one of your pinned interfaces is up, then it is wired up automatically.
+
+On a Linux host it works the same way. With Ethernet and Wi-Fi both connected, this container stays on Ethernet even while the host itself uses Wi-Fi:
+
+```bash
+droidspaces --name=box --rootfs=/data/box --net=nat --upstream=eth0 start
+```
+
+On both, a pinned container gets routing rules and a routing table of its own, with the routes of the pinned interface and nothing else. Each container has its own, so two containers can be pinned to two different interfaces at the same time. A forwarded port of a pinned container answers the host itself, other containers and devices behind the pinned interface, and on Android also hotspot and USB tethering clients. A client that comes in through any other interface gets no answer.
 
 > **Why wildcards matter on mobile data:** Android does not give the mobile-data interface a stable number. It can be `rmnet0`, `rmnet8` or `rmnet_data2`, and the number can change across reconnects. Pin a literal `rmnet0` and it breaks the next time the interface comes up under another name. Pin `rmnet*` and it keeps working.
 
@@ -290,7 +298,7 @@ Think of it as a virtual ethernet cable with two plugs. One plug goes inside a c
 
 ```
 [Container netns]          [Host netns]
-     eth0 --------------------- ds-veth0
+     eth0 --------------------- ds-v<PID>
   (plug inside container)   (plug on host side)
 ```
 
@@ -383,7 +391,7 @@ Android host kernel
 +-- ds-lan (host bridge - NO IP address, just a switch)
 |    |
 |    +-- ds-g[hash] (veth host-side, connected to OpenWrt's netns as eth1)
-|    +-- ds-c[pid]  (veth host-side, connected to Kali's netns as eth0)
+|    +-- ds-c[hash] (veth host-side, connected to Kali's netns as eth0)
 |
 +-- [Kali container - net=gateway mode]
      netns: owns eth0 (LAN side - plugged into ds-lan bridge)
@@ -487,9 +495,9 @@ That leads to one simple rule, keyed on **whether the gateway is running**:
 - **Gateway already running when a client starts** → the client is wired immediately (its own monitor calls `gateway_wire_client`).
 - **Gateway not running when a client starts** → the client wires **nothing at all** (no bridge, no veth, no `eth0`) and boots. The work is left entirely to the gateway.
 
-So healing is driven by **the gateway**, not the clients. On every boot cycle, the gateway container's monitor calls `ds_net_rewire_gateway_clients()`. It scans the running containers, finds those that delegate to this gateway, and runs `gateway_wire_client` for each, setting up the gateway-side `eth1` cable and every client's `eth0` in the gateway's *current* namespace. When the gateway **starts or reboots**, every running client is (re)wired **without restarting the client**.
+So healing is driven by **the gateway**, not the clients. On every boot cycle, the gateway container's monitor calls `ds_net_rewire_gateway_clients()`. It scans the running containers, finds those that delegate to this gateway, and runs `gateway_wire_client` for each, setting up the gateway-side `eth1` cable in the gateway's *current* namespace, and the `eth0` of every client that does not have one yet. When the gateway **starts or reboots**, every running client is connected to it **without restarting the client**.
 
-Wiring nothing while the gateway is down, instead of half-wiring a bridge and a dangling veth, also closes a race. A client started before its gateway can have its gateway and LAN settings (`--gateway-net`, `--gateway-bridge`, …) edited before the gateway comes up, and the gateway then wires each client from that client's *current* config, never a stale one.
+The gateway wires each client with the settings that client booted with. An edit to a running client's gateway or LAN settings (`--gateway-net`, `--gateway-bridge`, …) applies once you restart the client.
 
 The gateway is the main actor, with one exception. Each side decides whether the other is running from its pidfile, which only appears once that container's init has started, so a client and a gateway booting at the same moment can each see the other as down and neither wires the client. To cover that, a client that is still unwired checks again about every two seconds and wires itself once the gateway is up, then stops checking. Wiring is serialised per segment with an advisory file lock, so concurrent client starts and the gateway's re-wire cannot race. Both `eth1` (gateway side) and each `eth0` (client side) keep a **stable MAC** and are created inside their namespace under their final name, in the one request that creates the pair. Nothing is moved or renamed afterwards: a rename is announced by the kernel before the device can be looked up by its new name, and a `netifd` inside the gateway that hears the announcement first fails to claim the device for good (seen on a 4.14 kernel, where that gap is tens of milliseconds).
 
@@ -563,7 +571,7 @@ droidspaces --name=ubuntu --net=gateway --gateway=openwrt --gateway-net=lan star
 
 # This one lands on ds-vpn - a completely separate bridge
 # OpenWrt can apply different firewall/VPN rules to this segment
-droidspaces --name=torbox --net=gateway --gateway=openwrt --gateway-net=vpn start
+droidspaces --name=torbox --net=gateway --gateway=openwrt --gateway-net=vpn --gateway-iface=eth2 start
 ```
 
 Inside OpenWrt, the `lan` clients arrive on `eth1` and the `vpn` clients on `eth2`. Each segment gets its own veth, because `openwrt:lan` and `openwrt:vpn` hash differently.
@@ -705,13 +713,14 @@ Three things to expect:
 Droidspaces checks a few rules at startup and refuses to boot if any is broken:
 
 - A container cannot be its own gateway (`--gateway` must name a different container).
-- Interface and bridge names must be shorter than 16 characters (the Linux `IFNAMSIZ` limit) and may contain only letters, digits, `_` and `-`.
+- Interface and bridge names must be shorter than 16 characters (the Linux `IFNAMSIZ` limit).
 - The kernel must support network namespaces (`CONFIG_NET_NS`), veth pairs (`CONFIG_VETH`) and bridges (`CONFIG_BRIDGE`). Droidspaces probes for all three before starting and exits with a fatal error if any is missing.
 
-Two more things to know:
+Three more things to know:
 
 - `--port` only makes sense in NAT mode. In gateway mode it is ignored with a warning, because port forwarding and uplink selection are the gateway container's job.
 - When the host bridge name is derived from `--gateway-net`, the name is sanitised (only letters, digits, `_` and `-` are kept) and truncated to 9 characters, giving `ds-` plus at most 9 characters. If you need an exact bridge name, set it with `--gateway-bridge`.
+- Use only letters, digits, `_` and `-` in interface, bridge and LAN names. The app accepts nothing else. On the command line, a container whose `--gateway-iface` has another character starts without a network, and the log says `invalid gateway interface name`.
 
 
 ## Part 11: Comparing all networking modes
@@ -721,7 +730,7 @@ Two more things to know:
 | Who assigns IPs? | Droidspaces DHCP | Android (shared) | Nobody (loopback only) | OpenWrt dnsmasq | The LAN's DHCP server (your router) |
 | Who does NAT? | Droidspaces iptables | Android | N/A | OpenWrt (via Droidspaces NAT on OpenWrt's WAN) | Your router, as for any LAN device |
 | Who manages firewall? | Droidspaces | Android | N/A | OpenWrt | The container itself |
-| Who manages DNS? | Droidspaces | Android | Nobody | OpenWrt dnsmasq | The LAN's DHCP server |
+| Who manages DNS? | Droidspaces | Droidspaces | Nobody | OpenWrt dnsmasq | The LAN's DHCP server |
 | Container isolated from host network? | Yes | No | Yes | Yes | Yes (the phone cannot even reach it over that NIC) |
 | Internet access? | Yes | Yes | No | Yes (via gateway container) | Yes (via the LAN's router) |
 | IPv6? | Yes, with NAT66 (needs kernel support) | Whatever Android has | Loopback only | Yes, once OpenWrt is set up for it (see Part 10) | Whatever the LAN advertises |

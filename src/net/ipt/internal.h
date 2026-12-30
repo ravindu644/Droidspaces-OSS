@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,8 +27,8 @@ struct xt_family {
   const char *bin;   /* fallback binary */
 };
 
-/* The match fields of one entry, whichever family it belongs to. This is the
- * only place that knows the two IP header layouts. */
+/* The match fields of one entry, whichever family it belongs to. entry_view()
+ * fills it, the only place that knows the two IP header layouts. */
 struct xt_ent_view {
   char *iniface, *outiface;
   unsigned char *in_mask, *out_mask;

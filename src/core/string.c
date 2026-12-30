@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -31,9 +31,17 @@ void safe_strncpy(char *dst, const char *src, size_t size) {
  * the same list (e.g. on container restart) is a no-op instead of growing the
  * array.  *count is advanced up to `max`; the return value is the number of
  * tokens dropped because the array was already full (0 = all fit), letting
- * the caller warn or fail as it likes. */
+ * the caller warn or fail as it likes.
+ *
+ * An empty value clears the list instead. A list only ever adds up, what is
+ * saved included, and this is how an entry is taken out of it again: the rule
+ * LXC has for the keys of its config. Bind mounts and port forwards follow it
+ * too, on the command line and in the config file. */
 int ds_parse_iface_csv(const char *val, char ifaces[][IFNAMSIZ], int *count,
                        int max) {
+  if (!val[0])
+    *count = 0;
+
   char copy[1024];
   safe_strncpy(copy, val, sizeof(copy));
   int dropped = 0;
@@ -93,7 +101,7 @@ void ds_format_uptime(long uptime_sec, char *buf, size_t size) {
 /* Parse human-readable size: "512M", "1G", "2048" (bytes). Returns -1 on error.
  *
  * Use integer and fractional parts separately to avoid precision loss
- * for large values (e.g. 8192G overflows double's 53-bit mantissa):
+ * for large values (above 2^53 bytes they overflow double's 53-bit mantissa):
  *   - Integer part: strtoll → exact long long arithmetic.
  *   - Fractional part (e.g. "1.5G"): limited double multiplication only for
  *     the sub-unit portion, keeping precision loss < 1 byte.

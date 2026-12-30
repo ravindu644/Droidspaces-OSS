@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -42,7 +42,7 @@
 
 /* DHCP packet layout  (RFC 2131 §2 fixed-format fields)
  *
- * Total: 44 + 16 + 64 + 128 + 4 + 308 = 564 bytes ≤ 576 minimum MTU.
+ * Total: 28 + 16 + 64 + 128 + 4 + 308 = 548 bytes ≤ 576 minimum MTU.
  * The options field is large enough for all options we ever send. */
 
 struct dhcp_pkt {
@@ -73,7 +73,7 @@ typedef struct {
   uint32_t netmask_be;   /* 255.255.0.0 for /16               */
   uint32_t dns1_be;      /* DNS 1 */
   uint32_t dns2_be;      /* DNS 2 */
-  uint8_t server_mac[6]; /* Bridge's MAC (source MAC for replies) */
+  uint8_t server_mac[6]; /* veth_host's MAC (source MAC for replies) */
   int ra_on;             /* also answer IPv6 Router Solicitations */
   struct in6_addr ra_prefix;
   volatile sig_atomic_t stop;
@@ -83,7 +83,7 @@ typedef struct {
    * log line always appears before any subsequent caller logs (port forwards,
    * boot message, foreground prompt). */
   pthread_cond_t ready_cond;
-  int ready; /* set to 1 by thread once past bind() */
+  int ready; /* set to 1 by thread once bind() is done or has failed */
 } ds_dhcp_ctx_t;
 
 int opt_get(const uint8_t *opts, int opts_len, uint8_t code, uint8_t *out,

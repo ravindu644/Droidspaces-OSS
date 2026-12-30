@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -16,9 +16,11 @@
 #include "internal.h"
 
 /* Policy rule management (RTM_NEWRULE / RTM_DELRULE), either family.
- * src and dst point at an in_addr or in6_addr matching `family`. */
+ * src and dst point at an in_addr or in6_addr matching `family`. A table of
+ * DS_RULE_UNREACHABLE makes the rule answer "network unreachable" instead of
+ * looking anything up. */
 
-/* Is this exact rule already installed? Kernels before 4.12 ignore NLM_F_EXCL
+/* Is this exact rule already installed? Kernels before 4.8 ignore NLM_F_EXCL
  * on RTM_NEWRULE and happily add a second copy, so the EEXIST that makes
  * re-installing a rule a no-op never comes. The monitor re-installs on every
  * rule change, its own included, and on those kernels that fed itself: about
@@ -80,9 +82,9 @@ static int ds_nl_rule_exists(ds_nl_ctx_t *ctx, int family, const void *src,
   }
 }
 
-static int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
-                         uint8_t src_len, const void *dst, uint8_t dst_len,
-                         int table, int priority) {
+int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
+                  uint8_t src_len, const void *dst, uint8_t dst_len, int table,
+                  int priority) {
   int alen = (family == AF_INET6) ? 16 : 4;
   if (cmd == RTM_NEWRULE && ds_nl_rule_exists(ctx, family, src, src_len, dst,
                                               dst_len, table, priority))
@@ -106,7 +108,8 @@ static int ds_nl_rule_op(ds_nl_ctx_t *ctx, int cmd, int family, const void *src,
   req.r.rtm_family = (unsigned char)family;
   req.r.rtm_protocol = 0; /* res1 in fib_rule_hdr */
   req.r.rtm_scope = 0;    /* res2 in fib_rule_hdr */
-  req.r.rtm_type = 1;     /* FR_ACT_TO_TBL (1) == RTN_UNICAST */
+  req.r.rtm_type =
+      table == DS_RULE_UNREACHABLE ? FR_ACT_UNREACHABLE : FR_ACT_TO_TBL;
   req.r.rtm_src_len = src_len;
   req.r.rtm_dst_len = dst_len;
   req.r.rtm_table =
@@ -142,8 +145,8 @@ int ds_nl_del_rule4(ds_nl_ctx_t *ctx, uint32_t src_be, uint8_t src_len,
                        dst_len, table, priority);
 }
 
-/* IPv6 rules only ever match on one side, so `net` is the source when
- * from_net is set and the destination otherwise. */
+/* The shared IPv6 rules only ever match on one side, so `net` is the source
+ * when from_net is set and the destination otherwise. */
 int ds_nl_rule6(ds_nl_ctx_t *ctx, int add, const struct in6_addr *net,
                 uint8_t len, int from_net, int table, int priority) {
   return ds_nl_rule_op(ctx, add ? RTM_NEWRULE : RTM_DELRULE, AF_INET6,

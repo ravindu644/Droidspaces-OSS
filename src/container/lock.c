@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -268,6 +268,56 @@ int ds_container_lock_orphan(const char *name) {
    * would otherwise ever look at it. */
   probe_free(name, DS_EXT_HELPERS);
   return fd;
+}
+
+/* flock() that gives up after ten seconds, with errno == EWOULDBLOCK. What runs
+ * under a host lock takes milliseconds, so a holder that is still there after
+ * ten seconds is stuck, and one stuck container must not stop all others. */
+int ds_flock_wait(int fd) {
+  for (int waited = 0; flock(fd, LOCK_EX | LOCK_NB) < 0; waited += 10) {
+    if ((errno != EWOULDBLOCK && errno != EINTR) || waited >= 10000)
+      return -1;
+    usleep(10000);
+  }
+  return 0;
+}
+
+/* The lock above is per container. This one is for what the host has once and
+ * containers share: the NAT rules, an address nobody else may take, a list in
+ * sysfs. Hold it from reading that state to having changed it, or two
+ * containers starting or stopping at the same moment undo each other. Not
+ * nested, and never held while waiting for a container. Not in g_held_locks:
+ * the unlock is explicit, so a child forked meanwhile cannot keep it, and the
+ * route monitor thread takes it too. On -1 the caller goes on without: that
+ * risks the collision, where waiting on would hang for certain. */
+int ds_host_lock(const char *what) {
+  char path[PATH_MAX], holder[256] = "";
+  snprintf(path, sizeof(path), "%s/%s.lock", get_net_dir(), what);
+  int fd = open(path, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+  if (fd >= 0 && ds_flock_wait(fd) == 0) {
+    /* For the message below, in whoever waits for us */
+    if (ftruncate(fd, 0) == 0 &&
+        write(fd, ds_log_container_name, strlen(ds_log_container_name)) < 0)
+      ds_log("[DEBUG] could not stamp %s: %s", path, strerror(errno));
+    return fd;
+  }
+  if (fd >= 0 && errno == EWOULDBLOCK) {
+    read_file(path, holder, sizeof(holder));
+    ds_warn("Container '%s' is stuck holding the %s lock, going on without it",
+            holder, what);
+  } else {
+    ds_warn("Could not lock %s: %s", path, strerror(errno));
+  }
+  if (fd >= 0)
+    close(fd);
+  return -1;
+}
+
+void ds_host_unlock(int fd) {
+  if (fd < 0)
+    return;
+  flock(fd, LOCK_UN);
+  close(fd);
 }
 
 int lifecycle_lock_or_complain(struct ds_config *cfg, const char *verb) {

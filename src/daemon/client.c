@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -46,14 +46,14 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
   if (!cmd)
     cmd = "";
 
-  int is_enter = strcmp(cmd, "enter") == 0;
+  int is_enter = strcmp(cmd, "enter") == 0 || strcmp(cmd, "console") == 0;
   int is_boot = strcmp(cmd, "start") == 0 || strcmp(cmd, "restart") == 0;
   int interactive = is_enter || is_boot || strcmp(cmd, "run") == 0;
   int has_tty = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
 
   if (interactive && !has_tty) {
     if (is_enter) {
-      ds_error("Interactive terminal is required for the enter command\n");
+      ds_error("Interactive terminal is required for the %s command\n", cmd);
       return 1;
     }
     /* Strip -f/--foreground; start_rootfs() will warn and flip the switch. */
@@ -77,8 +77,7 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
    * next line. A terminal session relays stdin anyway. */
   int relay_stdin = want_stdin && !interactive && strcmp(cmd, "run") == 0;
 
-  /* try to connect - single pass for execution path, retry loop only for 1st
-   * connect */
+  /* try to connect, once */
   int sock = -1;
   struct sockaddr_un addr;
   socklen_t alen = ds_abstract_addr(&addr, DS_SOCK_NAME);
@@ -102,13 +101,13 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
    * Without this the kernel kills us with SIGPIPE: exit 141, no output. */
   signal(SIGPIPE, SIG_IGN);
 
-  /* EPIPE means the daemon already closed. Its verdict (an error frame and
-   * the exit code) is queued on our socket, so fall through and relay it. */
   mode_t mask = umask(0); /* musl has no getumask(), read it by swapping */
   umask(mask);
   uint32_t flags = (interactive ? REQ_FLAG_PTY : 0u) |
                    (relay_stdin ? REQ_FLAG_STDIN : 0u) | REQ_FLAG_UMASK |
                    ((uint32_t)(mask & 0777) << REQ_UMASK_SHIFT);
+  /* EPIPE means the daemon already closed. Its verdict (an error frame and
+   * the exit code) is queued on our socket, so fall through and relay it. */
   if (send_request(sock, argc, argv, flags) < 0 && errno != EPIPE)
     goto send_err;
 

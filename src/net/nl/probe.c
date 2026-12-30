@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -24,7 +24,7 @@
  *
  * Does NOT test iptables nat - that has a separate binary fallback path.
  *
- * Returns 0 if all supported.
+ * Returns 0 if all supported, 1 if only the bridge is missing.
  * Returns -1 and writes a human-readable reason into reason[rsz]. */
 
 int ds_nl_probe_nat_capability(char *reason, size_t rsz) {
@@ -147,6 +147,9 @@ int ds_nl_probe_macvlan(void) {
   ds_nl_ctx_t *ctx = ds_nl_open();
   if (!ctx)
     return 0;
+  /* The names are fixed, so two starts probing at the same moment would take
+   * the parent away from under each other and read that as a refusal. */
+  int lock = ds_host_lock("probe");
   static const uint8_t mac[6] = {0x02, 0, 0, 0, 0, 0x01};
   int own = ds_nl_create_veth(ctx, "ds-cap-mh0", "ds-cap-mp0") == 0;
   int ret = ds_nl_create_macvlan(ctx, "ds-cap-mv0",
@@ -156,6 +159,7 @@ int ds_nl_probe_macvlan(void) {
     ds_nl_del_link(ctx, "ds-cap-mv0");
   if (own)
     ds_nl_del_link(ctx, "ds-cap-mh0"); /* takes the peer with it */
+  ds_host_unlock(lock);
   ds_nl_close(ctx);
 
   int ok = (ret == 0 || ret == -EEXIST);

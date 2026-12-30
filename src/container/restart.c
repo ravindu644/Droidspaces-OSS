@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -50,8 +50,8 @@ static int restart_rootfs_locked(struct ds_config *cfg, int *lock_fd, int argc,
    * then re-apply the CLI overrides (--reset included) so every flag behaves
    * exactly as it would on a fresh start. An explicit --conf never read the
    * booted config in the first place: cfg already holds that file plus the
-   * overrides, so skip the reload entirely. start_rootfs finds the preserved
-   * mount by name, so losing the booted paths is fine. */
+   * overrides, so skip the reload entirely. start_rootfs_locked() finds the
+   * preserved mount by name, so losing the booted paths is fine. */
   if (!cfg->config_file_specified) {
     /* Clean slate first: the load only overlays keys present in the file, so
      * without the reset every conditionally-written key would keep its value

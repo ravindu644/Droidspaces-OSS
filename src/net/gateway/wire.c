@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -28,27 +28,9 @@
  * cannot race each other into EEXIST half-states. */
 
 int gateway_segment_lock(const char *bridge) {
-  char path[PATH_MAX];
-  snprintf(path, sizeof(path), "%s/gw_%s.lock", get_net_dir(), bridge);
-  int fd = open(path, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
-  if (fd < 0) {
-    ds_warn("[NET] Gateway: could not open segment lock %s: %s", path,
-            strerror(errno));
-    return -1;
-  }
-  if (flock(fd, LOCK_EX) < 0) {
-    ds_warn("[NET] Gateway: flock failed on %s: %s", path, strerror(errno));
-    close(fd);
-    return -1;
-  }
-  return fd;
-}
-
-void gateway_segment_unlock(int fd) {
-  if (fd < 0)
-    return;
-  flock(fd, LOCK_UN);
-  close(fd);
+  char what[IFNAMSIZ + 4];
+  snprintf(what, sizeof(what), "gw_%s", bridge);
+  return ds_host_lock(what);
 }
 
 /* Gateway liveness */
@@ -322,6 +304,6 @@ int gateway_wire_client(struct ds_config *cfg, pid_t client_pid,
          bridge, cfg->gateway_container);
 
 out:
-  gateway_segment_unlock(lock);
+  ds_host_unlock(lock);
   return ret;
 }

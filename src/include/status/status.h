@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,8 +27,9 @@ struct ds_status {
   int swap_allowed; /* 0 only while a memory limit holds swap at 0 */
 };
 
-/* Caller fills name, pid and hostname. Fills the rest for every entry in one
- * /proc walk pair (one 250 ms CPU window total). Returns host MemTotal KB. */
+/* Caller fills name, pid, hostname and anland_sock. Fills the rest for every
+ * entry in one /proc walk pair (one 250 ms CPU window total). Returns host
+ * MemTotal KB. */
 long ds_collect_status(struct ds_status *st, int n);
 void get_os_pretty(const char *osrelease_path, char *buf, size_t size);
 void ds_json_status(const struct ds_status *st, int *first);

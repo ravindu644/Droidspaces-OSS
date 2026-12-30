@@ -1,12 +1,15 @@
 package com.droidspaces.app.ui.terminal
 
 import com.droidspaces.app.util.Constants
+import com.droidspaces.app.util.ContainerCommandBuilder
+import com.droidspaces.app.util.ContainerUsersManager
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
 
 /**
- * Creates a [TerminalSession] that opens a root shell inside a Droidspaces container.
+ * Creates a [TerminalSession] that opens a shell inside a Droidspaces container, or attaches to
+ * its console.
  *
  * ── How TerminalSession passes args to execvp ────────────────────────────────
  *
@@ -34,11 +37,11 @@ object DroidspacesTerminalSession {
 
     // Container names allow letters, digits, spaces, '_', '.', '-' (mirrors
     // ValidationUtils.validateContainerName), none are shell metacharacters, so
-    // a validated name is safe inside the "..." payload. A username discovered
-    // from the container's /etc/passwd is NOT validated elsewhere, so it is
-    // checked here too.
+    // a validated name is safe inside the "..." payload. A username comes from
+    // the container's /etc/passwd. ContainerUsersManager already drops unsafe
+    // ones, and it is checked here again, where it reaches the shell.
     private val SAFE_NAME = Regex("^[a-zA-Z0-9_\\s.-]+$")
-    private val SAFE_USER = Regex("^[A-Za-z0-9_.@:+-]+$")
+    private val SAFE_USER = ContainerUsersManager.SAFE_USER
 
     fun create(
         sessionClient: TerminalSessionClient,
@@ -54,17 +57,31 @@ object DroidspacesTerminalSession {
             val user = containerUser?.takeIf { SAFE_USER.matches(it) } ?: "root"
             "su -c 'droidspaces -n \"${safeName.replace("\"", "\\\"")}\" enter $user'"
         }
-        return TerminalSession(
-            /* shell      = */ "/system/bin/sh",
-            /* workingDir = */ "/sdcard",
-            // args[0] MUST be the shell path - the JNI uses args directly as argv,
-            // it does NOT prepend shellPath as argv[0].
-            /* args       = */ arrayOf("/system/bin/sh", "-c", shArg),
-            /* env        = */ buildEnv().toTypedArray(),
-            /* rows       = */ TerminalEmulator.DEFAULT_TERMINAL_TRANSCRIPT_ROWS,
-            /* client     = */ sessionClient,
-        )
+        return session(sessionClient, shArg)
     }
+
+    /**
+     * The container's own console. The command ends by itself, saying why, when the container
+     * stops. [DETACH] leaves it and the container keeps running.
+     */
+    fun createConsole(sessionClient: TerminalSessionClient, containerName: String): TerminalSession {
+        val command = "${Constants.DROIDSPACES_BINARY_PATH} --name=${ContainerCommandBuilder.quote(containerName)} console"
+        return session(sessionClient, "su -c ${ContainerCommandBuilder.quote(command)}")
+    }
+
+    /** Ctrl+Alt+Q, in one write: the backend looks for both bytes at the start of what it reads. */
+    const val DETACH = "\u001b\u0011"
+
+    private fun session(sessionClient: TerminalSessionClient, shArg: String) = TerminalSession(
+        /* shell      = */ "/system/bin/sh",
+        /* workingDir = */ "/sdcard",
+        // args[0] MUST be the shell path - the JNI uses args directly as argv,
+        // it does NOT prepend shellPath as argv[0].
+        /* args       = */ arrayOf("/system/bin/sh", "-c", shArg),
+        /* env        = */ buildEnv().toTypedArray(),
+        /* rows       = */ TerminalEmulator.DEFAULT_TERMINAL_TRANSCRIPT_ROWS,
+        /* client     = */ sessionClient,
+    )
 
     private fun buildEnv(): List<String> {
         val systemPath = System.getenv("PATH") ?: "/sbin:/system/bin:/system/xbin"

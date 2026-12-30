@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -103,7 +103,7 @@ int ds_net_check_ip_collision(const char *ip_str, const char *exclude_name) {
       continue;
 
     /* config_path must hold: containers_dir (PATH_MAX-1) + '/' +
-     * ent->d_name (NAME_MAX = 255) + "/container.config" (18) + NUL.
+     * ent->d_name (NAME_MAX = 255) + "/container.config" (17) + NUL.
      * A plain PATH_MAX buffer overflows that worst case - use an explicit
      * worst-case size so -Werror=format-truncation is satisfied. */
     char config_path[PATH_MAX + NAME_MAX + 32];
@@ -114,7 +114,7 @@ int ds_net_check_ip_collision(const char *ip_str, const char *exclude_name) {
     ds_config_init(&other);
 
     /* By path: this runs inside the auto-assign loop, and a by-name load
-     * costs a /proc scan per directory. */
+     * asks the monitor of every running container. */
     if (ds_config_peek_path(config_path, &other) == 0) {
       if (other.static_nat_ip[0] && strcmp(other.static_nat_ip, ip_str) == 0)
         collision = 1;

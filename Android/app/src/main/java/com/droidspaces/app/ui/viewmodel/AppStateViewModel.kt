@@ -18,9 +18,9 @@ import com.droidspaces.app.util.PreferencesManager
 import com.droidspaces.app.util.Root
 import com.droidspaces.app.util.RootChecker
 import com.droidspaces.app.util.RootStatus
-import com.droidspaces.app.util.SymlinkInstaller
 import com.droidspaces.app.util.SystemInfoManager
 import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,18 +32,8 @@ import com.droidspaces.app.util.HostCapabilities
 enum class BackendUpdate { None, Running, Done, Failed }
 
 /**
- * Application-wide state ViewModel that persists across navigation.
- *
- * This ViewModel solves the "settings back button glitch" by:
- * 1. Persisting backend status across navigation (no re-check on back press)
- * 2. Using proper Compose state management (mutableStateOf inside ViewModel)
- * 3. Single source of truth for app-wide state
- *
- * Performance optimizations:
- * - Single check on app cold start
- * - No redundant checks on navigation
- * - Efficient coroutine usage with cancellation support
- * - Cache status in preferences for instant display on restart
+ * Root, the backend and its installation, for every screen. It outlives them, so going back to one
+ * checks nothing again, and a new start shows the last known state until the first check is in.
  */
 class AppStateViewModel(application: Application) : AndroidViewModel(application) {
     private val prefsManager = PreferencesManager.getInstance(application)
@@ -64,10 +54,6 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     var hasCompletedInitialCheck by mutableStateOf(prefsManager.cachedBackendStatus != null)
         private set
 
-    // Track if a refresh is in progress
-    var isRefreshing by mutableStateOf(false)
-        private set
-
     // Root access status - initialize with cached status
     var rootStatus: RootStatus by mutableStateOf(
         if (prefsManager.rootAvailable) RootStatus.Granted else RootStatus.Denied
@@ -77,7 +63,12 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     // Current refresh job for cancellation
     private var refreshJob: Job? = null
 
-    // ── Installation flow state (drives InstallationScreen) ─────────────────────
+    // Runs from the first ring to the last word on the update. Until it ends, it alone sets
+    // backendUpdate: a check that comes in between finds a working backend and would say Ready
+    private var updateJob: Job? = null
+    private val isUpdating get() = updateJob?.isActive == true
+
+    // The installation, as its page shows it
     var isInstalling by mutableStateOf(false)
         private set
     var isInstallSuccess by mutableStateOf(false)
@@ -89,11 +80,16 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     var installRebootRecommended by mutableStateOf(false)
         private set
 
-    var backendUpdate by mutableStateOf(BackendUpdate.None)
-        private set
-
     // Changes with every install of the app, also one of the same version
     private val apkId = application.packageManager.getPackageInfo(application.packageName, 0).lastUpdateTime.toString()
+
+    // A new app brings a new backend, so the first thing shown is Updating. The first check
+    // starts the update, or takes this back if there is nothing to do.
+    var backendUpdate by mutableStateOf(
+        if (prefsManager.isSetupCompleted && isBackendAvailable && prefsManager.backendApk != apkId) BackendUpdate.Running
+        else BackendUpdate.None
+    )
+        private set
 
     /**
      * This APK's backend has not been in place yet. The installer and the converter run on
@@ -110,12 +106,6 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
         refreshJob = viewModelScope.launch {
             val previousStatus = backendStatus
-            isRefreshing = true
-
-            if (previousStatus == DroidspacesBackendStatus.Checking) {
-                backendStatus = DroidspacesBackendStatus.Checking
-            }
-
             try {
                 val status = withContext(Dispatchers.IO) {
                     DroidspacesChecker.checkBackendStatus()
@@ -133,13 +123,13 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 if (finalStatus != previousStatus) {
                     backendStatus = finalStatus
                 }
-                if (finalStatus == DroidspacesBackendStatus.Available) {
-                    prefsManager.backendApk = apkId
-                    if (backendUpdate == BackendUpdate.Failed) backendUpdate = BackendUpdate.None
-                } else if (finalStatus == DroidspacesBackendStatus.UpdateAvailable && needsBackendUpdate &&
-                    backendUpdate == BackendUpdate.None && !isInstalling && prefsManager.isSetupCompleted
-                ) {
-                    updateBackend()
+                if (finalStatus == DroidspacesBackendStatus.Available) prefsManager.backendApk = apkId
+                if (!isInstalling && !isUpdating) {
+                    if (finalStatus == DroidspacesBackendStatus.UpdateAvailable) {
+                        if (needsBackendUpdate && backendUpdate != BackendUpdate.Failed && prefsManager.isSetupCompleted) updateBackend()
+                    } else if (backendUpdate != BackendUpdate.Done) {
+                        backendUpdate = BackendUpdate.None
+                    }
                 }
 
                 hasCompletedInitialCheck = true
@@ -147,13 +137,15 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 // Only cache non-Checking statuses to prevent UI glitches
                 if (finalStatus != DroidspacesBackendStatus.Checking)
                     prefsManager.cachedBackendStatus = finalStatus.name
+            } catch (e: CancellationException) {
+                // A newer check took over, and it has the answer
+                throw e
             } catch (e: Exception) {
                 if (previousStatus != DroidspacesBackendStatus.NotInstalled) {
                     backendStatus = DroidspacesBackendStatus.NotInstalled
                 }
                 hasCompletedInitialCheck = true
-            } finally {
-                isRefreshing = false
+                if (!isInstalling && !isUpdating) backendUpdate = BackendUpdate.None
             }
         }
     }
@@ -161,8 +153,13 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     /** Tried once per start of the app: after a failure the card asks for a tap. */
     private fun updateBackend() {
         backendUpdate = BackendUpdate.Running
-        viewModelScope.launch {
+        updateJob = viewModelScope.launch {
+            // Long enough to be read, also when the update takes no time
+            val shown = launch { delay(1500) }
             performInstallation()
+            shown.join()
+            // The check of what is in place now, so that nothing it finds changes the card afterwards
+            refreshJob?.join()
             backendUpdate = if (isInstallSuccess) BackendUpdate.Done else BackendUpdate.Failed
             // The card says so for a moment. A reboot it asks for stays on it.
             if (isInstallSuccess && !installRebootRecommended) {
@@ -173,19 +170,33 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     }
 
     /**
+     * Puts the other build of the backend in place, after [PreferencesManager.treatAs64Bit] changed.
+     * Not while an update runs: that one may have copied the old build already.
+     */
+    fun replaceBackendArch() {
+        // What is in place came from this APK, so it is ours to replace. One that already
+        // differed was put there by hand, and stays.
+        if (backendStatus == DroidspacesBackendStatus.Available) prefsManager.backendApk = null
+        // Only its last word on the card can still be up, and the new update waits for no word
+        updateJob?.cancel()
+        backendUpdate = BackendUpdate.None
+        checkBackendStatus(force = true)
+    }
+
+    /**
      * Reset state for post-installation refresh.
      * This forces a new check on next composition.
      */
     fun resetForPostInstallation() {
         hasCompletedInitialCheck = false
-        backendStatus = DroidspacesBackendStatus.Checking
+        // What is known stands until the new answer is in
+        if (!isBackendAvailable) backendStatus = DroidspacesBackendStatus.Checking
         // Clear version cache to force refresh after backend installation/update
         SystemInfoManager.resetCache()
     }
 
     /**
-     * Run the backend install/update orchestration (moved out of InstallationScreen's
-     * LaunchedEffect). Drives the install* state above.
+     * Installs or updates the backend. Drives the install* state above.
      *
      * Guards against a concurrent run only, not a repeat one. This ViewModel is shared
      * across the nav graph, so its state outlives the installation screen; short-circuiting
@@ -194,16 +205,16 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
      * popped when it is left, so arriving here always means someone asked for an install.
      *
      * Every field is cleared up front rather than left to be overwritten, so a retry after
-     * a failure does not render the previous error alongside the new result.
+     * a failure does not render the previous error alongside the new result. The reboot stays
+     * recommended: a second install finds the rules of the first, which are not loaded yet.
      */
-    suspend fun performInstallation() {
+    private suspend fun performInstallation() {
         if (isInstalling) return
         isInstalling = true
 
         isInstallingModule = false
         isInstallSuccess = false
         installErrorMessage = null
-        installRebootRecommended = false
 
         val context = getApplication<Application>()
 
@@ -264,6 +275,17 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 checkBackendStatus(force = true)
             }
         )
+    }
+
+    /** For the installer's page. The work outlives it, as a light or dark switch builds a new one. */
+    fun install() {
+        if (isInstalling) return
+        viewModelScope.launch {
+            performInstallation()
+            // It came before the update the app starts by itself. That one would now run over the
+            // page that says why this one failed.
+            if (!isInstallSuccess && backendUpdate == BackendUpdate.Running) backendUpdate = BackendUpdate.Failed
+        }
     }
 
     /**

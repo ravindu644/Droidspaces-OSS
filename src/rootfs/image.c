@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -168,14 +168,8 @@ static int loop_dio_reads_back(int loop_fd, const char *img_path) {
   return ok;
 }
 
-/*
- * Attach img_path to a free loop device via ioctls.
- * Sets LO_FLAGS_AUTOCLEAR so the kernel auto-releases the loop after umount.
- * Returns the open loop_fd on success (caller must close after mount()).
- * loop_path_out is filled with the device node path for the mount() call.
- */
-static int loop_attach(const char *img_path, char *loop_path_out,
-                       size_t path_size, unsigned blksize) {
+/* Bind img_fd to a free loop device. Returns the open device, or -1. */
+static int loop_take_free(int img_fd, char *loop_path_out, size_t path_size) {
   int ctl_fd = open("/dev/loop-control", O_RDWR | O_CLOEXEC);
   if (ctl_fd < 0) {
     ds_error("open /dev/loop-control: %s", strerror(errno));
@@ -195,20 +189,37 @@ static int loop_attach(const char *img_path, char *loop_path_out,
     return -1;
   }
 
+  if (ioctl(loop_fd, LOOP_SET_FD, img_fd) < 0) {
+    ds_error("LOOP_SET_FD: %s", strerror(errno));
+    close(loop_fd);
+    return -1;
+  }
+  return loop_fd;
+}
+
+/*
+ * Attach img_path to a free loop device via ioctls.
+ * Sets LO_FLAGS_AUTOCLEAR so the kernel auto-releases the loop after umount.
+ * Returns the open loop_fd on success (caller must close after mount()).
+ * loop_path_out is filled with the device node path for the mount() call.
+ */
+static int loop_attach(const char *img_path, char *loop_path_out,
+                       size_t path_size, unsigned blksize) {
   int img_fd = open(img_path, O_RDWR | O_CLOEXEC);
   if (img_fd < 0) {
     ds_error("open image %s: %s", img_path, strerror(errno));
-    close(loop_fd);
     return -1;
   }
 
-  if (ioctl(loop_fd, LOOP_SET_FD, img_fd) < 0) {
-    ds_error("LOOP_SET_FD: %s", strerror(errno));
-    close(img_fd);
-    close(loop_fd);
-    return -1;
-  }
+  /* The kernel names a free loop device but does not reserve it: images
+   * mounting at the same moment all got the same one, and only one of them
+   * could have it. */
+  int lock = ds_host_lock("loop");
+  int loop_fd = loop_take_free(img_fd, loop_path_out, path_size);
+  ds_host_unlock(lock);
   close(img_fd); /* kernel holds a ref; we're done with this fd */
+  if (loop_fd < 0)
+    return -1;
 
   struct loop_info64 li;
   memset(&li, 0, sizeof(li));

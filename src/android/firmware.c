@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -16,8 +16,8 @@
  * never be fully cleared.  We therefore never attempt a full clear; removal
  * is best-effort and skipped when it would leave an empty string.
  *
- * Only called when --hw-access is active AND /lib/firmware exists in the
- * rootfs - both conditions are enforced at every call site.
+ * Only called when --hw-access is active, which every call site checks. Adding
+ * also needs /lib/firmware in the rootfs, which is checked in here.
  * Not supported on desktop Linux - both functions are no-ops there. */
 
 /* Android kernel fw_path_para is 256 bytes including the NUL terminator. */
@@ -26,8 +26,8 @@
 /*
  * Token-aware removal: walk the comma-separated list and rebuild it without
  * the matching entry.  Matches on exact token boundaries (not substrings) to
- * avoid accidentally removing "/mnt/Droidspaces/Void" when removing
- * "/mnt/Droidspaces/Void2".
+ * avoid accidentally removing "/mnt/Droidspaces/Void2" when removing
+ * "/mnt/Droidspaces/Void".
  * Returns the length of the rebuilt string (0 = only entry, do not write).
  */
 static int fw_remove_token(const char *buf, const char *token, char *out,
@@ -60,13 +60,7 @@ static int fw_remove_token(const char *buf, const char *token, char *out,
   return (int)strlen(out);
 }
 
-void firmware_path_add(const char *fw_path) {
-  /* Firmware path manipulation is an Android-kernel-specific feature.
-   * Desktop Linux firmware_class does not support this sysfs node in the
-   * same way - skip entirely on non-Android hosts. */
-  if (!is_android())
-    return;
-
+static void fw_path_add_locked(const char *fw_path) {
   /* Bail silently if /lib/firmware is absent in the rootfs. */
   struct stat st;
   if (stat(fw_path, &st) < 0)
@@ -114,10 +108,7 @@ void firmware_path_add(const char *fw_path) {
   write_file(DS_FW_PATH_FILE, new_path);
 }
 
-void firmware_path_remove(const char *fw_path) {
-  if (!is_android())
-    return;
-
+static void fw_path_remove_locked(const char *fw_path) {
   /* Read current list - read_file() strips trailing newlines. */
   char current[FW_PATH_BUF_SIZE] = {0};
   if (read_file(DS_FW_PATH_FILE, current, sizeof(current)) < 0)
@@ -135,4 +126,26 @@ void firmware_path_remove(const char *fw_path) {
 
   ds_log("[FW] Removing firmware path: %s", fw_path);
   write_file(DS_FW_PATH_FILE, new_path);
+}
+
+/* Firmware path manipulation is an Android-kernel-specific feature. Desktop
+ * Linux firmware_class does not support this sysfs node in the same way - skip
+ * entirely on non-Android hosts.
+ *
+ * The node holds one list for the whole host, read, edited and written back,
+ * so two containers at it at once would drop each other's entry. */
+void firmware_path_add(const char *fw_path) {
+  if (!is_android())
+    return;
+  int lock = ds_host_lock("firmware");
+  fw_path_add_locked(fw_path);
+  ds_host_unlock(lock);
+}
+
+void firmware_path_remove(const char *fw_path) {
+  if (!is_android())
+    return;
+  int lock = ds_host_lock("firmware");
+  fw_path_remove_locked(fw_path);
+  ds_host_unlock(lock);
 }

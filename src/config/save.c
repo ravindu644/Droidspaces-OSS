@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,8 +7,9 @@
 
 #include "droidspaces.h"
 
-/* A key written here must also be parsed by ds_config_load() in config/load.c.
- * Otherwise it is read back as an unknown line and saved twice. */
+/* A key written here must also be parsed by ds_config_load_file() in
+ * config/load.c. Otherwise it is read back as an unknown line and saved
+ * twice. */
 static void ds_config_serialize_known(FILE *f, struct ds_config *cfg) {
   fprintf(f, "# Droidspaces Container Configuration\n");
   fprintf(f, "# Generated automatically - Changes may be overwritten\n\n");

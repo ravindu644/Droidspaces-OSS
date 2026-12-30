@@ -1,12 +1,9 @@
 package com.droidspaces.app.util
 
 import android.util.Base64
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import java.io.IOException
 
-/** systemd: chksystemd.sh for the lists, systemctl for everything else. */
+/** systemd: chksystemd.sh for the list, systemctl for everything else. */
 object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command -v systemctl") {
 
     /** Parsed `systemctl show` properties, raw `systemctl status` text, and the dependency tree. */
@@ -20,21 +17,16 @@ object ContainerSystemdManager : ContainerInitManager("chksystemd.sh", "command 
     // a generator's doing (console-getty in a container), and comes back when disabled.
     private val staticStates = setOf("static", "indirect", "generated", "transient", "enabled-runtime")
 
-    suspend fun getAllServices(containerName: String): List<ServiceInfo> = coroutineScope {
-        val (running, states) = listOf("--running", "--states")
-            .map { async { runScript(containerName, it) } }.awaitAll()
-            .map { (ok, lines) -> if (ok) pairs(lines) else emptyMap() }
-        (states.keys + running.keys).map { name ->
-            val state = states[name] ?: ""
-            service(
-                name, running[name] ?: "",
+    suspend fun getAllServices(containerName: String): List<ServiceInfo> =
+        serviceLines(containerName).associate { (name, state, running, description) ->
+            name to service(
+                name, description,
                 enabled = state == "enabled",
-                running = name in running,
+                running = running == "running",
                 masked = state == "masked" || state == "masked-runtime",
                 static = state in staticStates,
             )
-        }.sortedBy { it.name }
-    }
+        }.values.toList()
 
     private suspend fun systemctl(containerName: String, action: String, unit: String) =
         action(containerName, unit) { "systemctl $action $it" }

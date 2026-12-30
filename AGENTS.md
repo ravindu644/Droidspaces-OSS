@@ -28,6 +28,7 @@ make debug-hardened    # ASan, UBSan, LSan
 make all-build         # every arch
 make bump NEW=x.y.z    # set DS_VERSION in droidspaces.h
 make format            # clang-format over src/
+make test              # black-box tests: drives the installed binary through a running daemon
 ```
 
 Bare `make` only prints help. It does not build anything.
@@ -40,9 +41,9 @@ Android app, from `Android/`:
 ```
 
 Use the script, not gradle directly. Every build, backend or APK, runs on an amd64 Debian 13
-with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs `make all-tarball`, `scripts/mkdeb.sh`, then gradle, and does not check
-formatting, so `make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes
-a release.
+with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs
+`make all-tarball`, `scripts/mkdeb.sh`, gradle, then `make test`, and does not check formatting, so
+`make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes a release.
 
 Adding a new `.c` file means adding it to `SRCS` in the Makefile. There is no wildcard.
 
@@ -102,7 +103,7 @@ A single argument containing a space is handed to the container's `/bin/sh -c` b
 itself, so a pipeline or a `;` list goes in as one quoted string, no `sh -c` wrapper.
 
 The helper calls the installed binary by absolute path, because `droidspaces` is only on
-the PATH when the app's "Integrate Droidspaces to the system path" toggle is on. Set `DS`
+the PATH when the app's "Add to system path" toggle is on. Set `DS`
 as in the last line to run the command through a pushed test build instead.
 
 Bare `ds` prints the table of running containers, which is how you find the names. The
@@ -147,8 +148,7 @@ smaller diff in the right place is the goal, not a smaller diff anywhere.
 ## UI changes
 
 Anything visual in `Android/` follows [DESIGN.md](./DESIGN.md). Colours, type, spacing, radii and
-the action pill pattern are all specified there, and they were read out of the existing app rather
-than invented, so following them is also the smallest diff.
+every component are specified there.
 
 If a rule genuinely does not fit your case, deviate, but leave a comment at the site saying what
 the deviation buys and say it in the PR. An undocumented deviation is drift and the next
@@ -157,9 +157,8 @@ are decisions, do not "fix" those.
 
 DESIGN.md is in the [design.md](https://github.com/google-labs-code/design.md) format: tokens in
 the front matter, prose below. After editing it, `npx @google/design.md lint DESIGN.md` must show
-0 errors. Its warnings `orphaned-tokens` (code reads `MaterialTheme`, not the tokens) and
-`contrast-ratio` on `dialog-dismiss` and `dialog-confirm-disabled` (the linter does not composite
-their translucent fills over the dialog) are expected.
+0 errors. Its `orphaned-tokens` warnings are expected: code reads `MaterialTheme`, not the
+tokens.
 
 ## Docs
 
@@ -257,8 +256,8 @@ These are choke points. Bypassing one is a bug, not a shortcut.
   `config/config.h` for `struct ds_config`), even when other folders use it; the umbrella is
   for project-wide ones. Grep `src/` before writing a helper.
 - Logging is `ds_log`, `ds_warn`, `ds_error`, `ds_die`. Never a bare `fprintf` or `exit`.
-- `run_command_quiet` and `run_command_log` are the only sanctioned way to run an external
-  binary. There is no `system()` in this tree and there must not be one.
+- `run_command_quiet`, `run_command_log` and `run_command_output` are the only sanctioned way
+  to run an external binary. There is no `system()` in this tree and there must not be one.
 - Workspace paths come from `get_workspace_dir`, `get_pids_dir`, `get_net_dir`,
   `get_logs_dir`. They switch between the Android and Linux roots. Never hardcode either.
 

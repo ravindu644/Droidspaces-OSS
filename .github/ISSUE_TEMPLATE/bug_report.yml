@@ -80,7 +80,10 @@ body:
       label: Networking Mode
       options:
         - NAT
+        - Gateway
+        - Macvlan
         - Host
+        - None (air-gapped)
     validations:
       required: true
 

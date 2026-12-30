@@ -4,6 +4,9 @@
         <item quantity="other">%d 次提交</item>
     </plurals>
     <plurals name="notification_sessions_running">
-        <item quantity="other">%d 個會話正在執行</item>
+        <item quantity="other">%d 個工作階段正在執行</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="other">%d 行</item>
     </plurals>
 </resources>

@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -52,8 +52,8 @@ static int iface_is_running(const char *ifname) {
  * mobile data.
  *
  * k_uplink_excludes: interfaces that must NEVER be picked as an uplink.
- * swlan, ap, usb, rndis and ncm devices are created by Android to SHARE
- * its connectivity downstream (hotspot / USB tethering - Android acts as
+ * swlan, ap, usb, rndis, ncm, p2p and bt-pan devices are created by Android
+ * to SHARE its connectivity downstream (hotspot / tethering - Android acts as
  * the router, these face clients, not the internet).  tun/ppp are VPN
  * tunnels which container traffic intentionally bypasses (see the
  * DS_RULE_PRIO_* rationale in net/net.h).  The rest are loopback,
@@ -81,8 +81,8 @@ static int uplink_name_excluded(const char *ifname) {
  * log line on every heartbeat - only log when the result changes. */
 static char g_last_uplink_iface[IFNAMSIZ];
 
-/* Set to 1 when we've already warned that automatic detection found no
- * uplink.  Cleared when a probe succeeds again, so the next failure after
+/* Set to 1 when we've already warned that no uplink was found, in either
+ * mode.  Cleared when a probe succeeds again, so the next failure after
  * a working period logs once more. */
 static int g_uplink_fail_warned;
 

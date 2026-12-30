@@ -127,7 +127,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now droidspaces-containers
 ```
 
-It does not need the daemon. `sudo systemctl stop droidspaces-containers` stops every container by hand; start the unit again afterwards, because systemd only runs it at shutdown while it is active.
+It does not need the daemon. This unit expects the binary at `/usr/bin/droidspaces` too, so edit `ExecStop` if yours is elsewhere. `sudo systemctl stop droidspaces-containers` stops every container by hand; start the unit again afterwards, because systemd only runs it at shutdown while it is active.
 
 ---
 

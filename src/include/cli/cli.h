@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -24,7 +24,7 @@ int parse_and_validate_names(const char *optarg, char *out_buf,
 extern const struct option long_options[];
 
 /* A mistyped command line, so scripts can tell it from a failed command.
- * GNU tools, argparse and clap all use 2 for this. */
+ * grep, argparse and clap all use 2 for this. */
 #define DS_EXIT_USAGE 2
 void ds_report_bad_option(char **argv, const char *prog);
 int ds_check_command(const char *cmd, const char *prog);
