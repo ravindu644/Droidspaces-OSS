@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -318,7 +318,7 @@ int ds_feature_needs(size_t cfg_flag_offset) {
   return installed ? 0 : -1;
 }
 
-/* Compat wrappers - thin shims over ds_feature_needs() */
+/* Compat wrapper - thin shim over ds_feature_needs() */
 int check_selinux_permissive_needs(void) {
   return ds_feature_needs(offsetof(struct ds_config, selinux_permissive));
 }
@@ -390,8 +390,8 @@ int is_valid_container_pid(pid_t pid) {
    * process tree, which no guest can forge, where a marker inside the guest
    * was the guest's to delete or plant. A monitor from an older build is
    * named the same. With monitor and intermediate both killed, init is an
-   * orphan nothing tells apart from another runtime's, and like LXC with
-   * lxc-start gone we lose track of it; scan still finds it by its image
+   * orphan nothing here tells apart from another runtime's:
+   * is_container_running() then finds it by its rootfs, and scan by its image
    * mount. */
   return is_container_init(pid) && proc_is_container_root(pid) &&
          is_ds_monitor(proc_ppid(pid));

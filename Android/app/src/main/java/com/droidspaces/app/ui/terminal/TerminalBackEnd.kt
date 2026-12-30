@@ -24,7 +24,8 @@ class TerminalBackEnd(
     private val onFontSizeChanged: (Int) -> Unit = {},
 ) : TerminalViewClient, TerminalSessionClient {
 
-    private var currentFontSizePx: Float = initialFontSizePx.toFloat()
+    /** What a pinch starts from. The pane sets it when the page picks another size. */
+    var currentFontSizePx: Float = initialFontSizePx.toFloat()
 
     override fun onTextChanged(changedSession: TerminalSession) { terminal.onScreenUpdated() }
     override fun onTitleChanged(changedSession: TerminalSession) {}

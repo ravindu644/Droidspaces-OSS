@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -54,6 +54,7 @@ static pthread_mutex_t g_reply_lock = PTHREAD_MUTEX_INITIALIZER;
 static char *g_reply;
 static uint32_t g_reply_len;
 static int g_listen = -1, g_conn = -1;
+static int g_console = -1; /* where the monitor takes console clients */
 static char g_name[256];
 
 static int cmd_listen(const char *name) {
@@ -112,8 +113,11 @@ static void serve_one(int lfd) {
   set_timeouts(c, 1);
   uint8_t type;
   uint32_t len;
-  if (ds_peer_authorized(c, NULL) && ds_recv_frame_hdr(c, &type, &len) == 0 &&
-      len == 0 && type == DS_CMD_CONFIG) {
+  int asked = ds_peer_authorized(c, NULL) &&
+              ds_recv_frame_hdr(c, &type, &len) == 0 && len == 0;
+  if (asked && type == DS_CMD_CONSOLE) {
+    ds_send_fd(g_console, c);
+  } else if (asked && type == DS_CMD_CONFIG) {
     pthread_mutex_lock(&g_reply_lock);
     uint32_t n = g_reply_len;
     char *copy = g_reply ? malloc(n) : NULL;
@@ -186,8 +190,9 @@ static void fork_child(void) {
   pthread_mutex_unlock(&g_reply_lock);
 }
 
-void ds_cmd_serve_start(const char *name) {
+void ds_cmd_serve_start(const char *name, int console_sock) {
   safe_strncpy(g_name, name, sizeof(g_name));
+  g_console = console_sock;
   pthread_t tid;
   if (pthread_atfork(fork_prepare, fork_parent, fork_child) == 0 &&
       ds_thread_create(&tid, serve_loop, NULL) == 0)
@@ -249,12 +254,12 @@ static int holds_socket(pid_t pid, unsigned long ino) {
   return held;
 }
 
-/* 1 if the listener behind connected fd is a monitor of ours. SO_PEERCRED
- * gives the pid that called listen, recorded then and never updated, so on
- * its own it proves nothing: a container sharing the host network namespace
- * can bind the name, let that process exit and keep the socket in a child
- * until a host root process gets the pid. So the pid must be a [ds-monitor]
- * in our pid namespace and must hold that very socket now. */
+/* The pid of the monitor of ours listening behind connected fd, 0 if it is not
+ * one. SO_PEERCRED gives the pid that called listen, recorded then and never
+ * updated, so on its own it proves nothing: a container sharing the host
+ * network namespace can bind the name, let that process exit and keep the
+ * socket in a child until a host root process gets the pid. So the pid must be
+ * a [ds-monitor] in our pid namespace and must hold that very socket now. */
 static pid_t server_is_monitor(int fd, const char *sock, unsigned long ino) {
   struct ucred cred;
   socklen_t len = sizeof(cred);
@@ -271,11 +276,11 @@ static pid_t reply_pid(const char *buf) {
   return (pid_t)ntohl(p);
 }
 
-/* Ask the monitor behind the abstract socket sock for its reply. ino is the
- * listener's inode if the caller already read it from /proc/net/unix, else
- * 0. *out is malloc'd and NUL-terminated. */
-static int cmd_query(const char *sock, unsigned long ino, char **out,
-                     uint32_t *len) {
+/* Connect to the monitor behind the abstract socket sock and send it a
+ * request. ino is the listener's inode if the caller already read it from
+ * /proc/net/unix, else 0. Returns the connection and the monitor's pid. */
+static int cmd_request(const char *sock, unsigned long ino, uint8_t type,
+                       pid_t *mon) {
   struct sockaddr_un addr;
   socklen_t alen = ds_abstract_addr(&addr, sock);
   /* Non-blocking only for connect: a listener with a full backlog, which a
@@ -288,13 +293,26 @@ static int cmd_query(const char *sock, unsigned long ino, char **out,
   set_timeouts(fd, 1);
   /* The 5-byte request frame, sent with MSG_NOSIGNAL: a monitor that went
    * away since connect must not take a direct CLI run down with SIGPIPE. */
-  uint8_t req[5] = {DS_CMD_CONFIG, 0, 0, 0, 0}, rtype;
-  pid_t mon = 0;
-  int ok = connect(fd, (struct sockaddr *)&addr, alen) == 0 &&
-           fcntl(fd, F_SETFL, 0) == 0 &&
-           (mon = server_is_monitor(fd, sock, ino)) > 0 &&
-           send(fd, req, sizeof(req), MSG_NOSIGNAL) == (ssize_t)sizeof(req) &&
-           ds_recv_frame_hdr(fd, &rtype, len) == 0 && rtype == DS_CMD_CONFIG &&
+  uint8_t req[5] = {type, 0, 0, 0, 0};
+  if (connect(fd, (struct sockaddr *)&addr, alen) == 0 &&
+      fcntl(fd, F_SETFL, 0) == 0 &&
+      (*mon = server_is_monitor(fd, sock, ino)) > 0 &&
+      send(fd, req, sizeof(req), MSG_NOSIGNAL) == (ssize_t)sizeof(req))
+    return fd;
+  close(fd);
+  return -1;
+}
+
+/* Ask the monitor behind sock for its reply, ino as above. *out is malloc'd
+ * and NUL-terminated. */
+static int cmd_query(const char *sock, unsigned long ino, char **out,
+                     uint32_t *len) {
+  uint8_t rtype;
+  pid_t mon;
+  int fd = cmd_request(sock, ino, DS_CMD_CONFIG, &mon);
+  if (fd < 0)
+    return -1;
+  int ok = ds_recv_frame_hdr(fd, &rtype, len) == 0 && rtype == DS_CMD_CONFIG &&
            *len > sizeof(uint32_t) && *len <= DS_CMD_REPLY_MAX &&
            (*out = malloc(*len + 1)) != NULL;
   if (ok && ds_read_exact(fd, *out, *len) < 0) {
@@ -348,6 +366,16 @@ pid_t ds_cmd_get_pid(const char *name) {
   pid_t pid = reply_pid(buf);
   free(buf);
   return pid;
+}
+
+int ds_cmd_console(const char *name) {
+  char sock[128];
+  pid_t mon;
+  cmd_sock_name(name, sock, sizeof(sock));
+  int fd = cmd_request(sock, 0, DS_CMD_CONSOLE, &mon);
+  if (fd >= 0)
+    set_timeouts(fd, 0); /* a console can be quiet for days */
+  return fd;
 }
 
 /* Every monitor that is listening, found the way LXC finds running

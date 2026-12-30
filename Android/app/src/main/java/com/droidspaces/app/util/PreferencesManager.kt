@@ -73,6 +73,8 @@ class PreferencesManager private constructor(context: Context) {
 
     var themePalette: String by pref(KEY_THEME_PALETTE, "BROCCOLI")
 
+    var useSystemFont: Boolean by pref(KEY_USE_SYSTEM_FONT, false)
+
     // Terminal-only dark mode - independent of the app-wide theme, so the rest
     // of the app can stay light while the terminal page renders dark.
     var terminalDarkTheme: Boolean by pref(KEY_TERMINAL_DARK_THEME, false)
@@ -111,8 +113,7 @@ class PreferencesManager private constructor(context: Context) {
 
     /**
      * Reactive stream of the daemon-mode preference, emits the current value and
-     * every later change, [syncDaemonModeFromDisk]'s included, so the UI can collect it with
-     * collectAsStateWithLifecycle() instead of a hand-rolled change listener.
+     * every later change, [syncDaemonModeFromDisk]'s included, so the UI can collect it.
      */
     val daemonModeFlow: Flow<Boolean> = booleanPrefFlow(KEY_DAEMON_MODE_ENABLED, false)
 
@@ -184,7 +185,7 @@ class PreferencesManager private constructor(context: Context) {
      * Clear cached container logs.
      */
     fun clearContainerLogs(containerName: String) {
-        prefs.edit().remove("${KEY_CONTAINER_LOG_PREFIX}$containerName").commit()
+        prefs.edit().remove("${KEY_CONTAINER_LOG_PREFIX}$containerName").apply()
     }
 
     // Preselected in the terminal's user picker, per container
@@ -195,6 +196,14 @@ class PreferencesManager private constructor(context: Context) {
         prefs.edit().putString("terminal_last_user_$containerName", user).apply()
     }
 
+    // Its init system, login users and count of running services, as ContainerUsersManager writes them
+    fun getContainerProbe(containerName: String): String? =
+        prefs.getString("container_probe_$containerName", null)
+
+    fun setContainerProbe(containerName: String, probe: String) {
+        prefs.edit().putString("container_probe_$containerName", probe).apply()
+    }
+
     // Uninstall drops everything kept under the name, so a new container that reuses it
     // starts clean. A new per-container key belongs here too.
     fun forgetContainer(containerName: String) {
@@ -202,15 +211,16 @@ class PreferencesManager private constructor(context: Context) {
             .remove("${KEY_CONTAINER_LOG_PREFIX}$containerName")
             .remove("${KEY_CONTAINER_OS_INFO_PREFIX}$containerName")
             .remove("terminal_last_user_$containerName")
+            .remove("container_probe_$containerName")
             .commit()
     }
 
-    private val osInfoKeys = listOf("prettyName", "name", "version", "versionId", "id", "hostname", "ipAddress", "uptime")
+    private val osInfoKeys = listOf("prettyName", "name", "version", "versionId", "id", "hostname")
 
     /** commit() not apply(): called from IO and the sync write survives a force-close. */
     fun saveContainerOSInfo(containerName: String, osInfo: ContainerOSInfoManager.OSInfo) {
         val values = listOf(osInfo.prettyName, osInfo.name, osInfo.version, osInfo.versionId, osInfo.id,
-            osInfo.hostname, osInfo.ipAddress, osInfo.uptime)
+            osInfo.hostname)
         val obj = org.json.JSONObject()
         osInfoKeys.zip(values).forEach { (k, v) -> if (v != null) obj.put(k, v) }
         prefs.edit().putString("${KEY_CONTAINER_OS_INFO_PREFIX}$containerName", obj.toString()).commit()
@@ -221,13 +231,13 @@ class PreferencesManager private constructor(context: Context) {
         val data = prefs.getString("${KEY_CONTAINER_OS_INFO_PREFIX}$containerName", null) ?: return null
         if (!data.startsWith("{")) { // the pipe-delimited entry of older builds, until its next save
             val v = data.split("|").map { it.ifEmpty { null } }
-            if (v.size < 7) return null
-            return ContainerOSInfoManager.OSInfo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v.getOrNull(7))
+            if (v.size < 6) return null
+            return ContainerOSInfoManager.OSInfo(v[0], v[1], v[2], v[3], v[4], v[5], null)
         }
         return try {
             val obj = org.json.JSONObject(data)
             val v = osInfoKeys.map { k -> obj.optString(k, "").takeIf { it.isNotEmpty() } }
-            ContainerOSInfoManager.OSInfo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7])
+            ContainerOSInfoManager.OSInfo(v[0], v[1], v[2], v[3], v[4], v[5], null)
         } catch (e: Exception) {
             null
         }
@@ -352,6 +362,7 @@ class PreferencesManager private constructor(context: Context) {
         private const val KEY_TERMINAL_TAP_KEYBOARD = "terminal_tap_keyboard"
         private const val KEY_TERMINAL_KEYBOARD_LEFT = "terminal_keyboard_button_left"
         private const val KEY_THEME_PALETTE = "theme_palette"
+        private const val KEY_USE_SYSTEM_FONT = "use_system_font"
         private const val KEY_DAEMON_MODE_ENABLED = "daemon_mode_enabled"
         private const val KEY_SYMLINK_ENABLED = "symlink_enabled"
         private const val KEY_TREAT_AS_64BIT = "treat_as_64bit"

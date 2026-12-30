@@ -18,7 +18,7 @@ The other display path is [Zygone](Graphics-and-Audio.md), which puts an unpatch
 
 Before setting up Anland, make sure you have:
 
-1. **An Android device supported by Droidspaces, on Android 11 or newer.** The Anland 5.x app does not install below that. Anland works with Droidspaces when **Anland Display** is enabled in the container configuration.
+1. **An Android device supported by Droidspaces, on Android 11 or newer.** The Anland 5.x app does not install below that. Anland works with Droidspaces when **Anland display** is enabled in the container configuration.
 2. **A compositor backend patched for Anland.** KWin is the main supported backend. See the [Anland producers directory](https://github.com/SuperTurtleDev/anland/tree/legacy/producers) for available builds.
 3. **A compatible GPU, and its driver in the container.** Anland relies on the device sharing GPU buffers, and Qualcomm Snapdragon devices with Adreno GPUs are the recommended ones. Anland brings no GPU driver: on an Adreno, install [Mesa for Android Container](https://github.com/lfdevs/mesa-for-android-container) in the container.
 
@@ -55,20 +55,23 @@ Build the backend yourself if you want to choose a distribution or desktop envir
 For a ready-to-import rootfs, use [Droidspaces-rootfs-Desktop-builder](https://github.com/Goldzxcbug/Droidspaces-rootfs-Desktop-builder).
 
 > [!IMPORTANT]
-> The builder currently supports KDE Plasma, GNOME and niri desktops.
+> The builder currently supports KDE Plasma, KDE Plasma Mobile, GNOME, Niri, Hyprland, Mango and Denial.
 
 1. Fork the project.
-2. Open its GitHub **Actions** page and find the `编译并发布Droidspaces Rootfs` workflow.
+2. Open its GitHub **Actions** page and find the `Build and Release Droidspaces RootFS` workflow.
 3. Run the workflow manually and select `anland-wayland` for the display backend.
 4. Wait for the build to finish.
 5. Open the project's **Releases** page, download the generated rootfs package and import it into Droidspaces.
-6. If the KDE desktop is not configured to start automatically, enter the container as a regular user and run the command for your desktop:
+6. If the desktop is not configured to start automatically, enter the container as a regular user and run the command for your desktop:
 
    ```bash
    startplasma-wayland       # KDE Plasma
    startplasmamobile         # KDE Plasma Mobile
    gnome-session --session=gnome
    niri-anland
+   hyprland-anland
+   mango-anland
+   denial-anland
    ```
 
 ## Step 2: Install the Anland app
@@ -83,15 +86,15 @@ Edit the target container's configuration in Droidspaces.
 
 ### Required settings
 
-1. Turn on **GPU Access**. **Hardware Access** also satisfies this requirement, but GPU Access is sufficient, and it is the one an [unprivileged container](Features.md#unprivileged-container) can use.
-2. Turn on **Anland Display**. This turns **Zygone Display** off, because a container uses one display path.
+1. Turn on **GPU access**. **Hardware access** also satisfies this requirement, but GPU access is sufficient, and it is the one an [unprivileged container](Features.md#unprivileged-container) can use.
+2. Turn on **Anland display**. This turns **Zygone display** off, because a container uses one display path.
 
 ### Recommended settings
 
-- **SELinux Permissive:** Leave this off and try Anland with SELinux enforcing first. If Anland cannot start or display anything on your device, you can temporarily enable this option to check for a compatibility issue.
-- **Allow Sandboxing:** Enable this for KDE Plasma and similar desktop environments. It allows user namespaces, which can improve Plasma Wayland responsiveness. This weakens container isolation, so enable it only for containers you trust. Anland does not require privileged mode, `noseccomp`, `nomask` or other privileged options.
+- **SELinux permissive:** Leave this off and try Anland with SELinux enforcing first. If Anland cannot start or display anything on your device, you can temporarily enable this option to check for a compatibility issue.
+- **Allow sandboxing:** Enable this for KDE Plasma and similar desktop environments. It allows user namespaces, which can improve Plasma Wayland responsiveness. This weakens container isolation, so enable it only for containers you trust. Anland does not require privileged mode, `noseccomp`, `nomask` or other privileged options.
 
-Start the container. Once its Anland broker is up, its card on the **Panel** tab shows an **Anland** button, and the container details screen shows an **Anland** card below **Terminal** with a **Launch** button. Either one opens the desktop in the Anland app. The desktop appears after the compositor inside the container starts.
+Start the container. Once its Anland broker is up, its card on the **Panel** tab and the container's page both show **Anland desktop**. Either one opens the desktop in the Anland app. The desktop appears after the compositor inside the container starts.
 
 ## More about Anland
 

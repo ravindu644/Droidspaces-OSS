@@ -1,61 +1,54 @@
 package com.droidspaces.app.ui.component
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.filled.Lan
-import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.DragHandle
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.AnimatedVisibility
-import com.droidspaces.app.util.AnimationUtils
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.util.FocusUtils
@@ -112,7 +105,8 @@ private fun macvlanModeDescription(mode: String) = when (mode) {
  * The network mode list and, under it, everything the chosen mode needs, as a
  * draft that leaving keeps, unless the chosen mode's settings would not save:
  * a gateway or macvlan error, a static IP another container holds, or an
- * octet out of range or missing its pair. Then leaving asks first.
+ * octet out of range or missing its pair. Then leaving asks first, and only
+ * then does the page say in red what was never chosen.
  */
 @Composable
 fun NetworkModePage(
@@ -126,45 +120,22 @@ fun NetworkModePage(
     val caps by HostCapabilities.state.collectAsState()
     val supported = HostCapabilities.netModes(caps, state.unprivileged)
     var draft by remember { mutableStateOf(state) }
+    var refused by rememberSaveable { mutableStateOf(false) }
     val set: (ContainerConfigState) -> Unit = { draft = it }
 
-    val gatewayErrors = ValidationUtils.validateGatewayConfig(
-        selfName = selfName,
-        gatewayContainer = draft.gatewayContainer,
-        net = draft.gatewayNet,
-        iface = draft.gatewayIface,
-        bridge = draft.gatewayBridge,
-        installed = installedContainers,
-        context = context
-    )
-    val macvlanErrors = ValidationUtils.validateMacvlanConfig(
-        selfName = selfName,
-        netMode = draft.netMode,
-        parent = draft.macvlanParent,
-        mode = draft.macvlanMode,
-        installed = installedContainers,
-        context = context
-    )
-    val collision = if (draft.netMode != "nat" || draft.staticNatIp.isEmpty()) null
-        else installedContainers.find { it.name != selfName && it.staticNatIp == draft.staticNatIp }
-    val canSave = when (draft.netMode) {
-        "nat" -> collision == null && natIpValid(draft.staticNatIp)
-        "gateway" -> gatewayErrors.isValid
-        "macvlan" -> macvlanErrors.isValid
-        else -> true
-    }
+    val errors = ValidationUtils.validateConfig(selfName, draft, installedContainers, context)
 
     DraftPageScaffold(
         title = context.getString(R.string.network_mode),
         dirty = state.withNetworkOf(draft) != state,
-        canSave = canSave,
+        canSave = errors.networkValid && (draft.netMode != "nat" || natIpValid(draft.staticNatIp)),
         onSave = { onSave(draft) },
-        onClose = onClose
+        onClose = onClose,
+        onRefused = { refused = true }
     ) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         SettingsGroup(Modifier.selectableGroup()) {
-            MODE_ORDER.filter { it in supported }.forEachIndexed { i, mode ->
-                if (i > 0) GroupDivider()
+            MODE_ORDER.filter { it in supported }.forEach { mode ->
                 RadioRow(
                     title = context.getString(netModeLabel(mode)),
                     description = context.getString(netModeDescription(mode)),
@@ -175,9 +146,9 @@ fun NetworkModePage(
         }
 
         when (draft.netMode) {
-            "nat" -> NatSettings(draft, set, collision)
-            "gateway" -> GatewaySettings(draft, set, installedContainers, selfName, gatewayErrors)
-            "macvlan" -> MacvlanSettings(draft, set, macvlanErrors)
+            "nat" -> NatSettings(draft, set, errors.ipHolder)
+            "gateway" -> GatewaySettings(draft, set, installedContainers, selfName, errors.gateway, showMissing = refused)
+            "macvlan" -> MacvlanSettings(draft, set, errors.macvlan, showMissing = refused)
         }
     }
 }
@@ -219,50 +190,54 @@ private fun NatSettings(
     var showUpstreamSheet by rememberSaveable { mutableStateOf(false) }
     var showPortSheet by rememberSaveable { mutableStateOf(false) }
 
-    GroupHeader(context.getString(R.string.static_ip_address), sub = true)
+    GroupHeader(context.getString(R.string.static_ip_address))
     GroupIntro(context.getString(R.string.static_ip_description))
     SettingsGroup {
         GroupField {
-            StaticIpFields(state, onStateChange)
+            // An address reads from left to right in Arabic and Persian too
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                StaticIpFields(state, onStateChange, taken = collisionContainer != null)
+            }
             if (collisionContainer != null) {
                 Text(
                     context.getString(R.string.error_ip_collision, collisionContainer.name),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                 )
             }
         }
     }
 
-    GroupHeader(context.getString(R.string.upstream_interface_title), sub = true)
+    GroupHeader(context.getString(R.string.upstream_interface_title))
     GroupIntro(context.getString(R.string.upstream_interface_hint))
     EntryGroup(visible = state.upstreamInterfaces.isNotEmpty()) {
         ReorderableColumn(
             list = state.upstreamInterfaces,
             onSettle = { from, to ->
                 onStateChange(state.copy(upstreamInterfaces = state.upstreamInterfaces.toMutableList().apply { add(to, removeAt(from)) }))
-            }
-        ) { index, iface, _ ->
+            },
+            verticalArrangement = Arrangement.spacedBy(GroupGap)
+        ) { _, iface, isDragging ->
             key(iface) {
                 ReorderableItem {
                     AnimatedRemoval(onRemoved = { onStateChange(state.copy(upstreamInterfaces = state.upstreamInterfaces - iface)) }) { remove ->
-                        Column {
-                            if (index > 0) GroupDivider()
-                            EntryRow(
-                                text = iface,
-                                deleteDescription = context.getString(R.string.delete_item, iface),
-                                onDelete = remove,
-                                leading = {
-                                    Icon(
-                                        Icons.Default.DragHandle,
-                                        contentDescription = context.getString(R.string.reorder),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                        modifier = Modifier.draggableHandle()
-                                    )
-                                }
-                            )
-                        }
+                        EntryRow(
+                            text = iface,
+                            deleteDescription = context.getString(R.string.delete_item, iface),
+                            onDelete = remove,
+                            // Lifted for as long as the finger is down
+                            modifier = if (isDragging) Modifier.shadow(8.dp, MaterialTheme.shapes.extraSmall) else Modifier,
+                            leading = {
+                                Icon(
+                                    Icons.Outlined.DragHandle,
+                                    contentDescription = context.getString(R.string.reorder),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    // The slot is 40 wide, so the finger gets the row's height
+                                    modifier = Modifier.draggableHandle().size(40.dp, 48.dp).padding(8.dp, 12.dp)
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -272,23 +247,20 @@ private fun NatSettings(
         GroupAddButton(context.getString(R.string.add_upstream_interface), count = state.upstreamInterfaces.size) { showUpstreamSheet = true }
     }
 
-    GroupHeader(context.getString(R.string.port_forwarding), sub = true)
+    GroupHeader(context.getString(R.string.port_forwarding))
     GroupIntro(context.getString(R.string.port_forwarding_intro))
     EntryGroup(visible = state.portForwards.isNotEmpty()) {
-        state.portForwards.forEachIndexed { i, pf ->
+        state.portForwards.forEach { pf ->
             key(pf) {
                 AnimatedRemoval(onRemoved = { onStateChange(state.copy(portForwards = state.portForwards - pf)) }) { remove ->
-                    Column {
-                        if (i > 0) GroupDivider()
-                        val proto = pf.proto.uppercase()
-                        EntryRow(
-                            text = if (pf.containerPort != null) "${pf.hostPort} → ${pf.containerPort}" else pf.hostPort,
-                            supporting = if (pf.containerPort != null) proto else context.getString(R.string.port_forward_same_port, proto),
-                            deleteDescription = context.getString(R.string.delete_item, pf.hostPort),
-                            onDelete = remove,
-                            leading = { Icon(Icons.Default.SwapHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        )
-                    }
+                    val proto = pf.proto.uppercase()
+                    EntryRow(
+                        text = if (pf.containerPort != null) "${pf.hostPort} → ${pf.containerPort}" else pf.hostPort,
+                        supporting = AnnotatedString(if (pf.containerPort != null) proto else context.getString(R.string.port_forward_same_port, proto)),
+                        deleteDescription = context.getString(R.string.delete_item, pf.hostPort),
+                        onDelete = remove,
+                        leading = { Icon(Icons.Outlined.SwapHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    )
                 }
             }
         }
@@ -321,12 +293,12 @@ private fun NatSettings(
 }
 
 /**
- * The last two octets of the NAT address after a fixed 172.28. prefix, the row
- * the form has always had. The prefix texts sit 8dp low to line up with the
- * fields' text rather than their floating labels.
+ * The last two octets of the NAT address after a fixed 172.28. prefix. [taken] marks both, the words stand under the row.
+ * A narrow screen has no room for the prefix beside two fields, so there they
+ * stand alone under each other, and the text above names the subnet.
  */
 @Composable
-private fun StaticIpFields(state: ContainerConfigState, onStateChange: (ContainerConfigState) -> Unit) {
+private fun StaticIpFields(state: ContainerConfigState, onStateChange: (ContainerConfigState) -> Unit, taken: Boolean) {
     val context = LocalContext.current
     val octets = remember(state.staticNatIp) {
         val parts = state.staticNatIp.split(".")
@@ -337,34 +309,40 @@ private fun StaticIpFields(state: ContainerConfigState, onStateChange: (Containe
     val update = { o3: String, o4: String ->
         onStateChange(state.copy(staticNatIp = if (o3.isBlank() && o4.isBlank()) "" else "${Constants.NAT_IP_PREFIX}.$o3.$o4"))
     }
-    fun valid(o: String) = o.isEmpty() || o.toIntOrNull()?.let { it in Constants.NAT_OCTET_MIN..Constants.NAT_OCTET_MAX } == true
 
     @Composable
-    fun RowScope.OctetField(value: String, n: Int, last: Boolean, onChange: (String) -> Unit) {
+    fun OctetField(value: String, n: Int, last: Boolean, modifier: Modifier, onChange: (String) -> Unit) {
+        val valid = value.isEmpty() || value.toIntOrNull()?.let { it in Constants.NAT_OCTET_MIN..Constants.NAT_OCTET_MAX } == true
         OutlinedTextField(
             value = value,
             onValueChange = { if (it.length <= 3 && it.all(Char::isDigit)) onChange(it) },
             label = { Text(context.getString(R.string.octet_label, n), maxLines = 1) },
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            colors = DsTextFieldDefaults.colors(),
-            isError = !valid(value),
-            supportingText = { if (!valid(value)) Text(context.getString(R.string.error_octet_range)) },
+            shape = MaterialTheme.shapes.large,
+            isError = !valid || taken,
+            supportingText = if (valid) null else ({ Text(context.getString(R.string.error_octet_range)) }),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (last) ImeAction.Done else ImeAction.Next),
-            keyboardActions = if (last) FocusUtils.clearFocusKeyboardActions() else androidx.compose.foundation.text.KeyboardActions.Default
+            keyboardActions = if (last) FocusUtils.clearFocusKeyboardActions() else KeyboardActions.Default
         )
     }
+    val third = @Composable { m: Modifier -> OctetField(octet3, 3, last = false, m) { octet3 = it; update(it, octet4) } }
+    val fourth = @Composable { m: Modifier -> OctetField(octet4, 4, last = true, m) { octet4 = it; update(octet3, it) } }
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("${Constants.NAT_IP_PREFIX}.", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-        OctetField(octet3, 3, last = false) { octet3 = it; update(it, octet4) }
-        Text(".", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-        OctetField(octet4, 4, last = true) { octet4 = it; update(octet3, it) }
+    if (isCompactWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            third(Modifier.fillMaxWidth())
+            fourth(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // On the fields' own first line: 8 for the label on their outline and 16 inside it. Not
+            // centred, because an error under a field makes it taller.
+            Text("${Constants.NAT_IP_PREFIX}.", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 24.dp))
+            third(Modifier.weight(1f))
+            Text(".", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 24.dp))
+            fourth(Modifier.weight(1f))
+        }
     }
 }
 
@@ -375,11 +353,15 @@ private fun GatewaySettings(
     installedContainers: List<ContainerInfo>,
     selfName: String,
     errors: GatewayErrors,
+    showMissing: Boolean,
 ) {
     val context = LocalContext.current
+    var showLanSheet by rememberSaveable { mutableStateOf(false) }
+    // Picking Gateway does not start with an error: what is missing is only said once leaving was tried
+    val containerError = errors.container.takeIf { state.gatewayContainer.isNotEmpty() || showMissing }
     val candidates = remember(installedContainers, selfName) { installedContainers.map { it.name }.filter { it != selfName } }
 
-    GroupHeader(context.getString(R.string.gateway_container), sub = true)
+    GroupHeader(context.getString(R.string.gateway_container))
     GroupIntro(context.getString(R.string.gateway_settings_description))
     SettingsGroup {
         GroupField {
@@ -389,67 +371,44 @@ private fun GatewaySettings(
                 options = candidates,
                 displayName = { it },
                 onSelect = { onStateChange(state.copy(gatewayContainer = it)) },
-                leadingIcon = Icons.Default.Router,
-                isError = errors.container != null,
-                supportingText = if (candidates.isEmpty()) context.getString(R.string.error_no_gateway_candidates) else errors.container,
+                leadingIcon = Icons.Outlined.Router,
+                isError = containerError != null,
+                supportingText = if (candidates.isEmpty()) context.getString(R.string.error_no_gateway_candidates) else containerError,
                 enabled = candidates.isNotEmpty()
             )
         }
     }
 
-    GroupHeader(context.getString(R.string.gateway_lan), sub = true)
-    GroupIntro(context.getString(R.string.gateway_configure_intro))
+    GroupHeader(context.getString(R.string.gateway_lan))
     SettingsGroup {
-        GroupField {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LanField(
-                    label = context.getString(R.string.gateway_iface),
-                    value = state.gatewayIface,
-                    hint = context.getString(R.string.gateway_iface_hint),
-                    explain = context.getString(R.string.gateway_iface_explain),
-                    error = errors.iface,
-                    last = false
-                ) { onStateChange(state.copy(gatewayIface = it)) }
-                LanField(
-                    label = context.getString(R.string.gateway_net),
-                    value = state.gatewayNet,
-                    hint = context.getString(R.string.gateway_net_hint),
-                    explain = context.getString(R.string.gateway_net_explain),
-                    error = errors.net,
-                    last = false
-                ) { onStateChange(state.copy(gatewayNet = it)) }
-                LanField(
-                    label = context.getString(R.string.gateway_bridge),
-                    value = state.gatewayBridge,
-                    hint = context.getString(R.string.gateway_bridge_hint),
-                    explain = context.getString(R.string.gateway_bridge_explain),
-                    error = errors.bridge,
-                    last = true
-                ) { onStateChange(state.copy(gatewayBridge = it)) }
-            }
-        }
+        NavRow(
+            icon = Icons.Outlined.Lan,
+            title = context.getString(R.string.gateway_lan_row),
+            value = context.getString(
+                R.string.gateway_lan_value,
+                ValidationUtils.effGatewayIface(state.gatewayIface),
+                ValidationUtils.effGatewayNet(state.gatewayNet)
+            ),
+            error = errors.iface ?: errors.net ?: errors.bridge,
+            onClick = { showLanSheet = true }
+        )
     }
-}
 
-@Composable
-private fun LanField(
-    label: String,
-    value: String,
-    hint: String,
-    explain: String,
-    error: String?,
-    last: Boolean,
-    onChange: (String) -> Unit,
-) {
-    MonoField(
-        value = value,
-        onValueChange = { onChange(ValidationUtils.ifaceNameInput(it)) },
-        label = label,
-        placeholder = hint,
-        supporting = error ?: explain,
-        isError = error != null,
-        imeAction = if (last) ImeAction.Done else ImeAction.Next
-    )
+    if (showLanSheet) {
+        GatewayLanSheet(
+            iface = state.gatewayIface,
+            net = state.gatewayNet,
+            bridge = state.gatewayBridge,
+            validate = { iface, net, bridge ->
+                ValidationUtils.validateGatewayConfig(selfName, state.gatewayContainer, net, iface, bridge, installedContainers, context)
+            },
+            onDismiss = { showLanSheet = false },
+            onDone = { iface, net, bridge ->
+                onStateChange(state.copy(gatewayIface = iface, gatewayNet = net, gatewayBridge = bridge))
+                showLanSheet = false
+            }
+        )
+    }
 }
 
 @Composable
@@ -457,48 +416,53 @@ private fun MacvlanSettings(
     state: ContainerConfigState,
     onStateChange: (ContainerConfigState) -> Unit,
     errors: MacvlanErrors,
+    showMissing: Boolean,
 ) {
     val context = LocalContext.current
     var showPicker by rememberSaveable { mutableStateOf(false) }
 
-    GroupHeader(context.getString(R.string.macvlan_parent), sub = true)
+    GroupHeader(context.getString(R.string.macvlan_parent))
     GroupIntro(context.getString(R.string.macvlan_parent_hint))
-    // Swapping the interface card for the choose button crossfades and eases the
+    // Two containers may share an interface and take turns, so this only warns
+    errors.warning?.let {
+        WarningBlock(BlockMeaning.Caution, it, Modifier.padding(start = screenGutter(), end = screenGutter(), bottom = 12.dp))
+    }
+    // Swapping the interface for the choose button crossfades and eases the
     // height between them, instead of the section snapping to its new size.
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     AnimatedContent(
         targetState = state.macvlanParent,
-        transitionSpec = { fadeIn(AnimationUtils.fastSpec()) togetherWith fadeOut(AnimationUtils.fastSpec()) },
+        transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
         label = "macvlan_parent"
     ) { parent ->
         Column {
             if (parent.isBlank()) {
                 GroupAddButton(context.getString(R.string.macvlan_parent_choose)) { showPicker = true }
+                if (showMissing && errors.parent != null) {
+                    Text(
+                        errors.parent,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = screenGutter() + 16.dp, end = screenGutter() + 16.dp, bottom = 12.dp)
+                    )
+                }
             } else {
                 SettingsGroup {
                     EntryRow(
                         text = parent,
                         deleteDescription = context.getString(R.string.delete_item, parent),
                         onDelete = { onStateChange(state.copy(macvlanParent = "")) },
-                        leading = { Icon(Icons.Default.Lan, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        leading = { Icon(Icons.Outlined.Lan, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     )
                 }
             }
         }
     }
-    (errors.parent ?: errors.warning)?.let {
-        Text(
-            it,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (errors.parent != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.padding(start = screenGutter() + 16.dp, end = screenGutter() + 16.dp, top = 8.dp)
-        )
-    }
 
-    GroupHeader(context.getString(R.string.macvlan_mode), sub = true)
+    GroupHeader(context.getString(R.string.macvlan_mode))
     val selected = state.macvlanMode.ifBlank { "bridge" }
     SettingsGroup(Modifier.selectableGroup()) {
-        MACVLAN_MODES.forEachIndexed { i, mode ->
-            if (i > 0) GroupDivider()
+        MACVLAN_MODES.forEach { mode ->
             RadioRow(
                 title = context.getString(macvlanModeName(mode)),
                 description = context.getString(macvlanModeDescription(mode)),
@@ -519,43 +483,11 @@ private fun MacvlanSettings(
     }
 }
 
-/** One option of a radio list inside a [SettingsGroup]; the whole row is the target. */
-@Composable
-fun RadioRow(title: String, description: String?, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.5f)
-            .heightIn(min = if (description != null) 72.dp else 56.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // A 24dp box for the 20dp radio, so the text starts where an icon row's does.
-        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            RadioButton(selected = selected, onClick = null)
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
-            if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
 /**
- * The add button under a list, the card button the form has always used,
- * outside the group so it reads as an action rather than another entry.
- * When the list above grows
- * by [count], the page scrolls the button back into view, so adding a fourth
- * interface does not leave the user hunting for the button.
+ * The add button under a list, outside the group so it reads as an action
+ * rather than another entry. When the list above grows by [count], the page
+ * scrolls the button back into view, so adding a fourth interface does not
+ * leave the user hunting for the button.
  */
 @Composable
 fun GroupAddButton(label: String, count: Int = 0, onClick: () -> Unit) {
@@ -563,10 +495,10 @@ fun GroupAddButton(label: String, count: Int = 0, onClick: () -> Unit) {
     var last by remember { mutableIntStateOf(count) }
     LaunchedEffect(count) {
         if (count > last) {
-            // The new entry expands in on fastSpec, from zero height. A request made
-            // now is already satisfied, the button is still on screen, and the entry
-            // then grows under it and pushes it off. Ask once the entry has its height.
-            delay(AnimationUtils.DURATION_FAST.toLong())
+            // The new entry expands in from zero height. A request made now is already
+            // satisfied, the button is still on screen, and the entry then grows and
+            // pushes it off. Ask once the entry has its height.
+            delay(300)
             requester.bringIntoView()
         }
         last = count
@@ -576,31 +508,28 @@ fun GroupAddButton(label: String, count: Int = 0, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .bringIntoViewRequester(requester)
-            .padding(horizontal = screenGutter())
+            .padding(start = screenGutter(), end = screenGutter(), bottom = 12.dp)
     )
 }
 
 /**
- * The group a list's entries sit in, with the gap to the add button under it.
- * Both fold away with the last entry and open with the first, instead of the
- * border and the gap popping in and out of the page.
+ * The group a list's entries sit in. It folds away with the last entry and opens
+ * with the first, instead of popping in and out of the page.
  */
 @Composable
 fun EntryGroup(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(AnimationUtils.fastSpec()) + fadeIn(AnimationUtils.fastSpec()),
-        exit = shrinkVertically(AnimationUtils.fastSpec()) + fadeOut(AnimationUtils.fastSpec())
+        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec())
     ) {
-        Column {
-            // Remembered inside the group, so entries composed while the group
-            // itself expands in ride its animation instead of adding their own.
-            var settled by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { settled = true }
-            CompositionLocalProvider(LocalEntryGroupSettled provides settled) {
-                SettingsGroup(content = content)
-            }
-            Spacer(Modifier.height(12.dp))
+        // Remembered inside the group, so entries composed while the group
+        // itself expands in ride its animation instead of adding their own.
+        var settled by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { settled = true }
+        CompositionLocalProvider(LocalEntryGroupSettled provides settled) {
+            SettingsGroup(content = content)
         }
     }
 }

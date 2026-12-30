@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -20,20 +20,10 @@
 
 #include "../internal.h"
 
-/* install_netfilter_rules
- *
- * Install (or reinstall) the host-side netfilter rules for this container's
- * topology.  Counterpart to install_policy_rules(): the single source of truth
- * for the iptables side, called once at container start and again by the route
- * monitor after netd flushes the tables.  Every helper is idempotent.
- *
- * Reads the g_host_* snapshot rather than cfg, so the monitor thread can call
- * it without reaching into a struct the reboot path rewrites in place. */
-
 /* Interface the filter rules match on: bridge mode filters on the bridge,
  * bridgeless PTP filters on the veth itself.  Shared by the installer and the
  * monitor's presence probe so the two can never disagree about what to look
- * for.  Empty until setup_veth_host_side() has taken its snapshot. */
+ * for. */
 const char *host_filter_iface(void) {
   return g_host_bridgeless ? g_host_veth : DS_NAT_BRIDGE;
 }
@@ -58,6 +48,15 @@ static int install_family_rules(int family, const char *subnet) {
   return masq;
 }
 
+/* install_netfilter_rules
+ *
+ * Install (or reinstall) the host-side netfilter rules for this container's
+ * topology.  Counterpart to install_policy_rules(): the single source of truth
+ * for the iptables side, called once at container start and again by the route
+ * monitor after netd flushes the tables.  Every helper is idempotent.
+ *
+ * Reads the g_host_* snapshot rather than cfg, so the monitor thread can call
+ * it without reaching into a struct the reboot path rewrites in place. */
 void install_netfilter_rules(void) {
   install_family_rules(AF_INET, DS_DEFAULT_SUBNET);
   if (g_host_nat6)
@@ -157,8 +156,9 @@ static void keep_host_slaac(void) {
   closedir(d);
 }
 
-/* NAT66 host side: the IPv6 mirror of steps 1, 2 and 5 below, modelled on
- * LXC's lxc-net (ULA on the bridge, forwarding, one MASQUERADE rule, RAs).
+/* NAT66 host side: the IPv6 mirror of steps 1, 2 and 5 of
+ * setup_veth_host_side(), modelled on LXC's lxc-net (ULA on the bridge,
+ * forwarding, one MASQUERADE rule, RAs).
  *
  * Runs once the bridge or the bridgeless veth is up. Fills *prefix with the
  * /64 this container should be advertised and returns 1, or returns 0 when
@@ -237,8 +237,7 @@ int setup_nat6_host(ds_nl_ctx_t *ctx, struct ds_config *cfg,
 
   /* Fail closed: without MASQUERADE the container would be handed an address
    * and a default route that lead nowhere, and every IPv6 connection would
-   * hang until it timed out instead of falling back to IPv4 at once. A kernel
-   * with the nat table but no CONFIG_IP6_NF_TARGET_MASQUERADE lands here. */
+   * hang until it timed out instead of falling back to IPv4 at once. */
   if (install_family_rules(AF_INET6, DS_NAT6_SUBNET) < 0)
     return 0;
 

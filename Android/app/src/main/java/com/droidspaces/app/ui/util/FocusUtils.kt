@@ -1,14 +1,8 @@
 package com.droidspaces.app.ui.util
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
@@ -54,30 +48,3 @@ fun rememberClearFocus(): () -> Unit {
         keyboardController?.hide()
     }
 }
-
-/**
- * Box composable that clears focus when clicked outside.
- */
-@Composable
-fun ClearFocusOnClickOutside(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                focusManager.clearFocus()
-                keyboardController?.hide()
-            }
-    ) {
-        content()
-    }
-}
-

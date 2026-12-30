@@ -51,7 +51,7 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 **Cause.** Some carriers block public resolvers.
 
-**Fix.** Set the container's **DNS Servers** to the ones the carrier assigned. On the phone, a root shell prints them:
+**Fix.** Set the container's **DNS servers** to the ones the carrier assigned. On the phone, a root shell prints them:
 
 ```sh
 dumpsys connectivity | sed 's/}}/\n/g' | grep 'InterfaceName: wlan0' | grep -o 'DnsAddresses: \[[^]]*\]' | grep -o '/[0-9]*\.[0-9]*\.[0-9]*\.[0-9]*' | tr -d '/'
@@ -77,7 +77,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **Cause.** A network manager inside the container, usually systemd-networkd or NetworkManager, is configuring the phone's interfaces, because in host mode they are the container's interfaces too.
 
-**Fix.** Use NAT mode, where the container has its own interfaces and cannot touch the phone's. If the container must stay in host mode, mask the network manager inside it: from the container's **Manage** screen in the app, or with `systemctl mask systemd-networkd`.
+**Fix.** Use NAT mode, where the container has its own interfaces and cannot touch the phone's. If the container must stay in host mode, mask the network manager inside it: from **Systemd services** on the container's page in the app, or with `systemctl mask systemd-networkd`.
 
 ## Binaries crash at random in a directory container
 
@@ -85,7 +85,7 @@ ip -6 route add default via fe80::1 dev eth0
 
 **Cause.** The directory under `/data/local/Droidspaces` gets a generic SELinux label, and the kernel then interferes with some file operations inside the rootfs. The damage is permanent once it has happened.
 
-**Fix.** Install into a sparse image. The labels inside the image belong to the image's own filesystem, out of the host policy's reach. The app's **Migrate to a sparse image** does this for an existing container, but a rootfs that is already damaged needs reinstalling. Switching SELinux to permissive hides new denials and repairs nothing.
+**Fix.** Install into a sparse image. The labels inside the image belong to the image's own filesystem, out of the host policy's reach. The app's **Migrate to sparse image** does this for an existing container, but a rootfs that is already damaged needs reinstalling. Switching SELinux to permissive hides new denials and repairs nothing.
 
 ## A rootfs image fails to mount on Android
 
@@ -151,9 +151,9 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Symptom.** Inside a container, `docker exec` into one of Docker's containers fails with `OCI runtime exec failed: exec failed: unable to start container process: error executing setns process: exit status 1`, and a container with a healthcheck shows `unhealthy`. Other Docker containers in the same place work.
 
-**Cause.** The failing container's main process runs as a user other than root, such as `node`. To enter it, runc opens the namespace links under `/proc/<pid>/ns`, and root may only do that for another user's process with `CAP_SYS_PTRACE`. Droidspaces removes that capability from the container unless [Allow Sandboxing](Features.md#allow-sandboxing) is on. The Docker containers that run as root are not affected, which is why only some fail. It happens in privileged and unprivileged containers alike.
+**Cause.** The failing container's main process runs as a user other than root, such as `node`. To enter it, runc opens the namespace links under `/proc/<pid>/ns`, and root may only do that for another user's process with `CAP_SYS_PTRACE`. Droidspaces removes that capability from the container unless [Allow sandboxing](Features.md#allow-sandboxing) is on. The Docker containers that run as root are not affected, which is why only some fail. It happens in privileged and unprivileged containers alike.
 
-**Fix.** Turn on **Allow Sandboxing** for the container and restart it.
+**Fix.** Turn on **Allow sandboxing** for the container and restart it.
 
 ## A bound folder shows `nobody` and refuses access in an unprivileged container
 
@@ -161,7 +161,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Cause.** The files keep their owners on the host, which are outside the container's id range, so its users, root included, are "others" to them.
 
-**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Give a container user access** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind Mounts](Features.md#bind-mounts) explains both.
+**Fix.** On Linux 5.12 or newer with a filesystem that allows it, bind the folder with `:owner`, **Give a container user access** in the app. Otherwise grant the users who need it with ACLs on the host side. [Bind mounts](Features.md#bind-mounts) explains both.
 
 ## An unprivileged container has no network on a 4.x kernel
 
@@ -185,7 +185,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 **Cause.** Those tools print Nerd Font glyphs from the Unicode private use area. A font draws them only if it contains them. Builds after 7.6.0 default to a font that does. An older build, or a custom font you imported that is not a Nerd Font, does not.
 
-**Fix.** Update the app, or open **Font family** in the terminal appearance settings and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
+**Fix.** Update the app, or open **Settings**, **Terminal**, **Font family** and select the default, or import a Nerd Font Mono `.ttf` from [nerdfonts.com](https://www.nerdfonts.com/font-downloads). Open a new session, because the font applies to new sessions only. `printf '\uf07b \uf015\n'` should print a folder and a house. Skip the "Propo" variants, they are not fixed width.
 
 ## The desktop no longer comes up after an update
 
@@ -199,7 +199,7 @@ If the controller has no row at all in `/proc/cgroups`, the kernel is 6.12 or ne
 
 1. Run `droidspaces check` and note anything marked missing.
 2. Read the container's log: the log icon on its card in the app, or `Logs/<name>/` in the workspace.
-3. From the CLI, start with `--foreground` to watch the boot on your terminal.
+3. From the CLI, start with `--foreground` to watch the boot on your terminal, or attach to a running container's [console](Linux-CLI.md#console).
 4. In the app, **Settings**, **Generate a bug report** collects logs and device details into one file.
 5. Ask in the [Telegram discussion group](https://t.me/DroidspacesDiscussion) or open a [GitHub issue](https://github.com/ravindu644/Droidspaces-OSS/issues) with that file attached.
 

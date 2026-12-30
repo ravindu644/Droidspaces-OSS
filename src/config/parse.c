@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -311,6 +311,8 @@ int ds_config_add_bind(struct ds_config *cfg, const char *src, const char *dest,
  */
 
 void free_config_binds(struct ds_config *cfg) {
+  /* The bind that was refused goes with the list it was on */
+  cfg->bind_bad[0] = '\0';
 
   if (!cfg->binds)
     return;

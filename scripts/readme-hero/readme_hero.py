@@ -8,16 +8,17 @@ Render the README hero, in English and Chinese, and the website's link preview f
 Writes Documentation/resources/readme/hero.png and hero-zh.png (1920x1080), and
 output/readme-hero/og-image.png (1200x630), which goes to droidspaces.github.io as
 assets/images/og-image.png. Needs Chromium or Chrome on PATH (or CHROME_BIN) and a network
-connection for Google Fonts.
+connection for the Chinese font; the Latin one is the app's own.
 
-The binary size comes from README.md, the logo from the launcher icon. The phone shows
-terminal.webp: a 1080 px wide capture of the app's terminal with the status and navigation bars
-cropped off, as the website's screenshots are.
+The binary size comes from README.md, the logo from the launcher icon. The front phone shows
+containers.webp, the Containers tab, and the one behind it terminal.webp, the app's terminal. Both
+are 1080 px wide captures with the phone's status bar and gesture bar cropped off, as the website's
+screenshots are. In the hero about the first 1800 px of the front one are visible, in the link
+preview about 50 px less: after a new capture, check that neither edge cuts through a line of text.
 """
 
 import argparse
 import html
-import math
 import os
 import re
 import sys
@@ -26,7 +27,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "..", "release-post"))
-import release_post as rp  # noqa: E402  render, cookie and the logo are shared with the poster
+import release_post as rp  # noqa: E402  render, the fonts and the logo are shared with the poster
 
 README = os.path.join(ROOT, "README.md")
 OUT = os.path.join(ROOT, "Documentation/resources/readme")
@@ -45,11 +46,6 @@ LANGS = {
            "pills": ("支持 systemd 和 OpenRC", "支持运行 Docker", "单个二进制文件约 {kb} KB")},
 }
 
-# cookie() arguments: lobes, radius, depth, centre x, y, turn. The blue one is centred on the
-# phone (frame x 1186 + 294); the pink one peeks out at the phone's top-left, behind the blue
-BLUE = (12, 401, 0.06, 1480, 600, 0)
-PINK = (9, 104, 0.08, 1140, 284, math.radians(12))
-
 
 def binary_kb():
     m = re.search(r"binary of about (\d+) KB", rp.read(README))
@@ -58,11 +54,12 @@ def binary_kb():
     return m.group(1)
 
 
-def page(lang, shot, shift):
+def page(lang, shots, shift):
     words = LANGS[lang]
     kb = binary_kb()
     logo = "".join(f'<path d="{d}"/>' for d in re.findall(r'android:pathData="([^"]+)"', rp.read(rp.LOGO_XML)))
     values = {
+        "fonts": rp.FONTS,
         "lang": "zh-CN" if lang == "zh" else lang,
         "shift": shift,
         "headline_size": words["headline_size"],
@@ -71,8 +68,7 @@ def page(lang, shot, shift):
         "subline": html.escape(words["subline"]),
         "pills": "".join(f"<span>{html.escape(p.format(kb=kb))}</span>" for p in words["pills"]),
         "logo": logo, "logo_viewbox": rp.LOGO_VIEWBOX,
-        "blue": rp.cookie(*BLUE), "pink": rp.cookie(*PINK),
-        "shot": "file://" + os.path.abspath(shot),
+        **{name: "file://" + os.path.abspath(path) for name, path in shots.items()},
     }
     out = rp.read(os.path.join(HERE, "hero.html"))
     for k, v in values.items():
@@ -85,22 +81,26 @@ def page(lang, shot, shift):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--shot", default=os.path.join(HERE, "terminal.webp"), help="the phone's screenshot")
+    ap.add_argument("--shot", default=os.path.join(HERE, "terminal.webp"), help="the terminal, on the phone behind")
+    ap.add_argument("--containers", default=os.path.join(HERE, "containers.webp"),
+                    help="the Containers tab, on the front phone")
     a = ap.parse_args()
-    if not os.path.exists(a.shot):
-        rp.die(f"no screenshot at {a.shot}")
+    shots = {"terminal": a.shot, "containers": a.containers}
+    for shot in shots.values():
+        if not os.path.exists(shot):
+            rp.die(f"no screenshot at {shot}")
 
     og_dir = os.path.join(ROOT, "output", "readme-hero")
     os.makedirs(og_dir, exist_ok=True)
-    # The link preview is 1.905:1 and the hero 16:9, so the preview drops 36 px off the top and
-    # bottom, then renders at 0.625 for 1200x630
+    # The link preview is 1.905:1 and the hero 16:9, so the preview drops 44 px off the top and
+    # 28 off the bottom, then renders at 0.625 for 1200x630
     jobs = [(lang, os.path.join(OUT, w["file"]), 0, 1080, 1) for lang, w in LANGS.items()]
-    jobs.append(("en", os.path.join(og_dir, "og-image.png"), -36, 1008, 0.625))
+    jobs.append(("en", os.path.join(og_dir, "og-image.png"), -44, 1008, 0.625))
     with tempfile.TemporaryDirectory() as tmp:
         for lang, png, shift, height, scale in jobs:
             src = os.path.join(tmp, f"hero-{lang}{shift}.html")
             with open(src, "w", encoding="utf-8") as f:
-                f.write(page(lang, a.shot, shift))
+                f.write(page(lang, shots, shift))
             rp.render(src, png, 1920, height, scale)
             print(os.path.relpath(png, ROOT))
 

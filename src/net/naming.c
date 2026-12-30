@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -56,13 +56,13 @@ static void veth_peer_ip(pid_t pid, char *buf, size_t sz) {
   /* Multiplicative hash to spread sequential PIDs across the /16 subnet.
    *
    * The /16 space gives us 256 third-octets (172.28.x.y) each with 254
-   * usable host addresses, for 65534 total.
+   * usable host addresses, for 65024 total.
    *
-   * octet3: 0–255, but we skip 0 (network row) → range 1–254 (254 rows)
+   * octet3: 0–255, but we skip 0 (see below) and 255 → range 1–254 (254 rows)
    * octet4: 0–255, but we skip 0 (net) and 255 (bcast) → range 1–254
    *
    * We also reserve 172.28.0.x entirely for gateway/infrastructure:
-   * octet3 starts at 1 so the first container gets 172.28.1.x, keeping
+   * octet3 starts at 1 so no container ever gets 172.28.0.x, keeping
    * 172.28.0.1 (DS_NAT_GW_IP) unambiguously the gateway in every row. */
   uint32_t hash = (uint32_t)pid;
   hash = ((hash >> 16) ^ hash) * 0x45d9f3b;
@@ -81,7 +81,7 @@ uint32_t ds_net_hash_string(const char *s) {
 }
 
 /* Derive a stable, locally-administered unicast MAC from a key string, salted
- * with a domain prefix so the two callers never collide on the same key.
+ * with a domain prefix so the three uses never collide on the same key.
  *
  *   "ds-mac:"   <container name>  - the container's own eth0.  A gateway (e.g.
  *                                   OpenWrt) then sees one persistent host
@@ -91,6 +91,7 @@ uint32_t ds_net_hash_string(const char *s) {
  *                                   inside OpenWrt).  Keeps the same MAC across
  *                                   every (re)plug so netifd sees one
  *                                   persistent device, not a new one each time.
+ *   "ds-brmac:" <bridge name>     - a bridge of ours, see pin_bridge_mac().
  */
 void ds_derive_mac(const char *key, const char *salt_prefix, uint8_t mac[6]) {
   uint32_t h1 = ds_net_hash_string(key);

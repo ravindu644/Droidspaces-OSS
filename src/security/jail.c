@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -57,11 +57,12 @@ int ds_apply_jail_mask(int hw_access, int privileged_mask, int sandboxing) {
 
   /* Universal: mask all cgroup v1 release_agent files.
    *
-   * In --force-cgroupv1 mode, host cgroup v1 hierarchies are bind-mounted
-   * into the container. release_agent files are writable by root and the
-   * kernel executes them AS REAL HOST ROOT, outside all namespaces, when the
-   * last process leaves a cgroup (notify_on_release=1). This is the
-   * CVE-2022-0492 class of escape - confirmed exploitable in testing.
+   * On the cgroup v1 path (--force-cgroupv1, or a host without cgroup2) the
+   * host's v1 hierarchies are mounted into the container. release_agent files
+   * are writable by root and the kernel executes them AS REAL HOST ROOT,
+   * outside all namespaces, when the last process leaves a cgroup
+   * (notify_on_release=1). This is the CVE-2022-0492 class of escape -
+   * confirmed exploitable in testing.
    *
    * Self-bind + RO remount makes them unwritable while leaving the rest of
    * the cgroup hierarchy fully functional. */
@@ -89,14 +90,14 @@ int ds_apply_jail_mask(int hw_access, int privileged_mask, int sandboxing) {
    * write to /proc/sys/kernel/unprivileged_bpf_disabled, /proc/sys/fs/, etc.
    * and corrupt Android host state (eBPF subsystem, dmesg, perf, hardlinks).
    *
-   * Strategy: punch RW bind-mounts for the two genuinely namespace-scoped
-   * subtrees FIRST, then lock all of /proc/sys read-only in one shot.
-   * The pre-existing submounts shadow the parent remount.
+   * Strategy: lock all of /proc/sys read-only in one shot FIRST, then stack
+   * RW bind-mounts on top of it for the genuinely namespace-scoped entries.
    *
    * RW holes (namespace-scoped - safe for containers to write):
    *   /proc/sys/net              - entirely net-namespace scoped
    *   /proc/sys/kernel/hostname  - UTS-namespace scoped
    *   /proc/sys/kernel/domainname - UTS-namespace scoped
+   *   /proc/sys/user             - only with sandboxing, see step 2
    *
    * Everything else is blocked: kernel/, vm/, fs/, dev/, abi/, debug/.
    * This covers all the dangerous sysctls in one mount entry instead of
@@ -116,11 +117,11 @@ int ds_apply_jail_mask(int hw_access, int privileged_mask, int sandboxing) {
     /* Step 2: Stack RW bind mounts on top of the now-RO /proc/sys.
      * Bind inherits RO from parent, so explicitly remount RW after.
      *
-     * /proc/sys/user is per user namespace, but the container lives in the
-     * host's, so it only opens with sandboxing: bwrap --disable-userns writes
-     * user.max_user_namespaces through the container's own /proc before it
-     * unshares its second user namespace, and the pristine copy under
-     * /run/droidspaces already exposes the same tree read-write. */
+     * /proc/sys/user is per user namespace, but without --unprivileged the
+     * container lives in the host's, so it only opens with sandboxing: bwrap
+     * --disable-userns writes user.max_user_namespaces through the container's
+     * own /proc before it unshares its second user namespace, and the pristine
+     * copy under /run/droidspaces already exposes the same tree read-write. */
     const char *rw_holes[] = {"/proc/sys/net", "/proc/sys/kernel/hostname",
                               "/proc/sys/kernel/domainname",
                               sandboxing ? "/proc/sys/user" : NULL, NULL};

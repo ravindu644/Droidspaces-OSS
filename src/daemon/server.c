@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 daemon & client mode
+ * Droidspaces v8 daemon & client mode
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,8 +7,8 @@
  * magisk and apatch run root processes under u:r:magisk:s0 with seccomp
  * filters that block namespace syscalls. grapheneos does similar hardening.
  *
- * this daemon runs from service.sh to bypass those restrictions. the app
- * talks to it via libsu using a dumb client that only does basic socket
+ * this daemon runs from post-fs-data.sh to bypass those restrictions. the
+ * app talks to it via libsu using a dumb client that only does basic socket
  * i/o, avoiding the seccomp traps entirely.
  *
  * we use an abstract socket (@droidspaces) so there's no filesystem mess
@@ -282,7 +282,7 @@ static void reexec_daemon(char **argv) {
  *
  * On the second entry (after re-exec) the current context already matches,
  * so the strcmp short-circuits and we continue normally. The function is also
- * a no-op on non-Android platforms and when SELinux is not mounted/enforcing.
+ * a no-op on non-Android platforms and when SELinux is not mounted.
  */
 #define DS_SELINUX_CTX "u:r:droidspacesd:s0"
 

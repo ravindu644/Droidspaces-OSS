@@ -12,7 +12,7 @@ import com.termux.terminal.TerminalSessionClient
  * backgrounded session living in [com.droidspaces.app.service.TerminalSessionService]
  * would otherwise pin the destroyed Activity/view tree in memory.
  *
- * When the terminal screen is disposed, each session's client is swapped to this
+ * When a terminal pane is disposed, its session's client is swapped to this
  * no-op so nothing UI-scoped is retained; the screen re-attaches its own
  * [TerminalBackEnd] via `updateTerminalSessionClient` on re-entry.
  */

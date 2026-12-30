@@ -11,7 +11,6 @@ import com.droidspaces.app.R
 import com.droidspaces.app.util.ContainerInfo
 import com.droidspaces.app.util.ContainerManager
 import com.droidspaces.app.util.ContainerStatus
-import com.droidspaces.app.util.Constants
 
 import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.ValidationUtils
@@ -74,14 +73,14 @@ class ContainerInstallationViewModel : ViewModel() {
                     useSparseImage = recommended.useSparseImage
                     sparseImageSizeGB = recommended.sparseImageSizeGB ?: 8
                     // Applied whole, hardware access and privileged mode included. The
-                    // RecommendedConfig page sends the user through the form to review it.
+                    // RecommendedConfig page says so before anything else.
                     configState = HostCapabilities.coerce(HostCapabilities.state.value, recommended.toConfigState())
                     recommendationLoaded = true
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                recommendationNotice = appContext.getString(R.string.rootfs_config_invalid, e.message.orEmpty())
+                recommendationNotice = appContext.getString(R.string.rootfs_config_manual, e.message.orEmpty())
             } finally {
                 readingRecommendation = false
             }
@@ -128,18 +127,4 @@ class ContainerInstallationViewModel : ViewModel() {
             sparseImageSizeGB = if (useSparseImage) sparseImageSizeGB else null,
         ).withConfig(HostCapabilities.coerce(HostCapabilities.state.value, configState))
     }
-
-    fun reset() {
-        tarballUri = null
-        readingRecommendation = true
-        recommendationNotice = null
-        recommendationLoaded = false
-        containerName = ""
-        hostname = ""
-        useSparseImage = true
-        sparseImageSizeGB = 8
-        storageDir = null
-        configState = ContainerConfigState()
-    }
 }
-

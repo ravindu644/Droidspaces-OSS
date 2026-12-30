@@ -1,45 +1,24 @@
 package com.droidspaces.app.ui.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
-/**
- * Shared "primary call-to-action" bottom bar: a full-width [Surface] with a top
- * divider and a rounded primary action button (icon + label). Replaces the same
- * Surface -> Column -> HorizontalDivider -> clickable Surface -> Box -> Row block
- * that was copy-pasted across the wizard/detail screens.
- *
- * The varying bits are parameters so each screen keeps its exact look:
- * [enabled] toggles the disabled colors, and [containerColor]/[disabledContainerColor]
- * let a screen keep the button a constant color regardless of [enabled].
- */
+/** The one button that moves a page on, at its foot: filled, full width, on the screen's own colour. */
 @Composable
 fun PrimaryActionBottomBar(
     label: String,
@@ -47,99 +26,50 @@ fun PrimaryActionBottomBar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
     disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-    barColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    dividerAlpha: Float = 0.25f,
-    shape: Shape = RoundedCornerShape(20.dp),
-    labelFontSize: TextUnit = TextUnit.Unspecified,
 ) {
-    val fg = if (enabled) contentColor else disabledContentColor
     PrimaryActionBottomBar(
         onClick = onClick,
-        containerColor = if (enabled) containerColor else disabledContainerColor,
+        containerColor = if (enabled) MaterialTheme.colorScheme.primary else disabledContainerColor,
+        contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else disabledContentColor,
         modifier = modifier,
-        enabled = enabled,
-        barColor = barColor,
-        dividerAlpha = dividerAlpha,
-        shape = shape
+        enabled = enabled
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = labelFontSize,
-            color = fg
-        )
+        ButtonLabel(label, icon)
     }
 }
 
 /**
- * The same bar with the button's content supplied by the caller, for the save
- * bars that swap between an icon, a spinner and a check mark. [containerColor]
- * is animated, so a caller that changes it on a state change gets the fade for
- * free and does not have to run its own animateColorAsState.
+ * The same with the button's content from the caller, for a save button that goes from an icon to a
+ * spinner to a tick. The colours fade when a state changes them.
  */
 @Composable
 fun PrimaryActionBottomBar(
     onClick: () -> Unit,
     containerColor: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    barColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    dividerAlpha: Float = 0.25f,
-    shape: Shape = RoundedCornerShape(20.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
-    // A short window keeps the button but not the generous padding around it. The padding is
-    // not a parameter: screens that set their own made the bar change size between steps.
-    val short = isShortHeight()
-    val bg by animateColorAsState(
-        targetValue = containerColor,
-        animationSpec = tween(durationMillis = 250),
-        label = "bottom_bar_button"
-    )
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = barColor,
-        tonalElevation = 0.dp
+    val motion = MaterialTheme.motionScheme
+    val container by animateColorAsState(containerColor, motion.defaultEffectsSpec(), label = "action_container")
+    val onContainer by animateColorAsState(contentColor, motion.defaultEffectsSpec(), label = "action_content")
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            // As wide as the rows above it. A short window keeps the button but not all of the padding over and under it
+            .padding(horizontal = screenGutter(), vertical = if (isShortHeight()) 8.dp else 16.dp)
+            .navigationBarsPadding()
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = dividerAlpha),
-                thickness = 1.dp
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(if (short) 8.dp else 24.dp)
-                    .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shape)
-                        .clickable(enabled = enabled, onClick = onClick),
-                    shape = shape,
-                    color = bg,
-                    tonalElevation = 0.dp
-                ) {
-                    Box(
-                        modifier = Modifier.padding(vertical = if (short) 12.dp else 16.dp).fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            content = content
-                        )
-                    }
-                }
-            }
-        }
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            colors = ButtonDefaults.buttonColors(container, onContainer, container, onContainer),
+            content = content
+        )
     }
 }

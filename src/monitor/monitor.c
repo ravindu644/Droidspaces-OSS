@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -9,10 +9,6 @@
 
 #include "internal.h"
 
-/* Close a descriptor the monitor keeps a number for, and forget the number.
- * The handshake pipes live in cfg across boot cycles. Closing one without
- * resetting it leaves a stale number that the next cycle closes again, and by
- * then that number belongs to whatever was opened in between. */
 /* Set by SIGTERM and never cleared: a host that is going down does not want
  * this container back, whatever its init does with the request. A handler and
  * not SIG_IGN, so one that arrives outside the heartbeat loop, during a boot
@@ -25,6 +21,10 @@ static void on_sigterm(int sig) {
   halt_wanted = 1;
 }
 
+/* Close a descriptor the monitor keeps a number for, and forget the number.
+ * The handshake pipes live in cfg across boot cycles. Closing one without
+ * resetting it leaves a stale number that the next cycle closes again, and by
+ * then that number belongs to whatever was opened in between. */
 static void close_and_forget(int *fd) {
   if (*fd >= 0)
     close(*fd);
@@ -98,20 +98,39 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
 
   int stdio_redirected = 0;
 
-  /* Console-drain setup (see ds_console_drain and console_adopt). The log fd
-   * is opened once, before the reboot loop, so it survives internal reboot
-   * cycles. The master itself arrives from each boot cycle's init over
-   * console_sock. In foreground the start command reads the console while it
-   * lives; its end of console_fwd is dropped here so that only it holds one,
-   * and its exit shows up as end of file in the heartbeat loop below. */
-  int console_log_fd = -1;
-  size_t console_logged = 0;
+  /* The console's log and clients (see console.c). Set up once, before the
+   * reboot loop, so both survive internal reboot cycles. The master itself
+   * arrives from each boot cycle's init over console_sock. A foreground start
+   * is a client from the beginning; its own end of console_fwd is dropped
+   * here so that only it holds one, and its exit shows up as end of file in
+   * the heartbeat loop below. */
+  struct ds_console con = {.log_fd = -1};
+  memset(con.client, -1, sizeof(con.client));
   if (cfg->foreground) {
-    close(cfg->console_fwd[0]);
-    cfg->console_fwd[0] = -1;
-  } else {
-    console_log_fd = console_log_open(cfg);
+    close_and_forget(&cfg->console_fwd[0]);
+    console_attach(cfg, &con, cfg->console_fwd[1]);
+    cfg->console_fwd[1] = -1;
   }
+  con.log_fd = console_log_open(cfg);
+
+  /* The lifecycle lock, held while we act on our container's exit: through
+   * an internal reboot until the new init is visible, or through cleanup. */
+  int lifecycle_fd = -1;
+
+  /* The host asks us, not the guest, what this container booted with and
+   * which pid its init has: see container/command.c. A thread of its own
+   * answers, from what each boot cycle publishes once its init is known.
+   * Started only now: SELinux refuses the domain switch above from a
+   * process with more than one thread. */
+  ds_cmd_serve_start(cfg->container_name, cfg->console_sock[1]);
+
+  /* ds_cgroup_apply_limits() clears a limit the kernel refuses, so what this
+   * monitor serves is what is in force. Every boot asks again for what the
+   * container started with: a pin on cores that were offline may hold now. */
+  long long asked_mem = cfg->memory_limit, asked_quota = cfg->cpu_quota;
+  long long asked_pids = cfg->pids_limit;
+  char asked_cpus[DS_CPUSET_LEN];
+  safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
 
   /* Reboot-aware boot loop
    * Each iteration forks an intermediate child that creates a fresh PID
@@ -125,25 +144,6 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
    *
    * This eliminates ghost containers because the Monitor never handles
    * SIGHUP - it only checks a deterministic exit code. */
-  /* The lifecycle lock, held while we act on our container's exit: through
-   * an internal reboot until the new init is visible, or through cleanup. */
-  int lifecycle_fd = -1;
-
-  /* The host asks us, not the guest, what this container booted with and
-   * which pid its init has: see container/command.c. A thread of its own
-   * answers, from what each boot cycle publishes once its init is known.
-   * Started only now: SELinux refuses the domain switch above from a
-   * process with more than one thread. */
-  ds_cmd_serve_start(cfg->container_name);
-
-  /* ds_cgroup_apply_limits() clears a limit the kernel refuses, so what this
-   * monitor serves is what is in force. Every boot asks again for what the
-   * container started with: a pin on cores that were offline may hold now. */
-  long long asked_mem = cfg->memory_limit, asked_quota = cfg->cpu_quota;
-  long long asked_pids = cfg->pids_limit;
-  char asked_cpus[DS_CPUSET_LEN];
-  safe_strncpy(asked_cpus, cfg->cpuset_cpus, sizeof(asked_cpus));
-
 reboot_loop:;
   /* Close whatever is left of the previous cycle's pipes. The handshake
    * closes each end as it finishes with it, so normally nothing is. */
@@ -317,7 +317,7 @@ reboot_loop:;
      * file (which uses direct file I/O, not stdout). Moving the redirect
      * here means only the intermediate itself goes silent; internal_boot()
      * retains the original terminal fds until it redirects to /dev/console
-     * at its own step 24. */
+     * at its own step 33. */
     if (!cfg->foreground) {
       int devnull = open("/dev/null", O_RDWR);
       if (devnull >= 0) {
@@ -362,7 +362,7 @@ reboot_loop:;
 
     /* Convert kernel signal to exit code:
      * SIGHUP from reboot(RESTART) → DS_REBOOT_EXIT (249)
-     * Everything else → pass through as-is */
+     * A normal exit → its own code, any other signal → EXIT_FAILURE */
     if (WIFSIGNALED(init_status) && WTERMSIG(init_status) == SIGHUP) {
       _exit(DS_REBOOT_EXIT);
     }
@@ -422,7 +422,7 @@ reboot_loop:;
    *   3. Call setup_veth_host_side → creates bridge/veth/rules
    *   4. Write ds_net_handshake to net_done_pipe[1] (init reads it)
    *
-   * This handshake ensures the veth peer is moved into the container's
+   * This handshake ensures the veth peer is created in the container's
    * netns while the init process is alive and waiting, avoiding the race
    * where we try to open /proc/<pid>/ns/net before the process exists. */
   if (cfg->net_mode != DS_NET_HOST) {
@@ -457,7 +457,10 @@ reboot_loop:;
       close_and_forget(&cfg->net_ready_pipe[0]);
 
       if (cfg->net_mode == DS_NET_NAT) {
-        if (setup_veth_host_side(cfg, netns_pid) < 0) {
+        int lock = ds_host_lock(DS_NAT_LOCK);
+        int wired = setup_veth_host_side(cfg, netns_pid);
+        ds_host_unlock(lock);
+        if (wired < 0) {
           ds_warn("[NET] Monitor: setup_veth_host_side failed - "
                   "container will have no internet");
         } else {
@@ -557,15 +560,18 @@ reboot_loop:;
     }
     ds_container_unlock(lifecycle_fd);
     lifecycle_fd = -1;
+
+    /* A stop of another container may have found none running in that gap and
+     * put the host's switches back, see start.c */
+    if (cfg->selinux_permissive)
+      ds_set_selinux_permissive(1);
+    android_optimizations(1);
   }
 
   /* MONITOR waits for intermediate to complete */
 
-  /* CRITICAL TIMING: Close sync pipe write end ONLY after intermediate
-   * finishes. This ensures intermediate can write init PID to parent on first
-   * boot. Closing too early causes parent's read() to return EOF, triggering
-   * cleanup that deletes the PID file while container is still booting. See
-   * commit 6f9f99a for details on the boot-at-boot race this prevents. */
+  /* Already closed right after the fork. The intermediate has its own copy and
+   * sends init's PID through that one. */
   if (sync_pipe[1] >= 0) {
     close(sync_pipe[1]);
     sync_pipe[1] = -1;
@@ -655,23 +661,21 @@ reboot_loop:;
           ds_net_macvlan_wire(cfg, cfg->container_pid, 0);
       }
 
-      /* Poll the signalfd and, in background mode, the console PTY master.
+      /* Poll the signalfd, the console PTY master and who is attached to it.
        * poll() wakes immediately when the master becomes readable, so draining
        * is effectively real-time - a container init that fills the PTY buffer
        * is unblocked at once instead of wedging forever in n_tty_write. */
-      struct pollfd pfds[4];
+      struct pollfd pfds[3 + DS_CONSOLE_CLIENTS];
       int npfd = 0;
       int sfd_slot = -1;
       int con_slot = -1;
       int sock_slot = -1;
-      int fwd_slot = -1;
       if (sfd >= 0) {
         pfds[npfd].fd = sfd;
         pfds[npfd].events = POLLIN;
         sfd_slot = npfd++;
       }
-      /* The master is ours to read only while no start command is attached */
-      if (cfg->console_fwd[1] < 0 && cfg->console.master >= 0) {
+      if (cfg->console.master >= 0) {
         pfds[npfd].fd = cfg->console.master;
         pfds[npfd].events = POLLIN;
         con_slot = npfd++;
@@ -681,10 +685,10 @@ reboot_loop:;
         pfds[npfd].events = POLLIN;
         sock_slot = npfd++;
       }
-      if (cfg->console_fwd[1] >= 0) {
-        pfds[npfd].fd = cfg->console_fwd[1];
-        pfds[npfd].events = POLLIN;
-        fwd_slot = npfd++;
+      int client_slot = npfd;
+      for (int i = 0; i < DS_CONSOLE_CLIENTS; i++) {
+        pfds[npfd].fd = con.client[i]; /* poll skips a -1 */
+        pfds[npfd++].events = POLLIN;
       }
       if (npfd > 0) {
         poll(pfds, (nfds_t)npfd, 500);
@@ -696,40 +700,21 @@ reboot_loop:;
         }
         if (con_slot >= 0 &&
             (pfds[con_slot].revents & (POLLIN | POLLHUP | POLLERR)))
-          ds_console_drain(cfg->console.master, console_log_fd,
-                           &console_logged);
-        /* The attached start command is gone: nothing is ever written our
-         * way on console_fwd, so anything to read there is its end of file.
-         * The console carries on as a background one. */
-        if (fwd_slot >= 0 &&
-            (pfds[fwd_slot].revents & (POLLIN | POLLHUP | POLLERR))) {
-          close(cfg->console_fwd[1]);
-          cfg->console_fwd[1] = -1;
-          console_adopt(cfg, &console_log_fd);
-        }
-        /* This cycle's init sent its console. The previous cycle's pair goes
-         * now, its last lines logged first unless the start command is the
-         * one reading them. */
+          console_drain(cfg, &con);
+        /* Clients write nothing on their sockets, so anything to read there is
+         * the end of file of one that detached or died. */
+        for (int i = 0; i < DS_CONSOLE_CLIENTS; i++)
+          if (con.client[i] >= 0 && pfds[client_slot + i].revents)
+            console_drop(cfg, &con, i);
+        /* This cycle's console from init, or a new client from the command
+         * socket's thread */
         if (sock_slot >= 0 && (pfds[sock_slot].revents & POLLIN)) {
-          int m, s;
-          if (ds_console_recv(cfg->console_sock[0], &m, &s) == 0) {
-            if (cfg->console.master >= 0) {
-              if (cfg->console_fwd[1] < 0)
-                ds_console_drain(cfg->console.master, console_log_fd,
-                                 &console_logged);
-              close(cfg->console.master);
-              close(cfg->console.slave);
-            }
-            cfg->console.master = m;
-            cfg->console.slave = s;
-            if (cfg->console_fwd[1] >= 0 &&
-                ds_console_send(cfg->console_fwd[1], m, s) < 0) {
-              close(cfg->console_fwd[1]);
-              cfg->console_fwd[1] = -1;
-            }
-            if (cfg->console_fwd[1] < 0)
-              console_adopt(cfg, &console_log_fd);
-          }
+          int fds[2];
+          int got = ds_console_recv(cfg->console_sock[0], fds);
+          if (got == 2)
+            console_set_pair(cfg, &con, fds[0], fds[1]);
+          else if (got == 1)
+            console_attach(cfg, &con, fds[0]);
         }
       } else {
         usleep(500000);
@@ -766,9 +751,9 @@ reboot_loop:;
    * it: while we wait for the lock below, a stop or restart removes the
    * shared host rules, and a still-running route monitor would see them
    * missing and put them back from its own stale snapshot (old port forwards
-   * included). A reboot cycle starts both again in setup_veth_host_side().
-   * Joining the DHCP thread here also keeps the next cycle's
-   * ds_dhcp_server_start() from resetting state under a live thread. */
+   * included). A reboot cycle's NAT handshake starts both again. Joining the
+   * DHCP thread here also keeps the next cycle's ds_dhcp_server_start() from
+   * resetting state under a live thread. */
   ds_net_stop_route_monitor();
   ds_dhcp_server_stop();
 
@@ -818,8 +803,8 @@ reboot_loop:;
   if (WIFEXITED(status) && WEXITSTATUS(status) == DS_REBOOT_EXIT &&
       !halt_wanted) {
     if (cfg->foreground) {
-      printf("\n" C_WHITE "Droidspaces v%s : Container " C_GREEN
-             "%s" C_RESET C_WHITE " is now Rebooting...." C_RESET "\n",
+      printf("\n" C_BOLD "Droidspaces v%s : Container " C_GREEN
+             "%s" C_RESET C_BOLD " is now Rebooting...." C_RESET "\n",
              DS_VERSION, cfg->container_name);
       fflush(stdout);
     }
@@ -845,9 +830,8 @@ reboot_loop:;
      * reused. */
     ds_android_helpers_sync(cfg);
 
-    /* Refresh ns_inode: new container has a new PID namespace inode.
-     * Without this, ds_virtualize_update's PID-recycling guard rejects
-     * all writes after the first reboot cycle (stale inode != new pid ns). */
+    /* The old ns_inode goes with it: container_pid is 0, so this stores 0.
+     * The next cycle reads the new one once it knows init's pid. */
     cfg->ns_inode = ds_get_pid_ns_inode(cfg->container_pid);
     if (cfg->foreground)
       ds_log_silent = 1;
@@ -863,19 +847,18 @@ reboot_loop:;
 monitor_cleanup_and_exit:
   ds_container_unlock(lifecycle_fd);
   ds_container_release_supervision();
-  /* Capture any final console output, then close the background console log. */
-  if (cfg->console_fwd[1] < 0 && cfg->console.master >= 0)
-    ds_console_drain(cfg->console.master, console_log_fd, &console_logged);
-  if (console_log_fd >= 0)
-    close(console_log_fd);
+  /* Capture any final console output, then let everyone attached go. */
+  while (cfg->console.master >= 0 && console_drain(cfg, &con) > 0)
+    ;
+  for (int i = 0; i < DS_CONSOLE_CLIENTS; i++)
+    if (con.client[i] >= 0)
+      console_drop(cfg, &con, i);
+  if (con.log_fd >= 0)
+    close(con.log_fd);
   if (cfg->console.master >= 0) {
     close(cfg->console.master);
     close(cfg->console.slave);
     cfg->console.master = cfg->console.slave = -1;
-  }
-  if (cfg->console_fwd[1] >= 0) {
-    close(cfg->console_fwd[1]);
-    cfg->console_fwd[1] = -1;
   }
 
   /* Free dynamically allocated configuration members before exit */

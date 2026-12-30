@@ -2,55 +2,62 @@
 <html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap">
 <style>
-/* Colours are the website's (droidspaces.github.io DESIGN.md), the phone is its mockup's, so the
-   README, the link preview and the site read as one thing */
+{{fonts}}
+/* Colours are the app's Forest palette, dark (Color.kt, ThemePalette.FOREST), the phone is the
+   website's mockup (droidspaces.github.io, assets/css/site.css) and the type is the app's. Google
+   Sans Flex has no Chinese, so those glyphs come from Noto Sans SC */
 html,body{margin:0}
-.art{position:relative;width:1920px;height:1080px;overflow:hidden;margin-top:{{shift}}px;background:#1a2124;color:#dee7ec;
-  font-family:'IBM Plex Sans','Noto Sans SC',sans-serif}
+.art{position:relative;width:1920px;height:1080px;overflow:hidden;margin-top:{{shift}}px;background:#10150d;color:#dfe4d7;
+  font-family:'Google Sans Flex','Noto Sans SC',sans-serif}
 .art>*{position:absolute}
-.shapes{left:0;top:0;width:1920px;height:1080px}
-.copy{left:120px;top:150px;width:960px}
-h1{margin:0;font-size:{{headline_size}}px;line-height:1.04;font-weight:700;letter-spacing:-1.5px}
-.sub{margin:44px 0 0;max-width:760px;font-size:34px;line-height:1.45;color:#a4acb2}
-.pills{display:flex;flex-wrap:wrap;gap:16px;margin-top:52px}
-.pills span{padding:16px 32px;border:2px solid #41494e;border-radius:999px;font-size:30px;font-weight:500}
-.pills span:first-child{background:#a2cde2;border-color:#a2cde2;color:#174557}
-.brand{left:120px;bottom:72px;display:flex;align-items:center;gap:20px;font-size:40px;font-weight:700}
-.brand svg{height:48px;width:auto;fill:#a2cde2}
-.brand small{margin-left:12px;font-size:32px;font-weight:400;color:#a4acb2}
-/* The screenshot stops at the app's title bar, so the status bar is drawn in the terminal's own
-   colours, as the site's mockup does. Lengths are the mockup's cqw shares of a 588px frame */
-.phone{left:1186px;top:112px;width:588px;padding:10px;box-sizing:border-box;border-radius:46px;background:#363940;
-  box-shadow:inset 0 0 0 2px #4b4f57}
-.screen{position:relative;padding-top:41px;border-radius:36px;overflow:hidden;background:#191c22;color:#e0e2eb}
+.copy{left:120px;top:151px;width:900px}
+h1{margin:0;font-size:{{headline_size}}px;line-height:1.043;font-weight:600;white-space:nowrap}
+.sub{margin:45px 0 0;max-width:800px;font-size:40px;line-height:1.24;color:#c0c9b7}
+/* CJK glyphs are wider: at 40px the last one falls onto a line of its own */
+:lang(zh) .sub{font-size:36px;line-height:1.4}
+.pills{display:flex;flex-wrap:wrap;gap:16px;margin-top:51px;max-width:780px}
+.pills span{display:flex;align-items:center;height:74px;padding:0 32px;border-radius:13px;background:#1c2119;font-size:30.4px;font-weight:500}
+.pills span:first-child{background:#92d78d;color:#00390a}
+.brand{left:120px;bottom:71px;display:flex;align-items:center;gap:21px;font-size:43.2px;line-height:51px;font-weight:600}
+.brand svg{width:52px;margin:0 2px;fill:#92d78d}
+.brand small{margin-left:11px;font-size:33.6px;font-weight:400;color:#c0c9b7}
+/* Lengths inside a phone are cqw, shares of its frame's width. isolation keeps the camera of the
+   phone behind from being painted on the front one's frame */
+.phone{container-type:inline-size;isolation:isolate}
+.behind{left:1043px;top:183px;width:486px}
+.front{left:1296px;top:126px;width:560px}
+.frame{position:relative;padding:1.75cqw;border-radius:7.8cqw;corner-shape:squircle;background:#353b31;box-shadow:0 64px 144px rgba(0,0,0,.55)}
+/* The captures stop at the app's title bar, so the status bar is drawn in the app's own colours.
+   Its height, its sides and the middle of its line are the release poster's */
+.screen{position:relative;padding-top:8.6cqw;border-radius:6.2cqw;corner-shape:squircle;overflow:hidden;background:#10150d}
 .screen img{display:block;width:100%;height:auto}
-.time{position:absolute;left:26px;top:0;height:41px;display:flex;align-items:center;font-size:20px;font-weight:500}
-.icons{position:absolute;right:18px;top:8px;display:flex;gap:7px;fill:#e0e2eb}
-.icons svg{width:25px;height:25px}
-.hole{position:absolute;top:16px;left:279px;width:30px;height:30px;border-radius:50%;background:#0a0f12}
+.time,.icons{position:absolute;top:0;height:11.6cqw}
+.time{left:6.6cqw;font-size:3.4cqw;line-height:11.6cqw;font-weight:500}
+.icons{right:6.6cqw;width:15.6cqw;fill:#dfe4d7}
+.hole{position:absolute;top:5.04cqw;left:50%;width:5.02cqw;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#0b1008}
 </style>
 </head>
 <body>
+<!-- wifi, signal and battery, Android 16's own (AOSP SettingsLib and SystemUI, Apache 2.0) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="status" viewBox="0 0 66.71 13">
+    <path transform="translate(0 .5)" d="M12.659,7.45C13.199,6.91 13.149,6.01 12.479,5.64C11.179,4.92 9.689,4.51 8.109,4.51C6.529,4.51 5.029,4.92 3.739,5.64C3.069,6.01 3.019,6.91 3.559,7.45C3.999,7.89 4.699,7.94 5.259,7.66C6.119,7.24 7.089,7 8.109,7C9.129,7 10.099,7.24 10.959,7.66C11.519,7.94 12.219,7.89 12.659,7.45Z M15.85,4.26C16.36,3.75 16.34,2.91 15.76,2.49C13.61,0.93 10.97,0 8.11,0C5.25,0 2.61,0.92 0.46,2.49C-0.12,2.91 -0.14,3.75 0.37,4.26C0.84,4.73 1.59,4.75 2.13,4.37C3.83,3.19 5.89,2.5 8.11,2.5C10.33,2.5 12.39,3.19 14.09,4.37C14.63,4.75 15.38,4.73 15.85,4.26Z M8.109,12C8.938,12 9.609,11.328 9.609,10.5C9.609,9.672 8.938,9 8.109,9C7.281,9 6.609,9.672 6.609,10.5C6.609,11.328 7.281,12 8.109,12Z"/>
+    <path transform="translate(20.21 .5)" d="M1.249,7C1.939,7 2.499,7.56 2.499,8.25L2.499,10.75C2.499,11.44 1.939,12 1.249,12C0.559,12 -0.001,11.44 -0.001,10.75L-0.001,8.25C-0.001,7.56 0.559,7 1.249,7Z M5.749,4.5C6.439,4.5 6.999,5.06 6.999,5.75L6.999,10.75C6.999,11.44 6.439,12 5.749,12C5.059,12 4.499,11.44 4.499,10.75L4.499,5.75C4.499,5.06 5.059,4.5 5.749,4.5Z M10.249,2C10.939,2 11.499,2.56 11.499,3.25L11.499,10.75C11.499,11.44 10.939,12 10.249,12C9.559,12 8.999,11.44 8.999,10.75L8.999,3.25C8.999,2.56 9.559,2 10.249,2Z M14.749,0C15.439,0 15.999,0.56 15.999,1.25L15.999,10.75C15.999,11.44 15.439,12 14.749,12C14.059,12 13.499,11.44 13.499,10.75L13.499,1.25C13.499,0.56 14.059,0 14.749,0Z"/>
+    <path transform="translate(40.21)" d="M4,0H20A4,4 0 0 1 24,4V9A4,4 0 0 1 20,13H4A4,4 0 0 1 0,9V4A4,4 0 0 1 4,0Z"/>
+    <path transform="translate(65.21 3.49)" d="M0.3333,-0.0037L0,-0.0037L0,6.0234L0.3333,6.0234C0.9777,6.0234 1.5,5.5011 1.5,4.8567L1.5,1.163C1.5,0.5187 0.9777,-0.0037 0.3333,-0.0037Z"/>
+  </symbol>
+</svg>
 <div class="art">
-  <!-- the pink cookie sits behind the blue one, which is centred on the phone -->
-  <svg class="shapes" viewBox="0 0 1920 1080" aria-hidden="true">
-    <path d="{{pink}}" fill="#e8b4db"/>
-    <path d="{{blue}}" fill="#2d586a"/>
-  </svg>
-  <div class="phone">
-    <div class="screen">
-      <span class="time">12:00</span>
-      <span class="icons">
-        <svg viewBox="0 0 24 24"><path d="M12 21.5 0 7.2a17.5 17.5 0 0 1 24 0Z"/></svg>
-        <svg viewBox="0 0 24 24"><path d="M22 2 2 22h20Z"/></svg>
-        <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="18" rx="1.4"/><rect x="10" y="2" width="4" height="3"/></svg>
-      </span>
-      <img src="{{shot}}" alt="">
-    </div>
+  <div class="phone behind"><div class="frame">
+    <div class="screen"><span class="time">12:00</span><svg class="icons"><use href="#status"/></svg><img src="{{terminal}}" alt=""></div>
     <div class="hole"></div>
-  </div>
+  </div></div>
+  <div class="phone front"><div class="frame">
+    <div class="screen"><span class="time">12:00</span><svg class="icons"><use href="#status"/></svg><img src="{{containers}}" alt=""></div>
+    <div class="hole"></div>
+  </div></div>
   <div class="copy">
     <h1>{{headline}}</h1>
     <p class="sub">{{subline}}</p>

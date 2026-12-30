@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Embedded single-lease DHCP server for NAT containers.
  *
@@ -247,8 +247,8 @@ static void *dhcp_server_loop(void *arg) {
     int opts_len = (int)(req_len - (int)offsetof(struct dhcp_pkt, options));
 
     /* chaddr is NOT used for filtering (Ubuntu 24.04+ / systemd-networkd
-     * sets it to all-zeros in DUID mode). We filter on eth->h_source instead,
-     * which is the kernel-set L2 MAC and always correct. */
+     * sets it to all-zeros in DUID mode). No MAC is: the ifindex and
+     * PACKET_OUTGOING checks above leave only our own container's frames. */
     uint8_t type_byte = 0;
     if (opt_get(req.options, opts_len, OPT_MSG_TYPE, &type_byte, 1) < 0)
       continue;

@@ -1,4 +1,5 @@
 """The daemon's SIGUSR2: after an update it replaces itself with the binary on disk.
+And how a session ends.
 
 Each test runs a daemon of its own in throwaway namespaces, from a copy of the installed binary,
 so the host's daemon is never signalled."""
@@ -22,7 +23,7 @@ up || { echo "daemon did not start"; cat log; exit 1; }
 """
 
 
-class Update(unittest.TestCase):
+class Daemon(unittest.TestCase):
     def daemon(self, script):
         work = tempfile.mkdtemp(prefix="dstest-daemon-")
         self.addCleanup(shutil.rmtree, work, ignore_errors=True)
@@ -33,6 +34,8 @@ class Update(unittest.TestCase):
             self.skipTest(f"no user namespace to run a daemon in: {p.stderr.strip()}")
         return p.stdout + p.stderr
 
+
+class Update(Daemon):
     def test_it_runs_the_new_binary_and_still_answers(self):
         out = self.daemon("""
             cp ds.real ds.new && mv ds.new ds
@@ -80,6 +83,22 @@ class Update(unittest.TestCase):
             sleep 0.5; kill -USR2 $P; reloaded ds.real && echo reloaded
             wait $C""")
         self.assertLess(out.index("reloaded"), out.index("session done"))
+
+
+class Session(Daemon):
+    def test_it_ends_when_the_command_and_the_client_go_together(self):
+        # Stopped while both happen, the session reaps the command first and has nobody left to signal.
+        # What the command leaves behind holds its output open, like the monitor of a start
+        out = self.daemon("""
+            printf '#!/bin/sh\\nsetsid sleep 9 &\\nsleep 1\\n' > ds.new; chmod 755 ds.new && mv ds.new ds
+            ./ds.real show & C=$!
+            sleep 0.5; S=$(pgrep -P $P); kill -STOP $S || echo "no session"
+            sleep 1; kill -9 $C; kill -CONT $S
+            sleep 1; kill -9 $S 2>/dev/null && echo "still running"
+            grep "Session finished" log""")
+        self.assertNotIn("no session", out)
+        self.assertNotIn("still running", out)
+        self.assertIn("Session finished", out)
 
 
 if __name__ == "__main__":

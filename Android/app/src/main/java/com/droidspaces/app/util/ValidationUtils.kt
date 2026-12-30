@@ -100,6 +100,18 @@ object ValidationUtils {
         return segments.isNotEmpty() && segments.none { it == "." || it == ".." }
     }
 
+    /**
+     * Whether the DNS list holds only what an address list is made of: IPv4 or IPv6, the latter with
+     * its zone (fe80::1%eth0). Split where ds_get_dns_servers() in src/net/dns.c splits it, since the
+     * CLI saves a list with spaces too. Empty is fine, the default servers are used.
+     */
+    fun isValidDnsServers(servers: String): Boolean =
+        servers.split(',', ' ').all { it.isEmpty() || DNS_SERVER.matches(it) }
+    private val DNS_SERVER = Regex("[0-9a-fA-F.:]+(%[A-Za-z0-9_.-]+)?")
+
+    /** Whether [path] can sit in custom_init. Empty is fine, the default init runs. */
+    fun isValidCustomInit(path: String): Boolean = path.isEmpty() || path.startsWith("/")
+
     /** Whether [path] can sit in the bind_mounts line without being split apart. */
     fun isBindSafe(path: String): Boolean = path.none { it == ',' || it == ':' }
 
@@ -267,6 +279,26 @@ object ValidationUtils {
     }
 
     /**
+     * Whether [state] can be saved, and if not, what the form and the network page say about it.
+     * The gate of every button that takes a config further, so a new rule goes in here.
+     */
+    fun validateConfig(
+        selfName: String,
+        state: ContainerConfigState,
+        installed: List<ContainerInfo>,
+        context: Context? = null
+    ) = ConfigErrors(
+        gateway = if (state.netMode != "gateway") GatewayErrors() else validateGatewayConfig(
+            selfName, state.gatewayContainer, state.gatewayNet, state.gatewayIface, state.gatewayBridge, installed, context
+        ),
+        macvlan = validateMacvlanConfig(selfName, state.netMode, state.macvlanParent, state.macvlanMode, installed, context),
+        ipHolder = if (state.netMode != "nat" || state.staticNatIp.isEmpty()) null
+            else installed.find { it.name != selfName && it.staticNatIp == state.staticNatIp },
+        fieldsValid = ResourceLimits.isValidPidsLimit(state.pidsLimit) &&
+            isValidDnsServers(state.dnsServers) && isValidCustomInit(state.customInit)
+    )
+
+    /**
      * Validates a new port forward against the rules already in the list. Ports
      * are a single number or an `a-b` range, the container side defaults to the
      * host side, the two sides of a range must be the same width, and a rule may
@@ -355,6 +387,23 @@ data class GatewayErrors(
 ) {
     val isValid: Boolean
         get() = container == null && net == null && iface == null && bridge == null
+}
+
+/**
+ * What [ValidationUtils.validateConfig] found. Only the chosen network mode has errors. [ipHolder] is
+ * another container with the same static IP. [fieldsValid] stands for the fields that show their
+ * own error.
+ */
+data class ConfigErrors(
+    val gateway: GatewayErrors,
+    val macvlan: MacvlanErrors,
+    val ipHolder: ContainerInfo?,
+    val fieldsValid: Boolean
+) {
+    val networkValid: Boolean
+        get() = gateway.isValid && macvlan.isValid && ipHolder == null
+    val isValid: Boolean
+        get() = networkValid && fieldsValid
 }
 
 /**

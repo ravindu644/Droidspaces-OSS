@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -88,7 +88,7 @@ int setup_dev(const char *rootfs, int hw_access, int gpu_mode, int allow_vts,
                 "mode=755") == 0) {
       /* No MS_NODEV here: a bind inherits the source mount's flags and a
        * nodev /dev/null cannot be opened.  The rootfs /run directory already
-       * exists (boot step 7) and gets its real tmpfs at step 12. */
+       * exists (boot step 8) and gets its real tmpfs at step 14. */
       char staging[PATH_MAX];
       snprintf(staging, sizeof(staging), "%s/run", rootfs);
       if (domount("tmpfs", staging, "tmpfs", MS_NOSUID | MS_NOEXEC,

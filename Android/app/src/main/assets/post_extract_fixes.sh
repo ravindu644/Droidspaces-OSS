@@ -39,7 +39,7 @@ CP="$BB cp"
 
 # Logging function
 log() { $ECHO "[POST-FIX] $1"; }
-warn() { $ECHO "[POST-FIX-WARN] $1" >&2; }
+warn() { $ECHO "[WARN] $1" >&2; }
 
 # Check parameters
 if $TEST -z "$ROOTFS_PATH"; then

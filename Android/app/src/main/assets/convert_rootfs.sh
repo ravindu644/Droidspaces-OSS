@@ -1,165 +1,132 @@
 #!/system/bin/sh
-# convert_rootfs.sh - Move a container's rootfs into a user namespace's id range, or back
+# convert_rootfs.sh - Convert a container between privileged and unprivileged
 # Copyright (c) 2026 ravindu644
 #
-# Usage: convert_rootfs.sh <up|down|check> <base> <rootfs>
+# Usage: convert_rootfs.sh <up|down> <name> [config]
 #
-#   up     every owner moves up by <base>, for an unprivileged container
-#   down   back to the host's own ids, for a normal one
-#   check  only says whether a conversion could start, and changes nothing
+#   up     to unprivileged: every owner in the rootfs moves up into the id range of its user
+#          namespace. <config> is the finished container.config for it.
+#   down   to privileged: back to the host's own ids
 #
-# <rootfs> is a rootfs directory or a sparse image. An image is mounted beside
-# itself for the conversion and unmounted after.
+# The order is the safety. The backend refuses a shifted rootfs without unprivileged=1 and an
+# unshifted one with it, so on the way up the rootfs is shifted first and the key written last, and
+# on the way down the key is cleared first. Whatever stops in between leaves a container that does
+# not start, never one that runs a rootfs on the wrong side.
 #
-# The work is BusyBox's idshift, and it is safe to run again after an
-# interruption: what is already moved is left alone. This script never touches
-# container.config. The caller writes unprivileged=1 after "up" and clears it
-# before "down", so a conversion that stops halfway is a rootfs the runtime
-# refuses to start, in either direction.
+# The work is BusyBox's idshift, and it is safe to run again after an interruption: what is already
+# moved is left alone. No fallback to another busybox: idshift only exists in ours.
 
-set -e
+. "$(dirname "$0")/operation.sh"
 
-# No fallback to another busybox: idshift only exists in ours.
-BUSYBOX="/data/local/Droidspaces/bin/busybox"
-
-log()   { echo "[SHIFT] $1"; }
-error() { echo "[ERROR] $1"; }
-
-TEMP_MOUNT=""
-MOUNTED=""
-
-# The fallback mount (toybox's) leaves its loop device bound after the
-# unmount, without autoclear, and the next conversion then finds the image
-# "in use". None was attached when this run began, the check below makes
-# sure, so once this run has tried to mount the image any left is its own,
-# a fallback that attached its loop and then failed included.
-detach_loops() {
-    [ -n "$MOUNTED" ] || return 0
-    for backing in /sys/block/loop*/loop/backing_file; do
-        [ -r "$backing" ] && [ "$(cat "$backing")" = "$IMG" ] || continue
-        dev="/dev/block/$(basename "$(dirname "$(dirname "$backing")")")"
-        "$BUSYBOX" losetup -d "$dev" 2>/dev/null || losetup -d "$dev" 2>/dev/null \
-            || error "Could not detach $dev from $IMG"
-    done
-}
-
-cleanup() {
-    [ -n "$TEMP_MOUNT" ] || return 0
-    if "$BUSYBOX" mountpoint -q "$TEMP_MOUNT" 2>/dev/null; then
-        "$BUSYBOX" umount "$TEMP_MOUNT" 2>/dev/null \
-            || "$BUSYBOX" umount -l "$TEMP_MOUNT" 2>/dev/null || true
-    fi
-    detach_loops
-    rmdir "$TEMP_MOUNT" 2>/dev/null || true
-}
-
-trap cleanup EXIT
-trap 'error "Interrupted. Run the conversion again to finish it."; exit 1' INT TERM
-
-usage() {
-    error "Usage: convert_rootfs.sh <up|down|check> <base> <rootfs>"
-    exit 1
-}
-
-[ $# -eq 3 ] || usage
-case "$1" in
-    up|check) REVERSE="" ;;
-    down)     REVERSE="-r" ;;
-    *)        usage ;;
+TO="$1"
+NEW_CONFIG="$3"
+use_container "$2"
+case "$TO" in
+    up)   kind="an unprivileged" BACK=down ;;
+    down) kind="a privileged" BACK=up ;;
+    *)    fail "Usage: convert_rootfs.sh <up|down> <name> [config]" ;;
 esac
-MODE="$1"
-BASE="$2"
-case "$BASE" in
-    ''|*[!0-9]*) usage ;;
-esac
-ROOTFS="${3%/}"
-[ -n "$ROOTFS" ] || usage
+echo "Converting $NAME to $kind container..."
+ROOTFS=$(rootfs_path)
+[ -n "$ROOTFS" ] || fail "Could not read where the rootfs of $NAME is."
+"$BB" --list | "$BB" grep -qx idshift ||
+    fail "This backend cannot convert a rootfs. Update it in Settings, then try again."
 
-if [ ! -x "$BUSYBOX" ] || ! "$BUSYBOX" --list 2>/dev/null | "$BUSYBOX" grep -qx idshift; then
-    error "This BusyBox has no idshift. Update the Droidspaces backend and try again."
-    exit 1
+[ "$TO" = down ] || not_empty "$NEW_CONFIG" || fail "The new configuration is missing. Nothing was changed."
+
+# Asked before the stop, so a container that cannot be converted keeps running. Of the rootfs
+# itself: use_sparse_image is the app's key, and an image started from the command line has none.
+# Volatile mode would get past the folder, but only until it is turned off, so it does not count.
+if [ "$TO" = up ] && [ -d "$ROOTFS" ]; then
+    closed=$(closed_folder "$(dirname "$ROOTFS")")
+    [ -z "$closed" ] || fail "Its root could not enter $closed once it is an ordinary user. Nothing was changed. Migrate it to a sparse image, then convert."
 fi
 
-if [ -d "$ROOTFS" ]; then
-    ROOTFS=$("$BUSYBOX" readlink -f "$ROOTFS")
-    # idshift stays on one filesystem, but a bind mount from that same
-    # filesystem looks like part of the tree to it. /proc/mounts spells the
-    # kernel's own path, with a space written as \040.
-    MNT=$(printf '%s' "$ROOTFS" | "$BUSYBOX" sed 's/ /\\040/g')
-    if "$BUSYBOX" grep -qF -e " $MNT " -e " $MNT/" /proc/mounts; then
-        error "Something is mounted at or under $ROOTFS. Stop the container first."
-        exit 1
-    fi
-    [ "$MODE" = check ] && exit 0
-    TARGET="$ROOTFS"
-elif [ -f "$ROOTFS" ]; then
-    IMG=$("$BUSYBOX" readlink -f "$ROOTFS")
-    # A run that was killed outright never reached its trap and left the image
-    # mounted. The caller has stopped the container, so a mount point of this
-    # name beside the image can only be ours.
-    for stale in "$(dirname "$IMG")"/_convert_mnt_*; do
-        [ -d "$stale" ] || continue
-        "$BUSYBOX" umount "$stale" 2>/dev/null || true
-        rmdir "$stale" 2>/dev/null || true
-    done
-    # A second mount of an image that is already attached corrupts it. An
-    # export, a migration or an install that fell back to toybox's mount left
-    # its loop device bound, though, with nothing on it. Detaching tells the
-    # two apart: the kernel lets go of an idle one at once, and one that is in
-    # use stays until its last user is gone.
-    for backing in /sys/block/loop*/loop/backing_file; do
-        [ -r "$backing" ] && [ "$(cat "$backing")" = "$IMG" ] || continue
-        dev="/dev/block/$(basename "$(dirname "$(dirname "$backing")")")"
-        "$BUSYBOX" losetup -d "$dev" 2>/dev/null || losetup -d "$dev" 2>/dev/null || true
-        if [ "$(cat "$backing" 2>/dev/null)" = "$IMG" ]; then
-            error "$IMG is in use. Stop the container first."
-            exit 1
-        fi
-    done
+stop_container
 
-    [ "$MODE" = check ] && exit 0
-
-    TEMP_MOUNT="$(dirname "$IMG")/_convert_mnt_$$"
-    mkdir -p "$TEMP_MOUNT" || { error "Failed to create a mount point beside the image."; exit 1; }
-
-    # Same label and same order as the export: BusyBox attaches the loop device,
-    # because toybox's losetup refuses a backing path over 63 characters. nosuid,
-    # nodev because it is a guest's tree, and while it is mounted here the host's
-    # users could run a setuid file in it.
-    chcon u:object_r:vold_data_file:s0 "$IMG" 2>/dev/null || true
-    MOUNTED=1
-    if ! "$BUSYBOX" mount -t ext4 -o loop,nosuid,nodev "$IMG" "$TEMP_MOUNT" 2>/dev/null \
-       && ! mount -t ext4 -o loop,nosuid,nodev "$IMG" "$TEMP_MOUNT" 2>/dev/null; then
-        error "Failed to mount $IMG"
-        exit 1
-    fi
-    TARGET="$TEMP_MOUNT"
+if [ -f "$ROOTFS" ]; then
+    wait_until_free "$ROOTFS"
+elif [ -d "$ROOTFS" ]; then
+    # idshift stays on one filesystem, but a bind mount from that same filesystem looks like part
+    # of the tree to it
+    wait_until_unmounted "$ROOTFS"
 else
-    error "No rootfs at $ROOTFS"
-    exit 1
+    fail "There is no rootfs at $ROOTFS."
 fi
 
-if [ -n "$REVERSE" ]; then
-    log "Moving every owner back down by $BASE..."
-else
-    log "Moving every owner up by $BASE..."
-fi
+# From here on things change. The note stays until the last step is done, so a conversion that stops
+# in between can be offered again, the same way (ContainerManager.pendingConversion).
+MARKER="$DIR/.converting"
+unfinished=""
+[ ! -f "$MARKER" ] || unfinished=1
+echo "$TO" > "$OUT" && put_in_place "$OUT" "$MARKER" ||
+    fail "The container's folder cannot be written to. Nothing was changed."
+trap 'fail "It was interrupted, and $NAME does not start like this. Open Container type and convert once more to finish it."' HUP INT TERM
 
-# idshift prints one line per file it could not change, then its totals.
-if ! "$BUSYBOX" idshift $REVERSE "$BASE" "$TARGET"; then
-    error "The conversion did not finish. It is safe to run it again."
-    exit 1
-fi
-
-"$BUSYBOX" sync
-
-if [ -n "$TEMP_MOUNT" ]; then
-    # Not left to the trap: an image that stays mounted here cannot be started.
-    if ! "$BUSYBOX" umount "$TEMP_MOUNT"; then
-        error "Converted, but the image could not be unmounted from $TEMP_MOUNT"
-        exit 1
+if [ "$TO" = down ]; then
+    echo "Updating container configuration first, so that a half converted rootfs can never start..."
+    if ! set_config unprivileged 0; then
+        # The rootfs an earlier run left half converted still is, so its note has to stay
+        [ -z "$unfinished" ] ||
+            fail "The container's configuration could not be saved, and $NAME does not start like this. Open Container type and convert once more to finish it."
+        rm -f "$MARKER"
+        fail "The container's configuration could not be saved. Nothing was changed."
     fi
-    detach_loops
 fi
 
-log "Done."
+# shift_owners <up|down>: 2 when it could not even begin, 1 when it stopped somewhere on the way, or
+# the image stayed mounted. idshift prints a line per file it could not change, then its totals.
+shift_owners() {
+    # Resolved, because idshift does not follow a link to the folder
+    TREE=$("$BB" readlink -f "$ROOTFS")
+    if [ -f "$ROOTFS" ]; then
+        mount_image "$ROOTFS" rw || return 2
+        TREE="$MNT"
+    fi
+    if [ "$1" = up ]; then
+        echo "[SHIFT] Moving every owner up by $IDMAP_BASE..."
+        run "$BB" idshift $IDMAP_BASE "$TREE"
+    else
+        echo "[SHIFT] Moving every owner back down by $IDMAP_BASE..."
+        run "$BB" idshift -r $IDMAP_BASE "$TREE"
+    fi || return 1
+    "$BB" sync
+    # An image that stays mounted here cannot be started
+    [ "$TREE" != "$MNT" ] || unmount
+}
+
+shift_owners $TO
+shifted=$?
+if [ $shifted -eq 2 ]; then
+    unmount
+    # No owner moved, so there is nothing to undo but the key. Not when an earlier run stopped in
+    # between: its rootfs is still half converted, and the note has to stay.
+    if [ -z "$unfinished" ] && { [ "$TO" = up ] || set_config unprivileged 1; }; then
+        rm -f "$MARKER"
+        fail "The image could not be mounted, so nothing was changed. $NAME starts as before, unless its image is damaged."
+    fi
+    fail "The image could not be mounted, and $NAME does not start like this. Open Container type and convert once more to finish it."
+fi
+if [ $shifted -ne 0 ]; then
+    # A file that refuses (chattr +i, which a privileged guest can set) refuses every rerun the same
+    # way, but the way back never has to move it: it is still on the side it started on. So undo
+    # what moved, and the container is the one it was before.
+    error "The conversion did not finish. Putting the container back as it was..."
+    unmount
+    # Once the rootfs is back on its first side, a failure is finished by converting that way
+    if shift_owners $BACK && echo $BACK > "$MARKER" && { [ "$TO" = up ] || set_config unprivileged 1; }; then
+        rm -f "$MARKER"
+        fail "Some files could not be changed, see the log. $NAME is as it was and starts as before."
+    fi
+    fail "Some files could not be changed, and $NAME does not start like this. Open Container type and convert once more to finish it."
+fi
+
+no_way_back
+if [ "$TO" = up ]; then
+    echo "Updating container configuration..."
+    # With what an unprivileged container cannot have turned off, in the same write
+    put_in_place "$NEW_CONFIG" "$CONFIG" ||
+        fail "The rootfs is converted, but the container's configuration could not be saved. Open Container type and convert once more to finish it."
+fi
+rm -f "$MARKER"
+echo "Conversion completed successfully!"

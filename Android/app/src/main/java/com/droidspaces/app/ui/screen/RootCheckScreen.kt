@@ -4,8 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -17,10 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.SetupActionBar
@@ -43,13 +44,11 @@ fun RootCheckScreen(
     val scope = rememberCoroutineScope()
     var currentRootStatus by remember { mutableStateOf<RootStatus?>(rootStatus) }
     var isChecking by remember { mutableStateOf(false) }
-    var hasCheckedRoot by remember { mutableStateOf(false) }
 
     fun checkRoot() {
         if (isChecking) return
         isChecking = true
         currentRootStatus = RootStatus.Checking
-        hasCheckedRoot = true
         scope.launch {
             val startedAt = System.currentTimeMillis()
             val result = RootChecker.checkRootAccess()
@@ -71,6 +70,7 @@ fun RootCheckScreen(
 
     val checking = isChecking || currentRootStatus == RootStatus.Checking
     val denied = currentRootStatus == RootStatus.Denied
+    val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
 
@@ -79,16 +79,16 @@ fun RootCheckScreen(
         bottomBar = {
             // The title already says a check is running, so the button fades out for the
             // duration rather than saying it again. It keeps its space so the hero stays put.
-            val barAlpha by animateFloatAsState(
+            val barAlpha = animateFloatAsState(
                 targetValue = if (checking) 0f else 1f,
                 animationSpec = motion.fastEffectsSpec(),
                 label = "check_alpha"
             )
             SetupActionBar(
-                label = stringResource(R.string.check_root_access),
-                icon = Icons.Default.Security,
-                onClick = ::checkRoot,
-                modifier = Modifier.alpha(barAlpha),
+                label = stringResource(if (denied) R.string.restart_app else R.string.check_root_access),
+                icon = if (denied) Icons.Outlined.RestartAlt else Icons.Outlined.Security,
+                onClick = { if (denied) RootChecker.restartApp(context) else checkRoot() },
+                modifier = Modifier.graphicsLayer { alpha = barAlpha.value },
                 enabled = !checking
             )
         }
@@ -105,24 +105,18 @@ fun RootCheckScreen(
                 hero = {
                     SetupHero(
                         loading = checking,
-                        glyph = if (denied) Icons.Default.Close else Icons.Default.Security,
+                        glyph = if (denied) Icons.Outlined.Close else Icons.Outlined.Security,
                         container = if (denied) scheme.errorContainer else scheme.primaryContainer,
                         onContainer = if (denied) scheme.onErrorContainer else scheme.onPrimaryContainer
                     )
                 }
             ) {
-                SetupBody(stringResource(if (denied) R.string.root_required_message else R.string.root_access_body))
+                SetupBody(stringResource(if (denied) R.string.root_denied_message else R.string.root_access_body))
                 // Skip lives under the copy rather than in the bar, so the bar is the same
                 // height as every other setup screen's and the hero sits on the same row.
-                val showSkip = denied && hasCheckedRoot
-                val skipAlpha by animateFloatAsState(
-                    targetValue = if (showSkip) 1f else 0f,
-                    animationSpec = motion.fastEffectsSpec(),
-                    label = "skip_alpha"
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                TextButton(onClick = onSkip, enabled = showSkip, modifier = Modifier.alpha(skipAlpha)) {
-                    Text(text = stringResource(R.string.skip), fontWeight = FontWeight.SemiBold)
+                if (denied) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    TextButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
                 }
             }
         }

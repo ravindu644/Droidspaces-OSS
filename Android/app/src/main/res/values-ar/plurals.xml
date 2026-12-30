@@ -1,19 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <plurals name="notification_sessions_running">
-        <item quantity="zero">لا توجد جلسات تعمل حاليا</item>
-        <item quantity="one">%d جلسة تعمل حاليا</item>
-        <item quantity="two">%d جلستان تعملان حاليا</item>
-        <item quantity="few">%d جلسات تعمل حاليا</item>
-        <item quantity="many">%d جلسات تعمل حاليا</item>
-        <item quantity="other">%d جلسات تعمل حاليا</item>
+        <item quantity="zero">لا توجد جلسات تعمل حاليًا</item>
+        <item quantity="one">جلسة واحدة تعمل حاليًا</item>
+        <item quantity="two">جلستان تعملان حاليًا</item>
+        <item quantity="few">%d جلسات تعمل حاليًا</item>
+        <item quantity="many">%d جلسة تعمل حاليًا</item>
+        <item quantity="other">%d جلسة تعمل حاليًا</item>
     </plurals>
     <plurals name="commit_count">
-        <item quantity="zero">لا توجد اعتماد</item>
-        <item quantity="one">%d اعتماد</item>
-        <item quantity="two">%d اعتماد</item>
+        <item quantity="zero">لا اعتمادات</item>
+        <item quantity="one">اعتماد واحد</item>
+        <item quantity="two">اعتمادان</item>
         <item quantity="few">%d اعتمادات</item>
-        <item quantity="many">اعتمادا %d</item>
+        <item quantity="many">%d اعتمادًا</item>
         <item quantity="other">%d اعتماد</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="zero">لا أسطر</item>
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%d أسطر</item>
+        <item quantity="many">%d سطرًا</item>
+        <item quantity="other">%d سطر</item>
     </plurals>
 </resources>

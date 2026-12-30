@@ -1,3 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <plurals name="commit_count">
+        <item quantity="one">%d commit</item>
+        <item quantity="few">%d commity</item>
+        <item quantity="many">%d commitów</item>
+        <item quantity="other">%d commita</item>
+    </plurals>
+    <plurals name="notification_sessions_running">
+        <item quantity="one">Działa %d sesja</item>
+        <item quantity="few">Działają %d sesje</item>
+        <item quantity="many">Działa %d sesji</item>
+        <item quantity="other">Działa %d sesji</item>
+    </plurals>
+    <plurals name="journal_lines">
+        <item quantity="one">%d wiersz</item>
+        <item quantity="few">%d wiersze</item>
+        <item quantity="many">%d wierszy</item>
+        <item quantity="other">%d wiersza</item>
+    </plurals>
+</resources>

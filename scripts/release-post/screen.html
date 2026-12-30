@@ -1,82 +1,76 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- The app's Home tab, rebuilt for the release poster. Written in dp: release_post.py renders it
-     at 471x1020 with scale 2.29375 (a 1080x2340 phone at 367 dpi). Sizes, weights, icons and
-     strings come from MainTabScreen.kt, DroidspacesStatusCard.kt, StatusPill.kt,
-     SystemInfoCard.kt, HelpCard.kt and Type.kt, and the layout was matched against a real
-     capture to within a pixel. Colours are the theme's scheme roles; the values are examples. -->
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;900&display=block" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=block" rel="stylesheet">
+<!-- The app's Home tab, rebuilt for the release poster. Written in dp: a 1080x2340 phone at 360 dpi
+     is 480x1040 at 2.25 px to the dp. The layout comes from MainTabScreen.kt (HomeTabContent, CountTile,
+     MainBottomBar), DroidspacesStatusCard.kt (StateCard), SystemInfoCard.kt, SettingsGroup.kt
+     (GroupRow, RowIcon, GroupHeader, GroupGap) and DsTopBar.kt, the type from Type.kt, the words from
+     strings.xml, the icons are the same Material ones as inline paths. It was matched against a real
+     capture to within two pixels. Colours are the theme's scheme roles; the values are examples. -->
 <style>
-:root{ {{colors}} }
+{{fonts}}
+:root{ {{colors}};
+  /* GroupGap is 2dp, but Compose lays out whole pixels, so at this density it is 5 px and not 4.5 */
+  --gap:calc(5px / 2.25);
+  /* the same rounding makes these two styles' letters a little narrower on the phone */
+  --snug:-.13px }
 html,body{margin:0;background:var(--background)}
-/* Compose lays most of this screen out at Roboto's natural line height, not Type.kt's lineHeight:
-   a system info row measured 71.4 dp, which is 16 + 18.75 + 4 + 16.4 + 16 */
-body{line-height:normal;width:471px;height:1020px;overflow:hidden;position:relative;color:var(--onSurface);font-family:Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.mi{font-family:'Material Icons';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-feature-settings:'liga'}
-.fade6{color:color-mix(in srgb,var(--onSurfaceVariant) 60%,transparent)}
-.status{height:42px;display:flex;align-items:center;justify-content:space-between;padding:12px 22px 0 31px;box-sizing:border-box;font-weight:700;font-size:16.5px;letter-spacing:.2px}
-.status .r{display:flex;align-items:center;gap:3px}.status .r .mi{font-size:19px}
-.batt{margin-left:5px;width:30px;height:16px;border-radius:6px;background:var(--onSurface);color:var(--background);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.bar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px}
-.bar .t{display:flex;align-items:center;font-size:22px;font-weight:900}
-.logo{width:24px;height:24px;margin-right:8px;fill:currentColor}
-.icbtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--onSurfaceVariant)}.icbtn .mi{font-size:24px}
-.content{padding:8px 16px 0}
-.card{background:var(--surfaceContainer);border:1px solid color-mix(in srgb,var(--outlineVariant) 35%,var(--surfaceContainer));border-radius:20px;box-sizing:border-box}
-.status-card{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
-.hdr{height:48px;display:flex;align-items:center;justify-content:space-between}
-.hdr .l{flex:1;color:var(--primary);font-size:14px;font-weight:900;letter-spacing:.5px}
-.pill{padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary);font-size:11px;font-weight:900;letter-spacing:.5px}
-.div{height:1px;background:color-mix(in srgb,var(--outlineVariant) 30%,transparent)}
-.name{font-size:22px;font-weight:900}
-.ver{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.5px}
-.counts{display:flex;gap:16px;margin-top:16px}
-.count{flex:1;height:140px;border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
-.count .mi{font-size:28px}
-/* the count tiles do follow Type.kt's line heights */
-.count b{display:block;line-height:36px;font-size:28px;font-weight:900}
-.count span{display:block;line-height:12px;font-size:12px;font-weight:500;letter-spacing:1px}
-/* Spacer(6) plus SystemInfoCard's padding(vertical = 8), which sits outside its background */
-.info{margin-top:14px}
-.row{display:flex;align-items:center;padding:16px 25px}
-.row .mi{font-size:24px;color:var(--onSurfaceVariant);margin-right:16px}
-.row b{display:block;font-size:16px;font-weight:600;letter-spacing:.15px}
-.row span{display:block;margin-top:4px;font-size:14px;letter-spacing:.25px;color:color-mix(in srgb,var(--onSurfaceVariant) 70%,transparent)}
-.help{margin-top:24px;padding:16px;display:flex;flex-direction:column;gap:6.7px;color:var(--onSurfaceVariant)}
-.help b{font-size:16px;font-weight:600;letter-spacing:.15px}
-.help span{font-size:14px;letter-spacing:.25px;color:color-mix(in srgb,var(--onSurfaceVariant) 80%,transparent)}
-.nav{position:absolute;left:0;right:0;bottom:0;background:var(--surfaceContainer);border-top:1px solid color-mix(in srgb,var(--outlineVariant) 25%,var(--surfaceContainer));padding:8px 12px 22px}
-.tabs{position:relative;height:56px;display:flex}
-.ind{position:absolute;left:0;top:0;width:33.333%;height:56px;border-radius:18px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
-.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;letter-spacing:.5px}
-.tab .mi{font-size:22px}.tab svg{width:22px;height:22px;fill:currentColor}
-.tab.on{color:var(--primary);font-weight:700}.tab.on .mi{font-size:24px}
-.handle{position:absolute;left:50%;bottom:7px;width:165px;height:3px;margin-left:-82.5px;border-radius:2px;background:color-mix(in srgb,var(--onSurfaceVariant) 55%,transparent)}
+body{width:480px;height:1040px;overflow:hidden;position:relative;color:var(--onSurface);font:400 14px/20px 'Google Sans Flex',sans-serif;letter-spacing:var(--snug)}
+svg{display:block;width:24px;height:24px;fill:currentColor}
+p{margin:0}
+.mono{font:400 12px/16px 'JetBrains Mono',monospace;letter-spacing:-.089px}
+/* the status bar is the phone's and not the app's, so only its height is exact: 96 px */
+.status{height:42.667px;box-sizing:border-box;padding:15.2px 33px 0;display:flex;align-items:flex-start;justify-content:space-between;font-size:16px;line-height:28px;font-weight:600;letter-spacing:0}
+.status svg{width:77.84px;height:28px}
+.bar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:22px;line-height:28px;font-weight:500}
+.bar svg{color:var(--onSurfaceVariant)}
+.state{margin:8px 16px 12px;padding:20px;border-radius:28px;display:flex;align-items:center;gap:16px;background:var(--primaryContainer);color:var(--onPrimaryContainer)}
+.state svg{width:36px;height:36px}
+.state b{display:block;font-size:22px;line-height:28px;font-weight:500}
+.group{margin:0 16px 12px;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;gap:var(--gap)}
+.group>*,.counts>*{border-radius:4px;background:var(--surfaceContainer)}
+.counts{flex-direction:row}
+.counts>*{flex:1;padding:16px;color:var(--onSurfaceVariant)}
+/* 40 dp, and the pixel the phone rounds it up by */
+.counts b{display:block;font-size:32px;line-height:calc(91px / 2.25);font-weight:500;letter-spacing:0;color:var(--onSurface)}
+.label{margin:0 32px;padding:8px 0;font-weight:600;letter-spacing:0;color:var(--primary)}
+.row{box-sizing:border-box;height:72px;padding:12px 16px;display:flex;align-items:center;gap:16px;color:var(--onSurfaceVariant)}
+.row i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.row p{flex:1}
+.row b{display:block;font-size:16px;line-height:24px;font-weight:500;letter-spacing:0;color:var(--onSurface)}
+.row span{display:block}
+/* NavigationBar: 80 tall over the gesture inset, 8 between its three items */
+.nav{position:absolute;left:0;right:0;bottom:0;height:80px;padding-bottom:15.111px;display:flex;gap:8px;background:var(--surfaceContainer);color:var(--onSurfaceVariant)}
+.tab{flex:1;padding-top:12px;text-align:center;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0}
+.tab i{margin:0 auto 4px;width:56px;height:32px;border-radius:16px;display:grid;place-items:center}
+.tab.on{color:var(--onSurface)}
+.tab.on i{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.handle{position:absolute;left:156px;bottom:5.333px;width:168px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--onSurface) 42%,var(--surfaceContainer))}
 </style></head><body>
-<div class="status"><span>12:00</span><span class="r"><i class="mi">wifi</i><i class="mi">signal_cellular_alt</i><span class="batt">100</span></span></div>
-<div class="bar"><div class="t"><svg class="logo" viewBox="{{logo_viewbox}}">{{logo}}</svg>Home</div><div class="icbtn"><i class="mi">settings</i></div></div>
-<div class="content">
- <div class="card status-card">
-  <div class="hdr"><div class="l">BACKEND: INSTALLED</div><div class="pill">DAEMON</div></div>
-  <div class="div"></div>
-  <div><div class="name">DROIDSPACES</div><div class="ver fade6">VERSION: v{{version}}</div></div>
- </div>
- <div class="counts">
-  <div class="card count"><i class="mi" style="color:var(--primary)">layers</i><div><b>{{containers}}</b><span class="fade6">CONTAINERS</span></div></div>
-  <div class="card count"><i class="mi" style="color:var(--secondary)">play_circle</i><div><b>{{running}}</b><span class="fade6">RUNNING</span></div></div>
- </div>
- <div class="card info">
-  <div class="row"><i class="mi">developer_board</i><div><b>Kernel</b><span>{{kernel}}</span></div></div>
-  <div class="row"><i class="mi">security</i><div><b>SELinux Status</b><span>Enforcing</span></div></div>
-  <div class="row"><i class="mi">android</i><div><b>Android Version</b><span>{{android}}</span></div></div>
-  <div class="row"><i class="mi">build_circle</i><div><b>Architecture</b><span>{{arch}}</span></div></div>
-  <div class="row"><i class="mi">memory</i><div><b>Supported ABIs</b><span>{{abis}}</span></div></div>
- </div>
- <div class="card help"><b>New to Droidspaces?</b><span>Tap here to learn how to setup your first Linux container!</span></div>
+<!-- wifi, signal and battery, Android 16's own (AOSP SettingsLib and SystemUI, Apache 2.0) -->
+<div class="status"><span>12:00</span><svg viewBox="0 0 66.71 13">
+ <path transform="translate(0 .5)" d="M12.659,7.45C13.199,6.91 13.149,6.01 12.479,5.64C11.179,4.92 9.689,4.51 8.109,4.51C6.529,4.51 5.029,4.92 3.739,5.64C3.069,6.01 3.019,6.91 3.559,7.45C3.999,7.89 4.699,7.94 5.259,7.66C6.119,7.24 7.089,7 8.109,7C9.129,7 10.099,7.24 10.959,7.66C11.519,7.94 12.219,7.89 12.659,7.45Z M15.85,4.26C16.36,3.75 16.34,2.91 15.76,2.49C13.61,0.93 10.97,0 8.11,0C5.25,0 2.61,0.92 0.46,2.49C-0.12,2.91 -0.14,3.75 0.37,4.26C0.84,4.73 1.59,4.75 2.13,4.37C3.83,3.19 5.89,2.5 8.11,2.5C10.33,2.5 12.39,3.19 14.09,4.37C14.63,4.75 15.38,4.73 15.85,4.26Z M8.109,12C8.938,12 9.609,11.328 9.609,10.5C9.609,9.672 8.938,9 8.109,9C7.281,9 6.609,9.672 6.609,10.5C6.609,11.328 7.281,12 8.109,12Z"/>
+ <path transform="translate(20.21 .5)" d="M1.249,7C1.939,7 2.499,7.56 2.499,8.25L2.499,10.75C2.499,11.44 1.939,12 1.249,12C0.559,12 -0.001,11.44 -0.001,10.75L-0.001,8.25C-0.001,7.56 0.559,7 1.249,7Z M5.749,4.5C6.439,4.5 6.999,5.06 6.999,5.75L6.999,10.75C6.999,11.44 6.439,12 5.749,12C5.059,12 4.499,11.44 4.499,10.75L4.499,5.75C4.499,5.06 5.059,4.5 5.749,4.5Z M10.249,2C10.939,2 11.499,2.56 11.499,3.25L11.499,10.75C11.499,11.44 10.939,12 10.249,12C9.559,12 8.999,11.44 8.999,10.75L8.999,3.25C8.999,2.56 9.559,2 10.249,2Z M14.749,0C15.439,0 15.999,0.56 15.999,1.25L15.999,10.75C15.999,11.44 15.439,12 14.749,12C14.059,12 13.499,11.44 13.499,10.75L13.499,1.25C13.499,0.56 14.059,0 14.749,0Z"/>
+ <path transform="translate(40.21)" d="M4,0H20A4,4 0 0 1 24,4V9A4,4 0 0 1 20,13H4A4,4 0 0 1 0,9V4A4,4 0 0 1 4,0Z"/>
+ <path transform="translate(65.21 3.49)" d="M0.3333,-0.0037L0,-0.0037L0,6.0234L0.3333,6.0234C0.9777,6.0234 1.5,5.5011 1.5,4.8567L1.5,1.163C1.5,0.5187 0.9777,-0.0037 0.3333,-0.0037Z"/>
+</svg></div>
+<div class="bar">Droidspaces<svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.09-.16-.26-.25-.44-.25-.06 0-.12.01-.17.03l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.06-.02-.12-.03-.18-.03-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.09.16.26.25.44.25.06 0 .12-.01.17-.03l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+<div class="state"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><p><b>Backend is ready</b>Version {{version}}, daemon mode</p></div>
+<div class="group counts"><p><b>{{containers}}</b>Containers</p><p><b>{{running}}</b>Running</p></div>
+<div class="label">This device</div>
+<div class="group">
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></svg></i><p><b>Kernel</b><span class=mono>{{kernel}}</span></p></div>
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg></i><p><b>SELinux</b><span>Enforcing</span></p></div>
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M17.6,9.48l1.84-3.18c0.16-0.31,0.04-0.69-0.26-0.85c-0.29-0.15-0.65-0.06-0.83,0.22l-1.88,3.24 c-2.86-1.21-6.08-1.21-8.94,0L5.65,5.67c-0.19-0.29-0.58-0.38-0.87-0.2C4.5,5.65,4.41,6.01,4.56,6.3L6.4,9.48 C3.3,11.25,1.28,14.44,1,18h22C22.72,14.44,20.7,11.25,17.6,9.48z M7,15.25c-0.69,0-1.25-0.56-1.25-1.25 c0-0.69,0.56-1.25,1.25-1.25S8.25,13.31,8.25,14C8.25,14.69,7.69,15.25,7,15.25z M17,15.25c-0.69,0-1.25-0.56-1.25-1.25 c0-0.69,0.56-1.25,1.25-1.25s1.25,0.56,1.25,1.25C18.25,14.69,17.69,15.25,17,15.25z"/></svg></i><p><b>Android version</b><span>{{android}}</span></p></div>
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M22 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h14v14zM6 13h5v4H6v-4zm6-6h4v3h-4V7zM6 7h5v5H6V7zm6 4h4v6h-4v-6z"/></svg></i><p><b>Architecture</b><span class=mono>{{arch}}</span></p></div>
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></i><p><b>Supported ABIs</b><span class=mono>{{abis}}</span></p></div>
 </div>
-<div class="nav"><div class="tabs"><div class="ind"></div>
- <div class="tab on"><i class="mi">home</i>Home</div>
- <div class="tab fade6"><svg viewBox="{{logo_viewbox}}">{{logo}}</svg>Containers</div>
- <div class="tab fade6"><i class="mi">dashboard</i>Panel</div>
-</div><div class="handle"></div></div>
+<div class="group">
+ <div class="row"><i><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></i><p><b>New to Droidspaces?</b><span>Set up your first Linux container</span></p><svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></div>
+</div>
+<div class="nav">
+ <div class="tab on"><i><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></i>Home</div>
+ <!-- DsIcons.Logo draws the mark at 1.4 in its 48 unit box, which is this crop of it -->
+ <div class="tab"><i><svg viewBox="6.857 6.914 34.286 34.286">{{logo}}</svg></i>Containers</div>
+ <div class="tab"><i><svg viewBox="0 0 24 24"><path d="M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z"/></svg></i>Panel</div>
+ <div class="handle"></div>
+</div>
 </body></html>

@@ -1,21 +1,15 @@
 package com.droidspaces.app.ui.component
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import com.droidspaces.app.ui.component.DsDialog
 import com.droidspaces.app.R
 
 @Composable
@@ -36,27 +30,25 @@ fun HardwareAccessDialog(
                 confirmLabel = context.getString(R.string.ok),
                 onDismiss = onDismiss,
                 onConfirm = onConfirm,
-                confirmEnabled = isConfirmed,
-                destructive = true
+                confirmEnabled = isConfirmed
             )
         }
     ) {
         Text(
             text = context.getString(R.string.hardware_access),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleLarge
         )
 
-        DangerousWarningCard(
+        WarningBlock(
+            BlockMeaning.Danger,
             title = context.getString(R.string.privileged_warning_title),
-            text = context.getString(R.string.hw_access_disclaimer)
+            text = context.getString(R.string.hw_access_disclaimer),
+            icon = Icons.Outlined.WarningAmber
         )
 
         ConfirmPhraseField(
             value = confirmText,
-            onValueChange = { confirmText = it },
-            isError = confirmText.isNotEmpty() && !isConfirmed
+            onValueChange = { confirmText = it }
         )
-    
     }
 }

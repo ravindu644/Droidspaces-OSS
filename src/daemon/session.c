@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -47,14 +47,15 @@ static void close_pipe(int p[2]) {
  * A child signalled before it made its group has forked nothing yet. */
 static void end_child(pid_t child, int sig) {
   if (kill(-child, sig) < 0)
-    end_child(child, sig);
+    kill(child, sig);
 }
 
 /* unified session handler for both pty and pipe modes
  *
  * note on pipe hangs: start_rootfs leaks descriptors to the intermediate
- * monitor process. waiting for epollhup would block forever. we poll waitpid
- * instead and do a final non-blocking drain when the direct child exits. */
+ * monitor process. waiting for epollhup would block forever. we wait for
+ * SIGCHLD instead and do a final non-blocking drain when the direct child
+ * exits. */
 
 void handle_session(int conn, ds_req_t *r) {
   int is_pty = (r->flags & REQ_FLAG_PTY);
@@ -80,9 +81,9 @@ void handle_session(int conn, ds_req_t *r) {
      * the write ends) inherit the flag, causing EAGAIN / short writes for
      * programs that write more than PIPE_BUF in one call.
      *
-     * We set O_NONBLOCK on the READ ends only, in the parent, after the
-     * fork and after the write ends have been closed.  The child's write
-     * ends are a separate file description and remain blocking.
+     * We set O_NONBLOCK on our own ends only, in the parent, after the
+     * fork and after the child's ends have been closed.  Those are a
+     * separate file description and remain blocking.
      */
     /* Without REQ_FLAG_STDIN the child reads EOF from /dev/null, as every
      * caller that shares its stdin with a command shell (libsu) relies on. */
@@ -210,7 +211,7 @@ void handle_session(int conn, ds_req_t *r) {
     close(err[1]);
     out[1] = err[1] = -1;
     /* Read ends are now exclusively owned by the parent.  Set O_NONBLOCK
-     * here so epoll's edge reads can drain without blocking. */
+     * here so a read can never block the loop. */
     fcntl(out[0], F_SETFL, O_NONBLOCK);
     fcntl(err[0], F_SETFL, O_NONBLOCK);
     if (in[0] >= 0) {
@@ -244,7 +245,8 @@ void handle_session(int conn, ds_req_t *r) {
   epoll_ctl(epfd, EPOLL_CTL_ADD, conn, &ev);
 
   int exit_code = EXIT_PENDING;
-  int child_done = 0; /* 0=running, 1=killed, 2=normal-exit-seen */
+  /* 0=running, 1=pipe child exited, 2=pty child exited or all output at eof */
+  int child_done = 0;
 
   /* Non-blocking write buffer for client input on its way to in_fd.
    * Prevents blocking the event loop when the pty or pipe is full (a large
@@ -458,8 +460,8 @@ void handle_session(int conn, ds_req_t *r) {
       }
     }
 
-    /* wait for eofs on pipes even if the child exited, because the monitor
-     * might still be holding it */
+    /* no waiting for eof on the pipes once the child exited, the monitor might
+     * still be holding them. take what is there and leave */
     if (child_done == 1) {
       if (out[0] >= 0)
         drain_fd(out[0], conn, MSG_OUT);

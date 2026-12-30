@@ -27,6 +27,15 @@ object DsIcons {
         }.build()
     }
 
+    /** Material Symbols' memory_alt, a memory module: the icon library only has the chip, which reads as a CPU. */
+    val MemoryAlt: ImageVector by lazy {
+        ImageVector.Builder(name = "MemoryAlt", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 960f, viewportHeight = 960f).apply {
+            group(translationY = 960f) {
+                addPath(pathData = addPathNodes("M240-360h80v-240h-80v240Zm200 0h80v-240h-80v240Zm200 0h80v-240h-80v240Zm-480 80h640v-400H160v400Zm0 0v-400 400Zm40 160v-80h-40q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h40v-80h80v80h160v-80h80v80h160v-80h80v80h40q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200h-40v80h-80v-80H520v80h-80v-80H280v80h-80Z"), fill = SolidColor(Color.Black))
+            }
+        }.build()
+    }
+
     /**
      * Zygone's own mark, a penguin out of its egg, for the Zygone Display rows. The path is
      * the one-colour drawing of its app, app/res/drawable/tile.xml in ravindu644/zygone at

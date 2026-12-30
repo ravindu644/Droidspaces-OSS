@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,7 +29,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
-import com.droidspaces.app.ui.theme.JetBrainsMono
+import com.droidspaces.app.ui.theme.MonoMedium
 import com.droidspaces.app.util.ValidationUtils
 
 /**
@@ -67,15 +66,13 @@ fun EnvironmentVariablesPage(initial: String, onSave: (String) -> Unit, onClose:
             placeholder = {
                 Text(
                     context.getString(R.string.env_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = JetBrainsMono,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    style = MonoMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             visualTransformation = syntax,
-            shape = RoundedCornerShape(20.dp),
-            colors = DsTextFieldDefaults.colors(),
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+            shape = MaterialTheme.shapes.large,
+            textStyle = MonoMedium,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Ascii,
                 capitalization = KeyboardCapitalization.None,
@@ -87,9 +84,10 @@ fun EnvironmentVariablesPage(initial: String, onSave: (String) -> Unit, onClose:
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                context.getString(R.string.environment_variables_configured, count),
+                if (count > 0) context.resources.getQuantityString(R.plurals.environment_variable_count, count, count)
+                else context.getString(R.string.environment_variables_none),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (skipped > 0) {
                 Text(context.getString(R.string.env_not_key_value), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -101,8 +99,7 @@ fun EnvironmentVariablesPage(initial: String, onSave: (String) -> Unit, onClose:
 @Composable
 private fun rememberEnvSyntax(): VisualTransformation {
     val scheme = MaterialTheme.colorScheme
-    val dim = scheme.onSurfaceVariant.copy(alpha = 0.55f)
-    return remember(scheme) { EnvSyntax(key = scheme.primary, dim = dim, quoted = scheme.tertiary, bad = scheme.error) }
+    return remember(scheme) { EnvSyntax(key = scheme.primary, dim = scheme.onSurfaceVariant, quoted = scheme.onTertiaryContainer, bad = scheme.error) }
 }
 
 /**

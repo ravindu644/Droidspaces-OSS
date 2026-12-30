@@ -11,22 +11,12 @@ object ContainerProcdManager : ContainerInitManager(
 ) {
     private val safeActions = setOf("start", "stop", "restart", "reload", "enable", "disable", "status")
 
-    /** The script prints NAME|DESCRIPTION|enabled/disabled|running/stopped/unknown; an init
-     * script whose state cannot be read is UNKNOWN rather than guessed. */
-    suspend fun getAllServices(containerName: String): List<ServiceInfo> {
-        val (ok, lines) = runScript(containerName, "--all")
-        if (!ok) return emptyList()
-        return lines.mapNotNull { line ->
-            val parts = line.split("|", limit = 4)
-            if (parts.size < 4) return@mapNotNull null
-            val name = parts[0].trim()
-            if (!isSafeServiceName(name)) return@mapNotNull null
-            val enabled = parts[2].trim() == "enabled"
-            val running = parts[3].trim() == "running"
-            if (parts[3].trim() == "unknown") ServiceInfo(name, parts[1].trim(), ServiceStatus.UNKNOWN, enabled, running)
-            else service(name, parts[1].trim(), enabled, running)
-        }.sortedBy { it.name }
-    }
+    /** An init script whose state cannot be read is UNKNOWN rather than guessed. */
+    suspend fun getAllServices(containerName: String): List<ServiceInfo> =
+        serviceLines(containerName).filter { isSafeServiceName(it[0]) }.map { (name, enabled, running, description) ->
+            val info = service(name, description, enabled == "enabled", running == "running")
+            if (running == "unknown") info.copy(status = ServiceStatus.UNKNOWN) else info
+        }
 
     private suspend fun initd(containerName: String, serviceName: String, act: String): CommandResult {
         if (act !in safeActions) return CommandResult(2, emptyList(), listOf("Unsupported OpenWrt service action: $act"))

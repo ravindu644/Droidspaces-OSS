@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -33,8 +33,8 @@ int setup_veth_child_side_named(struct ds_config *cfg, const char *peer_name,
     return -1;
   }
 
-  /* Gateway mode: the host monitor owns the entire app-veth wiring - it renames
-   * the peer to eth0, pins the MAC, and brings it up *inside* this netns - so
+  /* Gateway mode: the host monitor owns the entire app-veth wiring - it creates
+   * the peer *inside* this netns, as eth0 with its MAC, and brings it up - so
    * the child only needs loopback.  This lets the gateway wire us identically
    * whether we are starting now or already running when it (re)boots, and means
    * a client started before its gateway simply has no eth0 until the gateway
@@ -47,7 +47,7 @@ int setup_veth_child_side_named(struct ds_config *cfg, const char *peer_name,
     return 0;
   }
 
-  /* NAT mode: the monitor moved the veth peer into this netns under its raw
+  /* NAT mode: the monitor created the veth peer in this netns under its raw
    * name; we rename it to eth0, pin the MAC, and bring it up. */
   ds_log("[DEBUG] Child: configuring container veth (peer %s -> eth0, local "
          "PID %d)",
@@ -60,7 +60,7 @@ int setup_veth_child_side_named(struct ds_config *cfg, const char *peer_name,
       ds_warn("[DEBUG] Failed to rename %s to eth0.", peer_name);
   }
 
-  /* 0b. Pin eth0 to a deterministic MAC derived from the container name, so
+  /* 1. Pin eth0 to a deterministic MAC derived from the container name, so
    * an upstream gateway sees one stable host across restarts (no LuCI/lease
    * churn) instead of a new random MAC each boot. Set while down, pre-up. */
   if (cfg && cfg->container_name[0]) {
@@ -73,10 +73,10 @@ int setup_veth_child_side_named(struct ds_config *cfg, const char *peer_name,
              mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
   }
 
-  /* 1. Loopback */
+  /* 2. Loopback */
   ds_nl_link_up(ctx, "lo");
 
-  /* 2. Bring eth0 UP - the container's DHCP client configures IP and route */
+  /* 3. Bring eth0 UP - the container's DHCP client configures IP and route */
   ds_nl_link_up(ctx, "eth0");
 
   ds_nl_close(ctx);
@@ -84,20 +84,19 @@ int setup_veth_child_side_named(struct ds_config *cfg, const char *peer_name,
   return 0;
 }
 
-/* Compatibility wrapper */
-
 /* /etc/resolv.conf wiring (inside container, after pivot_root)
  *
- * Single source of truth for the container's resolver. Two cases:
+ * Single source of truth for the container's resolver. Three cases:
  *
- *   1. gateway mode + no custom --dns + systemd container:
- *      DNS is owned by the gateway's DHCP/DNS (e.g. OpenWrt). systemd-resolved
+ *   1. gateway or macvlan mode + no custom --dns + systemd container:
+ *      DNS is owned by the LAN's DHCP/DNS (e.g. OpenWrt). systemd-resolved
  *      (fed by the lease) publishes it at /run/systemd/resolve/resolv.conf, so
- *      we only point the symlink there - resolved owns the file. (A non-systemd
- *      gateway has no resolved, so it falls through to case 2 with default
- * DNS.)
+ *      we only point the symlink there - resolved owns the file.
  *
- *   2. everything else (nat/host/none, or any mode with custom --dns):
+ *   2. the same without systemd: there is no resolved, so /etc/resolv.conf is
+ *      left to the container's own DHCP client.
+ *
+ *   3. everything else (nat/host/none, or any mode with custom --dns):
  *      Droidspaces owns DNS. Write our content (custom or default) to
  *      /run/droidspaces/resolv.conf and symlink it.
  *
@@ -196,7 +195,7 @@ int fix_networking_rootfs(struct ds_config *cfg) {
     write_file("/proc/sys/net/ipv6/conf/eth0/accept_ra", "2");
   }
 
-  /* 5. unprivileged ICMP sockets: new network namespaces reset
+  /* 4. unprivileged ICMP sockets: new network namespaces reset
    * ping_group_range to "1 0". Allow all GIDs so ping works without
    * CAP_NET_RAW. */
   /* In a user namespace the range must be made of ids that are mapped, the

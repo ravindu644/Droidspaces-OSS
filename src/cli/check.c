@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -441,10 +441,12 @@ int check_requirements_detailed(int json_output) {
     ds_json_str("version", DS_VERSION, &json_first);
     ds_json_int("requirements_met", missing_must == 0, &json_first);
     printf("}\n");
+    /* The app drops the JSON of a failed command, so a missing feature is
+     * told by requirements_met alone. */
     return 0;
   }
 
   fflush(stdout);
 
-  return 0;
+  return missing_must > 0;
 }

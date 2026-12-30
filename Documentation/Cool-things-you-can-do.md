@@ -79,7 +79,7 @@ fail2ban-client status sshd
 
 The last command prints `Status for the jail: sshd` with its failed and banned counts.
 
-Turn on **Run at Boot** in the container's settings, and the server comes up with the phone.
+Turn on **Run at boot** in the container's settings, and the server comes up with the phone.
 
 ## Docker inside a container
 
@@ -113,7 +113,7 @@ usermod -aG docker alice
 docker run --rm hello-world
 ```
 
-**3. Optional: user namespace remapping.** With **Allow Sandboxing** on in the container's settings, Docker can run its containers under a remapped user range so that root inside a Docker container is not root inside the Droidspaces container. Put this in `/etc/docker/daemon.json` and restart Docker:
+**3. Optional: user namespace remapping.** With **Allow sandboxing** on in the container's settings, Docker can run its containers under a remapped user range so that root inside a Docker container is not root inside the Droidspaces container. Put this in `/etc/docker/daemon.json` and restart Docker:
 
 ```json
 { "userns-remap": "default" }
@@ -190,7 +190,7 @@ WantedBy=multi-user.target
 systemctl enable --now wifi-watchdog
 ```
 
-Within a minute, `iw dev wlan0 get power_save` prints `Power save: off`. Turn on **Run at Boot** for this container too.
+Within a minute, `iw dev wlan0 get power_save` prints `Power save: off`. Turn on **Run at boot** for this container too.
 
 ## A desktop on the phone's screen
 
@@ -200,7 +200,7 @@ Within a minute, `iw dev wlan0 get power_save` prints `Power save: off`. Turn on
 
 **1. Install Zygone.** Add its zip as a module in KernelSU, Magisk or APatch, and reboot. Its [Getting started](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md) page has the download and a test of the phone.
 
-**2. Turn on Zygone Display.** Press and hold the container's card, tap **Edit Container Configuration**, turn on **Zygone Display** under Integration & Hardware, and save. When it cannot be turned on, the line under it [says why](Features.md#zygone-display).
+**2. Turn on Zygone display.** Tap the three dots on the container's card, then **Edit configuration**, turn on **Zygone display** under Integration & hardware, and save. When it cannot be turned on, the line under it [says why](Features.md#zygone-display).
 
 **3. Set up a desktop** in the container: [Plasma](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma/README.md), [Plasma Mobile](https://github.com/ravindu644/zygone/blob/main/docs/desktops/plasma-mobile/README.md) or [XFCE](https://github.com/ravindu644/zygone/blob/main/docs/desktops/xfce/README.md). Each page has the packages, the service files that start the desktop with the container, and the sound.
 

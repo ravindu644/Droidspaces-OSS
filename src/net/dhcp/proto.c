@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -160,7 +160,7 @@ int send_reply(int sock, int ifindex, const struct dhcp_pkt *pkt, int pkt_len,
   /* 1. Ethernet Header */
   /* Target the client's MAC from the request */
   memcpy(eth->h_dest, pkt->chaddr, 6);
-  memcpy(eth->h_source, ctx->server_mac, 6); /* Use bridge MAC */
+  memcpy(eth->h_source, ctx->server_mac, 6); /* Use veth_host's MAC */
   eth->h_proto = htons(ETH_P_IP);
 
   /* 2. IP Header */

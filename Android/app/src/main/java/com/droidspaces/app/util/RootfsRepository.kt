@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
-import android.os.Build
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
@@ -39,11 +38,19 @@ data class RootfsAsset(
             .joinToString("") { "%02x".format(it) }
         return "$sanitized-$architecture-$buildDate-$urlHash$ext"
     }
+
+    companion object {
+        /** Whether [name] is a [uniqueFilename], also with the "(1)" Android adds to a second copy. */
+        fun isFileName(name: String) = FILE_NAME.containsMatchIn(name)
+        private val FILE_NAME = Regex("-(aarch64|armhf|x86_64|x86)-.*-[0-9a-f]{8}( \\(\\d+\\))?\\.tar( \\(\\d+\\))?\\.[gx]z$")
+    }
 }
 
+/** [failedUrls] are the feeds that gave nothing, also when others did. */
 sealed class RepoResult {
-    data class Success(val assets: List<RootfsAsset>) : RepoResult()
-    data class Error(val message: String) : RepoResult()
+    abstract val failedUrls: Set<String>
+    data class Success(val assets: List<RootfsAsset>, override val failedUrls: Set<String> = emptySet()) : RepoResult()
+    data class Error(val message: String, override val failedUrls: Set<String> = emptySet()) : RepoResult()
 }
 
 object RootfsRepository {
@@ -59,29 +66,21 @@ object RootfsRepository {
         val customRepos = prefs.getCustomRepos()
 
         // Fetch official + all custom repos concurrently
-        val officialDeferred = async { fetchSingleRepo(OFFICIAL_REPO_URL, OFFICIAL_REPO_NAME) }
-        val customDeferreds = customRepos.map { (name, url) ->
-            async { fetchSingleRepo(url, name) }
-        }
+        val results = (listOf(OFFICIAL_REPO_NAME to OFFICIAL_REPO_URL) + customRepos)
+            .map { (name, url) -> async { url to fetchSingleRepo(url, name) } }
+            .awaitAll()
 
-        val results = listOf(officialDeferred).plus(customDeferreds).awaitAll()
-
-        val allAssets = mutableListOf<RootfsAsset>()
-        val errors = mutableListOf<String>()
-
-        results.forEach { result ->
-            when (result) {
-                is RepoResult.Success -> allAssets.addAll(result.assets)
-                is RepoResult.Error   -> errors.add(result.message)
-            }
-        }
+        val errors = results.mapNotNull { (url, result) -> (result as? RepoResult.Error)?.let { url to it.message } }.toMap()
 
         val arch = DeviceArch.suffix(context)
-        val filtered = allAssets.filter { it.architecture == arch }
+        val filtered = results.flatMap { (_, result) -> (result as? RepoResult.Success)?.assets.orEmpty() }
+            .filter { it.architecture == arch }
+            // Two feeds may offer the same file, and the list needs every URL once
+            .distinctBy { it.downloadUrl }
 
         return@withContext when {
-            filtered.isNotEmpty() -> RepoResult.Success(filtered)
-            errors.isNotEmpty()    -> RepoResult.Error(errors.joinToString("\n"))
+            filtered.isNotEmpty() -> RepoResult.Success(filtered, errors.keys)
+            errors.isNotEmpty()    -> RepoResult.Error(errors.values.joinToString("\n"), errors.keys)
             else                   -> RepoResult.Error(context.getString(R.string.repo_error_no_assets))
         }
     }

@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -19,18 +19,28 @@ void cleanup_container_resources(struct ds_config *cfg, pid_t pid,
 /* reply: the init pid (u32 big-endian, 0 if none), then the config as its
  * file holds it, so both come from the same boot cycle */
 #define DS_CMD_CONFIG ((uint8_t)'C')
+/* Attach to the console. The connection stays open for as long as the client
+ * is attached. The monitor sends DS_CMD_OUTPUT frames with what the console
+ * prints, and an empty DS_CMD_CONSOLE frame followed by the console pair
+ * (ds_console_send), again after each reboot from inside. The client sends
+ * nothing: it types into the master, and closes to detach. */
+#define DS_CMD_CONSOLE ((uint8_t)'A')
+#define DS_CMD_OUTPUT ((uint8_t)'O')
 
 /* Monitor side. serve_start starts the thread that answers on the
- * container's command socket; a forked child never keeps its listener.
+ * container's command socket; a forked child never keeps its listener. It
+ * passes who asks for the console on over console_sock.
  * publish sets what it answers with, the booted config and init pid of this
  * boot cycle; NULL withdraws it and frees the name. */
-void ds_cmd_serve_start(const char *name);
+void ds_cmd_serve_start(const char *name, int console_sock);
 void ds_cmd_publish(struct ds_config *cfg);
 
 /* Client side. Both fail (-1, 0) when no monitor of ours answers, for example
  * one started by an older build: callers fall back to the host config. */
 int ds_cmd_get_config(const char *name, struct ds_config *cfg, pid_t *pid);
 pid_t ds_cmd_get_pid(const char *name);
+/* The connection for console_monitor_loop(), or -1 */
+int ds_cmd_console(const char *name);
 int ds_cmd_for_each(void (*visit)(struct ds_config *booted, pid_t pid,
                                   void *arg),
                     void *arg);
@@ -59,6 +69,9 @@ void ds_container_release_supervision(void);
 void ds_container_prune_supervision(const char *name);
 int ds_container_lock_helpers(const char *name);
 void ds_container_wait_helpers(const char *name, int timeout_ms);
+int ds_flock_wait(int fd);
+int ds_host_lock(const char *what);
+void ds_host_unlock(int fd);
 
 /* recovery.c */
 int scan_containers(void);

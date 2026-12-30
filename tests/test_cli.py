@@ -23,7 +23,7 @@ class Cli(DsTest):
         out = ds("help", check=True).stdout
         self.assertTrue(out.startswith("Droidspaces v"), out[:80])
         self.assertIn("Usage: droidspaces [options] <command> [args]", out)
-        for cmd in ("start", "stop", "restart", "enter", "run", "info", "pid", "show", "scan", "check", "help", "version", "daemon", "mode"):
+        for cmd in ("start", "stop", "restart", "enter", "console", "run", "info", "pid", "show", "scan", "check", "help", "version", "daemon", "mode"):
             self.assertRegex(out, re.compile(rf"^\s+{cmd}\b", re.M), f"{cmd} missing from help")
         for flag in ("--rootfs", "--rootfs-img", "--name", "--hostname", "--conf", "--net", "--gateway", "--macvlan-parent",
                      "--nat-ip", "--upstream", "--port", "--dns", "--disable-ipv6", "--hw-access", "--gpu", "--zygone",
@@ -46,8 +46,10 @@ class Cli(DsTest):
         self.assertEqual(d["seccomp"], 1)
 
     def test_check_human(self):
-        p = ds("check", check=True)
-        self.assertTrue(p.stdout.strip())
+        # The JSON always exits 0, the report exits 1 with a required feature missing (we are not root)
+        p = ds("check")
+        self.assertEqual(p.returncode, 1 - ds_json("check")["requirements_met"], p.stderr)
+        self.assertIn("Summary:", p.stdout)
 
     def test_show_json_shape(self):
         d = ds_json("show")
@@ -120,7 +122,7 @@ class Cli(DsTest):
     def test_direct_mode_check_works_without_daemon(self):
         env = dict(os.environ, DS_NO_PROXY="1")
         p = subprocess.run([DS, "check"], capture_output=True, text=True, env=env, timeout=60)
-        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("Summary:", p.stdout, p.stderr)
 
     def test_long_argv0_is_not_truncated(self):
         # A build in a nested checkout runs by a path past 64 bytes; prog_name must hold all of it

@@ -1,9 +1,10 @@
 package com.droidspaces.app.ui.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -13,10 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.droidspaces.app.ui.theme.JetBrainsMono
 import com.droidspaces.app.ui.util.FocusUtils
+
+/** What stands at the end of a wrong value's field. The line under the field says it in words, so it stays silent. */
+fun errorIcon(isError: Boolean): (@Composable () -> Unit)? =
+    if (isError) ({ Icon(Icons.Outlined.ErrorOutline, contentDescription = null) }) else null
 
 /**
  * The single-line field for a value the backend reads verbatim: a path, an
@@ -46,10 +51,10 @@ fun MonoField(
         supportingText = supporting?.let { { Text(it) } },
         isError = isError,
         leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null) } },
+        trailingIcon = errorIcon(isError),
         singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = JetBrainsMono),
-        shape = RoundedCornerShape(16.dp),
-        colors = DsTextFieldDefaults.colors(),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = JetBrainsMono, textDirection = TextDirection.Ltr),
+        shape = MaterialTheme.shapes.large,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction, autoCorrectEnabled = false),
         keyboardActions = if (imeAction == ImeAction.Done) FocusUtils.clearFocusKeyboardActions() else KeyboardActions.Default,
         modifier = modifier.fillMaxWidth()

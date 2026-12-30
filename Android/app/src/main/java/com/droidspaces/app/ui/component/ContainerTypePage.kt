@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.ChangeCircle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
+import com.droidspaces.app.util.ContainerConfigState
 import com.droidspaces.app.util.HostCapabilities
 
 /**
@@ -26,7 +27,8 @@ import com.droidspaces.app.util.HostCapabilities
  * container that already exists. It opens on the type the container is, and picking the
  * other one says what converting does and turns on the one button. No draft: the
  * conversion is a job of its own with a log screen, and it starts from the saved config,
- * so [unsaved] edits have to be settled first.
+ * so [unsaved] edits have to be settled first. [saved] is that config, for naming only
+ * the options that it has on.
  *
  * [pendingTo] is the direction of a conversion that began and did not finish. The
  * page then offers that same conversion again, whatever the config says by now.
@@ -37,6 +39,7 @@ fun ContainerTypePage(
     unprivileged: Boolean,
     pendingTo: Boolean?,
     unsaved: Boolean,
+    saved: ContainerConfigState,
     onConvert: (toUnprivileged: Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -60,7 +63,7 @@ fun ContainerTypePage(
         bottomBar = {
             PrimaryActionBottomBar(
                 label = s(if (toUnprivileged) R.string.convert_to_unprivileged else R.string.convert_to_privileged),
-                icon = Icons.Default.SwapHoriz,
+                icon = Icons.Outlined.ChangeCircle,
                 onClick = { onConvert(toUnprivileged) },
                 enabled = converting && !unsaved
             )
@@ -68,7 +71,8 @@ fun ContainerTypePage(
     ) {
         Spacer(Modifier.height(8.dp))
         if (pendingTo != null) {
-            InlineWarning(
+            WarningBlock(
+                BlockMeaning.Danger,
                 context.getString(R.string.ctype_unfinished_summary, containerName),
                 Modifier.padding(start = screenGutter(), end = screenGutter(), bottom = 12.dp),
                 title = s(R.string.ctype_unfinished)
@@ -76,7 +80,13 @@ fun ContainerTypePage(
         } else {
             GroupIntro(context.getString(R.string.ctype_intro, containerName))
         }
-        if (unsaved) GroupIntro(s(R.string.ctype_save_first))
+        if (unsaved) {
+            WarningBlock(
+                BlockMeaning.Danger,
+                s(R.string.ctype_save_first),
+                Modifier.padding(start = screenGutter(), end = screenGutter(), bottom = 12.dp)
+            )
+        }
 
         ContainerTypeChoice(
             unprivileged = selected,
@@ -85,19 +95,17 @@ fun ContainerTypePage(
             only = pendingTo
         )
 
-        ContainerTypeFacts(selected, converting)
+        ContainerTypeFacts(selected, converting, current = saved)
 
         if (converting) {
             GroupHeader(s(R.string.ctype_what_happens))
             SettingsGroup {
-                FactRow(Icons.Default.Stop, s(R.string.ctype_happens_stopped), s(R.string.ctype_happens_stopped_summary))
-                GroupDivider()
+                FactRow(Icons.Outlined.Stop, s(R.string.ctype_happens_stopped), s(R.string.ctype_happens_stopped_summary))
                 if (toUnprivileged) {
-                    FactRow(Icons.Default.Person, s(R.string.ctype_happens_shift), s(R.string.ctype_happens_shift_summary))
-                    GroupDivider()
-                    FactRow(Icons.Default.Replay, s(R.string.ctype_happens_back), s(R.string.ctype_happens_back_summary))
+                    FactRow(Icons.Outlined.Person, s(R.string.ctype_happens_shift), s(R.string.ctype_happens_shift_summary))
+                    FactRow(Icons.Outlined.Replay, s(R.string.ctype_happens_back), s(R.string.ctype_happens_back_summary))
                 } else {
-                    FactRow(Icons.Default.Person, s(R.string.ctype_happens_unshift), s(R.string.ctype_happens_unshift_summary))
+                    FactRow(Icons.Outlined.Person, s(R.string.ctype_happens_unshift), s(R.string.ctype_happens_unshift_summary))
                 }
             }
         }

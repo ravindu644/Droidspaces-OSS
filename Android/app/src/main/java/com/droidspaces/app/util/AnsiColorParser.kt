@@ -10,6 +10,18 @@ import androidx.compose.ui.text.style.TextDecoration
 
 /** SGR colour and attribute codes in a log line, as Compose spans. */
 object AnsiColorParser {
+    /**
+     * The 16 terminal colours for a light page, where the usual ones are too pale. As text each has
+     * 4.5:1 on every light theme, except plain white with 3:1. Programs like mc and whiptail also
+     * write black on white and white on blue or red, so that white cannot be darker, and plain red
+     * and blue are darker than their bright ones.
+     */
+    val lightPageColors = longArrayOf(
+        0xFF000000, 0xFF7F0A12, 0xFF007D20, 0xFF8A6000, 0xFF00207E, 0xFF9F35A4, 0xFF00777C, 0xFF7F8385,
+        0xFF676B6E, 0xFFC92A2F, 0xFF007D20, 0xFF8A6000, 0xFF2463D2, 0xFFA83AAF, 0xFF00777C, 0xFF676B6E,
+    ).map { it.toInt() }.toIntArray()
+    private val lightAnsiColors = (List(8) { 30 + it } + List(8) { 90 + it }).zip(lightPageColors.map { Color(it) }).toMap()
+
     // Foreground codes 30-37 and 90-97; a background code is the same colour at +10.
     private val ansiColors = mapOf(
         30 to Color(0xFF000000), 31 to Color(0xFFCD3131), 32 to Color(0xFF0DBC79), 33 to Color(0xFFE5E510),
@@ -19,8 +31,9 @@ object AnsiColorParser {
     )
     private val sgr = Regex("""\u001B\[([0-9;]*)m""")
 
-    fun parseAnsi(text: String, defaultColor: Color): AnnotatedString {
+    fun parseAnsi(text: String, defaultColor: Color, onLight: Boolean): AnnotatedString {
         if (!text.contains("\u001B[")) return AnnotatedString(text)
+        val ansiColors = if (onLight) lightAnsiColors else ansiColors
         return buildAnnotatedString {
             var fg = 0
             var bg = 0

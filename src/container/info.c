@@ -1,5 +1,5 @@
 /*
- * Droidspaces v7 - High-performance Container Runtime
+ * Droidspaces v8 - High-performance Container Runtime
  *
  * Copyright (C) 2026 ravindu644 <droidcasts@protonmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -59,9 +59,9 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     }
   }
 
-  /* Now we have a container name. Ensure its config is loaded from the source
-   * of truth (container.config) so we show accurate feature info without
-   * expensive live probing. */
+  /* Now we have a container name. Load what it booted with, from its monitor,
+   * or container.config when none answers, so we show accurate feature info
+   * without expensive live probing. */
   if (!trust_cfg_pid) {
     ds_config_load_by_name(cfg->container_name, cfg);
   }
@@ -76,7 +76,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
   pid_t pid = 0;
   if (trust_cfg_pid && cfg->container_pid > 0) {
     /* Trust the PID we just got from the sync pipe.
-     * We assume it's running because parent waited for boot marker. */
+     * We assume it's running because parent waited for init to exec. */
     pid = cfg->container_pid;
   } else {
     /* For other calls (e.g., info command), read and validate from pidfile. */
@@ -330,7 +330,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
       feat_count++;
     }
 
-    /* 10. SELinux Status */
+    /* 8. SELinux Status */
     if (access("/sys/fs/selinux/enforce", R_OK) == 0) {
       int status = ds_get_selinux_status();
       if (status == 0) {
@@ -341,7 +341,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
       feat_count++;
     }
 
-    /* 11. Volatile Mode */
+    /* 9. Volatile Mode */
     if (cfg->volatile_mode) {
       printf("  Volatile mode: enabled\n");
       feat_count++;
@@ -352,25 +352,25 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
       feat_count++;
     }
 
-    /* 12. Cgroup v1 */
+    /* 10. Cgroup v1 */
     if (cfg->force_cgroupv1) {
       printf("  " C_RED "Force Cgroup V1:" C_RESET " yes\n");
       feat_count++;
     }
 
-    /* 14. Sandboxing (user namespaces) */
+    /* 11. Sandboxing (user namespaces) */
     if (cfg->sandboxing_allowed) {
       printf("  " C_RED "Sandboxing:" C_RESET " enabled\n");
       feat_count++;
     }
 
-    /* 14b. Host virtual terminals */
+    /* 12. Host virtual terminals */
     if (cfg->allow_vts) {
       printf("  " C_RED "Host VTs:" C_RESET " tty1-6 unmasked\n");
       feat_count++;
     }
 
-    /* 15. Privileged Mode */
+    /* 13. Privileged Mode */
     if (cfg->privileged_mask > 0) {
       char tags[64];
       ds_privileged_names(cfg->privileged_mask, tags, sizeof(tags), ", ");
@@ -378,19 +378,19 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
       feat_count++;
     }
 
-    /* 16. Bind Mounts */
+    /* 14. Bind Mounts */
     if (cfg->bind_count > 0) {
       printf("  Bind mounts: %d active\n", cfg->bind_count);
       feat_count++;
     }
 
-    /* 17. Custom Init */
+    /* 15. Custom Init */
     if (cfg->custom_init[0]) {
       printf("  " C_RED "Custom Init:" C_RESET " %s\n", cfg->custom_init);
       feat_count++;
     }
 
-    /* 18. Environment Variables */
+    /* 16. Environment Variables */
     if (cfg->env_var_count > 0) {
       printf("  Env variables: %d loaded\n", cfg->env_var_count);
       feat_count++;

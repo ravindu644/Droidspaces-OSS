@@ -14,6 +14,7 @@ import com.droidspaces.app.util.RepoResult
 import com.droidspaces.app.util.RootfsAsset
 import com.droidspaces.app.util.RootfsRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -34,6 +35,10 @@ class RootfsRepoViewModel(application: Application) : AndroidViewModel(applicati
     var downloadStates by mutableStateOf<Map<String, AssetDownloadState>>(emptyMap())
         private set
 
+    /** The feeds the last load got nothing from, by URL. */
+    var failedFeeds by mutableStateOf<Set<String>>(emptySet())
+        private set
+
     // Assets already sitting in Downloads, live service state overrides these
     private var found: Map<String, AssetDownloadState> = emptyMap()
 
@@ -43,12 +48,21 @@ class RootfsRepoViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun load() {
-        if (uiState is RepoUiState.Loading) return
-        val prev = (uiState as? RepoUiState.Success)?.assets ?: emptyList()
+    private var loading: Job? = null
+
+    /** Starts over if a load is running, which has read the list of feeds already. */
+    fun load(): Job {
+        loading?.cancel()
+        val prev = when (val state = uiState) {
+            is RepoUiState.Success -> state.assets
+            is RepoUiState.Loading -> state.previousAssets
+            else -> emptyList()
+        }
         uiState = RepoUiState.Loading(prev)
-        viewModelScope.launch {
-            when (val result = RootfsRepository.fetchAllAssets(getApplication())) {
+        return viewModelScope.launch {
+            val result = RootfsRepository.fetchAllAssets(getApplication())
+            failedFeeds = result.failedUrls
+            when (result) {
                 is RepoResult.Success -> {
                     // Emit Success immediately so the UI renders and the
                     // loading spinner stops and cards appear without delay.
@@ -73,7 +87,7 @@ class RootfsRepoViewModel(application: Application) : AndroidViewModel(applicati
                 }
                 is RepoResult.Error -> uiState = RepoUiState.Error(result.message)
             }
-        }
+        }.also { loading = it }
     }
 
     private fun isUriValidAndNotEmpty(ctx: android.content.Context, uri: Uri): Boolean {
@@ -99,13 +113,11 @@ class RootfsRepoViewModel(application: Application) : AndroidViewModel(applicati
     /** Reset a completed/failed asset so the user can retry. */
     fun resetAsset(url: String) = RootfsDownloadService.set(url, null)
 
-    fun addCustomRepo(name: String, url: String) {
-        PreferencesManager.getInstance(getApplication()).addCustomRepo(name, url)
-        load()
-    }
-
-    fun removeCustomRepo(url: String) {
-        PreferencesManager.getInstance(getApplication()).removeCustomRepo(url)
+    fun saveCustomRepos(toAdd: List<Pair<String, String>>, toRemove: List<String>) {
+        if (toAdd.isEmpty() && toRemove.isEmpty()) return
+        val prefs = PreferencesManager.getInstance(getApplication())
+        toRemove.forEach(prefs::removeCustomRepo)
+        toAdd.forEach { (name, url) -> prefs.addCustomRepo(name, url) }
         load()
     }
 

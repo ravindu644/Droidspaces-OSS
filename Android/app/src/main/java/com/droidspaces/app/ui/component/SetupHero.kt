@@ -5,7 +5,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,13 +12,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -28,14 +28,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.ui.util.LoadingIndicator
@@ -44,10 +44,17 @@ import com.droidspaces.app.ui.util.LoadingSize
 /* One geometry for every setup screen, so the hero, the title and the copy land on the
  * same rows from the welcome page through the installer. The text block is a fixed box
  * so the frame has one height whatever the copy does. */
-val SetupHeroSize = 240.dp
-val SetupGlyphSize = 96.dp
-private val TextBlockHeight = 200.dp
-val SetupFrameHeight = SetupHeroSize + 32.dp + TextBlockHeight
+/** In a short window a small one, or the title and the text would stand below its edge. */
+val SetupHeroSize @Composable get() = if (isShortHeight()) 48.dp else 240.dp
+val SetupGlyphSize @Composable get() = SetupHeroSize * 0.4f
+private val HeroGap @Composable get() = if (isShortHeight()) 8.dp else 32.dp
+
+/** It grows with the font, or a large one hides the end of the copy with room to spare under it. */
+private val TextBlockHeight @Composable get() = 200.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+val SetupFrameHeight @Composable get() = SetupHeroSize + HeroGap + TextBlockHeight
+
+/** The hero's square. A window narrower than it makes it smaller, never lopsided. */
+val SetupHeroBox @Composable get() = Modifier.widthIn(max = SetupHeroSize).aspectRatio(1f)
 
 /**
  * The skeleton of a setup screen inside its Scaffold: a 40dp row [above] the frame slot
@@ -71,7 +78,7 @@ fun SetupPage(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.height(40.dp), contentAlignment = Alignment.Center, content = above)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(if (isShortHeight()) 0.dp else 16.dp))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
             val slotHeight = maxHeight
             Box(
@@ -95,7 +102,6 @@ fun SetupPage(
 fun SetupFrame(
     title: String,
     modifier: Modifier = Modifier,
-    titleStyle: TextStyle = MaterialTheme.typography.headlineMedium,
     hero: @Composable BoxScope.() -> Unit,
     body: @Composable ColumnScope.() -> Unit
 ) {
@@ -103,8 +109,8 @@ fun SetupFrame(
         modifier = modifier.fillMaxWidth().height(SetupFrameHeight),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(modifier = Modifier.size(SetupHeroSize), contentAlignment = Alignment.Center, content = hero)
-        Spacer(modifier = Modifier.height(32.dp))
+        Box(modifier = SetupHeroBox, contentAlignment = Alignment.Center, content = hero)
+        Spacer(modifier = Modifier.height(HeroGap))
         // Title and copy fade together on the same spec as the hero, so a state change
         // lands as one beat on every setup screen.
         val motion = MaterialTheme.motionScheme
@@ -125,8 +131,9 @@ fun SetupFrame(
             ) {
                 Text(
                     text = current,
-                    style = titleStyle,
-                    fontWeight = FontWeight.Bold,
+                    // Balanced lines, or a title leaves its last word alone on the second one
+                    style = (if (isShortHeight()) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
+                        .copy(lineBreak = LineBreak.Heading),
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -152,12 +159,12 @@ fun SetupHero(
     modifier: Modifier = Modifier
 ) {
     val motion = MaterialTheme.motionScheme
-    val tint by animateColorAsState(container, motion.fastEffectsSpec(), label = "hero_tint")
+    val tint = animateColorAsState(container, motion.fastEffectsSpec(), label = "hero_tint")
     Box(
         modifier = modifier
             .size(SetupHeroSize)
             .clip(MaterialShapes.Cookie12Sided.toShape())
-            .background(tint),
+            .drawBehind { drawRect(tint.value) },
         contentAlignment = Alignment.Center
     ) {
         // A plain fade in a box of one size. Letting the switch animate between the
@@ -172,7 +179,7 @@ fun SetupHero(
         ) { icon ->
             Box(modifier = Modifier.size(SetupHeroSize), contentAlignment = Alignment.Center) {
                 if (icon == null) {
-                    LoadingIndicator(size = LoadingSize.Hero, color = onContainer)
+                    LoadingIndicator(size = if (isShortHeight()) LoadingSize.Small else LoadingSize.Hero, color = onContainer)
                 } else {
                     Icon(
                         imageVector = icon,
@@ -187,10 +194,7 @@ fun SetupHero(
 }
 
 /**
- * The setup flow's primary button. DESIGN.md's 20dp bar button with a divider is for
- * screens with content scrolling under it; here the button sits alone on the background
- * under a hero, so it is a full pill with no bar surface, the Expressive button shape the
- * welcome pages are built around. Disabled keeps the enabled colours: a setup button is
+ * The setup flow's primary button. Disabled keeps the enabled colours: a setup button is
  * only disabled for the beat a check or install is in flight, and greying it reads as a
  * flicker. This is a decided deviation, listed in DESIGN.md.
  */
@@ -206,23 +210,21 @@ fun SetupActionBar(
         label = label,
         icon = icon,
         onClick = onClick,
-        modifier = modifier,
+        // The setup flow's gutter is 24, the bar brings 16 of it
+        modifier = modifier.padding(horizontal = 8.dp, vertical = if (isShortHeight()) 0.dp else 8.dp),
         enabled = enabled,
         disabledContainerColor = MaterialTheme.colorScheme.primary,
-        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-        barColor = Color.Transparent,
-        dividerAlpha = 0f,
-        shape = CircleShape
+        disabledContentColor = MaterialTheme.colorScheme.onPrimary
     )
 }
 
 /** One line of copy under a setup title. */
 @Composable
-fun SetupBody(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+fun SetupBody(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,
-        color = color,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
     )
