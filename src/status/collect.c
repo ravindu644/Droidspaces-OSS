@@ -71,9 +71,34 @@ static int addr_append(char *buf, size_t size, size_t *pos, const char *ip) {
   return 1;
 }
 
+/* The IPv4 address the container is reached at, or 0.0.0.0. That is eth0's, the
+ * NIC every mode but host gives it. Host mode has the phone's NICs, mobile data
+ * next to Wi-Fi, so there it is the address its traffic leaves from: connect()
+ * on a UDP socket picks one and sends nothing. */
+static struct in_addr own_addr4(const struct ifaddrs *ifa) {
+  for (; ifa; ifa = ifa->ifa_next)
+    if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET &&
+        strcmp(ifa->ifa_name, "eth0") == 0)
+      return ((struct sockaddr_in *)ifa->ifa_addr)->sin_addr;
+
+  struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(53)};
+  a.sin_addr.s_addr = htonl(0x01010101);
+  socklen_t len = sizeof(a);
+  int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+  int ok = fd >= 0 && connect(fd, (struct sockaddr *)&a, len) == 0 &&
+           getsockname(fd, (struct sockaddr *)&a, &len) == 0;
+  if (fd >= 0)
+    close(fd);
+  if (!ok)
+    a.sin_addr.s_addr = 0;
+  return a.sin_addr;
+}
+
 /* Addresses of the container's netns, comma separated: IPv4 without loopback,
  * IPv6 without loopback and link-local. Host-mode containers share our netns,
- * so setns() is a no-op there. */
+ * so setns() is a no-op there. The container's own IPv4 goes first: the kernel
+ * lists NICs in the order they were made, and a gateway that restarts or a
+ * macvlan parent that is plugged in again makes eth0 after Docker's bridges. */
 static void netns_addrs(pid_t pid, char *v4, size_t v4_size, char *v6,
                         size_t v6_size) {
   v4[0] = v6[0] = '\0';
@@ -86,6 +111,12 @@ static void netns_addrs(pid_t pid, char *v4, size_t v4_size, char *v6,
     if (getifaddrs(&ifa) == 0) {
       size_t pos4 = 0, pos6 = 0;
       int room4 = 1, room6 = 1;
+      char own[INET_ADDRSTRLEN] = "";
+      struct in_addr own4 = own_addr4(ifa);
+      if (own4.s_addr) {
+        inet_ntop(AF_INET, &own4, own, sizeof(own));
+        addr_append(v4, v4_size, &pos4, own);
+      }
       for (struct ifaddrs *p = ifa; p; p = p->ifa_next) {
         char ip[INET6_ADDRSTRLEN];
         if (!p->ifa_addr)
@@ -93,7 +124,7 @@ static void netns_addrs(pid_t pid, char *v4, size_t v4_size, char *v6,
         if (p->ifa_addr->sa_family == AF_INET && room4) {
           inet_ntop(AF_INET, &((struct sockaddr_in *)p->ifa_addr)->sin_addr, ip,
                     sizeof(ip));
-          if (strncmp(ip, "127.", 4) != 0)
+          if (strncmp(ip, "127.", 4) != 0 && strcmp(ip, own) != 0)
             room4 = addr_append(v4, v4_size, &pos4, ip);
         } else if (p->ifa_addr->sa_family == AF_INET6 && room6) {
           struct in6_addr *a = &((struct sockaddr_in6 *)p->ifa_addr)->sin6_addr;
