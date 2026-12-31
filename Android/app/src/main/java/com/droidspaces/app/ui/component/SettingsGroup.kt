@@ -2,6 +2,7 @@ package com.droidspaces.app.ui.component
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +50,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -369,24 +373,53 @@ fun GroupField(top: Dp = 16.dp, content: @Composable () -> Unit) {
  * One fact in a [GroupBlock]: the label at the start, the value at the end, or under the label when
  * they do not fit. [live], [sign] and [old] are those of [LiveText]. A new [mono] value fades in, because
  * it can stand on another line than the last one. A number that is measured all the time just changes.
+ * [trailing] stands at the end, beside both.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FactLine(label: String, value: String, mono: Boolean = false, live: Boolean = true, sign: Boolean = false, old: Boolean = false) {
-    FlowRow(
-        modifier = Modifier.easeHeight().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = 16.dp)
-        )
-        LiveText(value, live, if (mono) MonoMedium else MaterialTheme.typography.labelLarge, sign = sign, key = value.takeIf { mono }, old = old)
+fun FactLine(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    mono: Boolean = false,
+    live: Boolean = true,
+    sign: Boolean = false,
+    old: Boolean = false,
+    trailing: @Composable () -> Unit = {}
+) {
+    Row(modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            modifier = Modifier.weight(1f).easeHeight(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 16.dp)
+            )
+            LiveText(value, live, if (mono) MonoMedium else MaterialTheme.typography.labelLarge, sign = sign, key = value.takeIf { mono }, old = old)
+        }
+        trailing()
     }
 }
+
+/** The arrow at the end of a row that opens in place. It points down, and turns over while the row is [open]. */
+@Composable
+fun FoldArrow(open: Boolean, modifier: Modifier = Modifier) {
+    val turn = animateFloatAsState(if (open) 180f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "fold arrow")
+    Icon(
+        Icons.Outlined.ExpandMore,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.graphicsLayer { rotationZ = turn.value }
+    )
+}
+
+/** What a tap on such a row does, for TalkBack, which then says "expanded" or "collapsed". */
+fun Modifier.foldSemantics(open: Boolean, onOpen: (Boolean) -> Unit): Modifier =
+    semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } }
 
 /**
  * Side margin for screen content. Droidspaces runs on flip phones as narrow as

@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.droidspaces.app.R
 import com.droidspaces.app.service.TerminalSessionService
+import com.droidspaces.app.ui.component.AddressLines
 import com.droidspaces.app.ui.component.DistroIcon
 import com.droidspaces.app.ui.component.DistroIconState
 import com.droidspaces.app.ui.component.DsSnackbarHost
@@ -48,6 +49,7 @@ import com.droidspaces.app.ui.component.NavRow
 import com.droidspaces.app.ui.component.SettingsGroup
 import com.droidspaces.app.ui.component.UsageMeter
 import com.droidspaces.app.ui.component.groupRow
+import com.droidspaces.app.ui.component.rowInset
 import com.droidspaces.app.ui.util.AnimatedListEntry
 import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
@@ -238,23 +240,29 @@ fun ContainerDetailsScreen(
 
             GroupHeader(stringResource(R.string.details))
             SettingsGroup {
-                GroupBlock {
-                    if (unreadable) {
+                if (unreadable) {
+                    GroupBlock {
                         Text(
                             stringResource(R.string.unable_to_read_container_info),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    } else {
-                        FactLine(stringResource(R.string.hostname), live?.hostname ?: missing, mono = live?.hostname != null, live = read, old = old)
+                    }
+                } else {
+                    // Laid out as a GroupBlock, whose padding would cut the ripple of the addresses short
+                    Column(Modifier.groupRow()) {
                         FactLine(
-                            stringResource(R.string.ip_address),
-                            live?.ipAddress ?: if (live?.isSettling == true) stringResource(R.string.checking) else missing,
-                            mono = live?.ipAddress != null,
-                            live = live != null && (live.ipAddress != null || !live.isSettling),
-                            // All but the address has been read
-                            sign = read,
-                            old = old
+                            stringResource(R.string.hostname), live?.hostname ?: missing,
+                            Modifier.padding(start = rowInset(), end = rowInset(), top = 16.dp),
+                            mono = live?.hostname != null, live = read, old = old
+                        )
+                        AddressLines(
+                            live, waiting = !read,
+                            onCopied = { address ->
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                scope.showSuccess(snackbarHostState, context.getString(R.string.address_copied, address))
+                            },
+                            Modifier.padding(start = rowInset(), end = rowInset(), top = 8.dp, bottom = 16.dp)
                         )
                     }
                 }

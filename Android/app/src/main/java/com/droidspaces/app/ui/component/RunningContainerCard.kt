@@ -4,9 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DesktopWindows
@@ -43,6 +43,7 @@ fun RunningContainerCard(
     onOpen: (String) -> Unit,
     onTerminal: (String) -> Unit,
     onAnland: (name: String, socket: String) -> Unit,
+    onCopied: (address: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -65,19 +66,8 @@ fun RunningContainerCard(
         ) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Box(
-            Modifier.groupRow().fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = rowInset(), vertical = 12.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            FactLine(
-                stringResource(R.string.ip_address),
-                live?.ipAddress ?: stringResource(if (waiting || live?.isSettling == true) R.string.checking else R.string.unknown),
-                mono = live?.ipAddress != null,
-                live = !waiting && (live?.ipAddress != null || live?.isSettling != true),
-                // All but the address has been read
-                sign = !waiting,
-                old = old
-            )
+        Box(Modifier.groupRow()) {
+            AddressLines(live, waiting, onCopied, Modifier.heightIn(min = 56.dp).wrapContentHeight().padding(horizontal = rowInset(), vertical = 12.dp))
         }
         Usage(live, waiting)
         // Only once the broker's socket is there, so a tap always has somewhere to go

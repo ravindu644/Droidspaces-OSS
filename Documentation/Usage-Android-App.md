@@ -103,6 +103,7 @@ Name and hostname, then the container type ([privileged or unprivileged](Feature
 Live stats for the containers that are running: uptime, IP address, CPU and memory. With a memory or CPU limit set, usage is shown against the limit.
 
 - **The container's name**: opens its details.
+- **IP address**: the container's own address. When it has others too, such as the bridges Docker makes, an arrow stands beside it: tap the row to see them all, and again to fold them. Hold an address to copy it.
 - **Anland desktop**: shows only for a container booted with that display. Tap it to open the container's desktop in the Anland app. If the app is not installed, a message says so. A container with **Zygone display** on has no button here: its desktop takes the phone's screen by itself, and [Zygone's app](https://github.com/ravindu644/zygone/blob/main/docs/INSTALL.md#the-app) brings it back.
 - **Terminal**: opens a shell in the container, or brings back the sessions that are already open. It says how many there are.
 
@@ -115,7 +116,7 @@ The page of one running container, top to bottom.
 - **Console**: the container's boot messages and its login prompt. See [console](#console).
 - **Terminal**: a shell, or the sessions that are already open.
 - **Usage**: CPU and memory, and for image containers **Disk**, the space used out of the image's size.
-- **Details**: the hostname and the IP address.
+- **Details**: the hostname and the IP address, which works as on the Panel.
 - **Login user**: the user accounts in the rootfs. Pick one, then tap the copy button to get a `droidspaces enter` command for that user on the clipboard, for use in Termux or any other terminal app.
 - **Systemd services**, **OpenWrt services**, **OpenRC services** or **Runit services**: how many services run. Tap it to control them. The row is missing when the container has none of the four init systems.
 

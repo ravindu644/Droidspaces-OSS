@@ -2,7 +2,6 @@ package com.droidspaces.app.ui.screen
 
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,8 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -41,24 +38,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.droidspaces.app.R
 import com.droidspaces.app.ui.component.ButtonLabel
 import com.droidspaces.app.ui.component.DsSnackbarHost
 import com.droidspaces.app.ui.component.DsTopBar
+import com.droidspaces.app.ui.component.FoldArrow
 import com.droidspaces.app.ui.component.GroupRow
 import com.droidspaces.app.ui.component.LogSheet
 import com.droidspaces.app.ui.component.PrimaryActionBottomBar
 import com.droidspaces.app.ui.component.SettingsGroup
+import com.droidspaces.app.ui.component.foldSemantics
 import com.droidspaces.app.ui.component.groupRow
 import com.droidspaces.app.ui.component.isShortHeight
 import com.droidspaces.app.ui.component.rememberCodeScrollState
@@ -349,7 +344,6 @@ private fun KernelOptionsRow(
 ) {
     val motion = MaterialTheme.motionScheme
     var open by rememberSaveable { mutableStateOf(false) }
-    val turn = animateFloatAsState(if (open) 180f else 0f, motion.defaultSpatialSpec(), label = "chevron")
 
     Column(Modifier.groupRow()) {
         GroupRow(
@@ -358,14 +352,9 @@ private fun KernelOptionsRow(
             modifier = Modifier
                 .onSizeChanged { onRowHeight(it.height) }
                 .clickable(role = Role.Button) { open = !open }
-                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
+                .foldSemantics(open) { open = it }
         ) {
-            Icon(
-                Icons.Outlined.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.graphicsLayer { rotationZ = turn.value }
-            )
+            FoldArrow(open)
         }
         AnimatedVisibility(
             visible = open,

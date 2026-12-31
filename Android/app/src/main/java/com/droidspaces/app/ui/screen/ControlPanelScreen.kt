@@ -38,6 +38,7 @@ import com.droidspaces.app.ui.util.AnimatedListEntry
 import com.droidspaces.app.ui.util.LoadingContent
 import com.droidspaces.app.ui.util.rememberAnimatedEntries
 import com.droidspaces.app.ui.util.showError
+import com.droidspaces.app.ui.util.showSuccess
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
 import com.droidspaces.app.ui.viewmodel.SystemStatsViewModel
 import com.droidspaces.app.util.AnlandUtils
@@ -88,6 +89,12 @@ fun ControlPanelScreen(
         }
     }
 
+    val addressCopied = { address: String ->
+        // One held right after another: what the clipboard has now, and not in four seconds
+        snackbarHostState.currentSnackbarData?.dismiss()
+        scope.showSuccess(snackbarHostState, context.getString(R.string.address_copied, address))
+    }
+
     Box(Modifier.fillMaxSize()) {
         // The bar floats over the page, so what is centred is centred in what is left
         val page = Modifier.padding(bottom = bottomBarInset)
@@ -114,7 +121,7 @@ fun ControlPanelScreen(
                         // A reading comes every two seconds, and only the card it is about draws again
                         val live by remember(name) { derivedStateOf { ContainerOSInfoManager.live[name] } }
                         AnimatedListEntry(entry) {
-                            RunningContainerCard(name, live, live == null && !ContainerOSInfoManager.noAnswer, onNavigateToContainerDetails, onNavigateToTerminal, openAnland)
+                            RunningContainerCard(name, live, live == null && !ContainerOSInfoManager.noAnswer, onNavigateToContainerDetails, onNavigateToTerminal, openAnland, addressCopied)
                         }
                     }
                 }

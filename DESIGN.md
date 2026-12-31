@@ -846,11 +846,12 @@ corners from its index: `Modifier.groupRow(index, count)`.
 | Title | `titleMedium`, up to 3 lines, for a large font or a narrow screen |
 | Supporting | One text in `bodyMedium`, `onSurfaceVariant`: the current value if there is one, otherwise what the setting does. Mono if a machine wrote it |
 | Error | Replaces the supporting text, in `error` |
-| Trailing | One of: a chevron, open-in-new, a switch, up to two icon buttons, a drag handle |
+| Trailing | One of: a chevron, open-in-new, a fold arrow, a switch, up to two icon buttons, a drag handle |
 
 A **chevron** means the row opens something in the app: a page, a dialog, a sheet.
 **Open-in-new** means it leaves the app. **Two small arrows** (`UnfoldMore`) mean a menu opens over
-the row. A row with none of these does nothing when tapped, and has no ripple.
+the row. A **fold arrow** (`FoldArrow`) means the row opens in place: it points down, and turns over
+while the row is open. A row with none of these does nothing when tapped, and has no ripple.
 
 A disabled row dims to `0.38f` as a whole, switch and icon included. A locked switch says why in its
 supporting text. A wrong value behind a row shows on the row, in `error`, so nobody has to open a
@@ -862,6 +863,11 @@ no labels under labels.
 
 **Facts in a block** are lines of a label at the start and a value at the end, `FactLine`. When
 the two do not fit, the value drops under the label.
+
+**A container's addresses** are `AddressLines`, on the Panel and in Details. One address is a
+`FactLine` like any other. With more, the line keeps its height and ends in a fold arrow, behind the
+container's own address. A tap opens the others under it, one to a line of 48dp, and folds them
+again. Holding an address copies it, and a snackbar says which. No copy icons and no count.
 
 **A usage meter** (`UsageMeter`) is a label and value over a 4dp bar: `primary` on
 `secondaryContainer`, no stop mark at the end and no gap in the track.
@@ -1144,7 +1150,7 @@ From top to bottom:
 A group per running container, each part a row:
 
 1. Header: `DistroIcon`, name, "Running for ...", chevron. Opens Container info.
-2. IP address: label and mono value.
+2. IP address: label and mono value, and a fold arrow when it has several.
 3. CPU and Memory side by side, each a label, a value under it in `titleMedium`, and its bar. The
    two bars line up with each other and end at the row's padding.
 4. Anland desktop, with open-in-new, only while its socket is up, so a tap always has somewhere to

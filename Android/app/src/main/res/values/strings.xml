@@ -229,6 +229,7 @@
     <string name="version_with_rev" translatable="false">%1$s (%2$s)</string>
     <string name="hostname">Hostname</string>
     <string name="ip_address">IP address</string>
+    <string name="address_copied">%1$s copied to clipboard</string>
     <string name="unable_to_read_container_info">Unable to read container information</string>
     <string name="usage">Usage</string>
     <string name="details">Details</string>

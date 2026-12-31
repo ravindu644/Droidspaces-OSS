@@ -365,6 +365,8 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `LiveText(value, live, style, ...)` | `ui/component/SettingsGroup.kt` | A value that has to be read first: its place stays free, or holds the loading indicator, and then it fades in. `old` dims one from an earlier visit until it is read again. `GroupRow`, `NavRow`, `FactLine` and `UsageMeter` take the same two, and `FactRow` takes `live`, so use those first |
 | `FactRow(icon, title, summary, mono)` | `ui/component/SettingsGroup.kt` | A row in a group that only states something |
 | `GroupBlock { }` + `FactLine(label, value, mono)` | `ui/component/SettingsGroup.kt` | Several facts about one thing, in one block without gaps |
+| `AddressLines(live, waiting, onCopied, modifier)` | `ui/component/AddressLines.kt` | A running container's IP addresses: its own, the others behind a fold arrow, each copied by holding it |
+| `FoldArrow(open)` + `Modifier.foldSemantics(open) { }` | `ui/component/SettingsGroup.kt` | A row that opens in place: the arrow at its end, and "expanded" or "collapsed" for TalkBack |
 | `IconFact(icon, value, label)` | `ui/component/SettingsGroup.kt` | A bare value beside its icon, in a `FlowRow` of them, where there is no room for labels. `label` is for TalkBack |
 | `DsSearchBar(query, onQueryChange, placeholder, ...)` | `ui/component/DsSearchBar.kt` | The search field above a filterable list |
 | `EntryRow(text, onDelete, ...)` / `AddEntryButton(label, onClick)` | `ui/component/ListEntryCards.kt` | Editable lists: the entries inside a group, the add button under it |
@@ -378,7 +380,7 @@ the language and about dialogs in `ui/screen/SettingsScreen.kt`). Do not import 
 | `DsSlider(value, onValueChange, valueRange, ...)` | `ui/component/DsSlider.kt` | Any slider. Never restyle a raw `Slider` at the call site |
 | `SwitchItem(icon, title, summary, checked, onCheckedChange, ...)` | `ui/component/SwitchItem.kt` | A setting that is on or off |
 | `ContainerCard(container, checking, last, actions, icons)` + `ContainerCardActions` | `ui/component/ContainerCard.kt` | A container on the Containers tab. Add new actions to `ContainerCardActions`, not as new parameters. `rememberContainerFactIcons()` makes the `icons`, once for the whole list |
-| `RunningContainerCard(name, live, waiting, onOpen, onTerminal, onAnland)` | `ui/component/RunningContainerCard.kt` | A running container on the Panel |
+| `RunningContainerCard(name, live, waiting, onOpen, onTerminal, onAnland, onCopied)` | `ui/component/RunningContainerCard.kt` | A running container on the Panel |
 | `DroidspacesStatusCard(status, refreshTrigger, onClick)` + `DroidspacesStatus`, `AppUpdateCard(update, onClick)` | `ui/component/DroidspacesStatusCard.kt` | The backend's state on Home, and the app update under it |
 | `SystemInfoCard(refreshTrigger)`, `LoginUserRow(containerName, users, onOpen, onCopied)` | `ui/component/` | The device's facts on Home, and the login command row on a container's page |
 | `EmptyState(icon, title, description, onRetry)`, `ErrorState`, `RootUnavailableState`, `KernelUnsupportedState` | `ui/component/EmptyState.kt` | Any empty list, backend unavailable state, missing root state, or kernel the backend cannot run on |
