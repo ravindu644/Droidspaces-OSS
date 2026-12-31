@@ -449,7 +449,7 @@
     <string name="storage_configuration">Nastavení úložiště</string>
     <string name="about_sparse_images">O řídkých obrazech</string>
     <string name="sparse_images_recommended">Řídké obrazy jsou doporučeny při používání kontejnerů v šifrovaném úložišti, na oddílech /data se systémem F2FS nebo v jiných souborových systémech, které mohou mít potíže s přímým připojením adresáře.</string>
-    <string name="sparse_images_description">Řídký obraz vytvoří vyhrazený soubor s obrazem souborového systému ext4, který se připojí jako smyčkové zařízení, a zajistí tak lepší izolaci a kompatibilitu.</string>
+    <string name="sparse_images_description">Řídký obraz je vyhrazený soubor s obrazem souborového systému ext4, který se připojuje jako smyčkové zařízení a poskytuje lepší izolaci a kompatibilitu.</string>
     <string name="use_sparse_image">Použít řídký obraz</string>
     <string name="use_sparse_image_description">Vytvoří kontejner v souboru s řídkým obrazem</string>
     <string name="size_required">Je vyžadována velikost</string>
@@ -494,8 +494,8 @@
     <string name="export_as_tarball">Exportovat jako archiv tar</string>
     <string name="migrate_dialog_title">Převést na řídký obraz</string>
     <string name="resize_dialog_title">Změnit velikost řídkého obrazu</string>
-    <string name="migrate_dialog_message">Převodem kontejneru „%1$s“ na řídký obraz se vytvoří vyhrazený souborový systém ext4. Přerušení této operace může poškodit data. Zálohujte si data.</string>
-    <string name="resize_dialog_message">Mění se velikost řídkého obrazu kontejneru „%1$s“. Zvětšení je bezpečnější než zmenšení. Zálohujte si data.</string>
+    <string name="migrate_dialog_message">Převodem kontejneru „%1$s“ na řídký obraz se vytvoří vyhrazený souborový systém ext4. Přerušení této operace poškodí data. Zálohujte si data.</string>
+    <string name="resize_dialog_message">Tímto se změní velikost řídkého obrazu kontejneru „%1$s“. Zvětšení je bezpečnější než zmenšení. Zálohujte si data.</string>
     <string name="help_card_title">Začínáte s Droidspaces?</string>
     <string name="help_card_summary">Nastavte si svůj první linuxový kontejner</string>
     <string name="help_card_url" translatable="false">https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/Installation-Android.md</string>
@@ -506,11 +506,11 @@
     <string name="privileged_shared_desc">Zapne sdílené šíření připojení MS_SHARED do hostitele.</string>
     <string name="privileged_full_desc">Zapne všechny privilegované příznaky najednou.</string>
     <string name="privileged_warning_title">Nebezpečná oblast</string>
-    <string name="privileged_disclaimer">Zapnutím těchto možností ohrožujete zabezpečení svého zařízení. NENESEME odpovědnost za ztrátu dat, znefunkčněná zařízení ani podivné chyby. Potíže vzniklé při používání těchto režimů NEHLASTE.</string>
+    <string name="privileged_disclaimer">Zapnutím těchto možností ohrožujete zabezpečení svého zařízení. Neneseme odpovědnost za ztrátu dat, znefunkčněná zařízení ani podivné chyby. Potíže vzniklé při používání těchto režimů nehlaste.</string>
     <string name="privileged_confirm_instruction">Potvrďte zadáním přesné fráze „ŽÁDNÉ CHYBY HLÁSIT NEBUDU“ velkými písmeny:</string>
     <string name="i_understand_caps">ŽÁDNÉ CHYBY HLÁSIT NEBUDU</string>
     <string name="reboot_recommended">K použití pravidel SELinuxu a spuštění démona při startu se doporučuje zařízení restartovat.</string>
-    <string name="hw_access_disclaimer">Od verze Droidspaces 6.1.0 má udevd skutečný přístup k subsystémům USB, blokových a vstupních zařízení, TTY a sítě. Kontejner může převzít hardware, který právě používá Android.\n\nPokud po spuštění kontejneru přestane v Androidu fungovat klávesnice, karta SD nebo zařízení USB, NEJDE o chybu. Hardware převzal kontejner. Vyžádali jste si plný přístup k hardwaru.\n\nPotíže způsobené konflikty hardwaru nebo panikou jádra při používání tohoto režimu NEHLASTE.</string>
+    <string name="hw_access_disclaimer">Od verze Droidspaces 6.1.0 má udevd skutečný přístup k subsystémům USB, blokových a vstupních zařízení, TTY a sítě. Kontejner může převzít hardware, který právě používá Android.\n\nPokud po spuštění kontejneru přestane v Androidu fungovat klávesnice, karta SD nebo zařízení USB, nejde o chybu. Hardware převzal kontejner. Vyžádali jste si plný přístup k hardwaru.\n\nPotíže způsobené konflikty hardwaru nebo panikou jádra při používání tohoto režimu nehlaste.</string>
     <string name="repo_title">Repozitář rootfs</string>
     <string name="repo_fab_label">Repozitář</string>
     <string name="repo_refresh">Obnovit</string>
