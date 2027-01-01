@@ -26,9 +26,10 @@ object ModuleInstaller {
             try {
                 staging.deleteRecursively()
                 copyAssetDir(context.assets, "boot-module", staging)
+                // Not cp -a: it would keep the app as the owner of scripts root runs at boot.
                 val result = Root.change(
                     "{ rm -rf '$NEW_PATH' && mkdir -p '$NEW_PATH' '${MODULE_PATH.substringBeforeLast('/')}' && " +
-                        "cp -arf ${ContainerCommandBuilder.quote(staging.absolutePath)}/* '$NEW_PATH/' && " +
+                        "cp -rf ${ContainerCommandBuilder.quote(staging.absolutePath)}/* '$NEW_PATH/' && " +
                         "chmod 755 '$NEW_PATH'/*.sh && chmod 644 '$NEW_PATH'/*.prop '$NEW_PATH/sepolicy.rule' && " +
                         "test -f '$NEW_PATH/module.prop' -a -f '$NEW_PATH/sepolicy.rule' && sync && " +
                         "rm -rf '$MODULE_PATH' && mv '$NEW_PATH' '$MODULE_PATH'; } 2>&1",
