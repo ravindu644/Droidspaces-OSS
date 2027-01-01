@@ -42,8 +42,9 @@ Android app, from `Android/`:
 
 Use the script, not gradle directly. Every build, backend or APK, runs on an amd64 Debian 13
 with `sudo scripts/debian-musl-cross.sh` done once: the APK build runs `make` too. CI runs
-`make all-tarball`, `scripts/mkdeb.sh`, gradle, then `make test`, and does not check formatting, so
-`make format` is on you. A pushed `v*` tag that matches `DS_VERSION` publishes a release.
+`make all-tarball`, `scripts/mkdeb.sh` and then the tests, with the gradle build in a job beside
+them, and does not check formatting, so `make format` is on you. A pushed `v*` tag that matches
+`DS_VERSION` publishes a release.
 
 Adding a new `.c` file means adding it to `SRCS` in the Makefile. There is no wildcard.
 

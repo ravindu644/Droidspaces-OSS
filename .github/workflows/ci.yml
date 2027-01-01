@@ -1,10 +1,11 @@
 name: Droidspaces CI
 
-# Every push and pull request builds the backend for every arch, the Debian
-# packages and the APK, tests the backend, and uploads them as an artifact. A v*
-# tag, or a manual run with tag_name, also publishes them as a GitHub release.
+# Every push and pull request builds the backend for every arch with its Debian
+# packages, tests it, and builds the APK at the same time. Each build uploads an
+# artifact. A v* tag, or a manual run with tag_name, also publishes them as a
+# GitHub release, once every one of those jobs has passed.
 #
-# The build runs in Debian 13 with Debian's own musl, cross gcc, JDK and
+# The builds run in Debian 13 with Debian's own musl, cross gcc, JDK and
 # sdkmanager, the environment F-Droid builds in, so F-Droid's rebuild of a tag
 # can come out byte-identical to the APK released here and ship under our key.
 # The APK is signed with the release key when the RELEASE_KEYSTORE and
@@ -33,8 +34,63 @@ env:
   TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
 
 jobs:
-  build:
-    name: Build Backend & Android App
+  backend:
+    name: Build the backend
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    steps:
+    # Without git in the image, checkout downloads a tarball with no history,
+    # and the tag check needs the tags
+    - name: Install git
+      run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+
+    # The checkout belongs to the runner's user, not the container's root, and
+    # git refuses to read a repository someone else owns
+    - name: Trust the checkout
+      run: git config --global --add safe.directory '*'
+
+    # One version, DS_VERSION in droidspaces.h. A tag must match it, so a
+    # forgotten `make bump` fails here instead of shipping. A manual run for a
+    # tag that already exists must start from that tag, or the release would
+    # carry a build of some other commit under the tag's name.
+    - name: Check the version
+      run: |
+        VERSION=$(grep "DS_VERSION" src/include/droidspaces.h | awk '{print $3}' | tr -d '"')
+        if [ -n "$TAG" ]; then
+          [ "$TAG" = "v$VERSION" ] || { echo "Tag $TAG is not v$VERSION, the DS_VERSION (run make bump NEW=x.y.z, or fix the tag)"; exit 1; }
+          TAGGED=$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)
+          [ -z "$TAGGED" ] || [ "$TAGGED" = "$(git rev-parse HEAD)" ] || { echo "Tag $TAG already exists on another commit: run this from the tag"; exit 1; }
+        fi
+
+    - name: Install the toolchains
+      run: sh scripts/debian-musl-cross.sh
+
+    - name: Build All Tarball & Debian Packages
+      run: |
+        make all-tarball
+        scripts/mkdeb.sh
+
+    - name: Upload the tarball & Debian packages
+      uses: actions/upload-artifact@v4
+      with:
+        name: droidspaces-backend
+        path: |
+          droidspaces-v*.tar.gz
+          droidspaces_*.deb
+        if-no-files-found: error
+        retention-days: 14
+
+  # Builds the backend it ships by itself, so it need not wait for the job
+  # above: the same commit gives the same binaries
+  app:
+    name: Build the Android app
     runs-on: ubuntu-latest
     container: debian:trixie
     defaults:
@@ -46,8 +102,7 @@ jobs:
       # cache action's ~ is not the HOME gradle writes under
       GRADLE_USER_HOME: /github/home/.gradle
     steps:
-    # Without git in the image, checkout downloads a tarball with no history,
-    # and the versionCode counts commits
+    # As in the backend job. The versionCode counts commits, so the history matters
     - name: Install git
       run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
 
@@ -57,8 +112,6 @@ jobs:
         # The APK's BusyBox builds from external/busybox
         submodules: true
 
-    # The checkout belongs to the runner's user, not the container's root, and
-    # git refuses to read a repository someone else owns
     - name: Trust the checkout
       run: git config --global --add safe.directory '*'
 
@@ -74,32 +127,35 @@ jobs:
         key: gradle-${{ hashFiles('Android/**/*.gradle*', 'Android/gradle/wrapper/gradle-wrapper.properties') }}
         restore-keys: gradle-
 
-    # One version, DS_VERSION in droidspaces.h. A tag must match it, so a
-    # forgotten `make bump` fails here instead of shipping. A manual run for a
-    # tag that already exists must start from that tag, or the release would
-    # carry a build of some other commit under the tag's name.
-    - name: Settle the version
-      run: |
-        VERSION=$(grep "DS_VERSION" src/include/droidspaces.h | awk '{print $3}' | tr -d '"')
-        if [ -n "$TAG" ]; then
-          [ "$TAG" = "v$VERSION" ] || { echo "Tag $TAG is not v$VERSION, the DS_VERSION (run make bump NEW=x.y.z, or fix the tag)"; exit 1; }
-          TAGGED=$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)
-          [ -z "$TAGGED" ] || [ "$TAGGED" = "$(git rev-parse HEAD)" ] || { echo "Tag $TAG already exists on another commit: run this from the tag"; exit 1; }
-        fi
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
-
     - name: Install the toolchains
       run: |
         sh scripts/debian-musl-cross.sh
         apt-get install -y --no-install-recommends openjdk-21-jdk-headless sdkmanager
         sdkmanager --install "platforms;android-36" "build-tools;35.0.0"
 
-    # Gradle's buildBackend makes the four phone arches again later, which is a
-    # no-op once this has built them
-    - name: Build All Tarball & Debian Packages
+    # BusyBox takes a minute to build and its submodule rarely moves. The key
+    # names all that goes into it, compiler packages included, and there is no
+    # restore-keys: objects from another compiler would be linked in unnoticed.
+    # A release builds it from scratch, as F-Droid does
+    - name: Name the BusyBox cache
+      id: busybox
+      if: env.TAG == ''
       run: |
-        make all-tarball
-        scripts/mkdeb.sh
+        TOOLS=$(dpkg-query -W 'gcc*' 'cpp*' 'binutils*' 'musl*' 'linux-libc-dev*' | cat - Makefile scripts/debian-musl-cross.sh | sha256sum | cut -c1-16)
+        echo "key=busybox-$(git rev-parse HEAD:external/busybox)-$TOOLS" >> "$GITHUB_OUTPUT"
+
+    - name: Cache BusyBox
+      id: busybox-cache
+      if: env.TAG == ''
+      uses: actions/cache@v4
+      with:
+        path: output/.obj/busybox-*
+        key: ${{ steps.busybox.outputs.key }}
+
+    # A fresh checkout is newer than the objects, and make would rebuild them all
+    - name: Date BusyBox's sources by their commit
+      if: steps.busybox-cache.outputs.cache-hit == 'true'
+      run: find external/busybox -type f -exec touch -d "@$(git -C external/busybox log -1 --format=%ct)" {} +
 
     # The key lives in a secret as base64. Without it the APK is signed with a
     # throwaway key, which could never update the real app, so a release stops
@@ -135,39 +191,46 @@ jobs:
     # the tag already names it, and F-Droid's Binaries: URL can be built only
     # from the version. output-metadata.json, which AGP writes next to the APK,
     # carries the versionCode for F-Droid's update check.
-    - name: Stage & Rename Artifacts
+    - name: Stage & Rename the APK
       run: |
+        VERSION=$(grep "DS_VERSION" src/include/droidspaces.h | awk '{print $3}' | tr -d '"')
         [ -n "$TAG" ] || HASH="-$(git log -1 --pretty=%h)"
         mkdir -p dist
         mv Android/app/build/outputs/apk/release/app-release.apk "dist/Droidspaces-universal-v${VERSION}${HASH}.apk"
         cp Android/app/build/outputs/apk/release/output-metadata.json dist/
-        mv droidspaces-v*-*.tar.gz droidspaces_*.deb dist/
-        (cd dist && sha256sum * > SHA256SUMS)
 
-    # The later jobs all take the build from here. Telegram and the release
-    # wait for the tests; a run that fails them keeps its artifact, which is
-    # the build to chase the failure with
-    - name: Upload Artifacts (APK, Tarball & Debian Packages)
+    # Telegram and the release wait for the tests; a run that fails them keeps
+    # its artifacts, which are the build to chase the failure with
+    - name: Upload the APK
       uses: actions/upload-artifact@v4
       with:
-        name: droidspaces-artifacts
+        name: droidspaces-apk
         path: dist/
         if-no-files-found: error
         retention-days: 14
 
   # The black-box suite drives the installed binary through the daemon as a
   # droidspaces group member, the way a Linux user runs it, so it needs the
-  # runner's own systemd and runs outside the build's container
+  # runner's own systemd and runs outside the build's container. One runner would
+  # need over seven minutes, so three share it, each with a daemon of its own
   test:
-    name: Test the backend
-    needs: build
+    name: Test the backend (${{ matrix.tests }})
+    needs: backend
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "the rest" is every file no other entry names, so a new one always runs
+        tests: [ "lifecycle", "unprivileged network", "the rest" ]
+    env:
+      TESTS: ${{ matrix.tests }}
+      NAMED: lifecycle unprivileged network
     steps:
     - uses: actions/checkout@v5
 
     - uses: actions/download-artifact@v4
       with:
-        name: droidspaces-artifacts
+        name: droidspaces-backend
         path: dist
 
     # require_daemon() skips a whole module instead of failing, so a daemon
@@ -190,14 +253,18 @@ jobs:
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
         for i in $(seq 20); do [ "$(droidspaces mode)" = daemon ] && break; sleep 0.5; done
         droidspaces show >/dev/null || { sudo journalctl -u droidspaces --no-pager; exit 1; }
-        make test
+        if [ "$TESTS" = "the rest" ]; then
+          TESTS=$(ls tests/test_*.py | sed 's|tests/test_||; s|\.py$||' | grep -vxF "$(printf '%s\n' $NAMED)")
+        fi
+        # make test, for these files only
+        PYTHONPATH=tests python3 -m unittest -v $(printf 'test_%s ' $TESTS)
 
   # A job of its own: the uploader is a third-party Docker action, and neither
   # its image build nor a Telegram outage may stand between a tested build and
   # its release
   notify:
     name: Notify Telegram
-    needs: test
+    needs: [ app, test ]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
@@ -207,7 +274,8 @@ jobs:
 
     - uses: actions/download-artifact@v4
       with:
-        name: droidspaces-artifacts
+        pattern: droidspaces-*
+        merge-multiple: true
         path: dist
 
     # The branch or tag name is read from the environment: a ref name may hold
@@ -260,7 +328,7 @@ jobs:
 
   release:
     name: Release
-    needs: test
+    needs: [ app, test ]
     # When TAG is set: a job's if cannot read env
     if: inputs.tag_name || github.ref_type == 'tag'
     runs-on: ubuntu-latest
@@ -273,12 +341,16 @@ jobs:
 
     - uses: actions/download-artifact@v4
       with:
-        name: droidspaces-artifacts
+        pattern: droidspaces-*
+        merge-multiple: true
         path: dist
+
+    - name: Write the checksums
+      run: cd dist && sha256sum * > SHA256SUMS
 
     # Every commit since the previous tag, pull requests included, so GitHub's
     # own notes, which list only pull requests, are not wanted on top. HEAD is
-    # the commit being released, the build job made sure of it, so the
+    # the commit being released, the backend job made sure of it, so the
     # previous tag is found from its parent. Only v* tags count, not the
     # debian-container release's tag
     - name: Generate Changelog

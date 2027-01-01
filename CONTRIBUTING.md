@@ -169,12 +169,14 @@ builds from the `external/busybox` submodule with `make busybox-<arch>`, so run
 
 ### CI
 
-`.github/workflows/ci.yml` runs `make all-tarball`, `scripts/mkdeb.sh`, and the gradle
-release build on every push and pull request, then `make test` against the x86_64 build. The
-build runs in a Debian 13 container with `scripts/debian-musl-cross.sh`, Debian's JDK 21 and
-`sdkmanager`, the environment F-Droid rebuilds releases in, so keep it that way: a toolchain
-from anywhere else makes F-Droid's APK differ from ours. It does **not** check formatting, so
-running `make format` is your responsibility.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request against it. One
+job runs `make all-tarball` and `scripts/mkdeb.sh`, and three more then share the tests against
+the x86_64 build. The gradle release build runs beside them and builds its own copy of the
+backend. Telegram and the release wait for all of them. Both builds run in a Debian 13 container
+with `scripts/debian-musl-cross.sh`, Debian's JDK 21 and `sdkmanager`, the environment F-Droid
+rebuilds releases in, so keep it that way: a toolchain from anywhere else makes F-Droid's APK
+differ from ours. CI does **not** check formatting, so running `make format` is your
+responsibility.
 
 A release is a tag: `make bump NEW=x.y.z`, commit, then push the tag `vx.y.z`. CI refuses a
 tag that does not match `DS_VERSION`, and publishes the APK, tarball, Debian packages and a
