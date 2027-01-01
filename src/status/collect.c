@@ -72,15 +72,11 @@ static int addr_append(char *buf, size_t size, size_t *pos, const char *ip) {
 }
 
 /* The IPv4 address the container is reached at, or 0.0.0.0. That is eth0's, the
- * NIC every mode but host gives it. Host mode has the phone's NICs, mobile data
- * next to Wi-Fi, so there it is the address its traffic leaves from: connect()
- * on a UDP socket picks one and sends nothing. */
-static struct in_addr own_addr4(const struct ifaddrs *ifa) {
-  for (; ifa; ifa = ifa->ifa_next)
-    if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET &&
-        strcmp(ifa->ifa_name, "eth0") == 0)
-      return ((struct sockaddr_in *)ifa->ifa_addr)->sin_addr;
-
+ * NIC every mode but host gives it. Host mode has the host's NICs, mobile data
+ * next to Wi-Fi, and an eth0 among them is just one more, so there it is the
+ * address its traffic leaves from, and eth0's only when the host has no route
+ * out. connect() on a UDP socket picks that address and sends nothing. */
+static struct in_addr own_addr4(const struct ifaddrs *ifa, int host_net) {
   struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(53)};
   a.sin_addr.s_addr = htonl(0x01010101);
   socklen_t len = sizeof(a);
@@ -89,6 +85,14 @@ static struct in_addr own_addr4(const struct ifaddrs *ifa) {
            getsockname(fd, (struct sockaddr *)&a, &len) == 0;
   if (fd >= 0)
     close(fd);
+  if (ok && host_net)
+    return a.sin_addr;
+
+  for (; ifa; ifa = ifa->ifa_next)
+    if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET &&
+        strcmp(ifa->ifa_name, "eth0") == 0)
+      return ((struct sockaddr_in *)ifa->ifa_addr)->sin_addr;
+
   if (!ok)
     a.sin_addr.s_addr = 0;
   return a.sin_addr;
@@ -108,11 +112,14 @@ static void netns_addrs(pid_t pid, char *v4, size_t v4_size, char *v6,
   int ns_fd = open(path, O_RDONLY | O_CLOEXEC);
   if (self_fd >= 0 && ns_fd >= 0 && setns(ns_fd, CLONE_NEWNET) == 0) {
     struct ifaddrs *ifa = NULL;
+    struct stat ours, its;
+    int host_net = fstat(self_fd, &ours) == 0 && fstat(ns_fd, &its) == 0 &&
+                   ours.st_dev == its.st_dev && ours.st_ino == its.st_ino;
     if (getifaddrs(&ifa) == 0) {
       size_t pos4 = 0, pos6 = 0;
       int room4 = 1, room6 = 1;
       char own[INET_ADDRSTRLEN] = "";
-      struct in_addr own4 = own_addr4(ifa);
+      struct in_addr own4 = own_addr4(ifa, host_net);
       if (own4.s_addr) {
         inet_ntop(AF_INET, &own4, own, sizeof(own));
         addr_append(v4, v4_size, &pos4, own);

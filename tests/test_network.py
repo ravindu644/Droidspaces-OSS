@@ -1,13 +1,15 @@
 """Networking: nat, fixed IP, DNS, IPv6, port forwards, upstream pinning, host, none, gateway, macvlan."""
 
+import json
 import os
+import shutil
 import socket
 import subprocess
 import time
 import unittest
 import urllib.request
 
-from dstest import DsTest, ds, has_internet, require_daemon
+from dstest import DS, DsTest, ds, has_internet, require_daemon
 
 
 def setUpModule():
@@ -169,6 +171,25 @@ class HostAndNone(DsTest):
         c = self.container("host", "--net=host")
         self.assertEqual(c.info()["networking_mode"], "host")
         self.assertTrue(set(host_links()) <= set(c.links()), (host_links(), c.links()))
+
+    def test_host_mode_puts_the_outgoing_address_first(self):
+        # An eth0 with no internet next to the NIC that has it, in throwaway namespaces. It is the
+        # container's own NIC in every other mode, so it used to come first here too. It still does
+        # on a host with no route out, where nothing else tells the NICs apart.
+        c = self.container("outgoing", start=False)
+        p = subprocess.run(["unshare", "-Urmn", "sh", "-c", """
+            mount -t tmpfs tmpfs /var/lib/Droidspaces || exit 99
+            nic() { ip link add $1 type dummy && ip addr add $2 dev $1 && ip link set $1 up || exit 99; }
+            nic wlan0 192.168.1.20/24; nic eth0 192.168.100.2/24; ip route add default via 192.168.1.1
+            export DS_NO_PROXY=1
+            "$0" --rootfs="$1" --name="$2" --net=host start >&2 && "$0" --json show &&
+                ip route del default && "$0" --json show
+            "$0" --name="$2" stop >&2""", shutil.which(DS), str(c.rootfs), c.name],
+            capture_output=True, text=True, timeout=60)
+        if p.returncode == 99 or p.stderr.startswith("unshare:"):
+            self.skipTest(f"no namespaces to fake the NICs in: {p.stderr.strip()}")
+        self.assertEqual([json.loads(line)["running"][0]["ip"] for line in p.stdout.splitlines()],
+                         ["192.168.1.20, 192.168.100.2", "192.168.100.2, 192.168.1.20"], p.stderr)
 
     def test_none_mode_has_only_loopback(self):
         c = self.container("none", "--net=none")
