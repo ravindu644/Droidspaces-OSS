@@ -13,6 +13,9 @@ ASSETS = REPO / "Android/app/src/main/assets"
 BUSYBOX = """#!/bin/sh
 here=$(dirname "$0")
 case "$1" in
+    blkid) echo "$2: UUID=\\"1-2\\" TYPE=\\"f2fs\\"" ;;
+    readlink) case "$3" in /sys/*) echo /sys/none ;; *) exec "$@" ;; esac ;;
+    grep) case "$*" in *"/proc/"*mounts) exit 1 ;; *) exec "$@" ;; esac ;;
     gzip) [ ! -e "$here/gzip.fails" ] || { echo half; exit 1; }; exec "$@" ;;
     *) exec "$@" ;;
 esac
@@ -72,6 +75,16 @@ class ExportContainer(unittest.TestCase):
         (self.bin / "gzip.fails").touch()
         self.assertIn("could not be finished", self.export())
         self.assertFalse(self.archive.exists())
+
+    def test_a_partition_of_another_filesystem_is_not_repaired(self):
+        # e2fsck would write an old ext4's backup over what is there now
+        found = [p for p in Path("/dev").iterdir() if p.is_block_device() and not p.is_symlink()]
+        if not found:
+            self.skipTest("no block device here")
+        (self.bin / "e2fsck").write_text('#!/bin/sh\ntouch "$(dirname "$0")/repaired"\n')
+        (self.bin / "e2fsck").chmod(0o755)
+        self.assertIn("could not be mounted", self.export(found[0]))
+        self.assertFalse((self.bin / "repaired").exists())
 
 
 if __name__ == "__main__":

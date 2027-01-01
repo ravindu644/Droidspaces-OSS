@@ -44,7 +44,7 @@ fi
 
 stop_container
 
-if [ -f "$ROOTFS" ]; then
+if is_image "$ROOTFS"; then
     wait_until_free "$ROOTFS"
 elif [ -d "$ROOTFS" ]; then
     # idshift stays on one filesystem, but a bind mount from that same filesystem looks like part
@@ -79,7 +79,7 @@ fi
 shift_owners() {
     # Resolved, because idshift does not follow a link to the folder
     TREE=$("$BB" readlink -f "$ROOTFS")
-    if [ -f "$ROOTFS" ]; then
+    if is_image "$ROOTFS"; then
         mount_image "$ROOTFS" rw || return 2
         TREE="$MNT"
     fi

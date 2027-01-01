@@ -1,5 +1,7 @@
 """What a conversion leaves behind when it cannot be done, with a made-up BusyBox and backend."""
 
+import re
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -9,13 +11,16 @@ from dstest import REPO
 
 ASSETS = REPO / "Android/app/src/main/assets"
 
-# mount and idshift answer from the files next to it. With "full" there, nothing can be written any
-# more once the mount was tried, and with "config.full" the configuration cannot be written at all.
-BUSYBOX = """#!/bin/sh
+# mount, idshift and blkid answer from the files next to it. With "full" there, nothing can be written
+# any more once the mount was tried, and with "config.full" the configuration cannot be written at all.
+BUSYBOX = r"""#!/bin/sh
 here=$(dirname "$0")
 case "$1" in
     --list) echo idshift ;;
-    mount) [ ! -e "$here/full" ] || touch "$here/full.now"; exit "$(cat "$here/mount.exit")" ;;
+    blkid) echo "$2: LABEL=\"a TYPE=\"xfs\"\" UUID=\"1-2\" TYPE=\"$(cat "$here/type")\"" ;;
+    mountpoint) [ "$2" != -x ] || { echo 7:1; exit; }; exit 1 ;;
+    sleep) ;;
+    mount) echo "$*" >> "$here/mounts"; [ ! -e "$here/full" ] || touch "$here/full.now"; exit "$(cat "$here/mount.exit")" ;;
     idshift) echo "$*" >> "$here/shifts"; [ "$2" = -r ] || exit "$(cat "$here/up.exit")" ;;
     sync) ;;
     cp)
@@ -40,14 +45,18 @@ class ConvertRootfs(unittest.TestCase):
             (self.bin / name).write_text(text)
             (self.bin / name).chmod(0o755)
         shared = (ASSETS / "operation.sh").read_text()
-        self.assertIn("/data/local/Droidspaces", shared)
-        (self.tmp / "operation.sh").write_text(shared.replace("/data/local/Droidspaces", str(self.tmp)))
+        for real, ours in (("/data/local/Droidspaces", self.tmp), ("/sys/", f"{self.tmp}/sys/"),
+                           ("/proc/[0-9]", f"{self.tmp}/proc/[0-9]")):
+            self.assertIn(real, shared)
+            shared = shared.replace(real, str(ours))
+        (self.tmp / "operation.sh").write_text(shared)
         (self.tmp / "convert_rootfs.sh").write_text((ASSETS / "convert_rootfs.sh").read_text())
         self.dir = self.tmp / "Containers/web"
         self.dir.mkdir(parents=True)
         self.image = self.dir / "rootfs.img"
         self.image.write_text("ext4")
         self.marker = self.dir / ".converting"
+        (self.bin / "type").write_text("ext4")
 
     def convert(self, to, unprivileged, mount=0, up=0):
         """The reason it failed for, or "", and the unprivileged key it left in the config."""
@@ -116,6 +125,61 @@ class ConvertRootfs(unittest.TestCase):
         self.assertEqual(after, "0")
         self.assertFalse(self.marker.exists())
         self.assertIn("idshift -r", (self.bin / "shifts").read_text())
+
+    def mounts(self):
+        """How the image was mounted: its type and its options."""
+        return {tuple(line.split()[2:5:2]) for line in (self.bin / "mounts").read_text().splitlines()}
+
+    def use_partition(self, held=""):
+        """Any block device of this machine, which the made-up tools only ever name."""
+        found = [p for p in Path("/dev").iterdir() if stat.S_ISBLK(p.lstat().st_mode)]
+        if not found:
+            self.skipTest("no block device here")
+        self.image = found[0]
+        # 7:1, which is what the made-up BusyBox says it is, has another name in the kernel
+        kernel = self.tmp / "sys/devices/sda20"
+        kernel.mkdir(parents=True)
+        (self.tmp / "sys/dev/block").mkdir(parents=True)
+        (self.tmp / "sys/dev/block/7:1").symlink_to(kernel)
+        (self.tmp / "sys/fs" / (held or "btrfs/features")).mkdir(parents=True)
+
+    def test_it_mounts_what_the_backend_does(self):
+        # A filesystem the backend learns has to be one the scripts know as well
+        detect = (REPO / "src/rootfs/image.c").read_text().partition("*detect_fs_type(")[2].partition("\n}")[0]
+        known = set(re.findall(r'result = "(\w+)"', detect))
+        self.assertIn("ext4", known)
+        for fs in known:
+            with self.subTest(fs):
+                (self.bin / "mounts").unlink(missing_ok=True)
+                (self.bin / "type").write_text(fs)
+                self.assertEqual(self.convert("up", 0), ("", "1"))
+                self.assertEqual(self.mounts(), {(fs, "loop,nosuid,nodev,rw")})
+        shared = (ASSETS / "operation.sh").read_text()
+        answers = shared.partition("fs_type() {")[2].partition("\n}")[0]
+        self.assertEqual(set(re.findall(r"echo (\w+)", answers)), known)
+
+    def test_an_unknown_filesystem_is_not_mounted(self):
+        (self.bin / "type").write_text("f2fs")
+        reason, after = self.convert("up", 0)
+        self.assertIn("nothing was changed", reason)
+        self.assertEqual((after, (self.bin / "mounts").exists()), ("0", False))
+
+    def test_a_partition_is_mounted_without_a_loop_device(self):
+        self.use_partition()
+        self.assertEqual(self.convert("up", 0), ("", "1"))
+        self.assertEqual(self.mounts(), {("ext4", "nosuid,nodev,rw")})
+
+    def test_a_partition_that_is_still_mounted_is_left_alone(self):
+        for held in "ext4/sda20", "btrfs/some-uuid/devices/sda20", "ext4/only-in-proc":
+            with self.subTest(held):
+                self.setUp()
+                self.use_partition(held)
+                if held == "ext4/only-in-proc":
+                    (self.tmp / "proc/42").mkdir(parents=True)
+                    (self.tmp / "proc/42/mounts").write_text(f"{self.image} /mnt btrfs rw 0 0\n")
+                reason, after = self.convert("up", 0)
+                self.assertIn("still in use", reason)
+                self.assertEqual((after, (self.bin / "mounts").exists()), ("0", False))
 
 
 if __name__ == "__main__":

@@ -69,6 +69,7 @@ resize() {
     for tool in e2fsck resize2fs; do
         command -v $tool >/dev/null 2>&1 || fail "This phone has no $tool, which a resize needs."
     done
+    [ "$(fs_type "$ROOTFS")" != btrfs ] || fail "The image at $ROOTFS is btrfs, and only an ext4 image can be resized. Nothing was changed."
     stop_container
 
     echo "Starting resizing..."

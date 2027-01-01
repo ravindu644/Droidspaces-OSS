@@ -351,6 +351,18 @@ delete_tree() {
     try rm -rf "${1:?}"
 }
 
+# What the backend takes for an image: a file or a partition (load.c)
+is_image() { [ -f "$1" ] || [ -b "$1" ]; }
+
+# What the backend would mount the image $1 as, or nothing for one it does not know. The answers are
+# those of detect_fs_type() in image.c, and tests/test_convert_rootfs.py fails when they are not.
+fs_type() {
+    case "$("$BB" blkid "$1" 2>/dev/null | "$BB" sed -n 's/.* TYPE="\([^"]*\)"$/\1/p')" in
+        ext[234]) echo ext4 ;;
+        btrfs)    echo btrfs ;;
+    esac
+}
+
 # Ends the script if something still holds the image. A second mount of an image that is attached
 # already corrupts it, and so does a repair or a resize under a mount. stop returns before the
 # monitor has let go of it, so that gets ten seconds. A loop device with nothing on it, left by an
@@ -358,11 +370,24 @@ delete_tree() {
 # once.
 wait_until_free() {
     tries=0
-    while detach_loops "$1"; [ -n "$(loops_of "$1")" ]; do
+    while detach_loops "$1"; [ -n "$(loops_of "$1")" ] || partition_mounted "$1"; do
         tries=$((tries + 1))
         [ $tries -lt 20 ] || fail "The image is still in use, so nothing was changed. Try again once the container has stopped."
         "$BB" sleep 0.5
     done
+}
+
+# Whether $1 is a partition that is mounted. Asked of the filesystems, because /proc/mounts does not
+# show the monitor's mount namespace. By number, because vold's nodes have names of their own.
+partition_mounted() {
+    [ -b "$1" ] || return 1
+    dev=$(basename "$("$BB" readlink -f "/sys/dev/block/$("$BB" mountpoint -x "$1")")")
+    for held in "/sys/fs/ext4/$dev" /sys/fs/btrfs/*/devices/"$dev"; do
+        [ ! -e "$held" ] || return 0
+    done
+    # btrfs lists its devices from Linux 3.14 on. Before that, every process is asked for its mounts.
+    [ ! -e /sys/fs/btrfs/features ] &&
+        "$BB" grep -qsF -e "$1 " -e "$("$BB" readlink -f "$1") " /proc/[0-9]*/mounts
 }
 
 # The loop devices the image $1 is attached to, by the file name the kernel shows for them
@@ -381,8 +406,14 @@ detach_loops() {
 }
 
 # e2fsck answers 0 for clean, 1 for repaired, 2 for repaired and reboot, which is about a mounted
-# one, and 4 and up for what it could not repair
+# one, and 4 and up for what it could not repair. An image file of no known type may be an ext4 with
+# a damaged superblock, which it repairs from a backup. On a partition that backup can be from an
+# ext4 that was there before, and the repair would destroy what is there now: mount_image refuses it.
 check_image() {
+    case "$(fs_type "$1")" in
+        btrfs) echo "The image is btrfs, which has no check to run first."; return 0 ;;
+        '')    [ ! -b "$1" ] || return 0 ;;
+    esac
     quietly e2fsck -fy "$1"
     code=$?
     [ $code -ne 0 ] || return 0
@@ -417,15 +448,21 @@ make_image() {
 
 # mount_image IMAGE OPTIONS: at $MNT. nosuid and nodev, because it is a guest's tree, and while it
 # is mounted here the host's users could run a setuid file in it. BusyBox attaches the loop device,
-# because toybox's losetup refuses a path over 63 characters.
+# because toybox's losetup refuses a path over 63 characters. A partition needs no loop and no label.
 mount_image() {
+    type=$(fs_type "$1")
+    [ -n "$type" ] || { error "Unknown filesystem in $1. Only ext4 and btrfs are supported."; return 1; }
+    how="nosuid,nodev,$2"
     MOUNTED="$1"
     mkdir -p "$MNT" || return 1
-    # An SD card's exFAT keeps no labels, and from there Android mounts the image without one
-    chcon u:object_r:vold_data_file:s0 "$1" 2>/dev/null ||
-        echo "The image could not be labelled, trying without."
-    "$BB" mount -t ext4 -o "loop,nosuid,nodev,$2" "$1" "$MNT" 2>/dev/null ||
-        try mount -t ext4 -o "loop,nosuid,nodev,$2" "$1" "$MNT"
+    if [ -f "$1" ]; then
+        how="loop,$how"
+        # An SD card's exFAT keeps no labels, and from there Android mounts the image without one
+        chcon u:object_r:vold_data_file:s0 "$1" 2>/dev/null ||
+            echo "The image could not be labelled, trying without."
+    fi
+    "$BB" mount -t "$type" -o "$how" "$1" "$MNT" 2>/dev/null ||
+        try mount -t "$type" -o "$how" "$1" "$MNT"
 }
 
 # toybox's mount leaves its loop device bound after the unmount. Nothing else had the image when

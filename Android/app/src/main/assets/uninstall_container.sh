@@ -21,6 +21,12 @@ case "$ROOTFS" in
 esac
 no_way_back
 
+# A partition is nobody's to delete, whatever its name: rm would take its node or its by-name link
+if [ -b "$ROOTFS" ]; then
+    warn "The rootfs is the partition $ROOTFS, so it stays as it is. Only the container is removed."
+    ROOTFS=""
+fi
+
 # The path comes out of a config file, so what is deleted here is not fully under our control. Only
 # ever an entry with one of the two names the installer creates: someone's own image that a config
 # points at stays, and "/" or "/data" can never match.

@@ -46,7 +46,7 @@ fi
 
 echo "[INFO] Rootfs: $ROOTFS"
 echo "[INFO] Archive: $ARCHIVE"
-if [ -f "$ROOTFS" ]; then
+if is_image "$ROOTFS"; then
     wait_until_free "$ROOTFS"
     echo "[INFO] Checking filesystem integrity..."
     check_image "$ROOTFS" || fail "The image is damaged and could not be repaired (e2fsck), so it cannot be exported safely."
