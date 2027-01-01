@@ -241,7 +241,7 @@ The first line lets the container's `jellyfin` in now; the second makes every fi
 
 Chosen once, when the container is installed.
 
-**Sparse image**: the rootfs lives in one ext4 image file that Droidspaces loop-mounts at start. The CLI equivalent is `--rootfs-img=PATH`, which also accepts a block device. The image behaves the same whatever filesystem the host uses, which matters on Android's f2fs, and it is one file to copy when you move the container. Images are checked with `e2fsck` when their superblock says they need it. The size you pick is a ceiling; the file grows as the container uses space. In the app, **Resize sparse image** changes it later, and **Migrate to sparse image** converts a directory container.
+**Sparse image**: the rootfs lives in one ext4 image file that Droidspaces loop-mounts at start. The CLI equivalent is `--rootfs-img=PATH`, which also accepts a block device, and both can hold ext4 or btrfs. The image behaves the same whatever filesystem the host uses, which matters on Android's f2fs, and it is one file to copy when you move the container. Images are checked with `e2fsck` when their superblock says they need it. The size you pick is a ceiling; the file grows as the container uses space. In the app, **Resize sparse image** changes it later if the image is ext4, and **Migrate to sparse image** converts a directory container.
 
 **Directory**: the rootfs is a plain directory, `--rootfs=PATH` on the CLI. Simpler to look into from the host. On Android, use it only if the image path is not possible.
 

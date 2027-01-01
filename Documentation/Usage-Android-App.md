@@ -45,7 +45,7 @@ The menu. Migrate, Resize, Export and Uninstall stop a running container first.
 - **Migrate to sparse image**: converts a directory container to an ext4 image file.
 - **Resize sparse image**: changes the ceiling of an image container. It replaces Migrate on image containers.
 - **Export as tarball**: packs the rootfs and its settings into a `.tar.gz` you can install on another phone. A container with environment variables gets a dialog first: leave **Include environment variables** off for archives you share, since they often hold secrets.
-- **Uninstall container**: deletes the container and all its data. You type the name to confirm. See [uninstallation](Uninstallation.md) for what stays behind.
+- **Uninstall container**: deletes the container and all its data. A rootfs on a partition stays as it is. You type the name to confirm. See [uninstallation](Uninstallation.md) for what stays behind.
 
 ### Long operations
 
