@@ -53,18 +53,16 @@ int ds_pty_resolve_owner(struct ds_pty_owner *out) {
   gid_t tty_gid = 0;
   int has_tty = first_tty_owner(&tty_uid, &tty_gid) == 0;
 
-  if (has_sudo_uid) {
+  if (has_sudo_uid)
     out->uid = (uid_t)sudo_uid;
-    out->gid = has_sudo_gid ? (gid_t)sudo_gid : (has_tty ? tty_gid : getegid());
-  } else if (is_android() && has_sudo_gid) {
+  else if (is_android() && has_sudo_gid)
     out->uid = (uid_t)sudo_gid;
-    out->gid = (gid_t)sudo_gid;
-  } else if (has_tty) {
+  else if (has_tty)
     out->uid = tty_uid;
-    out->gid = tty_gid;
-  } else {
+  else
     return 0;
-  }
+
+  out->gid = has_sudo_gid ? (gid_t)sudo_gid : (has_tty ? tty_gid : getegid());
   return 1;
 }
 
