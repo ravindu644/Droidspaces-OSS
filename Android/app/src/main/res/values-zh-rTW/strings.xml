@@ -229,7 +229,7 @@
     <string name="reinstall_backend">重新安裝後端</string>
     <string name="dns_servers_placeholder">例如：1.1.1.1,8.8.8.8（選填）</string>
     <string name="dns_servers_allowed">IPv4 或 IPv6 位址，以逗號分隔</string>
-    <string name="backend_not_available_description">Droidspaces 後端未安裝或已損壞。請先安裝。</string>
+    <string name="backend_not_available_description">Droidspaces 後端遺失或已損壞。請先安裝。</string>
     <string name="status_running">執行中</string>
     <string name="enable_service">啟用</string>
     <string name="force_cgroupv1_description">強制使用舊版Cgroup V1 層級結構</string>
@@ -490,7 +490,7 @@
     <string name="repo_dl_failed">失敗，%1$s</string>
     <string name="repo_more">更多</string>
     <string name="repo_less">收合</string>
-    <string name="repo_not_found_in_repo">儲存庫中未找到 %1$s</string>
+    <string name="repo_not_found_in_repo">儲存庫中未找到“ %1$s”</string>
     <string name="repo_banner_title">「Droidspaces developers」下的 rootfs tarball 是開源且透明的。</string>
     <string name="repo_banner_tap">您可以點擊此卡片手動下載或查看我們的變更。</string>
     <string name="repo_banner_url" translatable="false">https://github.com/Droidspaces/Droidspaces-rootfs-builder</string>

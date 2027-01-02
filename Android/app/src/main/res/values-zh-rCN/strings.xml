@@ -836,4 +836,5 @@
     <string name="bind_owner_inside_hint">访问权限给谁？0 是 root，1000 通常是第一个普通用户。</string>
     <string name="bind_user_can_edit">用户 %1$d 可编辑</string>
     <string name="bind_user_can_read">用户 %1$d 只读</string>
+    <string name="address_copied">%1$s 已复制到剪贴板</string>
 </resources>
