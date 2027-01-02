@@ -50,8 +50,7 @@ jobs:
             }
 
             const clownStrings = [
-              "I admit that I am a clown",
-              "I admit I did zero research"
+              "I admit that I am a clown"
             ];
             
             // In YAML templates, checked boxes are usually rendered as [x] or [X]
