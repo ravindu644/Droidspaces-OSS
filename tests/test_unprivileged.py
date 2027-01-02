@@ -151,7 +151,7 @@ class Identity(UnprivTest):
         text, code = self.c.enter("echo MARK-$(id -u)-$(id -un)")
         self.assertIn("MARK-0-root", text)
         self.assertEqual(code, 0)
-        text, _ = self.c.enter("echo MARK-$(id -u)", user="tester")
+        text, _ = self.c.enter("echo MARK-$(id -u) > /dev/stderr", user="tester")
         self.assertIn("MARK-1000", text)
 
     def test_a_getty_gets_the_console(self):

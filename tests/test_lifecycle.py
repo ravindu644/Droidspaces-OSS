@@ -275,6 +275,29 @@ class Enter(DsTest):
         self.assertRegex(text, r"/dev/pts/\d+")
         self.assertEqual(code, 7)
 
+    def test_a_user_can_open_its_terminal_again(self):
+        # su leaves the terminal with root, and /dev/stderr opens it by name
+        text, code = pty_session(["-n", self.c.name, "-u", "tester", "run", "--",
+                                  "echo MARK-$((40 + 2)) > /dev/stderr; stat -L -c OWNER-%U /dev/stdin"], None)
+        self.assertIn("MARK-42", text)
+        self.assertIn("OWNER-tester", text)
+        self.assertEqual(code, 0)
+        text, code = self.c.enter("echo MARK-$((40 + 2)) > /dev/stderr", user="tester")
+        self.assertIn("MARK-42", text)
+        self.assertEqual(code, 0)
+        # root's own terminal stays root's
+        text, _ = pty_session(["-n", self.c.name, "run", "--", "stat -L -c OWNER-%U /dev/stdin"], None)
+        self.assertIn("OWNER-root", text)
+
+    def test_without_su_the_root_shell_keeps_its_terminal(self):
+        # The shell enter falls back to runs as root, whoever was named
+        self.c.run("mv", "/bin/su", "/bin/su.off")
+        try:
+            text, _ = self.c.enter("echo OWNER-$(stat -L -c %U /dev/stdin)-$(id -un)", user="tester")
+        finally:
+            self.c.run("mv", "/bin/su.off", "/bin/su")
+        self.assertIn("OWNER-root-root", text)
+
     def test_run_on_a_terminal_does_not_wait_for_a_background_job(self):
         began = time.time()
         text, code = pty_session(["-n", self.c.name, "run", "--", "sleep 30 & echo started"], None)

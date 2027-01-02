@@ -6,6 +6,7 @@
  */
 
 #include "droidspaces.h"
+#include <pwd.h>
 
 /* PTY Allocation */
 
@@ -69,6 +70,19 @@ int ds_terminal_create(struct ds_tty_info *tty) {
   fchmod(tty->slave, 0620);
 
   return 0;
+}
+
+/* su runs on the terminal it was started on and leaves its owner alone, so a
+ * user who is not root could not open their own terminal again by name:
+ * `echo x > /dev/stderr` was refused. runc hands its console to the user the
+ * same way. Only the owner, the group stays tty's. The caller's stdin must be
+ * the pty made above, in the guest's namespaces. */
+void ds_terminal_give(const char *user) {
+  struct passwd *pw = user ? getpwnam(user) : NULL;
+  if (pw && pw->pw_uid != 0 &&
+      fchown(STDIN_FILENO, pw->pw_uid, (gid_t)-1) < 0) {
+    /* best-effort, the session still works for everything but a reopen */
+  }
 }
 
 int ds_terminal_set_stdfds(int fd) {

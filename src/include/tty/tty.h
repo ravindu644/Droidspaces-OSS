@@ -24,6 +24,7 @@ int ds_terminal_proxy(int master_fd, int in_fd, int out_fd, int alive_fd);
 /* pty.c */
 int ds_openpty(const char *ptmx, int *master, int *slave, char *name);
 int ds_terminal_create(struct ds_tty_info *tty);
+void ds_terminal_give(const char *user);
 int ds_terminal_set_stdfds(int fd);
 int ds_terminal_make_controlling(int fd);
 int ds_setup_tios(int fd, struct termios *old);

@@ -307,6 +307,12 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
        * from the container's /etc/passwd.  user is always non-NULL here
        * (main.c defaults to "root" when no argument is given). */
       char *shell_argv[] = {"su", "-l", (char *)(uintptr_t)user, NULL};
+      /* Only when there is a su to become that user: the shells further down
+       * run as root, and a terminal cannot be taken back from whoever opened
+       * it in between. */
+      if (access("/bin/su", X_OK) == 0 || access("/usr/bin/su", X_OK) == 0 ||
+          access("/run/wrappers/bin/su", X_OK) == 0)
+        ds_terminal_give(user);
       execve("/bin/su", shell_argv, environ);
       execve("/usr/bin/su", shell_argv, environ);
       execve("/run/wrappers/bin/su", shell_argv, environ);
@@ -549,6 +555,9 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
       signal(SIGQUIT, SIG_DFL);
       if (full) /* ours above; otherwise the caller's, which nohup relies on */
         signal(SIGHUP, SIG_DFL);
+      /* Never a pipe or a file the caller passed in, those keep their owner */
+      if (full)
+        ds_terminal_give(as_user);
 
       if (chdir("/") < 0)
         _exit(EXIT_FAILURE);
