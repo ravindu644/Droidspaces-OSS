@@ -3,6 +3,8 @@ description: Report a bug in Droidspaces (Pure kernels only)
 title: "[BUG]: <Short Description>"
 labels: [bug, needs-triage]
 
+# GitHub fills in the first option of a dropdown that takes one answer, so each
+# takes several: those start empty, and "required" makes people choose.
 body:
   - type: markdown
     attributes:
@@ -66,13 +68,13 @@ body:
   - type: dropdown
     id: execution-mode
     attributes:
-      label: Which mode does it happen in?
-      description: The Home tab names the mode you are in. Switch it with **Settings -> Daemon mode** and a reboot.
+      label: Which modes does it happen in?
+      description: Choose every one where you saw it. The Home tab names the mode you are in. Switch it with **Settings -> Daemon mode** and a reboot.
+      multiple: true
       options:
-        - I tested only one mode
-        - Only in daemon mode
-        - Only in direct mode
-        - In both modes
+        - Daemon mode
+        - Direct mode
+        - I tested only one of them
     validations:
       required: true
 
@@ -80,13 +82,14 @@ body:
     id: networking-mode
     attributes:
       label: Networking Mode
+      multiple: true
       options:
-        - Not sure
         - NAT
         - Gateway
         - Macvlan
         - Host
         - None (air-gapped)
+        - Not sure
     validations:
       required: true
 
