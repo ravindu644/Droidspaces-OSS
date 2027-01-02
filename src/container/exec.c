@@ -219,6 +219,9 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
   if (child == 0) {
     close(sv[0]);
 
+    struct ds_pty_owner pty_owner = {0, 0};
+    int has_pty_owner = !cfg->unprivileged && ds_pty_resolve_owner(&pty_owner);
+
     /* cgroup attach before entering namespaces */
     join_cgroup_or_exit(cfg);
     ds_virtualize_join(pid);
@@ -229,14 +232,14 @@ int enter_rootfs(struct ds_config *cfg, const char *user) {
 
     /* Now that we are in the container's mount namespace, allocate a PTY.
      * This ensures its path (e.g. /dev/pts/0) exists and is resolvable. */
-    if (ds_terminal_create(&tty) < 0)
+    if (ds_terminal_create(&tty, has_pty_owner ? &pty_owner : NULL) < 0)
       _exit(EXIT_FAILURE);
 
     /* Size the pty before the shell exists, as lxc-attach does on its ptx, so
      * nothing ever reads a 0x0 window. The caller's stdin is still ours
      * here, the swap for the slave comes below. */
     struct winsize ws;
-    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0)
+    if (ds_tty_winsize(&ws) == 0)
       ioctl(tty.master, TIOCSWINSZ, &ws);
 
     /* Send master FD back to parent (host monitor) */
@@ -467,6 +470,10 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
   }
 
   if (child == 0) {
+    struct ds_pty_owner pty_owner = {0, 0};
+    int has_pty_owner =
+        full && !cfg->unprivileged && ds_pty_resolve_owner(&pty_owner);
+
     /* Mirror enter_rootfs: attach to the container's cgroup subtree before
      * crossing into its namespaces, so the command is accounted to the
      * container instead of leaking to the host's cgroup root. */
@@ -503,9 +510,9 @@ int run_in_rootfs(struct ds_config *cfg, char **argv, const char *as_user) {
        * own SIGINT. */
       struct ds_tty_info tty = {.master = -1, .slave = -1};
       struct winsize ws;
-      if (ds_terminal_create(&tty) < 0)
+      if (ds_terminal_create(&tty, has_pty_owner ? &pty_owner : NULL) < 0)
         _exit(EXIT_FAILURE);
-      if (ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0)
+      if (ds_tty_winsize(&ws) == 0)
         ioctl(tty.master, TIOCSWINSZ, &ws);
       if (ds_send_fd(sv[1], tty.master) < 0 || setsid() < 0 ||
           ioctl(tty.slave, TIOCSCTTY, 0) < 0 ||

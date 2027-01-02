@@ -19,7 +19,8 @@
 
 /* connect to the daemon and relay our command */
 
-static int send_request(int sock, int argc, char **argv, uint32_t flags) {
+static int send_request(int sock, int argc, char **argv, uint32_t flags,
+                        const struct ds_pty_owner *pty_owner) {
   uint32_t nf = htonl(flags), na = htonl((uint32_t)argc);
   if (write_all(sock, &nf, 4) < 0 || write_all(sock, &na, 4) < 0)
     return -1;
@@ -32,10 +33,16 @@ static int send_request(int sock, int argc, char **argv, uint32_t flags) {
   }
   if (flags & REQ_FLAG_PTY) {
     struct winsize ws = {24, 80, 0, 0};
-    ioctl(STDIN_FILENO, TIOCGWINSZ, &ws);
+    ds_tty_winsize(&ws);
     uint16_t wd[2] = {htons(ws.ws_row), htons(ws.ws_col)};
     if (write_all(sock, wd, 4) < 0)
       return -1;
+    if ((flags & REQ_FLAG_PTY_OWNER) && pty_owner) {
+      uint32_t ids[2] = {htonl((uint32_t)pty_owner->uid),
+                         htonl((uint32_t)pty_owner->gid)};
+      if (ds_send_frame(sock, MSG_PTY_OWNER, ids, (uint32_t)sizeof(ids)) < 0)
+        return -1;
+    }
   }
   return 0;
 }
@@ -101,14 +108,20 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
    * Without this the kernel kills us with SIGPIPE: exit 141, no output. */
   signal(SIGPIPE, SIG_IGN);
 
+  struct ds_pty_owner pty_owner = {0, 0};
+  int has_pty_owner = interactive && ds_pty_resolve_owner(&pty_owner);
+
   mode_t mask = umask(0); /* musl has no getumask(), read it by swapping */
   umask(mask);
   uint32_t flags = (interactive ? REQ_FLAG_PTY : 0u) |
+                   (has_pty_owner ? REQ_FLAG_PTY_OWNER : 0u) |
                    (relay_stdin ? REQ_FLAG_STDIN : 0u) | REQ_FLAG_UMASK |
                    ((uint32_t)(mask & 0777) << REQ_UMASK_SHIFT);
   /* EPIPE means the daemon already closed. Its verdict (an error frame and
    * the exit code) is queued on our socket, so fall through and relay it. */
-  if (send_request(sock, argc, argv, flags) < 0 && errno != EPIPE)
+  if (send_request(sock, argc, argv, flags, has_pty_owner ? &pty_owner : NULL) <
+          0 &&
+      errno != EPIPE)
     goto send_err;
 
   /* run the relay loop */
@@ -175,7 +188,7 @@ int ds_client_run(int argc, char **argv, const char *cmd, int want_stdin) {
         struct signalfd_siginfo si;
         while (read(winch_sfd, &si, sizeof(si)) == (ssize_t)sizeof(si)) {
           struct winsize nws = {24, 80, 0, 0};
-          ioctl(STDIN_FILENO, TIOCGWINSZ, &nws);
+          ds_tty_winsize(&nws);
           uint16_t wd2[2] = {htons(nws.ws_row), htons(nws.ws_col)};
           ds_send_frame(sock, MSG_WINCH, wd2, 4);
         }

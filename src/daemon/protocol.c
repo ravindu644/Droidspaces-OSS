@@ -79,6 +79,22 @@ int recv_req(int fd, ds_req_t *r) {
       r->rows = 24;
     if (!r->cols)
       r->cols = 80;
+    if (r->flags & REQ_FLAG_PTY_OWNER) {
+      uint8_t type;
+      uint32_t mlen;
+      uint32_t ids[2];
+      if (ds_recv_frame_hdr(fd, &type, &mlen) < 0 || type != MSG_PTY_OWNER ||
+          mlen != (uint32_t)sizeof(ids) ||
+          ds_read_exact(fd, ids, sizeof(ids)) < 0)
+        return -1;
+      uid_t uid = (uid_t)ntohl(ids[0]);
+      gid_t gid = (gid_t)ntohl(ids[1]);
+      if (uid == (uid_t)-1 || gid == (gid_t)-1)
+        return -1;
+      r->pty_owner.uid = uid;
+      r->pty_owner.gid = gid;
+      r->has_pty_owner = 1;
+    }
   }
   return 0;
 }

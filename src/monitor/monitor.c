@@ -96,6 +96,13 @@ void ds_monitor_run(struct ds_config *cfg, int sync_pipe_write) {
   if (!cfg->unprivileged && unshare(ns_flags) < 0)
     ds_die("unshare failed: %s", strerror(errno));
 
+  /* Capture the caller's TTY owner and size before background mode detaches
+   * stdio to /dev/null, so host /dev/ptmx console fallbacks keep them across
+   * reboots. */
+  cfg->has_pty_owner =
+      !cfg->unprivileged && ds_pty_resolve_owner(&cfg->pty_owner);
+  (void)ds_tty_winsize(&cfg->console_winsize);
+
   int stdio_redirected = 0;
 
   /* The console's log and clients (see console.c). Set up once, before the

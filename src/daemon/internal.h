@@ -24,6 +24,7 @@
 #define MSG_OUT ((uint8_t)0x01)
 #define MSG_ERR ((uint8_t)0x02)
 #define MSG_WINCH ((uint8_t)0x03)
+#define MSG_PTY_OWNER ((uint8_t)0x04)
 #define MSG_EXIT ((uint8_t)0xFF)
 
 #define REQ_FLAG_PTY (1u << 0)
@@ -33,6 +34,10 @@
  * request, and it ignores unknown flag bits but would read extra bytes as the
  * start of the stdin stream. */
 #define REQ_FLAG_UMASK (1u << 2)
+/* Caller PTY owner rides in a MSG_PTY_OWNER frame right after the request
+ * header: an old daemon ignores this bit and drains the unknown frame in its
+ * session loop, while a new daemon reads it before opening /dev/ptmx. */
+#define REQ_FLAG_PTY_OWNER (1u << 3)
 #define REQ_UMASK_SHIFT 16
 #define EXIT_PENDING (-1)
 
@@ -41,6 +46,8 @@ typedef struct {
   int argc;
   char *argv[DS_MAX_ARGC + 1];
   uint16_t rows, cols;
+  int has_pty_owner;
+  struct ds_pty_owner pty_owner;
 } ds_req_t;
 
 void daemon_log_tee(const char *prefix, const char *fmt, ...)

@@ -620,18 +620,28 @@ int internal_boot(struct ds_config *cfg) {
    * support, where setup_devpts left nothing of our own to allocate from.
    * Bound by fd, since by name /dev/pts/N could resolve into the wrong
    * instance on the setup_devpts fallbacks. The caller's terminal is still
-   * our stdin here, so its size goes on before anything is printed. */
+   * on stdio here, so its size goes on before anything is printed. */
   struct ds_tty_info con = {.master = -1, .slave = -1};
   int console_slave = -1; /* step 33 takes it when the bind below fails */
-  if (ds_openpty("/dev/pts/ptmx", &con.master, &con.slave, con.name) < 0 &&
-      ds_openpty("/dev/ptmx", &con.master, &con.slave, con.name) < 0) {
-    ds_warn("Failed to allocate console PTY: %s", strerror(errno));
-  } else {
+  int host_console = 0;
+  if (ds_openpty("/dev/pts/ptmx", &con.master, &con.slave, con.name, NULL) <
+      0) {
+    const struct ds_pty_owner *owner =
+        (!cfg->unprivileged && cfg->has_pty_owner) ? &cfg->pty_owner : NULL;
+    if (ds_openpty("/dev/ptmx", &con.master, &con.slave, con.name, owner) < 0) {
+      ds_warn("Failed to allocate console PTY: %s", strerror(errno));
+    } else {
+      host_console = 1;
+    }
+  }
+  if (con.master >= 0) {
     struct winsize ws;
-    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0)
+    if (ds_tty_winsize(&ws) == 0)
       ioctl(con.master, TIOCSWINSZ, &ws);
+    else if (cfg->console_winsize.ws_row > 0 && cfg->console_winsize.ws_col > 0)
+      ioctl(con.master, TIOCSWINSZ, &cfg->console_winsize);
     fchmod(con.slave, 0620);
-    if (fchown(con.slave, 0, DS_DEFAULT_TTY_GID) < 0) {
+    if (!host_console && fchown(con.slave, 0, DS_DEFAULT_TTY_GID) < 0) {
       /* best-effort */
     }
     char src[64];
@@ -788,7 +798,7 @@ int internal_boot(struct ds_config *cfg) {
       /* Sticky permissions again just in case systemd's TTYReset stripped them
        */
       fchmod(console_fd, 0620);
-      if (fchown(console_fd, 0, DS_DEFAULT_TTY_GID) < 0) {
+      if (!host_console && fchown(console_fd, 0, DS_DEFAULT_TTY_GID) < 0) {
         /* best-effort, ignore EPERM */
       }
       if (console_fd > 2)

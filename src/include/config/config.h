@@ -50,6 +50,12 @@ struct ds_tty_info {
   char name[PATH_MAX]; /* slave device path (e.g. /dev/pts/3) */
 };
 
+/* Caller UID/GID used as fsuid/fsgid when opening host /dev/ptmx */
+struct ds_pty_owner {
+  uid_t uid;
+  gid_t gid;
+};
+
 /* Port forwarding (--port HOST:CONTAINER[/proto]) */
 
 #define DS_MAX_PORT_FORWARDS 32
@@ -169,6 +175,9 @@ struct ds_config {
 
   /* The container's console */
   struct ds_tty_info console;
+  int has_pty_owner;
+  struct ds_pty_owner pty_owner;
+  struct winsize console_winsize;
   /* The console travels on these socketpairs. Init allocates it from the
    * container's own devpts and sends the pair up console_sock[1]; the monitor
    * reads [0]. Its command socket's thread passes the clients of the console

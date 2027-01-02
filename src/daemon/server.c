@@ -93,6 +93,27 @@ static void handle_conn(int conn) {
     _exit(1);
   }
 
+  if (req.flags & REQ_FLAG_PTY) {
+#ifdef SO_PEERCRED
+    struct ucred cred;
+    socklen_t clen = sizeof(cred);
+    if (getsockopt(conn, SOL_SOCKET, SO_PEERCRED, &cred, &clen) != 0 ||
+        clen != sizeof(cred)) {
+      req.has_pty_owner = 0;
+    } else if (cred.uid != 0) {
+      /* Only a root peer (su/sudo) may supply a caller owner; a
+       * droidspaces-group client always owns its own session PTY. */
+      req.has_pty_owner = (cred.uid != (uid_t)-1 && cred.gid != (gid_t)-1);
+      if (req.has_pty_owner) {
+        req.pty_owner.uid = cred.uid;
+        req.pty_owner.gid = cred.gid;
+      }
+    }
+#else
+    req.has_pty_owner = 0;
+#endif
+  }
+
   /*
    * Everything after the command word belongs to that command, run's command
    * line and enter's user included, so only the word itself can start a
@@ -186,6 +207,9 @@ static void daemonize(int foreground) {
   unsetenv("LD_LIBRARY_PATH");
   unsetenv("LD_AUDIT");
   unsetenv("IFS");
+  /* Do not leak the launcher's sudo identity into served sessions. */
+  unsetenv("SUDO_UID");
+  unsetenv("SUDO_GID");
 
   if (!foreground) {
     /* redirect standard streams */
