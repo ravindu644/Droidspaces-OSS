@@ -45,6 +45,18 @@ Each entry is a symptom, what causes it, and what to do. If yours is not here, t
 
 **Fix.** Containers installed by the app already have these groups, and root is in `aid_inet` and `aid_net_raw`. For a rootfs you prepared yourself, add the groups to `/etc/group` and put your users in them. When building a kernel, `CONFIG_ANDROID_PARANOID_NETWORK=n` removes the restriction.
 
+## Root has network, but a user or a service does not
+
+**Symptom.** On Android, `curl` works as root, but times out as one of the users, in a systemd service or in a Docker container. A server running that way answers on localhost, but cannot be reached from outside.
+
+**Cause.** Android's firewall goes by the user ID of whoever opened the socket, so NAT mode and Docker's own networks are affected as much as host mode. It takes the IDs from 10000 up for apps. Android 15 gives the IDs from 10000 to 65533 no network at any time, and Android 12 cuts them off while the phone is in Doze. A systemd service with `DynamicUser=yes` gets an ID between 61184 and 65519, which is in that range.
+
+**Fix.** Use an ID below 10000.
+
+- For a user, `id -u NAME` shows the ID. Pick a free one from 1000 to 9999 when you create it: `useradd -m -u 1001 NAME`.
+- For a service with `DynamicUser=yes`, create a system user with the name in its `User=` line, or with the service's own name when it has no such line: `useradd --system NAME`. systemd uses an existing user instead of making one up. Then restart the service.
+- For a Docker image that runs as a high ID, such as 65532 in distroless `nonroot` images, set a lower one: `--user 1000:1000`, or `user: "1000:1000"` in a compose file. The folders it writes to have to belong to that ID.
+
 ## Addresses work but names do not resolve
 
 **Symptom.** `ping 1.1.1.1` works, `ping google.com` does not, even though `/etc/resolv.conf` lists a nameserver. Most often on mobile data.
